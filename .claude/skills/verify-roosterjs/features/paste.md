@@ -1,0 +1,91 @@
+# Paste
+
+A user copies content from somewhere, such as a web page, Word, Excel, PowerPoint, OneNote, Google Sheets, or Word Online, and pastes it into the editor. RoosterJS reads the clipboard, works out where the content came from, cleans it up for that source, and merges it at the caret, keeping the source formatting by default. Right after the paste, a small "(Ctrl)" button offers other ways to paste the same content.
+
+Status: 🟡 drafted. No check has run yet. Expected results come from existing tests; anything else is marked "needs maintainer confirmation". Paths use the code roots from the [map index](README.md#areas).
+
+## Sub-features
+
+Entry points:
+
+-   Ctrl+V (Cmd+V on Mac): the browser's `paste` event reaches `CopyPastePlugin`, which calls `paste()` with the host's `defaultPasteType` (`normal` unless set). `core/corePlugin/copyPaste/CopyPastePlugin.ts`, `core/command/paste/paste.ts`.
+-   **Paste** ribbon button (Paragraph and Main tabs): reads the clipboard with the async Clipboard API, then pastes as `normal`. `controlsV2/demoButtons/pasteButton.ts`, `demo/scripts/utils/readClipboardData.ts`.
+-   **Paste as Markdown** ribbon button: the same read, pasted as `asMarkdown`. `controlsV2/demoButtons/pasteAsMarkdownButton.ts`.
+-   Paste-options "(Ctrl)" button, shown after a paste that had text and HTML: Paste as is (P), Paste text (T), Paste text and merge format (M), and Paste as image (I). Each option replaces the last result, starting again from the content as it was before the first paste. `react/pasteOptions/`.
+-   **API Playground → Paste** pane (demo only): keeps the last paste's clipboard data, exports or imports it as `clipboardData.json`, and pastes it again with a chosen Paste Type. `controlsV2/sidePane/apiPlayground/paste/PastePane.tsx`.
+
+Paste types (`types/enum/PasteType.ts`, applied in `core/command/paste/mergePasteContent.ts`):
+
+-   `normal`: keep the source formatting. Pasted text with no color of its own becomes black.
+-   `mergeFormat`: use the destination's formatting, but keep the source's bold, italic, underline, and strikethrough (`dom/modelApi/editing/mergeModel.ts`).
+-   `asPlainText`: paste the text only.
+-   `asImage`: paste the clipboard's image, if it has one (`dom/domUtils/event/createPasteFragment.ts`).
+-   `asMarkdown`: convert Markdown text. Needs `MarkdownPastePlugin`, and only applies when the clipboard data didn't come from a browser paste event, as with the ribbon button (`markdown/plugins/MarkdownPastePlugin.ts`).
+
+Paste sources (`KnownPasteSourceType` in `plugins/paste/pasteSourceValidations/getDocumentSource.ts`), checked in this order; the first match wins:
+
+-   `wordDesktop` → `plugins/paste/WordDesktop/`.
+-   `excelDesktop`, `excelOnline` → `plugins/paste/Excel/`, for `normal` and `mergeFormat` only.
+-   `powerPointDesktop` → `plugins/paste/PowerPoint/`.
+-   `wacComponents` (Word Online) → `plugins/paste/WacComponents/`.
+-   `googleSheets` → keeps the `google-sheets-html-origin` element.
+-   `singleImage` → never returned today: its only caller, `PastePlugin`, doesn't pass `shouldConvertSingleImage`.
+-   `excelNonNativeEvent` (an Excel `web data/shadow-workbook` item plus one table) → `plugins/paste/Excel/`.
+-   `oneNoteDesktop` → `plugins/paste/oneNote/`.
+-   `default` → shared cleanup only. Every source also gets the shared parsers (links, table borders, image sizes) and `DefaultSanitizers` (`plugins/paste/PastePlugin.ts`).
+
+Markdown auto-conversion: when `MarkdownPastePlugin` has `autoConversion` on, Markdown-looking text from a Ctrl+V is converted right after the paste. The demo turns it on; the package default is off.
+
+## How to get to it (user POV)
+
+1. Open <https://microsoft.github.io/roosterjs/index.html#api/paste>, or <http://localhost:3000/#api/paste> after `yarn start`. The side pane opens on **API Playground** with **Paste** selected and shows "No clipboard data available. Please paste content into the editor or import a JSON file."
+2. Copy content in the source app, click in the editor, and press Ctrl+V. The pane now shows "Clipboard available. Export or paste with options below." and a small "(Ctrl)" button appears near the caret.
+3. To paste another way, click "(Ctrl)" and pick an option, or press and release Ctrl, then press P, T, M, or I. You can also choose a **Paste Type** in the pane and click **Paste**.
+4. To inspect the result, switch the side pane to **Content Model**. Hover a row to show 🔎 (Content), 🖹 (Format), and 🅙 (JSON); click 🔎 on "Document" to expand it.
+5. **Paste** and **Paste as Markdown** are on the ribbon's Paragraph and Main tabs. The browser may ask for clipboard permission first.
+6. To start clean between runs, click **Presets** → **Wipe Editor**, or load the page with `?preset=wipe`.
+
+## Driving it with verify
+
+`verify` is planned and not built yet; nothing on this page runs it. Until it exists, use this manual route:
+
+1. Capture: paste the real content once with Ctrl+V. In the Paste pane, open **Advanced actions** and tick "Should mask the text content in clipboard". It replaces the plain text and the text between HTML tags with ■, but leaves attributes, links, and images alone. Click **Export Clipboard Data** to save `clipboardData.json`, and check that it's public-safe before sharing it. The repo's Google Sheets fixture shows the same ■ runs.
+2. Replay: **Import Clipboard Data**, choose a **Paste Type**, and click **Paste**. This calls `paste()` directly, so it skips the browser paste event and `CopyPastePlugin`. It replays a fixture; it doesn't prove Ctrl+V works.
+3. Read after the paste: the computed styles of the pasted elements (for example, `getComputedStyle(li).listStyleType`) and the Content Model pane.
+
+What the RoosterJS team expects, as asserted by existing tests. Test files are in `packages/roosterjs-content-model-plugins/test/paste/e2e/` unless noted. The repo's test command runs them: `yarn test:fast --testPathPattern=paste`.
+
+-   Word: body text around numbered headings, in bullets, and in or after tables keeps the body font (Aptos, 10pt, black, normal weight); bold lead-ins stay bold, and heading colors stay. `cmPasteFromWordTest.ts` "E2E isolate Word list fonts from following paragraphs and tables" (Chrome only).
+-   Word: numbered headings keep their labels (1, 2.1, 3.1) as inside list markers, start flush with the editor's left edge, and keep their top spacing; an ordinary bullet list keeps 40px left padding. `cmPasteFromWordTest.ts` "E2E preserve Word numbered heading labels and spacing" (Chrome only).
+-   Word: nested list levels get no top margin. `wordNestedListMarginTest.ts` (Chrome only).
+-   Word Online: numbered headings keep labels such as 2.1.1 and their color, start flush left, and keep text on the marker line; plain body text after them stays black and normal weight. `cmPasteFromWacTest.ts` "Preserve Word Online outline labels, alignment, and heading marker fonts".
+-   Word Online: table cell padding, 8pt superscripts and subscripts, and bullet indents are kept. `cmPasteFromWacTest.ts` "Preserve Word Online table padding and explicitly sized superscripts and subscripts".
+-   Word Online: empty paragraphs after tables keep their height and lose the selection highlight, and no extra lines appear. `cmPasteFromWacTest.ts` "Preserve empty Word Online paragraphs after tables without adding lines to populated paragraphs".
+-   Excel desktop, Excel Online, and Excel `shadow-workbook` pastes run the Excel handler (`cmPasteFromExcelTest.ts`, `cmPasteFromExcelOnlineTest.ts`, `cmPasteFromExcelNonNativeTest.ts`, each "E2E"). Borderless cells get a `1px solid rgb(212, 212, 212)` border (`cmPasteFromExcelNonNativeTest.ts`).
+-   Excel: cell text color is kept. `cmPasteFromExcelOnlineTest.ts` "E2E Table with table cells with text color"; `cmPasteFromExcelTest.ts` "Copy Table with text color in cell" (Chrome only).
+-   `asImage` with an image on the clipboard inserts one image and skips the Excel handler. `cmPasteFromExcelTest.ts` "E2E paste as image".
+-   An HTML table keeps its cell borders. `cmPasteTest.ts` "Paste Table and keep borders" (Chrome only).
+-   PowerPoint and OneNote pastes run their handlers and match full expected Content Models (`cmPasteFromPowerPointDesktopTest.ts`, `cmPasteFromOneNoteTest.ts`). Google Sheets content stays inside its `google-sheets-html-origin` element, around the table (`cmPasteFromGoggleSheetsTest.ts`, Chrome only).
+-   `normal` makes uncolored text black, except in an image-only paste; `mergeFormat` and `asPlainText` take the current format; `windowtext` becomes black. `packages/roosterjs-content-model-core/test/command/paste/mergePasteContentTest.ts` and `pasteTest.ts`.
+
+Needs maintainer confirmation:
+
+-   Expected results in Safari, Firefox, Edge, Android, and iOS for the Chrome-only tests above.
+-   Expected results for sources with no e2e test, such as web pages and other editors.
+-   Whether `singleImage` should be reachable from `PastePlugin`.
+-   Which paste options should appear, and when (for example, Paste as image with no image on the clipboard).
+-   Expected list spacing and image alignment after a paste with `WordLikeStyles` on.
+
+## Gotchas
+
+-   The public demo tracks `master`. Record the commit when you run locally.
+-   Detection reads markup, so trimming a fixture can change the path. Word desktop needs `xmlns:w` on `<html>` or `<meta name="ProgId" content="Word.Document">` (`dom/domUtils/retrieveDocumentMetadata.ts`). Word Online needs a match for `WAC_IDENTIFY_SELECTOR` (`plugins/paste/WacComponents/constants.ts`): Word Online list markup, image wrappers, comment highlights, or table helper `div`s. A table-only fixture without them can fall through to `default`. Check the result against that source's expected shape, or spy on the handler in a test as the e2e tests do.
+-   Excel handling runs only for `normal` and `mergeFormat` (core `pasteTest.ts` "Excel Online | Plain Text"). The default border is skipped when the host sets `allowExcelNoBorderTable` (demo: Editor Options → Plugins → Paste → "Do not add border for Excel table").
+-   On Android, RoosterJS leaves the paste to the browser unless the clipboard has a text item or a typed file; Office apps put an untyped file there (`shouldPreventDefaultPaste` in `CopyPastePlugin.ts`).
+-   Safari strips Word's clipboard metadata, so Word detection falls back to scanning the raw HTML (`isWordDesktopDocument.ts`). Real Safari runs need `yarn test:safari` on macOS.
+-   The demo turns on Markdown auto-conversion, so Markdown-looking text changes right after Ctrl+V; the package default is off. Replayed JSON keeps the captured `pasteNativeEvent` flag, so Markdown handling follows how the content was first pasted, not how you replay it.
+-   The Paste pane records a paste only while the side pane is open and API Playground has Paste selected (`MainPane.tsx` attaches side-pane plugins only then; `ApiPlaygroundPane.tsx` forwards events to the selected entry).
+-   The ribbon Paste buttons need clipboard-read permission. Without it they silently do nothing (`readClipboardData` returns null); that's "couldn't run".
+-   The "(Ctrl)" button only appears after a paste with both text and `text/html`. Holding Ctrl while pressing a letter dismisses it (`createPasteOptionPlugin.ts`).
+-   `itChromeOnly` tests are skipped outside Chrome, Edge included. `yarn test:fast` runs Chrome.
+-   The `WordLikeStyles` experimental feature (#3482) changes list spacing and image alignment. Record whether it was on.
