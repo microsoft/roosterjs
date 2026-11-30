@@ -67,6 +67,7 @@ jobs:
               run: |
                   set -euo pipefail
                   cp tools/weeklyRelease.js "$RUNNER_TEMP/weeklyRelease.js"
+                  cp tools/apiCompatibility.js "$RUNNER_TEMP/apiCompatibility.js"
                   git worktree add --detach "$RUNNER_TEMP/weekly-release-baseline" "origin/$BASE"
                   ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/weekly-release-baseline/node_modules"
                   node "$RUNNER_TEMP/weeklyRelease.js" snapshot \
@@ -96,7 +97,14 @@ jobs:
                   set -euo pipefail
                   node "$RUNNER_TEMP/weeklyRelease.js" prepare \
                     "$RUNNER_TEMP/weekly-release-baseline.json" "$RUNNER_TEMP/weekly-release-pr.md"
-                  cat "$RUNNER_TEMP/weekly-release-pr.md" >> "$GITHUB_STEP_SUMMARY"
+
+            - name: Report version and compatibility recommendations
+              if: always() && steps.check.outputs.needed == 'true'
+              shell: bash
+              run: |
+                  if [ -f "$RUNNER_TEMP/weekly-release-pr.md" ]; then
+                    cat "$RUNNER_TEMP/weekly-release-pr.md" >> "$GITHUB_STEP_SUMMARY"
+                  fi
 
             - name: Build and lint
               if: steps.check.outputs.needed == 'true'

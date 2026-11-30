@@ -3,13 +3,14 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { createHash } = require('crypto');
+const { compareApis, reviewChanges, checkVersions } = require('./apiCompatibility');
 
 const root = process.cwd();
 const ts = require(path.join(root, 'node_modules/typescript'));
 const { buildConfig } = require(path.join(root, 'tools/buildTools/common'));
-const printer = ts.createPrinter({ removeComments: true, newLine: ts.NewLineKind.LineFeed });
 const groups = Object.keys(buildConfig);
-const ranks = { none: 0, patch: 1, minor: 2, major: 3 };
+const ranks = { none: 0, patch: 1, minor: 2 };
 
 function git(...args) {
     return execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
@@ -60,52 +61,7 @@ function snapshot(sourceRoot) {
                 throw new Error(`Unexpected compiler output: ${relative}`);
             }
 
-            const source = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true);
-            const entries = {};
-
-            function record(key, node) {
-                const value = printer.printNode(ts.EmitHint.Unspecified, node, source);
-                (entries[key] || (entries[key] = [])).push(value);
-            }
-
-            source.statements.forEach(statement => {
-                if (
-                    ts.isExportDeclaration(statement) &&
-                    statement.exportClause &&
-                    ts.isNamedExports(statement.exportClause)
-                ) {
-                    statement.exportClause.elements.forEach(element => {
-                        record(
-                            `export:${element.name.text}`,
-                            ts.factory.updateExportDeclaration(
-                                statement,
-                                statement.decorators,
-                                statement.modifiers,
-                                statement.isTypeOnly,
-                                ts.factory.createNamedExports([element]),
-                                statement.moduleSpecifier
-                            )
-                        );
-                    });
-                } else {
-                    const name = statement.name
-                        ? statement.name.getText(source)
-                        : ts.isVariableStatement(statement)
-                        ? statement.declarationList.declarations
-                              .map(d => d.name.getText(source))
-                              .join(',')
-                        : ts.isImportDeclaration(statement)
-                        ? statement.importClause?.getText(source) ||
-                          statement.moduleSpecifier.getText(source)
-                        : ts.isExportDeclaration(statement)
-                        ? statement.moduleSpecifier?.getText(source) || 'default'
-                        : ts.SyntaxKind[statement.kind];
-
-                    record(`${statement.kind}:${name}`, statement);
-                }
-            });
-
-            declarations[relative] = entries;
+            declarations[relative] = text;
         },
         undefined,
         true
@@ -136,6 +92,12 @@ function bump(version, level) {
         throw new Error(`Invalid release version: ${version}`);
     }
 
+    if (!(level in ranks)) {
+        throw new Error(
+            `Unsupported version bump: ${level}. Major releases require a separate path.`
+        );
+    }
+
     const index = ['major', 'minor', 'patch'].indexOf(level);
     if (index >= 0) {
         numbers[index]++;
@@ -145,8 +107,86 @@ function bump(version, level) {
     return numbers.join('.');
 }
 
+function compatibility(baseline, current, output) {
+    const options = {
+        target: ts.ScriptTarget.ES5,
+        module: ts.ModuleKind.CommonJS,
+        moduleResolution: ts.ModuleResolutionKind.NodeJs,
+        jsx: ts.JsxEmit.React,
+        lib: ['lib.es6.d.ts', 'lib.dom.d.ts'],
+    };
+    const changes = reviewChanges(
+        compareApis(
+            ts,
+            baseline.declarations,
+            current.declarations,
+            ts.createCompilerHost(options),
+            options
+        ),
+        readJson(path.join(root, '.github/api-compatibility-exceptions.json')),
+        text => createHash('sha256').update(text).digest('hex')
+    );
+    const versionErrors = checkVersions(baseline.versions, current.versions, groups);
+    const blocked = changes.filter(change => change.breaking && !change.accepted);
+    const lines = ['## API compatibility', ''];
+    const reportChanges = [
+        ...blocked,
+        ...changes.filter(change => change.accepted),
+        ...changes.filter(change => !change.breaking),
+    ];
+    reportChanges.slice(0, 100).forEach((change, index) => {
+        const status = change.breaking
+            ? change.accepted
+                ? 'Accepted as minor'
+                : 'BLOCKED: manual review required'
+            : 'Compatible (minor)';
+        lines.push(`- ${change.api}: ${status}.`);
+        if (change.breaking) {
+            lines.push(`  - Exception id: \`${change.id}\``);
+            if (change.accepted) {
+                lines.push(`  - Reason: ${change.reason}`);
+            } else if (index < 30) {
+                const evidence = text =>
+                    text.length > 2000
+                        ? text.slice(0, 2000) + '\n// Evidence truncated; inspect the source diff.'
+                        : text;
+                lines.push(
+                    '  - Before:',
+                    '```ts',
+                    evidence(change.before),
+                    '```',
+                    '  - After:',
+                    '```ts',
+                    evidence(change.after),
+                    '```'
+                );
+            }
+        }
+    });
+    if (changes.length > 100) {
+        lines.push(
+            `- ${
+                changes.length - 100
+            } additional API changes; resolve the listed changes and rerun.`
+        );
+    }
+    if (!changes.length) {
+        lines.push('No public API changes detected.');
+    }
+    versionErrors.forEach(error => lines.push(`- BLOCKED: ${error}`));
+    fs.writeFileSync(output, lines.join('\n') + '\n');
+    if (blocked.length || versionErrors.length) {
+        throw new Error(
+            `Release blocked: ${blocked.length} unapproved API break(s), ` +
+                `${versionErrors.length} version policy violation(s). See ${output}.`
+        );
+    }
+    return changes;
+}
+
 function prepare(baseline, output, apply) {
     const current = snapshot(root);
+    const changes = compatibility(baseline, current, output);
     const changed = git('diff', '--name-only', baseline.commit, 'HEAD', '--', 'packages')
         .split('\n')
         .filter(Boolean);
@@ -172,35 +212,18 @@ function prepare(baseline, output, apply) {
         }
 
         buildConfig[group].packages.forEach(packageName => {
-            const prefix = `${packageName}/`;
-            const files = new Set(
-                [
-                    ...Object.keys(baseline.declarations),
-                    ...Object.keys(current.declarations),
-                ].filter(file => file.startsWith(prefix))
-            );
-
-            files.forEach(file => {
-                const before = baseline.declarations[file] || {};
-                const after = current.declarations[file] || {};
-
-                Object.keys(before).forEach(key => {
-                    if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) {
-                        recommendation.level = 'major';
-                        recommendation.reasons.push(
-                            `Changed or removed declaration: ${file} (${key}).`
-                        );
-                    }
+            changes
+                .filter(change => change.packageName === packageName)
+                .forEach(change => {
+                    recommendation.level = 'minor';
+                    recommendation.reasons.push(
+                        `${
+                            change.accepted
+                                ? 'Reviewed break accepted as minor'
+                                : 'Compatible public API change'
+                        }: ${change.api}.`
+                    );
                 });
-                Object.keys(after).forEach(key => {
-                    if (!(key in before)) {
-                        if (ranks[recommendation.level] < ranks.minor) {
-                            recommendation.level = 'minor';
-                        }
-                        recommendation.reasons.push(`Added declaration: ${file} (${key}).`);
-                    }
-                });
-            });
 
             if (
                 changed.some(
@@ -254,10 +277,10 @@ function prepare(baseline, output, apply) {
         '- [ ] Adjust versions.json on this branch if necessary, then rerun CI.',
         '- [ ] Confirm build, lint, and tests pass before marking ready and merging.',
         '',
-        'These are conservative recommendations, not a compatibility guarantee. Changed or removed',
-        'declarations suggest major; additions suggest minor; source-only changes suggest patch.',
-        'All emitted declarations, including internal modules, are compared. Compatible changes can',
-        'therefore be overclassified. Behavioral breaking changes and dependency impacts can be missed.',
+        'These are conservative recommendations, not a compatibility guarantee. Compatible public API',
+        'changes and explicitly reviewed breaks suggest minor; source-only changes suggest patch.',
+        'Non-public exports and @internal functions are excluded. Unapproved breaks and numeric major',
+        'increases block preparation. Behavioral breaking changes and dependency impacts can be missed.',
         'Unchanged groups retain their released versions. No package is published by this workflow.',
         '',
         '## Evidence'
@@ -282,7 +305,7 @@ function prepare(baseline, output, apply) {
     if (commits.length > 100) {
         lines.push(`- ${commits.length - 100} additional commits; inspect the branch comparison.`);
     }
-    fs.writeFileSync(output, lines.join('\n') + '\n');
+    fs.appendFileSync(output, '\n' + lines.join('\n') + '\n');
     if (apply) {
         fs.writeFileSync(
             path.join(root, 'versions.json'),
@@ -292,13 +315,15 @@ function prepare(baseline, output, apply) {
 }
 
 const [command, input, output] = process.argv.slice(2);
-if (!input || !output || !['snapshot', 'prepare', 'preview'].includes(command)) {
+if (!input || !output || !['snapshot', 'prepare', 'preview', 'check'].includes(command)) {
     throw new Error(
-        'Usage: node tools/weeklyRelease.js <snapshot|prepare|preview> <input> <output>'
+        'Usage: node tools/weeklyRelease.js <snapshot|prepare|preview|check> <input> <output>'
     );
 }
 if (command === 'snapshot') {
     fs.writeFileSync(output, JSON.stringify(snapshot(path.resolve(input))));
+} else if (command === 'check') {
+    compatibility(readJson(input), snapshot(root), output);
 } else {
     prepare(readJson(input), output, command === 'prepare');
 }
