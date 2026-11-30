@@ -21,7 +21,7 @@ export function createHorizontalLineResizeContext(
     const preview = line.cloneNode(false) as HTMLHRElement;
 
     preview.removeAttribute('id');
-    preview.style.display = 'table';
+    preview.style.display = 'block';
     preview.style.position = 'absolute';
     preview.style.left = '0';
     preview.style.top = '0';

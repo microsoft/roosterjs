@@ -66,7 +66,7 @@ describe('HorizontalLineEditPlugin', () => {
     }
 
     function expectThickness(line: HTMLHRElement, thickness: number) {
-        expect(line.style.display).toBe('table');
+        expect(line.style.display).toBe('block');
         expect(line.style.height).toBe(
             thickness - (getComputedStyle(line).boxSizing == 'border-box' ? 0 : 2) + 'px'
         );
@@ -279,7 +279,7 @@ describe('HorizontalLineEditPlugin', () => {
         const line = selectLine();
         expect(getHost().firstChild).toBe(line);
         expect(getHost().shadowRoot!.querySelectorAll('[role=button]').length).toBe(8);
-        expect(getHost().shadowRoot!.querySelector('hr')!.style.display).toBe('table');
+        expect(getHost().shadowRoot!.querySelector('hr')!.style.display).toBe('block');
         expect(line.style.display).toBe('');
         const model = editor.getContentModelCopy('clean');
         expect(model.blocks.filter(block => block.blockType == 'Divider').length).toBe(2);
@@ -356,7 +356,7 @@ describe('HorizontalLineEditPlugin', () => {
                 borderBottom: '1px solid gray',
                 borderLeft: '1px solid gray',
                 borderRight: '1px solid gray',
-                display: 'table',
+                display: 'block',
                 height: '14px',
             })
         );
@@ -368,7 +368,7 @@ describe('HorizontalLineEditPlugin', () => {
         drag(30, 0, 'se');
         key('Enter');
         expect(root.querySelector('hr')!.style.width).toBe('230px');
-        expect(root.querySelector('hr')!.style.display).toBe('table');
+        expect(root.querySelector('hr')!.style.display).toBe('block');
         expect(root.querySelector('hr')!.style.height).toBe('4px');
         expect(root.querySelector('hr')!.style.borderTopWidth).toBe('1px');
         expect(root.querySelector('hr')!.style.borderBottomWidth).toBe('1px');
@@ -491,6 +491,49 @@ describe('HorizontalLineEditPlugin', () => {
         expect(lines[0].getBoundingClientRect().width).toBe(250);
         expectThickness(lines[0], 14);
         expect(lines[0].style.borderTopStyle).toBe('solid');
+        expect(lines[1].style.width).toBe('100px');
+        expect(lines[1].style.height).toBe('2px');
+    });
+
+    it('updates a cached divider model without overriding DOM processors', () => {
+        initialize();
+        root.focus();
+        const text = root.querySelector('div')!.firstChild!;
+        const range = document.createRange();
+        range.setStart(text, 1);
+        range.setEnd(text, 3);
+        editor.setDOMSelection({ type: 'range', range, isReverted: false });
+        editor.getContentModelCopy('disconnected');
+        const format = spyOn(editor, 'formatContentModel').and.callThrough();
+
+        selectLine();
+        drag(20, 10);
+        key('Enter');
+
+        expect(format.calls.count()).toBe(1);
+        expect(format.calls.mostRecent().args.length).toBe(2);
+        expect(root.querySelector('hr')!.style.width).toBe('220px');
+        expectThickness(root.querySelector('hr')!, 16);
+        const selection = editor.getDOMSelection();
+        expect(selection?.type).toBe('range');
+        if (selection?.type == 'range') {
+            expect(selection.range.toString()).toBe('ex');
+        }
+    });
+
+    it('invalidates cached containers around a resized divider', () => {
+        initialize();
+        root.innerHTML =
+            '<blockquote><table><tr><td><hr style="width:200px;height:4px;border:0">' +
+            '</td></tr></table></blockquote><hr style="width:100px;height:2px;border:0">';
+        editor.getContentModelCopy('disconnected');
+        selectLine();
+        drag(50, 10);
+        key('Enter');
+
+        const lines = root.querySelectorAll('hr');
+        expect(lines[0].getBoundingClientRect().width).toBe(250);
+        expectThickness(lines[0], 14);
         expect(lines[1].style.width).toBe('100px');
         expect(lines[1].style.height).toBe('2px');
     });
@@ -927,7 +970,7 @@ describe('HorizontalLineEditPlugin', () => {
             () => {
                 initialize();
                 root.innerHTML =
-                    '<hr style="display:table;width:' +
+                    '<hr style="display:block;width:' +
                     width +
                     'px;height:0;border:0;' +
                     'border-top:' +
