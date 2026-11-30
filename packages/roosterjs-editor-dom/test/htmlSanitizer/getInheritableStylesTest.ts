@@ -42,7 +42,7 @@ describe('getInheritableStyles', () => {
         document.body.removeChild(node);
 
         const expectedResult: any = {
-            ['border-spacing']: '0px 0px',
+            ['border-spacing']: '0px',
             ['caption-side']: 'top',
             color: 'rgb(0, 0, 0)',
             cursor: 'auto',
@@ -76,7 +76,10 @@ describe('getInheritableStyles', () => {
             const value = styles[key];
             const expectedValue = expectedResult[key];
 
-            if (expectedValue !== undefined) {
+            if (key == 'border-spacing') {
+                // Newer browsers serialize identical horizontal/vertical spacing as a single value
+                expect(['0px', '0px 0px']).toContain(value, key);
+            } else if (expectedValue !== undefined) {
                 expect(sort(value)).toEqual(sort(expectedResult[key]), key);
             }
         });
