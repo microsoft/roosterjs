@@ -25,7 +25,7 @@ jobs:
 
             - name: Set Node Version
               if: github.event.action != 'closed'
-              uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: 'v18.16.0'
 
@@ -40,7 +40,7 @@ jobs:
             - name: Deploy preview
               # Pinned to commit SHA (v1.8.1) for supply-chain safety, since
               # this third-party action runs with write access to gh-pages and PRs.
-              uses: rossjrw/pr-preview-action@ffa7509e91a3ec8dfc2e5536c4d5c1acdf7a6de9 # v1.8.1
+              uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1.8.2
               with:
                   source-dir: ./dist/deploy
                   preview-branch: gh-pages
