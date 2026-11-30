@@ -114,6 +114,86 @@ describe('sanitizeHtml', () => {
     });
 });
 
+describe('sanitizeHtml script URLs', () => {
+    function runTest(
+        source: string,
+        expected: string,
+        sanitizer: HtmlSanitizer = new HtmlSanitizer()
+    ) {
+        expect(sanitizer.exec(source)).toBe(expected);
+
+        const root = document.createElement('div');
+        root.innerHTML = source;
+        sanitizer.sanitize(root);
+        expect(root.innerHTML).toBe(expected);
+    }
+
+    ['javascript:', 'vbscript:', 'JaVaScRiPt:', 'VbScRiPt:'].forEach(scheme => {
+        [
+            '',
+            '\t',
+            '\n',
+            '\r',
+            '&#9;',
+            '&#10;',
+            '&#13;',
+            '&#x09;',
+            '&#x0a;',
+            '&#x0d;',
+            '\t\r\n',
+        ].forEach(separator => {
+            const url = scheme.split('').join(separator) + 'void(0)';
+
+            it(`removes ${scheme} URLs with separator ${JSON.stringify(separator)}`, () => {
+                const source = `<a href="${url}">link</a><img src="${url}">`;
+                const expected = '<a>link</a><img>';
+
+                runTest(source, expected);
+                expect(HtmlSanitizer.sanitizeHtml(source)).toBe(expected);
+            });
+        });
+    });
+
+    ['javascript:', 'vbscript:'].forEach(scheme => {
+        it(`removes obfuscated ${scheme} URLs returned by attribute callbacks`, () => {
+            const options = {
+                attributeCallbacks: {
+                    href: () => scheme.split('').join('\t\r\n') + 'void(0)',
+                },
+            };
+            const source = '<a href="https://example.com/">link</a>';
+            const expected = '<a>link</a>';
+
+            runTest(source, expected, new HtmlSanitizer(options));
+            expect(HtmlSanitizer.sanitizeHtml(source, options)).toBe(expected);
+        });
+    });
+
+    [
+        'https://example.com/',
+        'http://example.com/',
+        '/relative',
+        '../relative',
+        '#fragment',
+        'mailto:test@example.com',
+    ].forEach(url => {
+        it(`preserves safe URL ${url}`, () => {
+            const source = `<a href="${url}">link</a>`;
+
+            runTest(source, source);
+            expect(HtmlSanitizer.sanitizeHtml(source)).toBe(source);
+        });
+    });
+
+    it('does not normalize permitted attribute values', () => {
+        const source = '<a href="https://example.com/a\tb" title="a\tb\nc&#13;d">link</a>';
+        const expected = '<a href="https://example.com/a\tb" title="a\tb\nc\rd">link</a>';
+
+        runTest(source, expected);
+        expect(HtmlSanitizer.sanitizeHtml(source)).toBe(expected);
+    });
+});
+
 describe('sanitizeHtml with elementCallback', () => {
     let sanitizer: HtmlSanitizer;
 

@@ -325,7 +325,8 @@ export default class HtmlSanitizer {
             if (
                 newValue === null ||
                 newValue === undefined ||
-                newValue.match(/s\n*c\n*r\n*i\n*p\n*t\n*:/i) // match script: with any NewLine inside. Browser will ignore those NewLine char and still treat it as script prefix
+                // Browsers ignore ASCII tabs and newlines when parsing URL schemes.
+                newValue.replace(/[\t\n\r]/g, '').match(/script:/i)
             ) {
                 element.removeAttribute(name);
             } else {
