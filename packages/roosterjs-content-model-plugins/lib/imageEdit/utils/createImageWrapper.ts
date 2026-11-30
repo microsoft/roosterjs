@@ -105,6 +105,7 @@ const applyTextWrapStyles = (image: HTMLImageElement, shadowSpan: HTMLElement) =
         shadowSpan.style.display = 'flow-root';
         // text-align does not affect the position of a block image, so keep the wrapper at the start
         shadowSpan.style.textAlign = 'start';
+        shadowSpan.style.textIndent = '0';
     }
 
     if (float && float != 'none') {
