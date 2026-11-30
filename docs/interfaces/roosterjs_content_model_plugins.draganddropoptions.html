@@ -102,16 +102,19 @@
 					<div class="tsd-signature tsd-kind-icon">forbidden<wbr>Elements<span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span></div>
 					<aside class="tsd-sources">
 						<ul>
-							<li>Defined in <a href="https://github.com/microsoft/roosterjs/blob/a3cf24c/packages/roosterjs-content-model-plugins/lib/dragAndDrop/DragAndDropPlugin.ts#L15">roosterjs-content-model-plugins/lib/dragAndDrop/DragAndDropPlugin.ts:15</a></li>
+							<li>Defined in <a href="https://github.com/microsoft/roosterjs/blob/c17a297/packages/roosterjs-content-model-plugins/lib/dragAndDrop/DragAndDropPlugin.ts#L24">roosterjs-content-model-plugins/lib/dragAndDrop/DragAndDropPlugin.ts:24</a></li>
 						</ul>
 					</aside>
 					<div class="tsd-comment tsd-typography">
-						<div class="lead">
-							<p>Forbidden elements that cannot be dropped in the editor</p>
-						</div>
 						<dl class="tsd-comment-tags">
+							<dt>deprecated</dt>
+							<dd><p>Use the domToModelForSanitizing constructor parameter instead (e.g. additionalDisallowedTags).
+									Dropped HTML is sanitized the same way as pasted content, so elements like iframe, script and object
+									are already removed by default.
+								Forbidden elements that cannot be dropped in the editor</p>
+							</dd>
 							<dt>default</dt>
-							<dd><p>[&#39;iframe&#39;]</p>
+							<dd><p>[]</p>
 							</dd>
 						</dl>
 					</div>
