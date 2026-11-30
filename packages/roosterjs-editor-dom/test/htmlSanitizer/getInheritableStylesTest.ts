@@ -76,10 +76,7 @@ describe('getInheritableStyles', () => {
             const value = styles[key];
             const expectedValue = expectedResult[key];
 
-            if (key == 'border-spacing') {
-                // Newer browsers serialize identical horizontal/vertical spacing as a single value
-                expect(['0px', '0px 0px']).toContain(value, key);
-            } else if (expectedValue !== undefined) {
+            if (expectedValue !== undefined) {
                 expect(sort(value)).toEqual(sort(expectedResult[key]), key);
             }
         });
