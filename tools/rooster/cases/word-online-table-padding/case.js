@@ -32,6 +32,18 @@ module.exports = {
     shorthand: 'padding',
     checks: [
         {
+            // The test's first cell assertion. padding:0 equals the default, so before #3485 the
+            // paste dropped it and the cell fell back to the browser's default td padding.
+            selector: 'td',
+            text: 'Owner',
+            expectedStyle: {
+                paddingTop: '0px',
+                paddingRight: '0px',
+                paddingBottom: '0px',
+                paddingLeft: '0px',
+            },
+        },
+        {
             selector: 'td',
             text: 'Plain cell',
             expectedStyle: {
