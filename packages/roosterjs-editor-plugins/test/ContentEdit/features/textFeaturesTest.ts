@@ -71,7 +71,9 @@ describe('Text Features |', () => {
         feature.handleEvent(keyboardEvent, editor);
 
         //Assert
-        expect(editor.getContent()).toBe(contentExpected);
+        // Firefox may serialize font-family names without optional quotes, e.g. "Open Sans" vs Open Sans
+        const normalize = (html: string) => html.replace(/&quot;/g, '');
+        expect(normalize(editor.getContent())).toBe(normalize(contentExpected));
     }
 
     describe('indentWhenTabText |', () => {

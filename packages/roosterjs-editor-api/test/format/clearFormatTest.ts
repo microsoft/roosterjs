@@ -3,6 +3,14 @@ import * as TestHelper from '../TestHelper';
 import clearFormat from '../../lib/format/clearFormat';
 import { ClearFormatMode, IEditor } from 'roosterjs-editor-types';
 
+// Firefox may serialize font-family names without optional quotes, e.g. "Arial" vs Arial
+function expectHtmlIgnoringQuotes(actualHtml: string, expectedHtml: string | string[]) {
+    const normalize = (html: string) => html.replace(/&quot;/g, '');
+    const expected = Array.isArray(expectedHtml) ? expectedHtml : [expectedHtml];
+
+    TestHelper.expectHtml(normalize(actualHtml), expected.map(normalize));
+}
+
 describe('clearFormat()', () => {
     let testID = 'clearFormat';
     let originalContent =
@@ -201,7 +209,7 @@ describe('clearAutodetectFormat tests', () => {
 
             clearFormat(editor, ClearFormatMode.AutoDetect);
 
-            expect(editor.getContent()).toBe(expectedFormat);
+            expectHtmlIgnoringQuotes(editor.getContent(), expectedFormat);
         }
     );
 
@@ -226,7 +234,7 @@ describe('clearAutodetectFormat tests', () => {
 
             clearFormat(editor, ClearFormatMode.AutoDetect);
 
-            TestHelper.expectHtml(editor.getContent(), expectedFormat);
+            expectHtmlIgnoringQuotes(editor.getContent(), expectedFormat);
         }
     );
 
@@ -317,7 +325,7 @@ describe('clearAutodetectFormat Partial Tests', () => {
 
         clearFormat(editor, ClearFormatMode.AutoDetect);
 
-        TestHelper.expectHtml(editor.getContent(), expectedFormat);
+        expectHtmlIgnoringQuotes(editor.getContent(), expectedFormat);
     });
 });
 
@@ -361,7 +369,7 @@ describe('clearAutodetectFormat tests with defaultFormat | ', () => {
         clearFormat(editor, ClearFormatMode.AutoDetect);
 
         if (expectedContent) {
-            TestHelper.expectHtml(editor.getContent(), expectedContent);
+            expectHtmlIgnoringQuotes(editor.getContent(), expectedContent);
         }
 
         additionalExpects?.();

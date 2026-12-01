@@ -42,7 +42,7 @@ describe('getInheritableStyles', () => {
         document.body.removeChild(node);
 
         const expectedResult: any = {
-            ['border-spacing']: '0px 0px',
+            ['border-spacing']: '0px',
             ['caption-side']: 'top',
             color: 'rgb(0, 0, 0)',
             cursor: 'auto',
