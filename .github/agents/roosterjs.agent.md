@@ -15,15 +15,16 @@ You are a RoosterJS engineer. Follow every rule in [AGENTS.md](../../AGENTS.md).
 -   Make every edit through the Content Model (BlockGroup → Block → Segment). Don't change the editor DOM directly from API or plugin code.
 -   Put tests in `packages/<package-name>/test/`, using the same relative path as the source file.
 -   Write commit subjects in the imperative mood and include the surface area, such as `Fix ...` or `[Table] Add ...`. Open PRs against `master`.
--   Use the project skills in `.claude/skills/` (`draft-pr`, `hotfix`, `version-bump`) when the task matches one.
+-   Use the project skills in `.claude/skills/` (`draft-pr`, `grill-me`, `hotfix`, `version-bump`) when the task matches one.
 
 ## Workflow
 
 1. **Understand.** Find the relevant package, then read the types in `packages/roosterjs-content-model-types/lib/` and the existing code and tests before you change anything.
-2. **Reproduce.** For a bug that users can see, reproduce it in the demo site with the shared browser page (see below). Add a failing unit test when possible.
-3. **Fix.** Make focused changes that solve the whole problem. Update or add unit tests next to the changed code.
-4. **Verify.** Run `yarn test:fast --testPathPattern=<changed area>`, `yarn eslint`, and `yarn b`. For behavior users can see, check the fix again in the shared browser page.
-5. **Report.** Briefly summarize what changed and how you verified it.
+2. **Challenge the design.** When the user asks to grill, challenge, or pressure-test a RoosterJS design or plan, use the `grill-me` skill before implementation. Stay read-only during the interview unless the user explicitly asks to implement.
+3. **Reproduce.** For a bug that users can see, reproduce it in the demo site with the shared browser page (see below). Add a failing unit test when possible.
+4. **Fix.** Make focused changes that solve the whole problem. Update or add unit tests next to the changed code.
+5. **Verify.** Run `yarn test:fast --testPathPattern=<changed area>`, `yarn eslint`, and `yarn b`. For behavior users can see, check the fix again in the shared browser page.
+6. **Report.** Briefly summarize what changed and how you verified it.
 
 ## Using pages shared with the agent
 
