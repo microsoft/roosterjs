@@ -11,6 +11,12 @@ import { imageBorderStyleButton } from '../demoButtons/imageBorderStyleButton';
 import { imageBorderWidthButton } from '../demoButtons/imageBorderWidthButton';
 import { imageBoxShadowButton } from '../demoButtons/imageBoxShadowButton';
 import { imageSizeButton } from '../demoButtons/imageSizeButton';
+import {
+    imageTextWrapInlineButton,
+    imageTextWrapSquareLeftButton,
+    imageTextWrapSquareRightButton,
+    imageTextWrapTopAndBottomButton,
+} from '../demoButtons/imageTextWrapButtons';
 import { ImageEditor } from 'roosterjs-content-model-types';
 import { insertHorizontalLineButton } from '../demoButtons/insertHorizontalLineButton';
 import { listStartNumberButton } from '../demoButtons/listStartNumberButton';
@@ -114,6 +120,10 @@ const imageButtons: RibbonButton<any>[] = [
     changeImageButton,
     imageBoxShadowButton,
     imageSizeButton,
+    imageTextWrapInlineButton,
+    imageTextWrapSquareLeftButton,
+    imageTextWrapSquareRightButton,
+    imageTextWrapTopAndBottomButton,
 ];
 
 const insertButtons: RibbonButton<any>[] = [
@@ -208,6 +218,10 @@ const allButtons: RibbonButton<any>[] = [
     changeImageButton,
     imageBoxShadowButton,
     imageSizeButton,
+    imageTextWrapInlineButton,
+    imageTextWrapSquareLeftButton,
+    imageTextWrapSquareRightButton,
+    imageTextWrapTopAndBottomButton,
     spacingButton,
     spaceBeforeButton,
     spaceAfterButton,
