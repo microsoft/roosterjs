@@ -232,7 +232,7 @@ describe('setImageTextWrap', () => {
                     const paragraph = createParagraph(false, direction ? { direction } : {});
                     const image = createImage('test');
                     const firstText = createText('first', { fontWeight: 'bold' });
-                    const secondText = createText('second', { fontStyle: 'italic' });
+                    const secondText = createText('second', { fontFamily: 'italic' });
                     const expectedImage = createImage(
                         'test',
                         textWrap == 'squareLeft' || textWrap == 'squareRight'
