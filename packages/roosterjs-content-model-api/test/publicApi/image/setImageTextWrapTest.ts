@@ -232,7 +232,7 @@ describe('setImageTextWrap', () => {
                     const paragraph = createParagraph(false, direction ? { direction } : {});
                     const image = createImage('test');
                     const firstText = createText('first', { fontWeight: 'bold' });
-                    const secondText = createText('second', { fontFamily: 'italic' });
+                    const secondText = createText('second', { fontFamily: 'Arial' });
                     const expectedImage = createImage(
                         'test',
                         textWrap == 'squareLeft' || textWrap == 'squareRight'
@@ -254,7 +254,7 @@ describe('setImageTextWrap', () => {
                     doc.blocks.push(paragraph);
                     expectedParagraph.segments.push(
                         createText('first', { fontWeight: 'bold' }),
-                        createText('second', { fontStyle: 'italic' })
+                        createText('second', { fontFamily: 'Arial' })
                     );
                     expectedParagraph.segments.splice(index, 0, expectedImage);
 
