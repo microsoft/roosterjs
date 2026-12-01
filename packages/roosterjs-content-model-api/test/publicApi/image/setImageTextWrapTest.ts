@@ -9,6 +9,7 @@ import {
     addSegment,
     createContentModelDocument,
     createImage,
+    createParagraph,
     createText,
 } from 'roosterjs-content-model-dom';
 
@@ -63,7 +64,7 @@ describe('setImageTextWrap', () => {
     it('Empty doc', () => {
         runTest(
             createContentModelDocument(),
-            'square',
+            'squareLeft',
             {
                 blockGroupType: 'Document',
                 blocks: [],
@@ -80,7 +81,7 @@ describe('setImageTextWrap', () => {
 
         runTest(
             doc,
-            'square',
+            'squareLeft',
             {
                 blockGroupType: 'Document',
                 blocks: [
@@ -112,7 +113,7 @@ describe('setImageTextWrap', () => {
 
         runTest(
             doc,
-            'square',
+            'squareLeft',
             {
                 blockGroupType: 'Document',
                 blocks: [
@@ -144,22 +145,71 @@ describe('setImageTextWrap', () => {
         );
     });
 
-    it('Square', () => {
+    it('Square left', () => {
         runTest(
             createDocWithSelectedImage(),
-            'square',
+            'squareLeft',
             createExpectedDoc({ display: 'inline', float: 'left' }),
             1
         );
     });
 
-    it('Square from top and bottom', () => {
+    it('Square left from top and bottom', () => {
         runTest(
             createDocWithSelectedImage({ display: 'block' }),
-            'square',
+            'squareLeft',
             createExpectedDoc({ display: 'inline', float: 'left' }),
             1
         );
+    });
+
+    it('Square right', () => {
+        runTest(
+            createDocWithSelectedImage(),
+            'squareRight',
+            createExpectedDoc({ display: 'inline', float: 'right' }),
+            1
+        );
+    });
+
+    it('Square right from top and bottom', () => {
+        runTest(
+            createDocWithSelectedImage({ display: 'block' }),
+            'squareRight',
+            createExpectedDoc({ display: 'inline', float: 'right' }),
+            1
+        );
+    });
+
+    const floats: ('left' | 'right')[] = ['left', 'right'];
+
+    floats.forEach(float => {
+        it(`Square ${float} to the opposite side`, () => {
+            runTest(
+                createDocWithSelectedImage({ display: 'inline', float }),
+                float == 'left' ? 'squareRight' : 'squareLeft',
+                createExpectedDoc({ display: 'inline', float: float == 'left' ? 'right' : 'left' }),
+                1
+            );
+        });
+
+        it(`Inline from square ${float}`, () => {
+            runTest(
+                createDocWithSelectedImage({ display: 'inline', float }),
+                'inline',
+                createExpectedDoc({ display: 'inline' }),
+                1
+            );
+        });
+
+        it(`Top and bottom from square ${float}`, () => {
+            runTest(
+                createDocWithSelectedImage({ display: 'inline', float }),
+                'topAndBottom',
+                createExpectedDoc({ display: 'block' }),
+                1
+            );
+        });
     });
 
     it('Top and bottom', () => {
@@ -169,5 +219,53 @@ describe('setImageTextWrap', () => {
             createExpectedDoc({ display: 'block' }),
             1
         );
+    });
+
+    const directions: ('rtl' | 'ltr' | undefined)[] = ['rtl', 'ltr', undefined];
+    const textWraps: ImageTextWrap[] = ['inline', 'squareLeft', 'squareRight', 'topAndBottom'];
+
+    directions.forEach(direction => {
+        textWraps.forEach(textWrap => {
+            [0, 1, 2].forEach(index => {
+                it(`${textWrap}, direction ${direction}, image at index ${index}`, () => {
+                    const doc = createContentModelDocument();
+                    const paragraph = createParagraph(false, direction ? { direction } : {});
+                    const image = createImage('test');
+                    const firstText = createText('first', { fontWeight: 'bold' });
+                    const secondText = createText('second', { fontStyle: 'italic' });
+                    const expectedImage = createImage(
+                        'test',
+                        textWrap == 'squareLeft' || textWrap == 'squareRight'
+                            ? {
+                                  display: 'inline',
+                                  float: textWrap == 'squareLeft' ? 'left' : 'right',
+                              }
+                            : { display: textWrap == 'inline' ? 'inline' : 'block' }
+                    );
+                    const expectedParagraph = createParagraph(
+                        false,
+                        direction ? { direction } : {}
+                    );
+
+                    image.isSelected = true;
+                    expectedImage.isSelected = true;
+                    paragraph.segments.push(firstText, secondText);
+                    paragraph.segments.splice(index, 0, image);
+                    doc.blocks.push(paragraph);
+                    expectedParagraph.segments.push(
+                        createText('first', { fontWeight: 'bold' }),
+                        createText('second', { fontStyle: 'italic' })
+                    );
+                    expectedParagraph.segments.splice(index, 0, expectedImage);
+
+                    runTest(
+                        doc,
+                        textWrap,
+                        { blockGroupType: 'Document', blocks: [expectedParagraph] },
+                        1
+                    );
+                });
+            });
+        });
     });
 });

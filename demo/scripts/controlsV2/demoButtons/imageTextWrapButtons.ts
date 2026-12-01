@@ -17,15 +17,29 @@ export const imageTextWrapInlineButton: RibbonButton<'buttonNameImageTextWrapInl
 
 /**
  * @internal
- * "Square" image text wrap button on the format ribbon
+ * "Square left" image text wrap button on the format ribbon
  */
-export const imageTextWrapSquareButton: RibbonButton<'buttonNameImageTextWrapSquare'> = {
-    key: 'buttonNameImageTextWrapSquare',
-    unlocalizedText: 'Text wrap: Square',
+export const imageTextWrapSquareLeftButton: RibbonButton<'buttonNameImageTextWrapSquareLeft'> = {
+    key: 'buttonNameImageTextWrapSquareLeft',
+    unlocalizedText: 'Text wrap: Square left',
     iconName: 'AlignLeft',
     isDisabled: formatState => !formatState.canAddImageAltText,
     onClick: editor => {
-        setImageTextWrap(editor, 'square');
+        setImageTextWrap(editor, 'squareLeft');
+    },
+};
+
+/**
+ * @internal
+ * "Square right" image text wrap button on the format ribbon
+ */
+export const imageTextWrapSquareRightButton: RibbonButton<'buttonNameImageTextWrapSquareRight'> = {
+    key: 'buttonNameImageTextWrapSquareRight',
+    unlocalizedText: 'Text wrap: Square right',
+    iconName: 'AlignRight',
+    isDisabled: formatState => !formatState.canAddImageAltText,
+    onClick: editor => {
+        setImageTextWrap(editor, 'squareRight');
     },
 };
 

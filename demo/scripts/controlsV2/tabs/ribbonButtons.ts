@@ -12,7 +12,8 @@ import { imageBoxShadowButton } from '../demoButtons/imageBoxShadowButton';
 import { imageSizeButton } from '../demoButtons/imageSizeButton';
 import {
     imageTextWrapInlineButton,
-    imageTextWrapSquareButton,
+    imageTextWrapSquareLeftButton,
+    imageTextWrapSquareRightButton,
     imageTextWrapTopAndBottomButton,
 } from '../demoButtons/imageTextWrapButtons';
 import { ImageEditor } from 'roosterjs-content-model-types';
@@ -118,7 +119,8 @@ const imageButtons: RibbonButton<any>[] = [
     imageBoxShadowButton,
     imageSizeButton,
     imageTextWrapInlineButton,
-    imageTextWrapSquareButton,
+    imageTextWrapSquareLeftButton,
+    imageTextWrapSquareRightButton,
     imageTextWrapTopAndBottomButton,
 ];
 
@@ -213,7 +215,8 @@ const allButtons: RibbonButton<any>[] = [
     imageBoxShadowButton,
     imageSizeButton,
     imageTextWrapInlineButton,
-    imageTextWrapSquareButton,
+    imageTextWrapSquareLeftButton,
+    imageTextWrapSquareRightButton,
     imageTextWrapTopAndBottomButton,
     spacingButton,
     spaceBeforeButton,
