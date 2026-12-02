@@ -29,7 +29,7 @@ The RoosterJS maintainers own expected behavior. A page states an expected resul
 ## Proof and skip rules
 
 -   ✅ needs a check that drove the user path and read the expected result.
--   A run that couldn't validly happen (blocked CDN, no clipboard permission, the wrong paste source detected, an unsupported browser) is "couldn't run", never a pass.
+-   A run that couldn't validly happen (blocked CDN, no clipboard permission, the wrong paste source detected, an unsupported browser) is "couldn't run", never a pass. `yarn rooster verify` reports it as `blocked`.
 -   A skipped test isn't a pass. `itChromeOnly` tests turn into `xit` outside Chrome, Edge included (`packages/roosterjs-content-model-dom/test/testUtils.ts`).
 -   Tie every expected result to the test that asserts it, or mark it "needs maintainer confirmation".
 
@@ -49,7 +49,7 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 
 ### Clipboard, Markdown, and export
 
--   🟡 [paste](paste.md): Paste with Ctrl+V, the ribbon, or the paste-options button; content from Word, Excel, PowerPoint, OneNote, Google Sheets, and Word Online is cleaned up for its source. `core/command/paste/`, `plugins/paste/`, `react/pasteOptions/`. Platform: Android, Safari.
+-   🟡 [paste](paste.md), one case ✅: Paste with Ctrl+V, the ribbon, or the paste-options button; content from Word, Excel, PowerPoint, OneNote, Google Sheets, and Word Online is cleaned up for its source. `core/command/paste/`, `plugins/paste/`, `react/pasteOptions/`. Platform: Android, Safari.
 -   ⬜ copy-cut: Copy and cut selected content. `core/corePlugin/copyPaste/`, `core/command/cutCopy/`. Platform: Safari.
 -   ⬜ drag-drop: Drag content into or within the editor; dropped HTML is sanitized. `plugins/dragAndDrop/`. Partly manual for files dragged from the OS.
 -   ⬜ markdown-typing: Type `*bold*`, `_italic_`, `~strike~`, or `` `code` `` and get the formatting. `plugins/markdown/`.
@@ -131,7 +131,7 @@ Each feature page is `features/<area>.md`, named after its area id above. It ope
 
 1. `Sub-features`: entry points and variants, with the code behind each.
 2. `How to get to it (user POV)`: steps from opening the demo to using the feature, with the labels a user sees.
-3. `Driving it with verify`: how a check drives the feature and what it reads afterward. Until `verify` exists, give the manual route.
+3. `Driving it with verify`: the feature's `yarn rooster verify` cases (`tools/rooster/`), each with the date, commit, and browser it was proven on, and the manual route for everything else.
 4. `Gotchas`: what can fool you, such as detection rules, browser differences, demo-only defaults, and skipped tests.
 
 State expected results inside those sections, each tied to the test that asserts it or marked "needs maintainer confirmation".

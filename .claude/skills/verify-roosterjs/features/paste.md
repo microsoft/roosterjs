@@ -2,7 +2,7 @@
 
 A user copies content from somewhere, such as a web page, Word, Excel, PowerPoint, OneNote, Google Sheets, or Word Online, and pastes it into the editor. RoosterJS reads the clipboard, works out where the content came from, cleans it up for that source, and merges it at the caret, keeping the source formatting by default. Right after the paste, a small "(Ctrl)" button offers other ways to paste the same content.
 
-Status: 🟡 drafted. No check has run yet. Expected results come from existing tests; anything else is marked "needs maintainer confirmation". Paths use the code roots from the [map index](README.md#areas).
+Status: 🟡 drafted. One case is ✅ proven with `verify` (see [Driving it with verify](#driving-it-with-verify)); the rest of the page hasn't been checked yet. Expected results come from existing tests; anything else is marked "needs maintainer confirmation". Paths use the code roots from the [map index](README.md#areas).
 
 ## Sub-features
 
@@ -47,7 +47,15 @@ Markdown auto-conversion: when `MarkdownPastePlugin` has `autoConversion` on, Ma
 
 ## Driving it with verify
 
-`verify` is planned and not built yet; nothing on this page runs it. Until it exists, use this manual route:
+`yarn rooster verify` ([tools/rooster](../../../../tools/rooster/README.md)) runs a paste case on two commits. For each commit it builds the demo in a disposable copy, proves by digest that the page loaded that build, pastes the case's fixture with Ctrl+V in a fresh Edge or Chrome profile, and reads the result. Each run writes `result.json` with a verdict (pass, fail, or blocked), a screenshot, a short clip, and the Content Model.
+
+```
+yarn rooster verify word-online-table-padding --base c785db6 --candidate 69bbe67 --out <new folder>
+```
+
+-   ✅ `word-online-table-padding` (#3485): proven 2026-12-01 with harness commit `833aa0f`, `browser` mode, and Microsoft Edge 158.0.4370.33 (headless). In two runs from fresh browser state, the base `c785db6` failed because the "Owner" cell's `padding:0` rendered as `1px`, and the candidate `69bbe67` passed with `0px` and `2px 3px`. A self-test that served the wrong build reported blocked. The "Plain cell" padding alone can't tell the commits apart: it's `2px 3px` on both.
+
+For pastes without a case, use the manual route:
 
 1. Capture: paste the real content once with Ctrl+V. In the Paste pane, open **Advanced actions** and tick "Should mask the text content in clipboard". It replaces the plain text and the text between HTML tags with ■, but leaves attributes, links, and images alone. Click **Export Clipboard Data** to save `clipboardData.json`, and check that it's public-safe before sharing it. The repo's Google Sheets fixture shows the same ■ runs.
 2. Replay: **Import Clipboard Data**, choose a **Paste Type**, and click **Paste**. This calls `paste()` directly, so it skips the browser paste event and `CopyPastePlugin`. It replays a fixture; it doesn't prove Ctrl+V works.
@@ -59,7 +67,7 @@ What the RoosterJS team expects, as asserted by existing tests. Test files are i
 -   Word: numbered headings keep their labels (1, 2.1, 3.1) as inside list markers, start flush with the editor's left edge, and keep their top spacing; an ordinary bullet list keeps 40px left padding. `cmPasteFromWordTest.ts` "E2E preserve Word numbered heading labels and spacing" (Chrome only).
 -   Word: nested list levels get no top margin. `wordNestedListMarginTest.ts` (Chrome only).
 -   Word Online: numbered headings keep labels such as 2.1.1 and their color, start flush left, and keep text on the marker line; plain body text after them stays black and normal weight. `cmPasteFromWacTest.ts` "Preserve Word Online outline labels, alignment, and heading marker fonts".
--   Word Online: table cell padding, 8pt superscripts and subscripts, and bullet indents are kept. `cmPasteFromWacTest.ts` "Preserve Word Online table padding and explicitly sized superscripts and subscripts".
+-   Word Online: table cell padding, 8pt superscripts and subscripts, and bullet indents are kept. `cmPasteFromWacTest.ts` "Preserve Word Online table padding and explicitly sized superscripts and subscripts". The cell padding is ✅ proven by `verify` (`word-online-table-padding`, above).
 -   Word Online: empty paragraphs after tables keep their height and lose the selection highlight, and no extra lines appear. `cmPasteFromWacTest.ts` "Preserve empty Word Online paragraphs after tables without adding lines to populated paragraphs".
 -   Excel desktop, Excel Online, and Excel `shadow-workbook` pastes run the Excel handler (`cmPasteFromExcelTest.ts`, `cmPasteFromExcelOnlineTest.ts`, `cmPasteFromExcelNonNativeTest.ts`, each "E2E"). Borderless cells get a `1px solid rgb(212, 212, 212)` border (`cmPasteFromExcelNonNativeTest.ts`).
 -   Excel: cell text color is kept. `cmPasteFromExcelOnlineTest.ts` "E2E Table with table cells with text color"; `cmPasteFromExcelTest.ts` "Copy Table with text color in cell" (Chrome only).
