@@ -47,6 +47,35 @@ export type TableMetadataFormat = {
     firstColumnCustomStyles?: TableSpecialCellMetadataFormat | null;
 
     /**
+     * Apply header-style formatting to the last row. Off when omitted.
+     * Row styles take precedence over column styles at intersections.
+     */
+    hasTotalRow?: boolean;
+
+    /**
+     * Total row background color, independent of headerRowColor.
+     * A backgroundColor in totalRowCustomStyles takes precedence.
+     */
+    totalRowColor?: string | null;
+
+    /**
+     * Custom styles for the total row, applied only when hasTotalRow is true.
+     * Omitted or null uses the default row styling, not headerRowCustomStyles.
+     */
+    totalRowCustomStyles?: TableSpecialCellMetadataFormat | null;
+
+    /**
+     * Apply first-column-style formatting to the last column. Off when omitted.
+     */
+    hasLastColumn?: boolean;
+
+    /**
+     * Custom styles for the last column, applied only when hasLastColumn is true.
+     * Omitted or null uses the default column styling, not firstColumnCustomStyles.
+     */
+    lastColumnCustomStyles?: TableSpecialCellMetadataFormat | null;
+
+    /**
      * Set banded columns
      */
     hasBandedColumns?: boolean;

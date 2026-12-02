@@ -73,8 +73,26 @@ export function applyTableFormat(
             clearHeaderRowTextFormat(rows, format.headerRowCustomStyles);
         }
 
+        if (
+            format?.hasLastColumn &&
+            (!effectiveMetadata.hasLastColumn || newFormat?.lastColumnCustomStyles !== undefined)
+        ) {
+            clearFirstColumnTextFormat(rows, format.lastColumnCustomStyles, true);
+        }
+
+        if (
+            format?.hasTotalRow &&
+            (!effectiveMetadata.hasTotalRow || newFormat?.totalRowCustomStyles !== undefined)
+        ) {
+            clearHeaderRowTextFormat(rows, format.totalRowCustomStyles, true);
+        }
+
         setFirstColumnFormatBorders(rows, effectiveMetadata);
+        if (effectiveMetadata.hasLastColumn) {
+            setFirstColumnFormatBorders(rows, effectiveMetadata, true);
+        }
         setHeaderRowFormat(rows, effectiveMetadata, metaOverrides);
+        setHeaderRowFormat(rows, effectiveMetadata, metaOverrides, true);
 
         return effectiveMetadata;
     });
@@ -82,12 +100,13 @@ export function applyTableFormat(
 
 function clearFirstColumnTextFormat(
     rows: ShallowMutableContentModelTableRow[],
-    customStyles: TableSpecialCellMetadataFormat | null | undefined
+    customStyles: TableSpecialCellMetadataFormat | null | undefined,
+    lastColumn: boolean = false
 ) {
     const fontWeight = customStyles?.fontWeight ?? 'bold';
 
-    rows.forEach(row => {
-        const cell = row.cells[0] && mutateBlock(row.cells[0]);
+    getEdgeCells(rows, 'column', lastColumn).forEach(({ rowIndex, cellIndex }) => {
+        const cell = mutateBlock(rows[rowIndex].cells[cellIndex]);
 
         if (cell) {
             clearStyleIfMatch(cell.format, 'fontWeight', fontWeight);
@@ -109,12 +128,13 @@ function clearFirstColumnTextFormat(
 
 function clearHeaderRowTextFormat(
     rows: ShallowMutableContentModelTableRow[],
-    customStyles: TableSpecialCellMetadataFormat | null | undefined
+    customStyles: TableSpecialCellMetadataFormat | null | undefined,
+    totalRow: boolean = false
 ) {
     const fontWeight = customStyles?.fontWeight ?? 'bold';
 
-    rows[0]?.cells.forEach(readonlyCell => {
-        const cell = mutateBlock(readonlyCell);
+    getEdgeCells(rows, 'row', totalRow).forEach(({ rowIndex, cellIndex }) => {
+        const cell = mutateBlock(rows[rowIndex].cells[cellIndex]);
 
         clearStyleIfMatch(cell.format, 'fontWeight', fontWeight);
         clearStyleIfMatch(cell.format, 'textAlign', customStyles?.textAlign);
@@ -130,6 +150,50 @@ function clearHeaderRowTextFormat(
             }
         }
     });
+}
+
+function getEdgeCells(
+    rows: ShallowMutableContentModelTableRow[],
+    edge: 'row' | 'column',
+    trailing: boolean
+): { rowIndex: number; cellIndex: number }[] {
+    const result: { rowIndex: number; cellIndex: number }[] = [];
+    const addCell = (rowIndex: number, cellIndex: number) => {
+        result.push({ rowIndex, cellIndex });
+
+        if (trailing) {
+            const originalRow = rowIndex;
+            const originalCell = cellIndex;
+            let cell = rows[rowIndex].cells[cellIndex];
+
+            // Trailing edges can contain placeholders whose visible cell starts earlier.
+            while ((cell.spanLeft && cellIndex > 0) || (cell.spanAbove && rowIndex > 0)) {
+                if (cell.spanLeft && cellIndex > 0) {
+                    cellIndex--;
+                } else {
+                    rowIndex--;
+                }
+                cell = rows[rowIndex].cells[cellIndex];
+            }
+
+            if (rowIndex != originalRow || cellIndex != originalCell) {
+                result.push({ rowIndex, cellIndex });
+            }
+        }
+    };
+
+    if (edge == 'column') {
+        rows.forEach((row, rowIndex) => {
+            if (row.cells.length > 0) {
+                addCell(rowIndex, trailing ? row.cells.length - 1 : 0);
+            }
+        });
+    } else {
+        const rowIndex = trailing ? rows.length - 1 : 0;
+        rows[rowIndex]?.cells.forEach((_, cellIndex) => addCell(rowIndex, cellIndex));
+    }
+
+    return result;
 }
 
 function updateOverrides(
@@ -312,26 +376,37 @@ function formatCells(
 }
 
 /**
- * Set the first column format borders for the table as well as header property
+ * Set the first or last column format borders for the table as well as header property
  * @param rows The rows of the table
  * @param format The table metadata format
+ * @param lastColumn Whether to format the last column instead of the first column
  */
 export function setFirstColumnFormatBorders(
     rows: ShallowMutableContentModelTableRow[],
-    format: Partial<TableMetadataFormat>
+    format: Partial<TableMetadataFormat>,
+    lastColumn: boolean = false
 ) {
-    const customStyles = format.hasFirstColumn ? format.firstColumnCustomStyles : undefined;
+    const hasColumn = lastColumn ? format.hasLastColumn : format.hasFirstColumn;
+    const columnStyles = lastColumn
+        ? format.lastColumnCustomStyles
+        : format.firstColumnCustomStyles;
+    const customStyles = hasColumn ? columnStyles : undefined;
+    const targetCells = new Set(
+        getEdgeCells(rows, 'column', lastColumn).map(
+            ({ rowIndex, cellIndex }) => rows[rowIndex].cells[cellIndex]
+        )
+    );
 
     rows.forEach((row, rowIndex) => {
-        row.cells.forEach((readonlyCell, cellIndex) => {
+        row.cells.forEach(readonlyCell => {
             const cell = mutateBlock(readonlyCell);
 
-            if (cellIndex === 0) {
+            if (targetCells.has(readonlyCell)) {
                 if (rowIndex == 0) {
                     cell.isHeader = !!format.hasHeaderRow;
                 }
 
-                if (format.hasFirstColumn && customStyles) {
+                if (hasColumn && customStyles) {
                     setStyleIfDefined(cell.format, 'textAlign', customStyles.textAlign);
 
                     setBorderColorIfExists(cell.format, 'borderTop', customStyles.borderTopColor);
@@ -360,7 +435,7 @@ export function setFirstColumnFormatBorders(
                     if (block.blockType == 'Paragraph') {
                         const mutateParagraph = mutateBlock(block);
                         for (const cellSegment of mutateParagraph.segments) {
-                            if (format.hasFirstColumn) {
+                            if (hasColumn) {
                                 setStyleIfDefined(
                                     cellSegment.format,
                                     'fontWeight',
@@ -417,47 +492,51 @@ function clearStyleIfMatch<T, K extends keyof T>(format: T, key: K, value: T[K] 
 function setHeaderRowFormat(
     rows: ShallowMutableContentModelTableRow[],
     format: TableMetadataFormat,
-    metaOverrides: MetaOverrides
+    metaOverrides: MetaOverrides,
+    totalRow: boolean = false
 ) {
-    if (!format.hasHeaderRow) {
+    if (!(totalRow ? format.hasTotalRow : format.hasHeaderRow)) {
         return;
     }
 
-    const rowIndex = 0;
-    const customStyles = format.headerRowCustomStyles;
+    const customStyles = totalRow ? format.totalRowCustomStyles : format.headerRowCustomStyles;
+    const rowColor =
+        customStyles?.backgroundColor ?? (totalRow ? format.totalRowColor : format.headerRowColor);
 
-    rows[rowIndex]?.cells.forEach((readonlyCell, cellIndex) => {
-        const cell = mutateBlock(readonlyCell);
+    getEdgeCells(rows, 'row', totalRow).forEach(({ rowIndex, cellIndex }) => {
+        const cell = mutateBlock(rows[rowIndex].cells[cellIndex]);
         const fontWeight = customStyles?.fontWeight ?? 'bold';
 
         cell.isHeader = true;
         cell.format.fontWeight = fontWeight;
 
-        if (format.headerRowColor) {
+        if (rowColor) {
             if (!metaOverrides.bgColorOverrides[rowIndex][cellIndex]) {
                 setTableCellBackgroundColor(
                     cell,
-                    format.headerRowColor,
+                    rowColor,
                     false /*isColorOverride*/,
                     true /*applyToSegments*/
                 );
             }
-            setBorderColor(
-                cell.format,
-                'borderTop',
-                customStyles?.borderTopColor ?? format.headerRowColor
-            );
-            setBorderColor(
-                cell.format,
-                'borderRight',
-                customStyles?.borderRightColor ?? format.headerRowColor
-            );
-            setBorderColor(
-                cell.format,
-                'borderLeft',
-                customStyles?.borderLeftColor ?? format.headerRowColor
-            );
         }
+
+        const defaultBorderColor = rowColor || undefined;
+        setBorderColorIfExists(
+            cell.format,
+            'borderTop',
+            customStyles?.borderTopColor ?? defaultBorderColor
+        );
+        setBorderColorIfExists(
+            cell.format,
+            'borderRight',
+            customStyles?.borderRightColor ?? defaultBorderColor
+        );
+        setBorderColorIfExists(
+            cell.format,
+            'borderLeft',
+            customStyles?.borderLeftColor ?? defaultBorderColor
+        );
 
         if (customStyles) {
             setStyleIfDefined(cell.format, 'textAlign', customStyles.textAlign);

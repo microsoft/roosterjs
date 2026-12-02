@@ -391,6 +391,9 @@ export function applyTableBorderFormat(
                 if (tableMeta) {
                     // Enforce first column format if necessary
                     setFirstColumnFormatBorders(mutateBlock(tableModel).rows, tableMeta);
+                    if (tableMeta.hasLastColumn) {
+                        setFirstColumnFormatBorders(mutateBlock(tableModel).rows, tableMeta, true);
+                    }
                 }
 
                 return true;

@@ -6,6 +6,46 @@ import {
 } from '../../../lib/modelApi/metadata/updateTableMetadata';
 
 describe('getTableMetadata', () => {
+    it('Round-trip total row and last column metadata, including explicit null styles', () => {
+        const table: ContentModelTable = {
+            blockType: 'Table',
+            format: {},
+            rows: [],
+            widths: [],
+            dataset: {},
+        };
+        const format: TableMetadataFormat = {
+            topBorderColor: null,
+            bottomBorderColor: null,
+            verticalBorderColor: null,
+            hasHeaderRow: false,
+            headerRowColor: null,
+            hasFirstColumn: false,
+            hasBandedColumns: false,
+            hasBandedRows: false,
+            bgColorEven: null,
+            bgColorOdd: null,
+            tableBorderFormat: TableBorderFormat.Default,
+            verticalAlign: null,
+            hasTotalRow: true,
+            hasLastColumn: true,
+            totalRowColor: 'red',
+            totalRowCustomStyles: { fontWeight: '600', italic: false },
+            lastColumnCustomStyles: { textAlign: 'end', borderLeftColor: 'blue' },
+        };
+
+        updateTableMetadata(table, () => format);
+        expect(getTableMetadata(table)).toEqual(format);
+
+        format.hasTotalRow = false;
+        format.hasLastColumn = false;
+        format.totalRowColor = null;
+        format.totalRowCustomStyles = null;
+        format.lastColumnCustomStyles = null;
+        updateTableMetadata(table, () => format);
+        expect(getTableMetadata(table)).toEqual(format);
+    });
+
     it('No value', () => {
         const table: ContentModelTable = {
             blockType: 'Table',
