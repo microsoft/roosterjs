@@ -19,18 +19,18 @@ const CONTENT_TYPES = {
  */
 function startServer(root, nonce) {
     const rootPath = path.resolve(root);
+    const indexPath = path.join(rootPath, 'index.html');
+    const scriptsPath = path.join(rootPath, 'scripts');
     const server = http.createServer((req, res) => {
-        let relativePath = '';
+        let filePath = '';
 
         try {
             const urlPath = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
-            relativePath = urlPath == '/' ? 'index.html' : urlPath.slice(1);
+            filePath = path.resolve(rootPath, urlPath == '/' ? 'index.html' : urlPath.slice(1));
         } catch {}
 
-        const filePath = path.resolve(rootPath, relativePath);
         const isAllowed =
-            (relativePath == 'index.html' || relativePath.startsWith('scripts/')) &&
-            filePath.startsWith(rootPath + path.sep) &&
+            (filePath == indexPath || filePath.startsWith(scriptsPath + path.sep)) &&
             fs.existsSync(filePath) &&
             fs.statSync(filePath).isFile();
 

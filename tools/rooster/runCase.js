@@ -181,7 +181,7 @@ async function drive(state, options, fixtureHtml) {
                 `Couldn't put the fixture on the clipboard: ${firstLine(error)}`
             );
         }
-        await page.keyboard.press('Control+V');
+        await page.keyboard.press('ControlOrMeta+V');
     } else {
         await page.evaluate(dispatchSyntheticPaste, pasteInput);
     }
