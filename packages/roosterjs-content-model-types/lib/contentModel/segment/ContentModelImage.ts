@@ -29,6 +29,11 @@ export interface ContentModelImageCommon {
     title?: string;
 
     /**
+     * Same-document image-map reference, including its leading '#'
+     */
+    useMap?: string;
+
+    /**
      * Whether this image is selected as image selection (show a border around the image)
      */
     isSelectedAsImageSelection?: boolean;

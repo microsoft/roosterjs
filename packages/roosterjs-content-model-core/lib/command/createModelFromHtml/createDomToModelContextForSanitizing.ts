@@ -2,6 +2,10 @@ import { containerSizeFormatParser } from '../../override/containerSizeFormatPar
 import { createDomToModelContext } from 'roosterjs-content-model-dom';
 import { createPasteEntityProcessor } from '../../override/pasteEntityProcessor';
 import { createPasteGeneralProcessor } from '../../override/pasteGeneralProcessor';
+import {
+    createImageMapNameMapper,
+    createPasteImageProcessor,
+} from '../../override/createPasteImageProcessor';
 import { getRootComputedStyleForContext } from '../../coreApi/createEditorContext/getRootComputedStyleForContext';
 import { pasteBlockEntityParser } from '../../override/pasteCopyBlockEntityParser';
 import { pasteDisplayFormatParser } from '../../override/pasteDisplayFormatParser';
@@ -42,6 +46,7 @@ export function createDomToModelContextForSanitizing(
         ...DefaultSanitizingOption,
         ...additionalSanitizingOption,
     };
+    const mapName = createImageMapNameMapper(document, sanitizingOption);
 
     return createDomToModelContext(
         {
@@ -55,7 +60,8 @@ export function createDomToModelContextForSanitizing(
             processorOverride: {
                 '#text': pasteTextProcessor,
                 entity: createPasteEntityProcessor(sanitizingOption),
-                '*': createPasteGeneralProcessor(sanitizingOption),
+                img: createPasteImageProcessor(sanitizingOption, mapName),
+                '*': createPasteGeneralProcessor(sanitizingOption, mapName),
             },
             formatParserOverride: {
                 display: pasteDisplayFormatParser,

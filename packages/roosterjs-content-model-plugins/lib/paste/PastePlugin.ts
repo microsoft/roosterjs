@@ -4,7 +4,7 @@ import { chainSanitizerCallback } from './utils/chainSanitizerCallback';
 import { DefaultSanitizers } from '../pluginUtils/Sanitizers/DefaultSanitizers';
 import { deprecatedBorderColorParser } from './parsers/deprecatedColorParser';
 import { getDocumentSource } from './pasteSourceValidations/getDocumentSource';
-import { getObjectKeys } from 'roosterjs-content-model-dom';
+import { getObjectKeys, isElementOfType } from 'roosterjs-content-model-dom';
 import { imageSizeParser } from './parsers/imageSizeParser';
 import { parseLink } from './parsers/linkParser';
 import { pasteButtonProcessor } from './processors/pasteButtonProcessor';
@@ -147,6 +147,11 @@ export class PastePlugin implements EditorPlugin {
         }
 
         addParser(event.domToModelOption, 'link', parseLink);
+        addParser(event.domToModelOption, 'general', (_format, element, context, defaultStyle) => {
+            if (isElementOfType(element, 'area')) {
+                parseLink({}, element, context, defaultStyle);
+            }
+        });
         addParser(event.domToModelOption, 'tableCell', deprecatedBorderColorParser);
         addParser(event.domToModelOption, 'tableCell', tableBorderParser);
         addParser(event.domToModelOption, 'table', deprecatedBorderColorParser);

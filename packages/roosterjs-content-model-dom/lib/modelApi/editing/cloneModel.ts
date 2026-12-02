@@ -365,10 +365,10 @@ function cloneSelectionMarker(
 }
 
 function cloneImage(image: ReadonlyContentModelImage): ContentModelImage {
-    const { src, alt, title, isSelectedAsImageSelection } = image;
+    const { src, alt, title, useMap, isSelectedAsImageSelection } = image;
 
     return Object.assign(
-        { src, alt, title, isSelectedAsImageSelection },
+        { src, alt, title, isSelectedAsImageSelection, ...(useMap ? { useMap } : {}) },
         cloneSegmentBase(image),
         cloneModelWithDataset(image)
     );

@@ -26,7 +26,8 @@ const DefaultStyleSanitizers: Readonly<Record<string, ValueSanitizer>> = {
  * @internal
  */
 export function createPasteGeneralProcessor(
-    options: DomToModelOptionForSanitizing
+    options: DomToModelOptionForSanitizing,
+    mapName?: (name: string) => string | undefined
 ): ElementProcessor<HTMLElement> {
     const allowedTags = AllowedTags.concat(options.additionalAllowedTags);
     const disallowedTags = DisallowedTags.concat(options.additionalDisallowedTags);
@@ -35,17 +36,25 @@ export function createPasteGeneralProcessor(
 
     return (group, element, context) => {
         const tag = element.tagName.toLowerCase();
+        if (mapName && (tag == 'map' || tag == 'area') && disallowedTags.indexOf(tag) >= 0) {
+            return;
+        }
         const processor: ElementProcessor<HTMLElement> | undefined =
             allowedTags.indexOf(tag) >= 0
                 ? (group, element, context) => {
+                      const isMap = tag == 'map' && !!mapName;
+                      const name = isMap && mapName?.(element.getAttribute('name') || '');
                       const sanitizedElement = createSanitizedElement(
                           element.ownerDocument,
                           element.tagName,
                           element.attributes,
                           styleSanitizers,
-                          attrSanitizers
+                          isMap ? { ...attrSanitizers, name: false } : attrSanitizers
                       );
 
+                      if (name) {
+                          sanitizedElement.setAttribute('name', name);
+                      }
                       moveChildNodes(sanitizedElement, element);
                       context.defaultElementProcessors['*']?.(group, sanitizedElement, context);
                   }

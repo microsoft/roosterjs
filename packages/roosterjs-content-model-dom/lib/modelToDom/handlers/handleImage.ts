@@ -28,6 +28,9 @@ export const handleImage: ContentModelSegmentHandler<ContentModelImage> = (
     if (imageModel.title) {
         img.title = imageModel.title;
     }
+    if (imageModel.useMap?.startsWith('#')) {
+        img.useMap = imageModel.useMap;
+    }
 
     applyFormat(img, context.formatAppliers.image, imageModel.format, context);
     applyFormat(img, context.formatAppliers.dataset, imageModel.dataset, context);

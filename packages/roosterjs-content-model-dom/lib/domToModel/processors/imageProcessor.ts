@@ -22,6 +22,7 @@ export const imageProcessor: ElementProcessor<HTMLImageElement> = (group, elemen
         const image = createImage(src, imageFormat);
         const alt = element.alt;
         const title = element.title;
+        const useMap = element.getAttribute('usemap');
 
         parseFormat(element, context.formatParsers.dataset, image.dataset, context);
         addDecorators(image, context);
@@ -31,6 +32,9 @@ export const imageProcessor: ElementProcessor<HTMLImageElement> = (group, elemen
         }
         if (title) {
             image.title = title;
+        }
+        if (useMap?.startsWith('#')) {
+            image.useMap = useMap;
         }
         if (context.isInSelection) {
             image.isSelected = true;

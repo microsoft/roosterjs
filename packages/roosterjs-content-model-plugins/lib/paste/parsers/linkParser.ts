@@ -8,7 +8,7 @@ const INVALID_LINKS_REGEX = /^file:\/\/\/[a-zA-Z\/]/i;
  * @internal
  */
 export const parseLink: FormatParser<ContentModelHyperLinkFormat> = (format, element) => {
-    if (!isElementOfType(element, 'a')) {
+    if (!isElementOfType(element, 'a') && !isElementOfType(element, 'area')) {
         return;
     }
 

@@ -52,6 +52,7 @@ describe('createDomToModelContextForSanitizing', () => {
                 processorOverride: {
                     '#text': pasteTextProcessor,
                     entity: mockedPasteEntityProcessor,
+                    img: jasmine.any(Function),
                     '*': mockedPasteGeneralProcessor,
                 },
                 formatParserOverride: {
@@ -65,7 +66,10 @@ describe('createDomToModelContextForSanitizing', () => {
             },
             defaultOptions
         );
-        expect(createPasteGeneralProcessorSpy).toHaveBeenCalledWith(defaultOptions);
+        expect(createPasteGeneralProcessorSpy).toHaveBeenCalledWith(
+            defaultOptions,
+            jasmine.any(Function)
+        );
         expect(createPasteEntityProcessorSpy).toHaveBeenCalledWith(defaultOptions);
     });
 
@@ -102,6 +106,7 @@ describe('createDomToModelContextForSanitizing', () => {
                 processorOverride: {
                     '#text': pasteTextProcessor,
                     entity: mockedPasteEntityProcessor,
+                    img: jasmine.any(Function),
                     '*': mockedPasteGeneralProcessor,
                 },
                 formatParserOverride: {
@@ -115,7 +120,10 @@ describe('createDomToModelContextForSanitizing', () => {
             },
             additionalOption
         );
-        expect(createPasteGeneralProcessorSpy).toHaveBeenCalledWith(additionalOption);
+        expect(createPasteGeneralProcessorSpy).toHaveBeenCalledWith(
+            additionalOption,
+            jasmine.any(Function)
+        );
         expect(createPasteEntityProcessorSpy).toHaveBeenCalledWith(additionalOption);
     });
 
@@ -144,6 +152,7 @@ describe('createDomToModelContextForSanitizing', () => {
                 processorOverride: {
                     '#text': pasteTextProcessor,
                     entity: mockedPasteEntityProcessor,
+                    img: jasmine.any(Function),
                     '*': mockedPasteGeneralProcessor,
                 },
                 formatParserOverride: {
@@ -157,7 +166,10 @@ describe('createDomToModelContextForSanitizing', () => {
             },
             defaultOptions
         );
-        expect(createPasteGeneralProcessorSpy).toHaveBeenCalledWith(defaultOptions);
+        expect(createPasteGeneralProcessorSpy).toHaveBeenCalledWith(
+            defaultOptions,
+            jasmine.any(Function)
+        );
         expect(createPasteEntityProcessorSpy).toHaveBeenCalledWith(defaultOptions);
     });
 });
