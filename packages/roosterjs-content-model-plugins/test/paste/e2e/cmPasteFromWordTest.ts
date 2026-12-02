@@ -37,6 +37,102 @@ describe(ID, () => {
         document.getElementById(ID)?.remove();
     });
 
+    [
+        { reset: 'level1', start: 1, expected: [1, 3] },
+        { reset: 'level1', start: 8, expected: [8, 10] },
+        { reset: 'level2', start: 1, expected: [1, 1] },
+        { reset: 'none', start: 1, expected: [1, 1] },
+    ].forEach(({ reset, start, expected }) => {
+        itChromeOnly('E2E import Word nested-list reset ' + reset + ' from ' + start, () => {
+            paste(editor, {
+                types: ['text/html'],
+                text: '',
+                image: null,
+                customValues: {},
+                rawHtml: `<html><head><meta name="ProgId" content="Word.Document">
+                    <style>
+                    @list l0:level1 {mso-level-number-format:decimal;}
+                    @list l0:level2 {mso-level-number-format:decimal;mso-level-start-at:${start};mso-level-reset-level:${reset};}
+                    </style></head><body><!--StartFragment-->
+                    <p style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">1.</span>First parent</p>
+                    <p style="mso-list:l0 level2 lfo1"><span style="mso-list:Ignore">1.</span>First child</p>
+                    <p style="mso-list:l0 level2 lfo1"><span style="mso-list:Ignore">2.</span>Second child</p>
+                    <p style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">2.</span>Second parent</p>
+                    <p style="mso-list:l0 level2 lfo1"><span style="mso-list:Ignore">3.</span>Third child</p>
+                    <!--EndFragment--></body></html>`,
+            });
+
+            const verify = () => {
+                const lists = document
+                    .getElementById(ID)!
+                    .querySelectorAll<HTMLOListElement>('ol ol');
+                expect(Array.from(lists).map(list => list.start)).toEqual(expected);
+                expect(lists[0].children.length).toBe(2);
+                expect(lists[1].children.length).toBe(1);
+            };
+
+            verify();
+            editor.formatContentModel(() => true);
+            verify();
+        });
+    });
+
+    [
+        {
+            name: 'selected root reset boundary',
+            reset: 'level2',
+            paragraphs: ['1 1', '2 1', '3 1', '2 1', '3 1', '1 1', '2 1', '3 1'],
+            selector: 'ol ol ol',
+            expected: [1, 2, 1],
+        },
+        {
+            name: 'independent override instances',
+            reset: 'level1',
+            paragraphs: ['1 1', '2 1', '1 2', '2 2', '1 1', '2 1'],
+            selector: 'ol ol',
+            expected: [1, 1, 2],
+        },
+        {
+            name: 'non-list interruption',
+            reset: 'level1',
+            paragraphs: ['1 1', '2 1', '', '2 1'],
+            selector: 'ol ol',
+            expected: [1, 2],
+        },
+    ].forEach(({ name, reset, paragraphs, selector, expected }) => {
+        itChromeOnly('E2E preserve Word reset policy across ' + name, () => {
+            const body = paragraphs
+                .map((value, index) => {
+                    const [level, instance] = value.split(' ');
+                    return value
+                        ? `<p style="mso-list:l0 level${level} lfo${instance}"><span style="mso-list:Ignore">1.</span>Item ${index}</p>`
+                        : '<p>Interruption</p>';
+                })
+                .join('');
+            paste(editor, {
+                types: ['text/html'],
+                text: '',
+                image: null,
+                customValues: {},
+                rawHtml: `<html><head><meta name="ProgId" content="Word.Document"><style>
+                    @list l0:level1 {mso-level-number-format:decimal;}
+                    @list l0:level2 {mso-level-number-format:decimal;mso-level-reset-level:${reset};}
+                    @list l0:level3 {mso-level-number-format:decimal;mso-level-reset-level:${reset};}
+                    </style></head><body><!--StartFragment-->${body}<!--EndFragment--></body></html>`,
+            });
+            const verify = () =>
+                expect(
+                    Array.from(
+                        document.getElementById(ID)!.querySelectorAll<HTMLOListElement>(selector)
+                    ).map(list => list.start)
+                ).toEqual(expected);
+
+            verify();
+            editor.formatContentModel(() => true);
+            verify();
+        });
+    });
+
     itChromeOnly('E2E isolate Word list fonts from following paragraphs and tables', () => {
         paste(editor, {
             types: ['text/html'],

@@ -68,6 +68,36 @@ describe('processPastedContentFromWordDesktopTest', () => {
     let div: HTMLElement;
     let fragment: DocumentFragment;
 
+    [
+        { source: false, destination: true, expected: 1 },
+        { source: true, destination: false, expected: 1 },
+        { source: true, destination: () => '7', expected: 7 },
+        { source: true, destination: () => 'invalid', expected: 1 },
+    ].forEach(({ source, destination, expected }, index) => {
+        it('honors late reset-policy sanitizers during model import ' + index, () => {
+            const options: Parameters<typeof processPastedContentFromWordDesktop>[0] = {};
+            processPastedContentFromWordDesktop(
+                options,
+                '<style>@list l0:level2 {mso-level-reset-level:level1;}</style>'
+            );
+            options.styleSanitizers = { 'mso-level-reset-level': source };
+            options.attributeSanitizers = { start: destination };
+            const root = document.createElement('div');
+            root.innerHTML = [1, 2, 1, 2]
+                .map(
+                    level =>
+                        `<p style="mso-list:l0 level${level} lfo1"><span style="mso-list:Ignore">1.</span>Item</p>`
+                )
+                .join('');
+            const model = domToContentModel(root, createDomToModelContext(undefined, options));
+            const last = model.blocks[model.blocks.length - 1];
+            expect(last.blockType).toBe('BlockGroup');
+            if (last.blockType == 'BlockGroup' && last.blockGroupType == 'ListItem') {
+                expect(last.levels[1].format.startNumberOverride).toBe(expected);
+            }
+        });
+    });
+
     function runTest(
         source?: string,
         expectedModel?: any,

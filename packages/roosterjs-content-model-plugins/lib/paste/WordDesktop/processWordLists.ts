@@ -7,6 +7,7 @@ import {
     isNodeOfType,
 } from 'roosterjs-content-model-dom';
 import type { WordMetadata } from './WordMetadata';
+import type { WordListCounter } from './createWordListCounter';
 import type {
     ContentModelBlockGroup,
     ContentModelListItem,
@@ -47,7 +48,8 @@ export function processWordList(
     group: ContentModelBlockGroup,
     element: HTMLElement,
     context: DomToModelContext,
-    metadata: Map<string, WordMetadata>
+    metadata: Map<string, WordMetadata>,
+    counter?: WordListCounter
 ) {
     const listFormat = context.listFormat as WordDesktopListFormat;
     if (!listFormat.wordKnownLevels) {
@@ -61,7 +63,7 @@ export function processWordList(
         return true;
     }
 
-    const [lNumber, level] = wordListStyle.split(' ');
+    const [lNumber, level, instance] = wordListStyle.split(' ');
     // Try get the list metadata from word, which follows this format: l1 level1 lfo2
     // If we are able to get the level property means we can process this element to be a list
     listFormat.wordLevel = level && parseInt(level.substr('level'.length));
@@ -81,6 +83,18 @@ export function processWordList(
             listMetadata?.['mso-level-number-format']?.toLowerCase() != BULLET_METADATA
                 ? 'OL'
                 : 'UL';
+        const counterValue = counter?.next(lNumber, instance || '', wordLevel);
+        let previousIndex = group.blocks.length - 1;
+        while (counterValue && previousIndex >= 0 && isEmpty(group.blocks[previousIndex])) {
+            previousIndex--;
+        }
+        const previousBlock = group.blocks[previousIndex];
+        const startsNewRun =
+            counterValue &&
+            (!counterValue.sameInstance ||
+                previousBlock?.blockType != 'BlockGroup' ||
+                previousBlock.blockGroupType != 'ListItem' ||
+                previousBlock.levels.length != wordLevel);
 
         // Create the new level of the list item and parse the format
         setupListFormat(listType, element, context, wordLevel, listFormat, group, [
@@ -138,6 +152,16 @@ export function processWordList(
 
                     if (listType == 'OL') {
                         setStartNumber(listItem, context, listMetadata, element);
+
+                        if (startsNewRun && counterValue) {
+                            const start = counter?.sanitizeStart(counterValue.number);
+
+                            if (start !== undefined) {
+                                listItem.levels[
+                                    listItem.levels.length - 1
+                                ].format.startNumberOverride = start;
+                            }
+                        }
                     }
                 }
             );

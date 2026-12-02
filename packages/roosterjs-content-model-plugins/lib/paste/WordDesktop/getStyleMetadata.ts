@@ -103,6 +103,9 @@ export function getStyleMetadata(htmlString: string) {
                 'mso-level-number-format': record['mso-level-number-format'],
                 'mso-level-start-at': record['mso-level-start-at'] || '1',
                 'mso-level-text': record['mso-level-text'],
+                ...(record['mso-level-reset-level']
+                    ? { 'mso-level-reset-level': record['mso-level-reset-level'] }
+                    : {}),
             };
             if (getObjectKeys(data).some(key => !!data[key])) {
                 metadataMap.set(metadataName, data);
