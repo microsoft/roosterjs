@@ -41,7 +41,6 @@ type MergeFormatTypes = 'mergeAll' | 'keepSourceEmphasisFormat' | 'preferSource'
 
 /**
  * Merge source model into target mode
- * Dividers merged into a list item are inserted before that item without splitting its content.
  * @param target Target Content Model that will merge content into
  * @param source Source Content Model will be merged to target model
  * @param context Format context. When call this function inside formatContentModel, provide this context so that formatContentModel will do extra handling to the result
