@@ -2660,6 +2660,68 @@ describe('mergeModel', () => {
         expect(result?.path).toEqual([cell, item, target]);
     });
 
+    it('keeps source order when merging a paragraph followed by a divider into a list item', () => {
+        const target = createContentModelDocument();
+        const source = createContentModelDocument();
+        const item = createListItem([createListLevel('OL')]);
+        const paragraph = createParagraph();
+        const marker = createSelectionMarker();
+        const itemText = createText('item');
+        const sourceParagraph = createParagraph();
+        const sourceText = createText('A');
+        const divider = createDivider('hr');
+
+        paragraph.segments.push(itemText, marker);
+        item.blocks.push(paragraph);
+        target.blocks.push(item);
+        sourceParagraph.segments.push(sourceText);
+        source.blocks.push(sourceParagraph, divider);
+
+        const result = mergeModel(target, source, undefined, {
+            insertPosition: { marker, paragraph, path: [item, target] },
+        });
+
+        const newItem = target.blocks[1] as ContentModelListItem;
+
+        expect(target.blocks.length).toBe(2);
+        expect(target.blocks[0]).toBe(item);
+        expect(item.blocks).toEqual([paragraph]);
+        expect(paragraph.segments).toEqual([itemText, sourceText]);
+        expect(newItem.blockGroupType).toBe('ListItem');
+        expect(newItem.levels).toEqual(item.levels);
+        expect(newItem.blocks.length).toBe(2);
+        expect(newItem.blocks[0]).toBe(divider);
+        expect(result?.marker).toBe(marker);
+        expect(result?.paragraph.segments[0]).toBe(marker);
+        expect(result?.path).toEqual([newItem, target]);
+    });
+
+    it('inserts a standalone divider before the list item when a trailing paragraph is added', () => {
+        const target = createContentModelDocument();
+        const source = createContentModelDocument();
+        const item = createListItem([createListLevel('OL')]);
+        const paragraph = createParagraph();
+        const marker = createSelectionMarker();
+        const itemText = createText('item');
+        const divider = createDivider('hr');
+
+        paragraph.segments.push(itemText, marker);
+        item.blocks.push(paragraph);
+        target.blocks.push(item);
+        source.blocks.push(divider);
+
+        mergeModel(target, source, undefined, {
+            insertPosition: { marker, paragraph, path: [item, target] },
+            addParagraphAfterMergedContent: true,
+        });
+
+        expect(target.blocks.length).toBe(3);
+        expect(target.blocks[0]).toBe(divider);
+        expect(target.blocks[1]).toBe(item);
+        expect(item.blocks).toEqual([paragraph]);
+        expect(paragraph.segments).toEqual([itemText]);
+    });
+
     it('Divider to single selected paragraph both models with block format', () => {
         const majorModel = createContentModelDocument();
         const sourceModel = createContentModelDocument();

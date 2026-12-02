@@ -63,6 +63,9 @@ export function mergeModel(
         moveParagraphAfterListIntoList(insertPosition);
     }
 
+    // Capture before the trailing paragraph is added to source below
+    const sourceBlockCount = source.blocks.length;
+
     if (addParagraphAfterMergedContent && !mergeTable) {
         const { paragraph, marker } = insertPosition || {};
         const newPara = createParagraph(false /* isImplicit */, paragraph?.format, marker?.format);
@@ -94,7 +97,7 @@ export function mergeModel(
                     break;
 
                 case 'Divider':
-                    insertDivider(insertPosition, block);
+                    insertDivider(insertPosition, block, sourceBlockCount == 1);
                     break;
 
                 case 'Entity':
@@ -469,9 +472,15 @@ function splitParagraph(markerPosition: InsertPoint, newParaFormat: ContentModel
     return newParagraph;
 }
 
-function insertDivider(markerPosition: InsertPoint, divider: ContentModelDivider) {
+function insertDivider(
+    markerPosition: InsertPoint,
+    divider: ContentModelDivider,
+    isStandaloneDivider: boolean
+) {
     const { path } = markerPosition;
-    const listItemIndex = getClosestAncestorBlockGroupIndex(path, ['ListItem'], ['TableCell']);
+    const listItemIndex = isStandaloneDivider
+        ? getClosestAncestorBlockGroupIndex(path, ['ListItem'], ['TableCell'])
+        : -1;
     const listItem = path[listItemIndex];
     const listParent = path[listItemIndex + 1];
     const blockIndex =
@@ -481,6 +490,7 @@ function insertDivider(markerPosition: InsertPoint, divider: ContentModelDivider
         // Insert before the list item so the list is split without splitting the item content
         mutateBlock(listParent).blocks.splice(blockIndex, 0, divider);
     } else {
+        // Mixed source content must keep its order, so insert at the marker
         insertBlock(markerPosition, divider);
     }
 }
