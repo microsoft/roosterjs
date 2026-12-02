@@ -2630,7 +2630,7 @@ describe('mergeModel', () => {
         const target = createContentModelDocument();
         const source = createContentModelDocument();
         const item = createListItem([createListLevel('OL')]);
-        const table = createTable(1, 1);
+        const table = createTable(1);
         const cell = createTableCell();
         const paragraph = createParagraph();
         const marker = createSelectionMarker();
@@ -2651,7 +2651,12 @@ describe('mergeModel', () => {
         expect(cell.blocks.length).toBe(3);
         expect(cell.blocks[0]).toBe(paragraph);
         expect(cell.blocks[1]).toBe(divider);
-        expect(cell.blocks[2]).toBe(result?.paragraph);
+        const paragraphAfterDivider = cell.blocks[2];
+
+        expect(paragraphAfterDivider.blockType).toBe('Paragraph');
+        if (paragraphAfterDivider.blockType == 'Paragraph') {
+            expect(result?.paragraph).toBe(paragraphAfterDivider);
+        }
         expect(result?.path).toEqual([cell, item, target]);
     });
 
