@@ -52,6 +52,16 @@ describe('hrProcessor', () => {
         });
     });
 
+    it('caches the source element when caching is enabled', () => {
+        const doc = createContentModelDocument();
+        const hr = document.createElement('hr');
+        context.allowCacheElement = true;
+
+        hrProcessor(doc, hr, context);
+
+        expect(doc.blocks[0].cachedElement).toBe(hr);
+    });
+
     it('HR with selection', () => {
         const doc = createContentModelDocument();
         const hr = document.createElement('hr');
