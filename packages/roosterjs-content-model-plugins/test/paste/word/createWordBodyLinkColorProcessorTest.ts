@@ -2,6 +2,16 @@ import { createWordBodyLinkColorProcessor } from '../../../lib/paste/WordDesktop
 import type { DomToModelOptionForSanitizing } from 'roosterjs-content-model-types';
 
 describe('createWordBodyLinkColorProcessor', () => {
+    it('preserves source MSO declarations needed by later Word processing', () => {
+        const link = document.createElement('a');
+        link.href = '#destination';
+        link.setAttribute('style', 'mso-special-character:comment;text-decoration:underline');
+        createWordBodyLinkColorProcessor('<body link="red">', {})(link);
+        expect(link.getAttribute('style')).toContain('mso-special-character:comment');
+        expect(link.style.textDecoration).toBe('underline');
+        expect(link.style.color).toBe('red');
+    });
+
     it('reads the real BODY instead of commented markup and honors explicit CSS', () => {
         const process = createWordBodyLinkColorProcessor(
             '<!-- <body link="blue"> --><html><body link="#c00000"></body></html>',

@@ -47,15 +47,27 @@ export function createWordBodyLinkColorProcessor(
 
                 // The existing hyperlink processor does not pass through the general sanitizer.
                 if (styleSanitizer !== false) {
-                    element.style.color = color;
+                    const declaration = element.ownerDocument.createElement('span').style;
+                    declaration.color = color;
 
-                    if (typeof styleSanitizer == 'function' && element.style.color) {
-                        const newColor = styleSanitizer(element.style.color, element.tagName);
-                        element.style.removeProperty('color');
+                    if (typeof styleSanitizer == 'function' && declaration.color) {
+                        const newColor = styleSanitizer(declaration.color, element.tagName);
+                        declaration.removeProperty('color');
 
                         if (newColor) {
-                            element.style.color = newColor;
+                            declaration.color = newColor;
                         }
+                    }
+
+                    if (declaration.color) {
+                        // A CSSOM write on the source element would discard unknown MSO declarations.
+                        element.setAttribute(
+                            'style',
+                            (element.getAttribute('style') || '') +
+                                ';color:' +
+                                declaration.color +
+                                ';'
+                        );
                     }
                 }
             }
