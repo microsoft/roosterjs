@@ -67,7 +67,7 @@ describe('HorizontalLineEditPlugin', () => {
     }
 
     function expectThickness(line: HTMLHRElement, thickness: number) {
-        expect(line.style.display).toBe('table');
+        expect(line.style.display).toBe('block');
         expect(line.style.height).toBe(
             thickness - (getComputedStyle(line).boxSizing == 'border-box' ? 0 : 2) + 'px'
         );
@@ -281,7 +281,7 @@ describe('HorizontalLineEditPlugin', () => {
         const line = selectLine();
         expect(getHost().firstChild).toBe(line);
         expect(getHost().shadowRoot!.querySelectorAll('[role=button]').length).toBe(8);
-        expect(getHost().shadowRoot!.querySelector('hr')!.style.display).toBe('table');
+        expect(getHost().shadowRoot!.querySelector('hr')!.style.display).toBe('block');
         expect(line.style.display).toBe('');
         const model = editor.getContentModelCopy('clean');
         expect(model.blocks.filter(block => block.blockType == 'Divider').length).toBe(2);
@@ -417,7 +417,7 @@ describe('HorizontalLineEditPlugin', () => {
                 borderBottom: '1px solid gray',
                 borderLeft: '1px solid gray',
                 borderRight: '1px solid gray',
-                display: 'table',
+                display: 'block',
                 height: '14px',
             })
         );
@@ -429,7 +429,7 @@ describe('HorizontalLineEditPlugin', () => {
         drag(30, 0, 'se');
         key('Enter');
         expect(root.querySelector('hr')!.style.width).toBe('230px');
-        expect(root.querySelector('hr')!.style.display).toBe('table');
+        expect(root.querySelector('hr')!.style.display).toBe('block');
         expect(root.querySelector('hr')!.style.height).toBe('4px');
         expect(root.querySelector('hr')!.style.borderTopWidth).toBe('1px');
         expect(root.querySelector('hr')!.style.borderBottomWidth).toBe('1px');
@@ -438,6 +438,52 @@ describe('HorizontalLineEditPlugin', () => {
         key('Enter');
         expect(root.querySelector('hr')!.style.width).toBe('230px');
         expectThickness(root.querySelector('hr')!, 26);
+    });
+
+    ['block', 'table'].forEach(display => {
+        [
+            { name: 'width', deltaX: 30, deltaY: 0 },
+            { name: 'height', deltaX: 0, deltaY: 20 },
+            { name: 'width and height', deltaX: 30, deltaY: 20 },
+        ].forEach(({ name, deltaX, deltaY }) => {
+            it('preserves ' + display + ' display when resizing ' + name, () => {
+                initialize();
+                root.querySelector('hr')!.style.display = display;
+                const before = root.querySelector('hr')!.getBoundingClientRect();
+                selectLine();
+                drag(deltaX, deltaY);
+                key('Enter');
+
+                const line = root.querySelector('hr')!;
+                expect(line.style.display).toBe(display);
+                expect(line.getBoundingClientRect().width).toBe(before.width + deltaX);
+                expect(line.getBoundingClientRect().height).toBe(before.height + deltaY);
+                const divider = editor
+                    .getContentModelCopy('clean')
+                    .blocks.find(block => block.blockType == 'Divider')!;
+                expect(divider.format.display).toBe(display);
+            });
+        });
+    });
+
+    it('keeps the preview visible inside a table with collapsed borders', () => {
+        initialize();
+        root.innerHTML =
+            '<table style="border-collapse:collapse"><tbody><tr><td style="width:200px">' +
+            '<hr style="display:block;width:98%;height:1px;border:1px solid black">' +
+            '</td></tr></tbody></table>';
+        selectLine();
+
+        const preview = getHost().shadowRoot!.querySelector('hr')!;
+        expect(getComputedStyle(preview).borderCollapse).toBe('collapse');
+        expect(getComputedStyle(preview).display).toBe('block');
+        expect(getComputedStyle(preview).borderTopWidth).toBe('1px');
+        expect(preview.getBoundingClientRect().height).toBe(3);
+
+        drag(0, 10, 's');
+        expect(getComputedStyle(preview).display).toBe('block');
+        key('Enter');
+        expect(root.querySelector('hr')!.style.display).toBe('block');
     });
 
     it('preserves custom colors when resizing only the width', () => {

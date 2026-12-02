@@ -21,7 +21,8 @@ export function createHorizontalLineResizeContext(
     const preview = line.cloneNode(false) as HTMLHRElement;
 
     preview.removeAttribute('id');
-    preview.style.display = 'table';
+    // A cell-less table preview would inherit border-collapse from a table and hide its borders.
+    preview.style.display = 'block';
     preview.style.position = 'absolute';
     preview.style.left = '0';
     preview.style.top = '0';

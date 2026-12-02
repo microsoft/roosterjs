@@ -2,10 +2,12 @@ import * as splitSelectedParagraphByBrModule from '../../../lib/modelApi/block/s
 import { ContentModelBlockFormat } from 'roosterjs-content-model-types';
 import { setModelAlignment } from '../../../lib/modelApi/block/setModelAlignment';
 import {
+    contentModelToDom,
     createContentModelDocument,
     createDivider,
     createListItem,
     createListLevel,
+    createModelToDomContext,
     createParagraph as originalCreateParagraph,
     createTable,
     createTableCell,
@@ -13,6 +15,18 @@ import {
 } from 'roosterjs-content-model-dom';
 
 describe('align divider', () => {
+    let parent: HTMLDivElement;
+
+    beforeEach(() => {
+        parent = document.createElement('div');
+        parent.style.width = '400px';
+        document.body.appendChild(parent);
+    });
+
+    afterEach(() => {
+        parent.remove();
+    });
+
     (['hr', 'div'] as const).forEach(tagName => {
         ([undefined, 'ltr', 'rtl'] as const).forEach(direction => {
             (['left', 'center', 'right'] as const).forEach(alignment => {
@@ -20,6 +34,7 @@ describe('align divider', () => {
                     const model = createContentModelDocument();
                     const divider = createDivider(tagName, {
                         direction,
+                        display: 'block',
                         width: '50%',
                         marginTop: '10px',
                         marginLeft: '20px',
@@ -39,6 +54,7 @@ describe('align divider', () => {
                     expect(result).toBeTrue();
                     expect(divider.format).toEqual({
                         direction,
+                        display: 'block',
                         width: '50%',
                         marginTop: '10px',
                         marginLeft: alignLeft ? '' : 'auto',
@@ -46,6 +62,26 @@ describe('align divider', () => {
                     });
                     expect(divider.isSelected).toBeTrue();
                     expect(unselectedDivider.format).toEqual({});
+
+                    parent.dir = direction || 'ltr';
+                    contentModelToDom(document, parent, model, createModelToDomContext());
+
+                    const element = parent.firstElementChild as HTMLElement;
+                    const rect = element.getBoundingClientRect();
+                    const availableSpace = parent.clientWidth - rect.width;
+                    const expectedOffset = alignLeft
+                        ? 0
+                        : alignRight
+                        ? availableSpace
+                        : availableSpace / 2;
+
+                    expect(element.style.display).toBe('block');
+                    expect(element.style.marginLeft).toBe(alignLeft ? '0px' : 'auto');
+                    expect(element.style.marginRight).toBe(alignRight ? '0px' : 'auto');
+                    expect(rect.left - parent.getBoundingClientRect().left).toBeCloseTo(
+                        expectedOffset,
+                        1
+                    );
                 });
             });
         });
