@@ -460,7 +460,9 @@ describe('HorizontalLineEditPlugin', () => {
                 expect(line.getBoundingClientRect().height).toBe(before.height + deltaY);
                 const divider = editor
                     .getContentModelCopy('clean')
-                    .blocks.find(block => block.blockType == 'Divider')!;
+                    .blocks.find(
+                        (block): block is ContentModelDivider => block.blockType == 'Divider'
+                    )!;
                 expect(divider.format.display).toBe(display);
             });
         });
