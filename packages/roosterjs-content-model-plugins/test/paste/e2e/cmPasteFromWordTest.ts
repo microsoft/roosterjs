@@ -3,7 +3,8 @@ import { ClipboardData, IEditor } from 'roosterjs-content-model-types';
 import { cloneModel } from 'roosterjs-content-model-dom';
 import { expectEqual, initEditor } from './testUtils';
 import { itChromeOnly } from 'roosterjs-content-model-dom/test/testUtils';
-import { paste } from 'roosterjs-content-model-core';
+import { Editor, paste } from 'roosterjs-content-model-core';
+import { PastePlugin } from '../../../lib/paste/PastePlugin';
 import {
     wordClipboardContent1,
     wordClipboardContent2,
@@ -35,6 +36,71 @@ describe(ID, () => {
 
     afterEach(() => {
         document.getElementById(ID)?.remove();
+    });
+
+    itChromeOnly('E2E retain Word BODY hyperlink color without overriding supplied CSS', () => {
+        paste(editor, {
+            types: ['text/html'],
+            text: '',
+            image: null,
+            customValues: {},
+            rawHtml: `<html><head><meta name="ProgId" content="Word.Document">
+                <style>.explicit{color:#0066cc}</style></head><body link="#c00000">
+                <!--StartFragment--><p><a href="#default">Default</a></p>
+                <p><a href="#explicit" class="explicit">Explicit</a></p>
+                <p>Ordinary</p><!--EndFragment--></body></html>`,
+        });
+
+        const links = document.getElementById(ID)!.querySelectorAll('a');
+        expect(getComputedStyle(links[0]).color).toBe('rgb(192, 0, 0)');
+        expect(getComputedStyle(links[1]).color).toBe('rgb(0, 102, 204)');
+    });
+
+    itChromeOnly('E2E leave non-Word BODY hyperlink defaults unchanged', () => {
+        paste(editor, {
+            types: ['text/html'],
+            text: '',
+            image: null,
+            customValues: {},
+            rawHtml: `<html><body link="#c00000"><!--StartFragment-->
+                <p><a href="#default">Default</a></p><!--EndFragment--></body></html>`,
+        });
+
+        expect(getComputedStyle(document.getElementById(ID)!.querySelector('a')!).color).toBe(
+            'rgb(0, 0, 238)'
+        );
+    });
+
+    [false, true].forEach(rejectAttribute => {
+        itChromeOnly(
+            'E2E honor Word BODY hyperlink color policy: attribute=' + rejectAttribute,
+            () => {
+                editor.dispose();
+                editor = new Editor(document.getElementById(ID) as HTMLDivElement, {
+                    plugins: [
+                        new PastePlugin(undefined, {
+                            additionalAllowedTags: [],
+                            additionalDisallowedTags: [],
+                            attributeSanitizers: rejectAttribute ? { link: false } : {},
+                            styleSanitizers: rejectAttribute ? {} : { color: false },
+                        }),
+                    ],
+                });
+                paste(editor, {
+                    types: ['text/html'],
+                    text: '',
+                    image: null,
+                    customValues: {},
+                    rawHtml: `<html><head><meta name="ProgId" content="Word.Document"></head>
+                    <body link="#c00000"><!--StartFragment-->
+                    <p><a href="#default">Default</a></p><!--EndFragment--></body></html>`,
+                });
+
+                expect(
+                    getComputedStyle(document.getElementById(ID)!.querySelector('a')!).color
+                ).not.toBe('rgb(192, 0, 0)');
+            }
+        );
     });
 
     itChromeOnly('E2E isolate Word list fonts from following paragraphs and tables', () => {
