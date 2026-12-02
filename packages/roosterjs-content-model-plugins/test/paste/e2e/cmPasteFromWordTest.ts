@@ -37,6 +37,46 @@ describe(ID, () => {
         document.getElementById(ID)?.remove();
     });
 
+    [
+        { template: String.raw`\(%1\)`, format: 'decimal', expected: '"(1) "' },
+        { template: String.raw`\(%1\)`, format: 'alpha-lower', expected: '"(a) "' },
+        { template: String.raw`\(%1\)`, format: 'roman-upper', expected: '"(I) "' },
+        { template: String.raw`\28 %1\29`, format: 'decimal', expected: '"(1) "' },
+        { template: String.raw`\000028%1\000029`, format: 'decimal', expected: '"(1) "' },
+        { template: '(%1)', format: 'decimal', expected: '"(1) "' },
+        { template: String.raw`%1\)`, format: 'decimal', expected: '"1) "' },
+        { template: String.raw`Section\(%1\)`, format: 'decimal', expected: 'decimal' },
+        { template: String.raw`\\(%1)`, format: 'decimal', expected: 'decimal' },
+        { template: String.raw`\110000%1`, format: 'decimal', expected: 'decimal' },
+    ].forEach(({ template, format, expected }) => {
+        itChromeOnly('E2E decode Word marker escapes: ' + template + ' / ' + format, () => {
+            paste(editor, {
+                types: ['text/html'],
+                text: '',
+                image: null,
+                customValues: {},
+                rawHtml: `<html><head><meta name="ProgId" content="Word.Document">
+                    <style>@list l0:level1 {
+                    mso-level-number-format:${format};mso-level-text:"${template}";}
+                    </style></head><body><!--StartFragment-->
+                    <p style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">(1)</span>First item</p>
+                    <p style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">(2)</span>Second item</p>
+                    <!--EndFragment--></body></html>`,
+            });
+
+            const items = document.getElementById(ID)!.querySelectorAll('li');
+            expect(items.length).toBe(2);
+            expect(getComputedStyle(items[0]).listStyleType).toBe(expected);
+
+            if (expected == '"(1) "') {
+                expect(getComputedStyle(items[1]).listStyleType).toBe('"(2) "');
+            }
+
+            expect(items[0].textContent).toBe('First item');
+            expect(items[1].textContent).toBe('Second item');
+        });
+    });
+
     itChromeOnly('E2E isolate Word list fonts from following paragraphs and tables', () => {
         paste(editor, {
             types: ['text/html'],
