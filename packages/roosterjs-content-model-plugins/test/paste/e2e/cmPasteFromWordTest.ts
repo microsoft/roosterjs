@@ -37,6 +37,43 @@ describe(ID, () => {
         document.getElementById(ID)?.remove();
     });
 
+    [true, false].forEach(isWord => {
+        itChromeOnly('E2E retain native fixed table layout only for Word: ' + isWord, () => {
+            paste(editor, {
+                types: ['text/html'],
+                text: '',
+                image: null,
+                customValues: {},
+                rawHtml: `<html><head>${
+                    isWord ? '<meta name="ProgId" content="Word.Document">' : ''
+                }
+                    </head><body><!--StartFragment-->
+                    <table style="width:520px;mso-table-layout-alt:fixed"><colgroup>
+                    <col width="260"><col width="260"></colgroup>
+                    <tr><td>Reference</td><td>LongUnbrokenReferenceIdentifierWithSeveralCharacters</td></tr></table>
+                    <table style="width:520px;table-layout:auto;mso-table-layout-alt:fixed">
+                    <tr><td>Explicit auto</td></tr></table>
+                    <table style="width:520px;table-layout:fixed"><colgroup>
+                    <col width="260"><col width="260"></colgroup>
+                    <tr><td>Reference</td><td>LongUnbrokenReferenceIdentifierWithSeveralCharacters</td></tr></table>
+                    <!--EndFragment--></body></html>`,
+            });
+
+            const tables = document.getElementById(ID)!.querySelectorAll('table');
+            expect(getComputedStyle(tables[0]).tableLayout).toBe(isWord ? 'fixed' : 'auto');
+            expect(getComputedStyle(tables[1]).tableLayout).toBe('auto');
+
+            if (isWord) {
+                expect(tables[0].getBoundingClientRect().width).toBe(
+                    tables[2].getBoundingClientRect().width
+                );
+                expect(tables[0].rows[0].cells[0].getBoundingClientRect().width).toBe(
+                    tables[2].rows[0].cells[0].getBoundingClientRect().width
+                );
+            }
+        });
+    });
+
     itChromeOnly('E2E isolate Word list fonts from following paragraphs and tables', () => {
         paste(editor, {
             types: ['text/html'],

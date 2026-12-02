@@ -1,7 +1,70 @@
 import { ContentModelTableFormat, DomToModelContext } from 'roosterjs-content-model-types';
 import { wordTableParser } from '../../../lib/paste/parsers/wordTableParser';
+import { createWordTableLayoutProcessor } from '../../../lib/paste/WordDesktop/createWordTableLayoutProcessor';
+import type { DomToModelOptionForSanitizing } from 'roosterjs-content-model-types';
 
 describe('wordTableParser', () => {
+    it('projects native layout without discarding other Word declarations', () => {
+        const table = document.createElement('table');
+        table.setAttribute('style', 'mso-table-layout-alt:fixed;mso-element:frame');
+        createWordTableLayoutProcessor({})(table);
+        expect(table.style.tableLayout).toBe('fixed');
+        expect(table.getAttribute('style')).toContain('mso-element:frame');
+
+        table.setAttribute('style', 'mso-table-layout-alt:AUTO');
+        createWordTableLayoutProcessor({})(table);
+        expect(table.style.tableLayout).toBe('auto');
+    });
+
+    it('preserves explicit layout, including reset, and ignores unsupported alternatives', () => {
+        const table = document.createElement('table');
+        table.setAttribute('style', 'table-layout:auto;mso-table-layout-alt:fixed');
+        createWordTableLayoutProcessor({})(table);
+        expect(table.style.tableLayout).toBe('auto');
+        table.style.tableLayout = 'inherit';
+        createWordTableLayoutProcessor({})(table);
+        expect(table.style.tableLayout).toBe('inherit');
+
+        table.setAttribute('style', 'mso-table-layout-alt:invalid');
+        createWordTableLayoutProcessor({})(table);
+        expect(table.style.tableLayout).toBe('');
+    });
+
+    ['mso-table-layout-alt', 'table-layout'].forEach(key => {
+        it('honors late policy rejection for ' + key, () => {
+            const options: Partial<Pick<DomToModelOptionForSanitizing, 'styleSanitizers'>> = {
+                styleSanitizers: {},
+            };
+            const process = createWordTableLayoutProcessor(options);
+            const table = document.createElement('table');
+            table.setAttribute('style', 'mso-table-layout-alt:fixed');
+            options.styleSanitizers![key] = false;
+            process(table);
+            expect(table.style.tableLayout).toBe('');
+        });
+    });
+
+    it('honors destination policy transformations and rejects invalid transformed modes', () => {
+        const table = document.createElement('table');
+        table.setAttribute('style', 'mso-table-layout-alt:fixed');
+        createWordTableLayoutProcessor({
+            styleSanitizers: {
+                'table-layout': (value, tag) => {
+                    expect(value).toBe('fixed');
+                    expect(tag).toBe('TABLE');
+                    return 'auto';
+                },
+            },
+        })(table);
+        expect(table.style.tableLayout).toBe('auto');
+
+        table.setAttribute('style', 'mso-table-layout-alt:fixed');
+        createWordTableLayoutProcessor({ styleSanitizers: { 'table-layout': () => 'invalid' } })(
+            table
+        );
+        expect(table.style.tableLayout).toBe('');
+    });
+
     let format: ContentModelTableFormat;
     let element: HTMLElement;
     let context: DomToModelContext;

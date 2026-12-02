@@ -1,5 +1,6 @@
 import { addParser } from '../utils/addParser';
 import { adjustPercentileLineHeight } from '../parsers/adjustPercentileLineHeightParser';
+import { createWordTableLayoutProcessor } from './createWordTableLayoutProcessor';
 import { getStyleMetadata } from './getStyleMetadata';
 import { getStyles } from '../utils/getStyles';
 import { listLevelParser } from '../parsers/listLevelParser';
@@ -13,7 +14,12 @@ import { wordTableParser } from '../parsers/wordTableParser';
 import { removeListParagraphMargins } from './removeListParagraphMargins';
 import { wordBorderParser } from './wordBorderParser';
 import type { WordMetadata } from './WordMetadata';
-import type { CssRule, DomToModelOption, ElementProcessor } from 'roosterjs-content-model-types';
+import type {
+    CssRule,
+    DomToModelOption,
+    DomToModelOptionForSanitizing,
+    ElementProcessor,
+} from 'roosterjs-content-model-types';
 
 /**
  * @internal
@@ -23,7 +29,8 @@ import type { CssRule, DomToModelOption, ElementProcessor } from 'roosterjs-cont
  * @param globalCssRules Global CSS rules extracted from the pasted document
  */
 export function processPastedContentFromWordDesktop(
-    domToModelOption: DomToModelOption,
+    domToModelOption: DomToModelOption &
+        Partial<Pick<DomToModelOptionForSanitizing, 'styleSanitizers'>>,
     htmlString: string,
     globalCssRules: CssRule[] = []
 ) {
@@ -31,7 +38,11 @@ export function processPastedContentFromWordDesktop(
 
     const metadataMap: Map<string, WordMetadata> = getStyleMetadata(htmlString);
 
-    setProcessor(domToModelOption, 'element', wordDesktopElementProcessor(metadataMap));
+    setProcessor(
+        domToModelOption,
+        'element',
+        wordDesktopElementProcessor(metadataMap, createWordTableLayoutProcessor(domToModelOption))
+    );
     addParser(domToModelOption, 'block', adjustPercentileLineHeight);
     addParser(domToModelOption, 'block', removeNegativeTextIndentParser);
     addParser(domToModelOption, 'listItemElement', removeNegativeTextIndentParser);
@@ -43,9 +54,11 @@ export function processPastedContentFromWordDesktop(
 }
 
 const wordDesktopElementProcessor = (
-    metadataKey: Map<string, WordMetadata>
+    metadataKey: Map<string, WordMetadata>,
+    processTableLayout: (element: HTMLElement) => void
 ): ElementProcessor<HTMLElement> => {
     return (group, element, context) => {
+        processTableLayout(element);
         const styles = getStyles(element);
         // Process Word Lists or Word Commands, otherwise use the default processor on this element.
         if (
