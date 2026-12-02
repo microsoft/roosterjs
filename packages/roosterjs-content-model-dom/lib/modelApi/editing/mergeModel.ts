@@ -16,6 +16,7 @@ import { normalizeTable } from './normalizeTable';
 import type {
     ContentModelBlock,
     ContentModelBlockFormat,
+    ContentModelDivider,
     ContentModelDocument,
     ContentModelHyperLinkFormat,
     ContentModelListItem,
@@ -40,6 +41,7 @@ type MergeFormatTypes = 'mergeAll' | 'keepSourceEmphasisFormat' | 'preferSource'
 
 /**
  * Merge source model into target mode
+ * Dividers merged into a list item are inserted before that item without splitting its content.
  * @param target Target Content Model that will merge content into
  * @param source Source Content Model will be merged to target model
  * @param context Format context. When call this function inside formatContentModel, provide this context so that formatContentModel will do extra handling to the result
@@ -93,7 +95,7 @@ export function mergeModel(
                     break;
 
                 case 'Divider':
-                    insertBlock(insertPosition, block);
+                    insertDivider(insertPosition, block);
                     break;
 
                 case 'Entity':
@@ -466,6 +468,22 @@ function splitParagraph(markerPosition: InsertPoint, newParaFormat: ContentModel
     markerPosition.paragraph = newParagraph;
 
     return newParagraph;
+}
+
+function insertDivider(markerPosition: InsertPoint, divider: ContentModelDivider) {
+    const { path } = markerPosition;
+    const listItemIndex = getClosestAncestorBlockGroupIndex(path, ['ListItem'], ['TableCell']);
+    const listItem = path[listItemIndex];
+    const listParent = path[listItemIndex + 1];
+    const blockIndex =
+        listItem && listParent ? listParent.blocks.indexOf(listItem as ContentModelListItem) : -1;
+
+    if (blockIndex >= 0) {
+        // Insert before the list item so the list is split without splitting the item content
+        mutateBlock(listParent).blocks.splice(blockIndex, 0, divider);
+    } else {
+        insertBlock(markerPosition, divider);
+    }
 }
 
 function insertBlock(markerPosition: InsertPoint, block: ContentModelBlock) {
