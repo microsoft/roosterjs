@@ -2,6 +2,15 @@ import { getOrderedListNumberStr } from '../../../lib/modelApi/list/getOrderedLi
 import { NumberingListType } from '../../../lib/constants/NumberingListType';
 
 describe('getOrderedListNumberStr', () => {
+    it('DecimalLeadingZero matches the CSS counter across digit boundaries', () => {
+        expect(getOrderedListNumberStr(NumberingListType.DecimalLeadingZero, 0)).toBe('00');
+        expect(getOrderedListNumberStr(NumberingListType.DecimalLeadingZero, 1)).toBe('01');
+        expect(getOrderedListNumberStr(NumberingListType.DecimalLeadingZero, 9)).toBe('09');
+        expect(getOrderedListNumberStr(NumberingListType.DecimalLeadingZero, 10)).toBe('10');
+        expect(getOrderedListNumberStr(NumberingListType.DecimalLeadingZero, 100)).toBe('100');
+        expect(getOrderedListNumberStr(NumberingListType.DecimalLeadingZero, -1)).toBe('-01');
+    });
+
     it('Decimal', () => {
         expect(getOrderedListNumberStr(NumberingListType.Decimal, 1)).toBe('1');
         expect(getOrderedListNumberStr(NumberingListType.Decimal, 2)).toBe('2');

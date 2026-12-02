@@ -87,7 +87,11 @@ export const NumberingListType = {
      */
     UpperRomanDash: 20,
     /**
+     * Decimal numbering padded to at least two digits
+     */
+    DecimalLeadingZero: 21,
+    /**
      * Maximum value of the enum
      */
-    Max: 20,
+    Max: 21,
 };

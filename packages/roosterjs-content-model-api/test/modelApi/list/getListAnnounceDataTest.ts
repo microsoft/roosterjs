@@ -59,6 +59,21 @@ describe('getListAnnounceData', () => {
         expect(getAutoListStyleTypeSpy).toHaveBeenCalledWith('OL', {}, 0, 'decimal');
     });
 
+    it('announces zero-padded numbering from CSS when list metadata is absent', () => {
+        const doc = createContentModelDocument();
+        const level = createListLevel('OL', { listStyleType: 'decimal-leading-zero' });
+        const firstItem = createListItem([level]);
+        const secondItem = createListItem([level]);
+
+        doc.blocks.push(firstItem, secondItem);
+        getAutoListStyleTypeSpy.and.callThrough();
+
+        expect(getListAnnounceData([secondItem, doc])).toEqual({
+            defaultStrings: 'announceListItemNumbering',
+            formatStrings: ['02'],
+        });
+    });
+
     it('path has dummy list item', () => {
         const doc = createContentModelDocument();
         const listItem = createListItem([createListLevel('OL', { displayForDummyItem: 'block' })]);

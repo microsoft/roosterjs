@@ -37,6 +37,42 @@ describe(ID, () => {
         document.getElementById(ID)?.remove();
     });
 
+    [1, 8, 10, 100].forEach(start => {
+        itChromeOnly('E2E retain default Word leading-zero numbering from ' + start, () => {
+            paste(editor, {
+                types: ['text/html'],
+                text: '',
+                image: null,
+                customValues: {},
+                rawHtml: `<html><head><meta name="ProgId" content="Word.Document">
+                    <style>
+                    @list l0:level1 {mso-level-number-format:arabic-leading-zero;mso-level-start-at:${start};}
+                    @list l1:level1 {mso-level-number-format:decimal;}
+                    </style></head><body><!--StartFragment-->
+                    <p style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">01.</span>First item</p>
+                    <p style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">02.</span>Second item</p>
+                    <p style="mso-list:l1 level1 lfo2"><span style="mso-list:Ignore">1.</span>Decimal control</p>
+                    <!--EndFragment--></body></html>`,
+            });
+
+            const verify = () => {
+                const root = document.getElementById(ID)!;
+                const items = root.querySelectorAll('li');
+                expect(items.length).toBe(3);
+                expect(getComputedStyle(items[0]).listStyleType).toBe('decimal-leading-zero');
+                expect(getComputedStyle(items[1]).listStyleType).toBe('decimal-leading-zero');
+                expect(getComputedStyle(items[2]).listStyleType).toBe('decimal');
+                expect(root.querySelector('ol')!.start).toBe(start);
+                expect(items[0].textContent).toBe('First item');
+                expect(items[1].textContent).toBe('Second item');
+            };
+
+            verify();
+            editor.formatContentModel(() => true);
+            verify();
+        });
+    });
+
     itChromeOnly('E2E isolate Word list fonts from following paragraphs and tables', () => {
         paste(editor, {
             types: ['text/html'],

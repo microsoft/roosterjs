@@ -188,6 +188,9 @@ function getBulletFromMetadata(listMetadata: WordMetadata | undefined, listType:
         templateFinal = '"' + template + ' "';
     } else {
         switch (templateType) {
+            case 'arabic-leading-zero':
+                templateFinal = 'decimal-leading-zero';
+                break;
             case 'alpha-lower':
                 templateFinal = 'lower-alpha';
                 break;

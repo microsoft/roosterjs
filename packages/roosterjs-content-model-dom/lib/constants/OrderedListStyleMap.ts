@@ -5,6 +5,7 @@ import { NumberingListType } from './NumberingListType';
  */
 export const OrderedListStyleMap: Record<number, string> = {
     [NumberingListType.Decimal]: 'decimal',
+    [NumberingListType.DecimalLeadingZero]: 'decimal-leading-zero',
     [NumberingListType.DecimalDash]: '"${Number}- "',
     [NumberingListType.DecimalParenthesis]: '"${Number}) "',
     [NumberingListType.DecimalDoubleParenthesis]: '"(${Number}) "',
