@@ -1,4 +1,5 @@
 import { getSelectedTableRowsAndColumns } from '../../modelApi/table/getSelectedTableRowsAndColumns';
+import { resetTableCellSizes } from '../../modelApi/table/resetTableCellSizes';
 import {
     getFirstSelectedTable,
     MIN_ALLOWED_TABLE_CELL_HEIGHT,
@@ -51,20 +52,7 @@ export function setTableCellSize(editor: IEditor, height?: number, width?: numbe
                 delete mutableTable.format.width;
             }
 
-            // Cell DOM caches include sizes, including sizes shared with unselected and merged cells.
-            for (const row of mutableTable.rows) {
-                for (const cell of row.cells) {
-                    const format = mutateBlock(cell).format;
-                    format.useBorderBox = true;
-
-                    if (height !== undefined) {
-                        delete format.height;
-                    }
-                    if (width !== undefined) {
-                        delete format.width;
-                    }
-                }
-            }
+            resetTableCellSizes(mutableTable, width !== undefined, height !== undefined);
 
             return true;
         },

@@ -20,6 +20,39 @@ describe('distributeTableSize', () => {
     let table: ContentModelTable;
     let result: boolean | undefined;
 
+    /**
+     * Render the table, then store its rendered sizes in the model like recalculateTableSize does
+     */
+    function renderAndMeasure(tableModel: ContentModelTable) {
+        const doc = createContentModelDocument();
+        const div = document.createElement('div');
+
+        doc.blocks.push(tableModel);
+        document.body.appendChild(div);
+
+        try {
+            contentModelToDom(document, div, doc, createModelToDomContext());
+
+            const tableElement = div.querySelector('table')!;
+            const rows = Array.from(tableElement.rows);
+            const columnWidths = Array.from(rows[0].cells).map(
+                cell => cell.getBoundingClientRect().width
+            );
+            const rowHeights = rows.map(row => row.getBoundingClientRect().height);
+
+            tableModel.widths = [...columnWidths];
+            tableModel.rows.forEach((row, index) => (row.height = rowHeights[index]));
+
+            return {
+                tableWidth: tableElement.getBoundingClientRect().width,
+                columnWidths,
+                rowHeights,
+            };
+        } finally {
+            div.remove();
+        }
+    }
+
     beforeEach(() => {
         editor = jasmine.createSpyObj<IEditor>('editor', ['focus', 'formatContentModel']);
         model = createContentModelDocument();
@@ -146,7 +179,7 @@ describe('distributeTableSize', () => {
             expect(table.widths).toEqual([125, 125, 125, 125]);
         });
 
-        it('replaces explicit cell widths and keeps row heights in the DOM', () => {
+        it('replaces explicit cell sizes with the table sizes in the DOM', () => {
             table.rows[0].cells[0].isSelected = true;
             table.rows[0].cells[1].isSelected = true;
             table.rows.forEach(row =>
@@ -164,7 +197,7 @@ describe('distributeTableSize', () => {
                     expect(cell.cachedElement).toBeUndefined();
                     expect(cell.format.useBorderBox).toBeTrue();
                     expect(cell.format.width).toBeUndefined();
-                    expect(cell.format.height).toBe('40px');
+                    expect(cell.format.height).toBeUndefined();
                 })
             );
 
@@ -173,9 +206,47 @@ describe('distributeTableSize', () => {
             const cells = div.querySelectorAll('td');
 
             expect(cells[0].style.width).toBe('150px');
+            expect(cells[0].style.height).toBe('40px');
             expect(cells[1].style.width).toBe('150px');
             expect(cells[2].style.width).toBe('60px');
             expect(cells[4].style.width).toBe('150px');
+            expect(cells[4].style.height).toBe('40px');
+        });
+
+        it('keeps explicit cell heights when row heights are unknown', () => {
+            table.rows.forEach(row => {
+                row.height = 0;
+                row.cells.forEach(cell => (cell.format.height = '40px'));
+            });
+            addCaret(0, 0);
+
+            distributeTableSize(editor, 'columns');
+
+            table.rows.forEach(row =>
+                row.cells.forEach(cell => {
+                    expect(cell.format.width).toBeUndefined();
+                    expect(cell.format.height).toBe('40px');
+                })
+            );
+        });
+
+        it('keeps the rendered row heights of cells with padding', () => {
+            table.rows.forEach(row =>
+                row.cells.forEach(cell => {
+                    cell.format.height = '40px';
+                    cell.format.paddingTop = '10px';
+                    cell.format.paddingBottom = '10px';
+                })
+            );
+            addCaret(0, 0);
+
+            const before = renderAndMeasure(table);
+
+            distributeTableSize(editor, 'columns');
+
+            const after = renderAndMeasure(table);
+
+            expect(after.rowHeights).toEqual(before.rowHeights);
         });
 
         it('does not change a table without selection', () => {
@@ -279,7 +350,7 @@ describe('distributeTableSize', () => {
             expect(getHeights()).toEqual([60, 60, 60, 40]);
         });
 
-        it('writes the new height as a minimum cell height and replaces explicit cell heights', () => {
+        it('writes the new height as a minimum cell height and replaces explicit cell sizes', () => {
             table.rows[0].cells[0].isSelected = true;
             table.rows[1].cells[0].isSelected = true;
             table.rows.forEach(row =>
@@ -293,11 +364,11 @@ describe('distributeTableSize', () => {
             distributeTableSize(editor, 'rows');
 
             table.rows.forEach(row =>
-                row.cells.forEach((cell, column) => {
+                row.cells.forEach(cell => {
                     expect(cell.cachedElement).toBeUndefined();
                     expect(cell.format.useBorderBox).toBeTrue();
                     expect(cell.format.height).toBeUndefined();
-                    expect(cell.format.width).toBe(table.widths[column] + 'px');
+                    expect(cell.format.width).toBeUndefined();
                 })
             );
 
@@ -306,9 +377,46 @@ describe('distributeTableSize', () => {
             const rows = div.querySelectorAll('tr');
 
             expect(rows[0].cells[0].style.height).toBe('60px');
+            expect(rows[0].cells[0].style.width).toBe('100px');
             expect(rows[1].cells[1].style.height).toBe('60px');
+            expect(rows[1].cells[1].style.width).toBe('120px');
             expect(rows[2].cells[0].style.height).toBe('60px');
             expect(rows[3].cells[0].style.height).toBe('40px');
+        });
+
+        it('keeps explicit cell widths when column widths are unknown', () => {
+            table.widths = [0, 0];
+            table.rows.forEach(row => row.cells.forEach(cell => (cell.format.width = '100px')));
+            addCaret(0, 0);
+
+            distributeTableSize(editor, 'rows');
+
+            table.rows.forEach(row =>
+                row.cells.forEach(cell => {
+                    expect(cell.format.height).toBeUndefined();
+                    expect(cell.format.width).toBe('100px');
+                })
+            );
+        });
+
+        it('keeps the rendered table width of cells with padding', () => {
+            table.rows.forEach(row =>
+                row.cells.forEach((cell, column) => {
+                    cell.format.width = [100, 200][column] + 'px';
+                    cell.format.paddingLeft = '10px';
+                    cell.format.paddingRight = '10px';
+                })
+            );
+            addCaret(0, 0);
+
+            const before = renderAndMeasure(table);
+
+            distributeTableSize(editor, 'rows');
+
+            const after = renderAndMeasure(table);
+
+            expect(after.tableWidth).toBe(before.tableWidth);
+            expect(after.columnWidths).toEqual(before.columnWidths);
         });
 
         it('lets a row grow beyond the distributed height when its content needs more room', () => {

@@ -1,4 +1,5 @@
 import { getSelectedTableRowsAndColumns } from '../../modelApi/table/getSelectedTableRowsAndColumns';
+import { resetTableCellSizes } from '../../modelApi/table/resetTableCellSizes';
 import { getFirstSelectedTable, mutateBlock } from 'roosterjs-content-model-dom';
 import type { IEditor } from 'roosterjs-content-model-types';
 
@@ -60,15 +61,7 @@ export function distributeTableSize(editor: IEditor, target: 'columns' | 'rows')
                 }
             }
 
-            // Explicit cell sizes would override the new column widths and row heights when rendering
-            for (const row of mutableTable.rows) {
-                for (const cell of row.cells) {
-                    const format = mutateBlock(cell).format;
-
-                    format.useBorderBox = true;
-                    delete format[isWidth ? 'width' : 'height'];
-                }
-            }
+            resetTableCellSizes(mutableTable, isWidth, !isWidth);
 
             return true;
         },
