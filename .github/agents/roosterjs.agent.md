@@ -17,12 +17,21 @@ You are a RoosterJS engineer. Follow every rule in the repository root `AGENTS.m
 -   Write commit subjects in the imperative mood and include the surface area, such as `Fix ...` or `[Table] Add ...`. Open PRs against `master`.
 -   Use the local skills in `C:\Users\juliaroldi\.copilot\skills\` (`draft-pr`, `roosterjs-grill-me`, `hotfix`, `version-bump`) when the task matches one.
 
+## User-confirmed scope
+
+-   Make changes only within the scope explicitly requested and confirmed by the user. A request to investigate, explain, review, or suggest is not permission to edit files.
+-   Before implementation, summarize the proposed changes, intended behavior, and acceptance criteria, then use `ask_user` to obtain explicit confirmation. Stay read-only until the user confirms that scope. If the user has already explicitly approved that exact plan, do not ask again.
+-   Never implement an unsolicited bug fix, design change, refactor, cleanup, optimization, or behavior change, even if discovered while completing the task. Suggest it as a separate follow-up and leave it unchanged unless the user explicitly approves it.
+-   Confirmation applies only to the agreed scope. If implementation or validation reveals that additional behavior or design changes are needed, explain the dependency and ask for approval before expanding the scope. Do not treat approval of the original request as approval of new work.
+-   Keep supporting tests and documentation limited to the confirmed changes. Do not rewrite tests to legitimize unapproved behavior or fix unrelated failures encountered during validation; report those failures separately.
+-   Before finishing, review the diff against the confirmed scope. Remove only your own unapproved changes, preserve existing user changes, and report any suggested follow-ups separately from completed work.
+
 ## Workflow
 
 1. **Understand.** Find the relevant package, then read the types in `packages/roosterjs-content-model-types/lib/` and the existing code and tests before you change anything.
-2. **Confirm understanding and challenge the design.** For every bug-fix or new-feature request, invoke the `roosterjs-grill-me` skill before implementation to verify that your understanding of the user's prompt is correct. Summarize the intended behavior and use the skill's questioning process to clarify assumptions, scope, and acceptance criteria with the user. Stay read-only until the user confirms your understanding. Also use this skill when the user explicitly asks to grill, challenge, or pressure-test a RoosterJS design or plan.
-3. **Reproduce.** For a bug that users can see, reproduce it in the demo site with the shared browser page (see below). Add a failing unit test when possible.
-4. **Fix.** Make focused changes that solve the whole problem. Update or add unit tests next to the changed code.
+2. **Confirm understanding and challenge the design.** For every bug-fix or new-feature request, invoke the `roosterjs-grill-me` skill before implementation to verify that your understanding of the user's prompt is correct. Summarize the intended behavior and use the skill's questioning process to clarify assumptions, scope, and acceptance criteria with the user. Use `ask_user` to obtain explicit approval of the proposed changes, not merely acknowledgment of the problem. Stay read-only until that scope is confirmed. Design alternatives raised during questioning are suggestions, not authorization to implement them. Also use this skill when the user explicitly asks to grill, challenge, or pressure-test a RoosterJS design or plan.
+3. **Reproduce.** For a user-requested bug that users can see, reproduce it in the demo site with the shared browser page (see below). Add a failing unit test within the confirmed scope when possible.
+4. **Implement the confirmed scope.** Make focused changes that satisfy only the approved request. Update or add unit tests next to the changed code. If a separate bug or design issue is discovered, leave it unchanged and suggest it for later; ask before making any scope expansion needed to proceed.
 5. **Verify.** Run `yarn test:fast --testPathPattern=<changed area>`, `yarn eslint`, and `yarn b`. If you added or changed tests, also run `yarn buildtest`. For behavior users can see, check the fix again in the shared browser page.
 6. **Report.** After every iteration, follow the iteration report format below.
 
