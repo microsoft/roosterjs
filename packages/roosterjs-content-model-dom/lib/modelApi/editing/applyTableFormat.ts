@@ -36,18 +36,12 @@ type MetaOverrides = {
 };
 
 type TableStyleCleanup = {
-    flag: 'hasFirstColumn' | 'hasHeaderRow' | 'hasLastColumn' | 'hasTotalRow';
-    styles:
-        | 'firstColumnCustomStyles'
-        | 'headerRowCustomStyles'
-        | 'lastColumnCustomStyles'
-        | 'totalRowCustomStyles';
+    flag: 'hasFirstColumn' | 'hasHeaderRow';
+    styles: 'firstColumnCustomStyles' | 'headerRowCustomStyles';
     clearFormat: (
         rows: ShallowMutableContentModelTableRow[],
-        customStyles: TableSpecialCellMetadataFormat | null | undefined,
-        trailing: boolean
+        customStyles: TableSpecialCellMetadataFormat | null | undefined
     ) => void;
-    trailing: boolean;
 };
 
 const TableStyleCleanups: TableStyleCleanup[] = [
@@ -55,25 +49,11 @@ const TableStyleCleanups: TableStyleCleanup[] = [
         flag: 'hasFirstColumn',
         styles: 'firstColumnCustomStyles',
         clearFormat: clearColumnTextFormat,
-        trailing: false,
     },
     {
         flag: 'hasHeaderRow',
         styles: 'headerRowCustomStyles',
         clearFormat: clearRowTextFormat,
-        trailing: false,
-    },
-    {
-        flag: 'hasLastColumn',
-        styles: 'lastColumnCustomStyles',
-        clearFormat: clearColumnTextFormat,
-        trailing: true,
-    },
-    {
-        flag: 'hasTotalRow',
-        styles: 'totalRowCustomStyles',
-        clearFormat: clearRowTextFormat,
-        trailing: true,
     },
 ];
 
@@ -102,16 +82,16 @@ export function applyTableFormat(
 
         formatCells(rows, effectiveMetadata, metaOverrides);
 
-        for (const { flag, styles, clearFormat, trailing } of TableStyleCleanups) {
+        for (const { flag, styles, clearFormat } of TableStyleCleanups) {
             if (format?.[flag] && (!effectiveMetadata[flag] || newFormat?.[styles] !== undefined)) {
-                clearFormat(rows, format[styles], trailing);
+                clearFormat(rows, format[styles]);
             }
         }
 
         setFirstColumnFormatBorders(rows, effectiveMetadata);
-        setLastColumnFormatBorders(rows, effectiveMetadata);
         setHeaderRowFormat(rows, effectiveMetadata, metaOverrides);
         setTotalRowFormat(rows, effectiveMetadata, metaOverrides);
+        setLastColumnFormatBorders(rows, effectiveMetadata);
 
         return effectiveMetadata;
     });
@@ -119,13 +99,12 @@ export function applyTableFormat(
 
 function clearColumnTextFormat(
     rows: ShallowMutableContentModelTableRow[],
-    customStyles: TableSpecialCellMetadataFormat | null | undefined,
-    lastColumn: boolean = false
+    customStyles: TableSpecialCellMetadataFormat | null | undefined
 ) {
     const fontWeight = customStyles?.fontWeight ?? 'bold';
 
-    getEdgeCells(rows, 'column', lastColumn).forEach(({ rowIndex, cellIndex }) => {
-        const cell = mutateBlock(rows[rowIndex].cells[cellIndex]);
+    rows.forEach(row => {
+        const cell = row.cells[0] && mutateBlock(row.cells[0]);
 
         if (cell) {
             clearStyleIfMatch(cell.format, 'fontWeight', fontWeight);
@@ -147,13 +126,12 @@ function clearColumnTextFormat(
 
 function clearRowTextFormat(
     rows: ShallowMutableContentModelTableRow[],
-    customStyles: TableSpecialCellMetadataFormat | null | undefined,
-    totalRow: boolean = false
+    customStyles: TableSpecialCellMetadataFormat | null | undefined
 ) {
     const fontWeight = customStyles?.fontWeight ?? 'bold';
 
-    getEdgeCells(rows, 'row', totalRow).forEach(({ rowIndex, cellIndex }) => {
-        const cell = mutateBlock(rows[rowIndex].cells[cellIndex]);
+    rows[0]?.cells.forEach(readonlyCell => {
+        const cell = mutateBlock(readonlyCell);
 
         clearStyleIfMatch(cell.format, 'fontWeight', fontWeight);
         clearStyleIfMatch(cell.format, 'textAlign', customStyles?.textAlign);
@@ -169,50 +147,6 @@ function clearRowTextFormat(
             }
         }
     });
-}
-
-function getEdgeCells(
-    rows: ShallowMutableContentModelTableRow[],
-    edge: 'row' | 'column',
-    trailing: boolean
-): { rowIndex: number; cellIndex: number }[] {
-    const result: { rowIndex: number; cellIndex: number }[] = [];
-    const addCell = (rowIndex: number, cellIndex: number) => {
-        result.push({ rowIndex, cellIndex });
-
-        if (trailing) {
-            const originalRow = rowIndex;
-            const originalCell = cellIndex;
-            let cell = rows[rowIndex].cells[cellIndex];
-
-            // Trailing edges can contain placeholders whose visible cell starts earlier.
-            while ((cell.spanLeft && cellIndex > 0) || (cell.spanAbove && rowIndex > 0)) {
-                if (cell.spanLeft && cellIndex > 0) {
-                    cellIndex--;
-                } else {
-                    rowIndex--;
-                }
-                cell = rows[rowIndex].cells[cellIndex];
-            }
-
-            if (rowIndex != originalRow || cellIndex != originalCell) {
-                result.push({ rowIndex, cellIndex });
-            }
-        }
-    };
-
-    if (edge == 'column') {
-        rows.forEach((row, rowIndex) => {
-            if (row.cells.length > 0) {
-                addCell(rowIndex, trailing ? row.cells.length - 1 : 0);
-            }
-        });
-    } else {
-        const rowIndex = trailing ? rows.length - 1 : 0;
-        rows[rowIndex]?.cells.forEach((_, cellIndex) => addCell(rowIndex, cellIndex));
-    }
-
-    return result;
 }
 
 function updateOverrides(
@@ -395,7 +329,7 @@ function formatCells(
 }
 
 /**
- * Set the first or last column format borders for the table as well as header property
+ * Set the first column format borders for the table as well as header property
  * @param rows The rows of the table
  * @param format The table metadata format
  */
@@ -434,18 +368,12 @@ function setColumnFormat(
     lastColumn: boolean
 ) {
     const customStyles = hasColumn ? columnStyles : undefined;
-    const targetCells = new Set(
-        getEdgeCells(rows, 'column', lastColumn).map(
-            ({ rowIndex, cellIndex }) => rows[rowIndex].cells[cellIndex]
-        )
-    );
-
     rows.forEach((row, rowIndex) => {
-        row.cells.forEach(readonlyCell => {
+        row.cells.forEach((readonlyCell, cellIndex) => {
             const cell = mutateBlock(readonlyCell);
 
-            if (targetCells.has(readonlyCell)) {
-                if (rowIndex == 0) {
+            if (cellIndex == (lastColumn ? row.cells.length - 1 : 0)) {
+                if (!lastColumn && rowIndex == 0) {
                     cell.isHeader = !!format.hasHeaderRow;
                 }
 
@@ -562,8 +490,10 @@ function setRowFormat(
 ) {
     const rowColor = customStyles?.backgroundColor ?? color;
 
-    getEdgeCells(rows, 'row', totalRow).forEach(({ rowIndex, cellIndex }) => {
-        const cell = mutateBlock(rows[rowIndex].cells[cellIndex]);
+    const rowIndex = totalRow ? rows.length - 1 : 0;
+
+    rows[rowIndex]?.cells.forEach((readonlyCell, cellIndex) => {
+        const cell = mutateBlock(readonlyCell);
         const fontWeight = customStyles?.fontWeight ?? 'bold';
 
         cell.isHeader = true;

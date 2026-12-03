@@ -48,7 +48,6 @@ export type TableMetadataFormat = {
 
     /**
      * Apply header-style formatting to the last row. Off when omitted.
-     * Row styles take precedence over column styles at intersections.
      */
     hasTotalRow?: boolean;
 
