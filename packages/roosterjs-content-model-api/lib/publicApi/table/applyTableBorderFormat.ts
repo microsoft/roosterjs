@@ -8,6 +8,7 @@ import {
     parseColor,
     setFirstColumnFormatBorders,
     updateTableCellMetadata,
+    setLastColumnFormatBorders,
 } from 'roosterjs-content-model-dom';
 import type {
     IEditor,
@@ -391,9 +392,7 @@ export function applyTableBorderFormat(
                 if (tableMeta) {
                     // Enforce first column format if necessary
                     setFirstColumnFormatBorders(mutateBlock(tableModel).rows, tableMeta);
-                    if (tableMeta.hasLastColumn) {
-                        setFirstColumnFormatBorders(mutateBlock(tableModel).rows, tableMeta, true);
-                    }
+                    setLastColumnFormatBorders(mutateBlock(tableModel).rows, tableMeta);
                 }
 
                 return true;
