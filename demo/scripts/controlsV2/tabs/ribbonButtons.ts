@@ -23,6 +23,7 @@ import { listStartNumberButton } from '../demoButtons/listStartNumberButton';
 import { pasteAsMarkdownButton } from '../demoButtons/pasteAsMarkdownButton';
 import { pasteButton } from '../demoButtons/pasteButton';
 import { setBulletedListStyleButton } from '../demoButtons/setBulletedListStyleButton';
+import { setCustomListStyleButton } from '../demoButtons/setCustomListStyleButton';
 import { setListLevelButton } from '../demoButtons/setListLevelButton';
 import { setNumberedListStyleButton } from '../demoButtons/setNumberedListStyleButton';
 import { setTableCellShadeButton } from '../demoButtons/setTableCellShadeButton';
@@ -150,6 +151,7 @@ const paragraphButtons: RibbonButton<any>[] = [
     rtlButton,
     clearFormatButton,
     setBulletedListStyleButton,
+    setCustomListStyleButton,
     setNumberedListStyleButton,
     listStartNumberButton,
     setListLevelButton,
@@ -194,6 +196,7 @@ const allButtons: RibbonButton<any>[] = [
     rtlButton,
     clearFormatButton,
     setBulletedListStyleButton,
+    setCustomListStyleButton,
     setNumberedListStyleButton,
     listStartNumberButton,
     setListLevelButton,
