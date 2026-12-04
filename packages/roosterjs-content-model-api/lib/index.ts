@@ -22,6 +22,7 @@ export { changeCapitalization } from './publicApi/segment/changeCapitalization';
 export { splitTextSegment } from './publicApi/segment/splitTextSegment';
 export { insertImage } from './publicApi/image/insertImage';
 export { setListStyle } from './publicApi/list/setListStyle';
+export { setCustomListStyle } from './publicApi/list/setCustomListStyle';
 export { setListStartNumber } from './publicApi/list/setListStartNumber';
 export { setListLevel } from './publicApi/list/setListLevel';
 export { setIndentation } from './publicApi/block/setIndentation';
@@ -60,6 +61,7 @@ export { formatInsertPointWithContentModel } from './publicApi/utils/formatInser
 
 export { setListType } from './modelApi/list/setListType';
 export { setModelListStyle } from './modelApi/list/setModelListStyle';
+export { setModelCustomListStyle } from './modelApi/list/setModelCustomListStyle';
 export { setModelListStartNumber } from './modelApi/list/setModelListStartNumber';
 export { findListItemsInSameThread } from './modelApi/list/findListItemsInSameThread';
 export { setModelIndentation } from './modelApi/block/setModelIndentation';
