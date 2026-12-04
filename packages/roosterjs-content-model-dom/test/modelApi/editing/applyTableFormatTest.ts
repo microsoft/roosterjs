@@ -182,8 +182,8 @@ describe('applyTableFormat', () => {
         expect(table.rows[2].cells[2].format.textAlign).toBe('end');
 
         applyTableFormat(table, { hasLastColumn: false });
-        expect(table.rows[1].cells[2].format.fontWeight).toBe('900');
-        expect(table.rows[1].cells[2].format.textAlign).toBe('end');
+        expect(table.rows[1].cells[2].format.fontWeight).toBeUndefined();
+        expect(table.rows[1].cells[2].format.textAlign).toBeUndefined();
         expect(table.rows[1].cells[2].format.backgroundColor).toBeUndefined();
         expect(table.rows[0].cells[2].format.fontWeight).toBe('600');
     });
@@ -214,8 +214,8 @@ describe('applyTableFormat', () => {
         expect(table.rows[1].cells[2].format.textAlign).toBeUndefined();
 
         applyTableFormat(table, { hasTotalRow: false, hasLastColumn: false });
-        expect(table.rows[2].cells[1].format.fontWeight).toBe('bold');
-        expect(table.rows[1].cells[2].format.fontWeight).toBe('bold');
+        expect(table.rows[2].cells[1].format.fontWeight).toBeUndefined();
+        expect(table.rows[1].cells[2].format.fontWeight).toBeUndefined();
     });
 
     it('Keep explicit trailing custom styles independent when leading styles change', () => {
@@ -269,9 +269,9 @@ describe('applyTableFormat', () => {
         });
         expect(table.rows[2].cells[1].format.fontWeight).toBe('500');
         expect(table.rows[2].cells[1].format.backgroundColor).toBeUndefined();
-        expect(table.rows[2].cells[1].format.textAlign).toBe('center');
+        expect(table.rows[2].cells[1].format.textAlign).toBeUndefined();
         expect(table.rows[1].cells[2].format.fontWeight).toBe('400');
-        expect(table.rows[1].cells[2].format.textAlign).toBe('end');
+        expect(table.rows[1].cells[2].format.textAlign).toBeUndefined();
         expect(table.rows[0].cells[1].format.fontWeight).toBe('normal');
     });
 
@@ -343,7 +343,7 @@ describe('applyTableFormat', () => {
         expect(table.rows[1].cells[0].isHeader).toBe(false);
     });
 
-    it('Preserve trailing options through DOM conversion without clearing text when disabled', () => {
+    it('Preserve trailing options through DOM conversion and clear text styles when disabled', () => {
         const table = createTable(3, 3);
         addTextToTable(table);
         applyTableFormat(table, {
@@ -375,14 +375,112 @@ describe('applyTableFormat', () => {
                 totalRowParagraph.blockType == 'Paragraph' &&
                 lastColumnParagraph.blockType == 'Paragraph'
             ) {
-                expect(totalRowParagraph.segments[0].format.fontWeight).toBe('600');
-                expect(lastColumnParagraph.segments[0].format.fontWeight).toBe('900');
+                expect(totalRowParagraph.segments[0].format.fontWeight).toBeUndefined();
+                expect(lastColumnParagraph.segments[0].format.fontWeight).toBeUndefined();
             } else {
                 fail('Expected paragraphs after DOM conversion');
             }
         } else {
             fail('Expected table after DOM conversion');
         }
+    });
+
+    [
+        {
+            name: 'total row',
+            flag: 'hasTotalRow' as const,
+            styles: 'totalRowCustomStyles' as const,
+            rowIndex: 2,
+            colIndex: 1,
+        },
+        {
+            name: 'last column',
+            flag: 'hasLastColumn' as const,
+            styles: 'lastColumnCustomStyles' as const,
+            rowIndex: 1,
+            colIndex: 2,
+        },
+    ].forEach(({ name, flag, styles, rowIndex, colIndex }) => {
+        describe(`${name} text cleanup`, () => {
+            function createStyledTable() {
+                const table = createTable(3, 3);
+                addTextToTable(table);
+                applyTableFormat(table, {
+                    [flag]: true,
+                    [styles]: { fontWeight: '900', italic: true, textAlign: 'end' },
+                });
+                return table;
+            }
+
+            function expectTextStyles(
+                cell: ContentModelTableCell,
+                fontWeight?: string,
+                italic?: boolean,
+                textAlign?: string
+            ) {
+                expect(cell.format.fontWeight).toBe(fontWeight);
+                expect(cell.format.textAlign).toBe(textAlign);
+                cell.blocks.forEach(block => {
+                    if (block.blockType == 'Paragraph') {
+                        expect(block.format.textAlign).toBe(textAlign);
+                        block.segments.forEach(segment => {
+                            expect(segment.format.fontWeight).toBe(fontWeight);
+                            expect(segment.format.italic).toBe(italic);
+                        });
+                    }
+                });
+            }
+
+            it('Clear matching text styles when disabled', () => {
+                const table = createStyledTable();
+                const cell = table.rows[rowIndex].cells[colIndex];
+                const paragraph = cell.blocks[0];
+                if (paragraph.blockType == 'Paragraph') {
+                    paragraph.format.textAlign = 'end';
+                }
+
+                applyTableFormat(table, { [flag]: false });
+
+                expectTextStyles(cell);
+                expectTextStyles(table.rows[0].cells[0]);
+            });
+
+            [null, {}, { fontWeight: '600' }].forEach(replacement => {
+                it(`Clear omitted text styles when replaced with ${JSON.stringify(
+                    replacement
+                )}`, () => {
+                    const table = createStyledTable();
+
+                    applyTableFormat(table, { [styles]: replacement });
+
+                    expectTextStyles(
+                        table.rows[rowIndex].cells[colIndex],
+                        replacement?.fontWeight ?? 'bold'
+                    );
+                    expectTextStyles(table.rows[0].cells[0]);
+                });
+            });
+
+            it('Preserve text styles that differ from the previous custom styles', () => {
+                const table = createStyledTable();
+                const cell = table.rows[rowIndex].cells[colIndex];
+                cell.format.fontWeight = '600';
+                cell.format.textAlign = 'center';
+                cell.blocks.forEach(block => {
+                    if (block.blockType == 'Paragraph') {
+                        block.format.textAlign = 'center';
+                        block.segments.forEach(segment => {
+                            segment.format.fontWeight = '600';
+                            segment.format.italic = false;
+                        });
+                    }
+                });
+
+                applyTableFormat(table, { [flag]: false });
+
+                expectTextStyles(cell, '600', false, 'center');
+            });
+        });
     });
 
     it('Empty format', () => {

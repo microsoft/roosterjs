@@ -36,8 +36,12 @@ type MetaOverrides = {
 };
 
 type TableStyleCleanup = {
-    flag: 'hasFirstColumn' | 'hasHeaderRow';
-    styles: 'firstColumnCustomStyles' | 'headerRowCustomStyles';
+    flag: 'hasFirstColumn' | 'hasHeaderRow' | 'hasLastColumn' | 'hasTotalRow';
+    styles:
+        | 'firstColumnCustomStyles'
+        | 'headerRowCustomStyles'
+        | 'lastColumnCustomStyles'
+        | 'totalRowCustomStyles';
     clearFormat: (
         rows: ShallowMutableContentModelTableRow[],
         customStyles: TableSpecialCellMetadataFormat | null | undefined
@@ -55,10 +59,21 @@ const TableStyleCleanups: TableStyleCleanup[] = [
         styles: 'headerRowCustomStyles',
         clearFormat: clearRowTextFormat,
     },
+    {
+        flag: 'hasLastColumn',
+        styles: 'lastColumnCustomStyles',
+        clearFormat: clearLastColumnTextFormat,
+    },
+    {
+        flag: 'hasTotalRow',
+        styles: 'totalRowCustomStyles',
+        clearFormat: clearTotalRowTextFormat,
+    },
 ];
 
 /**
  * Apply table format from table metadata and the passed in new format
+ * Clear matching text styles from disabled or replaced special row and column styles before reapplying enabled styles.
  * @param table The table to apply format to
  * @param newFormat @optional New format to apply. When passed, this value will be merged into existing metadata format and default format
  * @param keepCellShade @optional When pass true, table cells with customized shade color will not be overwritten. @default false
@@ -101,52 +116,66 @@ function clearColumnTextFormat(
     rows: ShallowMutableContentModelTableRow[],
     customStyles: TableSpecialCellMetadataFormat | null | undefined
 ) {
-    const fontWeight = customStyles?.fontWeight ?? 'bold';
-
-    rows.forEach(row => {
-        const cell = row.cells[0] && mutateBlock(row.cells[0]);
+    for (const row of rows) {
+        const cell = row.cells[0];
 
         if (cell) {
-            clearStyleIfMatch(cell.format, 'fontWeight', fontWeight);
-            clearStyleIfMatch(cell.format, 'textAlign', customStyles?.textAlign);
-
-            for (const block of cell.blocks) {
-                if (block.blockType == 'Paragraph') {
-                    const mutateParagraph = mutateBlock(block);
-                    for (const cellSegment of mutateParagraph.segments) {
-                        clearStyleIfMatch(cellSegment.format, 'fontWeight', fontWeight);
-                        clearStyleIfMatch(cellSegment.format, 'italic', customStyles?.italic);
-                    }
-                    clearStyleIfMatch(block.format, 'textAlign', customStyles?.textAlign);
-                }
-            }
+            clearCellTextFormat(mutateBlock(cell), customStyles);
         }
-    });
+    }
 }
 
 function clearRowTextFormat(
     rows: ShallowMutableContentModelTableRow[],
     customStyles: TableSpecialCellMetadataFormat | null | undefined
 ) {
+    for (const cell of rows[0]?.cells ?? []) {
+        clearCellTextFormat(mutateBlock(cell), customStyles);
+    }
+}
+
+function clearLastColumnTextFormat(
+    rows: ShallowMutableContentModelTableRow[],
+    customStyles: TableSpecialCellMetadataFormat | null | undefined
+) {
+    for (const row of rows) {
+        const cell = row.cells[row.cells.length - 1];
+
+        if (cell) {
+            clearCellTextFormat(mutateBlock(cell), customStyles);
+        }
+    }
+}
+
+function clearTotalRowTextFormat(
+    rows: ShallowMutableContentModelTableRow[],
+    customStyles: TableSpecialCellMetadataFormat | null | undefined
+) {
+    for (const cell of rows[rows.length - 1]?.cells ?? []) {
+        clearCellTextFormat(mutateBlock(cell), customStyles);
+    }
+}
+
+function clearCellTextFormat(
+    cell: ShallowMutableContentModelTableCell,
+    customStyles: TableSpecialCellMetadataFormat | null | undefined
+) {
     const fontWeight = customStyles?.fontWeight ?? 'bold';
 
-    rows[0]?.cells.forEach(readonlyCell => {
-        const cell = mutateBlock(readonlyCell);
+    clearStyleIfMatch(cell.format, 'fontWeight', fontWeight);
+    clearStyleIfMatch(cell.format, 'textAlign', customStyles?.textAlign);
 
-        clearStyleIfMatch(cell.format, 'fontWeight', fontWeight);
-        clearStyleIfMatch(cell.format, 'textAlign', customStyles?.textAlign);
+    for (const block of cell.blocks) {
+        if (block.blockType == 'Paragraph') {
+            const paragraph = mutateBlock(block);
 
-        for (const block of cell.blocks) {
-            if (block.blockType == 'Paragraph') {
-                const mutateParagraph = mutateBlock(block);
-                for (const cellSegment of mutateParagraph.segments) {
-                    clearStyleIfMatch(cellSegment.format, 'fontWeight', fontWeight);
-                    clearStyleIfMatch(cellSegment.format, 'italic', customStyles?.italic);
-                }
-                clearStyleIfMatch(block.format, 'textAlign', customStyles?.textAlign);
+            for (const segment of paragraph.segments) {
+                clearStyleIfMatch(segment.format, 'fontWeight', fontWeight);
+                clearStyleIfMatch(segment.format, 'italic', customStyles?.italic);
             }
+            clearStyleIfMatch(paragraph.format, 'textAlign', customStyles?.textAlign);
         }
-    });
+    }
 }
 
 function updateOverrides(
