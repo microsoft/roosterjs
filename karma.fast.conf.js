@@ -5,6 +5,9 @@ const testNamePattern = argv.testNamePattern !== true && argv.testNamePattern;
 const runCoverage = typeof argv.coverage !== 'undefined';
 const runFirefox = typeof argv.firefox !== 'undefined';
 const runChrome = typeof argv.chrome !== 'undefined';
+const runReleaseToolTests =
+    !components &&
+    (!testPathPattern || new RegExp(testPathPattern).test('tools/test/weeklyReleaseTest.js'));
 
 const rootPath = __dirname;
 
@@ -78,10 +81,17 @@ module.exports = function (config) {
             captureConsole: true,
         },
         browsers: launcher,
-        files: ['tools/karma.test.all.js'],
+        files: runReleaseToolTests
+            ? [
+                  { pattern: 'node_modules/typescript/lib/typescriptServices.js', watched: false },
+                  'tools/karma.test.all.js',
+                  'tools/test/weeklyReleaseTest.js',
+              ]
+            : ['tools/karma.test.all.js'],
         frameworks: ['jasmine'],
         preprocessors: {
             'tools/karma.test.all.js': ['webpack', 'sourcemap'],
+            'tools/test/weeklyReleaseTest.js': ['webpack', 'sourcemap'],
         },
         port: 9876,
         colors: true,
