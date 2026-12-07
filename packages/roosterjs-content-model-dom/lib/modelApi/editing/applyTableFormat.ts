@@ -3,7 +3,7 @@ import { combineBorderValue, extractBorderValues } from '../../domUtils/style/bo
 import { mutateBlock } from '../common/mutate';
 import { setTableCellBackgroundColor } from './setTableCellBackgroundColor';
 import { TableBorderFormat } from '../../constants/TableBorderFormat';
-import { updateTableCellMetadata } from '../metadata/updateTableCellMetadata';
+import { getTableCellMetadata, updateTableCellMetadata } from '../metadata/updateTableCellMetadata';
 import { updateTableMetadata } from '../metadata/updateTableMetadata';
 import type {
     BorderFormat,
@@ -134,7 +134,11 @@ function clearRowTextFormat(
     }
 }
 
-function clearLastColumnTextFormat(
+/**
+ * Clear matching text styles from the last column before its position changes.
+ * @internal
+ */
+export function clearLastColumnTextFormat(
     rows: ShallowMutableContentModelTableRow[],
     customStyles: TableSpecialCellMetadataFormat | null | undefined
 ) {
@@ -147,7 +151,11 @@ function clearLastColumnTextFormat(
     }
 }
 
-function clearTotalRowTextFormat(
+/**
+ * Clear matching text styles from the total row before its position changes.
+ * @internal
+ */
+export function clearTotalRowTextFormat(
     rows: ShallowMutableContentModelTableRow[],
     customStyles: TableSpecialCellMetadataFormat | null | undefined
 ) {
@@ -408,7 +416,10 @@ function setColumnFormat(
 
                 if (hasColumn && customStyles) {
                     setSpecialCellFormat(cell, customStyles);
-                    if (customStyles.backgroundColor) {
+                    if (
+                        customStyles.backgroundColor &&
+                        (!lastColumn || !getTableCellMetadata(cell)?.bgColorOverride)
+                    ) {
                         setTableCellBackgroundColor(
                             cell,
                             customStyles.backgroundColor,

@@ -160,6 +160,8 @@ export { deleteSegment } from './modelApi/editing/deleteSegment';
 export { deleteBlock } from './modelApi/editing/deleteBlock';
 export {
     applyTableFormat,
+    clearLastColumnTextFormat,
+    clearTotalRowTextFormat,
     setFirstColumnFormatBorders,
     setLastColumnFormatBorders,
 } from './modelApi/editing/applyTableFormat';

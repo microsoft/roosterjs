@@ -1,6 +1,12 @@
 import { clearSelectedCells } from './clearSelectedCells';
 import { copyPreviousCellSegmentFormat } from './copyPreviousCellSegmentFormat';
-import { createTableCell, getSelectedCells } from 'roosterjs-content-model-dom';
+import {
+    applyTableFormat,
+    clearLastColumnTextFormat,
+    createTableCell,
+    getSelectedCells,
+    getTableMetadata,
+} from 'roosterjs-content-model-dom';
 import type {
     ShallowMutableContentModelTable,
     TableHorizontalInsertOperation,
@@ -8,6 +14,7 @@ import type {
 
 /**
  * Insert a column to the table
+ * Move last-column text styles to the new trailing column while preserving custom cell shades.
  * @param table The table model where the column is to be inserted
  * @param operation The operation to be performed
  */
@@ -19,6 +26,12 @@ export function insertTableColumn(
     const insertLeft = operation == 'insertLeft';
 
     if (sel) {
+        const metadata = getTableMetadata(table);
+
+        if (metadata?.hasLastColumn) {
+            clearLastColumnTextFormat(table.rows, metadata.lastColumnCustomStyles);
+        }
+
         clearSelectedCells(table, sel);
         for (let i = sel?.firstColumn; i <= sel.lastColumn; i++) {
             table.rows.forEach(row => {
@@ -41,6 +54,10 @@ export function insertTableColumn(
                 0,
                 table.widths[insertLeft ? sel.firstColumn : sel.lastColumn]
             );
+        }
+
+        if (metadata?.hasLastColumn) {
+            applyTableFormat(table, undefined /* newFormat */, true /* keepCellShade */);
         }
     }
 }

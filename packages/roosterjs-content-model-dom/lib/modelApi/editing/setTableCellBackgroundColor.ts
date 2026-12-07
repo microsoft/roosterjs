@@ -16,7 +16,7 @@ const Black = '#000000';
  * @param cell The cell to set shade color to
  * @param color The color to set
  * @param isColorOverride @optional When pass true, it means this shade color is not part of table format, so it can be preserved when apply table format
- * @param applyToSegments @optional When pass true, we will also apply text color from table cell to its child blocks and segments
+ * @param applyToSegments @optional When true, adapt missing, black, white, or background-matching text colors in child paragraphs and segments
  */
 export function setTableCellBackgroundColor(
     cell: ShallowMutableContentModelTableCell,
@@ -58,38 +58,31 @@ export function setTableCellBackgroundColor(
 }
 
 function removeAdaptiveCellColor(cell: ShallowMutableContentModelTableCell) {
-    cell.blocks.forEach(readonlyBlock => {
+    for (const readonlyBlock of cell.blocks) {
         if (readonlyBlock.blockType == 'Paragraph') {
             const block = mutateBlock(readonlyBlock);
 
-            if (
-                block.segmentFormat?.textColor &&
-                (areSameColor(block.segmentFormat.textColor, White) ||
-                    areSameColor(block.segmentFormat.textColor, Black))
-            ) {
+            if (block.segmentFormat?.textColor && isAdaptiveColor(block.segmentFormat.textColor)) {
                 delete block.segmentFormat.textColor;
             }
-            block.segments.forEach(segment => {
-                if (
-                    segment.format.textColor &&
-                    (areSameColor(segment.format.textColor, White) ||
-                        areSameColor(segment.format.textColor, Black))
-                ) {
+            for (const segment of block.segments) {
+                if (segment.format.textColor && isAdaptiveColor(segment.format.textColor)) {
                     delete segment.format.textColor;
                 }
-            });
+            }
         }
-    });
+    }
 }
 
 function setAdaptiveCellColor(cell: ShallowMutableContentModelTableCell, backgroundColor: string) {
     if (cell.format.textColor) {
-        cell.blocks.forEach(readonlyBlock => {
+        for (const readonlyBlock of cell.blocks) {
             if (readonlyBlock.blockType == 'Paragraph') {
                 const block = mutateBlock(readonlyBlock);
 
                 if (
                     !block.segmentFormat?.textColor ||
+                    isAdaptiveColor(block.segmentFormat.textColor) ||
                     areSameColor(backgroundColor, block.segmentFormat.textColor)
                 ) {
                     block.segmentFormat = {
@@ -97,9 +90,10 @@ function setAdaptiveCellColor(cell: ShallowMutableContentModelTableCell, backgro
                         textColor: cell.format.textColor,
                     };
                 }
-                block.segments.forEach(segment => {
+                for (const segment of block.segments) {
                     if (
                         !segment.format?.textColor ||
+                        isAdaptiveColor(segment.format.textColor) ||
                         areSameColor(backgroundColor, segment.format.textColor)
                     ) {
                         segment.format = {
@@ -107,10 +101,14 @@ function setAdaptiveCellColor(cell: ShallowMutableContentModelTableCell, backgro
                             textColor: cell.format.textColor,
                         };
                     }
-                });
+                }
             }
-        });
+        }
     }
+}
+
+function isAdaptiveColor(color: string): boolean {
+    return areSameColor(color, White) || areSameColor(color, Black);
 }
 
 function calculateLightness(color: string) {
