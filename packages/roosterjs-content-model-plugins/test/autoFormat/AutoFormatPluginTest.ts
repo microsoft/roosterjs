@@ -5,6 +5,7 @@ import * as unlink from '../../lib/autoFormat/link/unlink';
 import { AutoFormatOptions } from '../../lib/autoFormat/interface/AutoFormatOptions';
 import { AutoFormatPlugin } from '../../lib/autoFormat/AutoFormatPlugin';
 import { ChangeSource } from 'roosterjs-content-model-dom';
+import { Editor } from 'roosterjs-content-model-core';
 import {
     ContentChangedEvent,
     CompositionEndEvent,
@@ -67,6 +68,8 @@ describe('Content Model Auto Format Plugin Test', () => {
             editor = ({
                 getDOMSelection: getDOMSelectionSpy,
                 getDOMHelper: () => ({
+                    findClosestElementAncestor: (_node: Node, selector: string) =>
+                        block.closest(selector),
                     findClosestBlockElement: () => block,
                 }),
             } as any) as IEditor;
@@ -101,6 +104,28 @@ describe('Content Model Auto Format Plugin Test', () => {
 
             expect(setDirectionSpy).toHaveBeenCalledTimes(1);
             expect(setDirectionSpy).toHaveBeenCalledWith(editor, 'auto');
+        });
+
+        it('updates direction after deleting the first strong character', () => {
+            textNode.textContent = 'English';
+            block.style.direction = 'rtl';
+
+            runEvent({
+                eventType: 'input',
+                rawEvent: { inputType: 'deleteContentBackward', data: null } as InputEvent,
+            });
+
+            expect(setDirectionSpy).toHaveBeenCalledTimes(1);
+            expect(setDirectionSpy).toHaveBeenCalledWith(editor, 'auto');
+        });
+
+        it('does not update direction after canceling composition', () => {
+            runEvent({
+                eventType: 'compositionEnd',
+                rawEvent: { data: '' } as CompositionEvent,
+            });
+
+            expect(setDirectionSpy).not.toHaveBeenCalled();
         });
 
         it('does not format the model when direction already matches', () => {
@@ -165,6 +190,91 @@ describe('Content Model Auto Format Plugin Test', () => {
             });
 
             expect(setDirectionSpy).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('automatic list direction in the editor', () => {
+        let contentDiv: HTMLDivElement;
+        let listEditor: Editor;
+
+        beforeEach(() => {
+            contentDiv = document.createElement('div');
+            document.body.appendChild(contentDiv);
+            listEditor = new Editor(contentDiv, {
+                plugins: [new AutoFormatPlugin({ autoDirection: true })],
+            });
+        });
+
+        afterEach(() => {
+            listEditor.dispose();
+            contentDiv.remove();
+        });
+
+        function editItem(index: number, text: string, inputType: string, data: string | null) {
+            const item = contentDiv.querySelectorAll('li')[index];
+            const textNode = document.createTextNode(text);
+            item.replaceChildren(textNode);
+            const range = document.createRange();
+            range.setStart(textNode, text.length);
+            range.collapse(true);
+            listEditor.setDOMSelection({ type: 'range', range, isReverted: false });
+            contentDiv.dispatchEvent(new InputEvent('input', { inputType, data, bubbles: true }));
+        }
+
+        ['ol', 'ul'].forEach((listType: 'ol' | 'ul') => {
+            ['ltr', 'rtl'].forEach((direction: 'ltr' | 'rtl') => {
+                it(`preserves ${direction} direction in ${listType} lists until the first item changes direction`, () => {
+                    const firstText =
+                        direction === 'ltr' ? 'English' : '\u05e2\u05d1\u05e8\u05d9\u05ea';
+                    const laterText =
+                        direction === 'ltr' ? '\u05e2\u05d1\u05e8\u05d9\u05ea' : 'English';
+                    const oppositeDirection = direction === 'ltr' ? 'rtl' : 'ltr';
+                    const list = document.createElement(listType);
+                    list.style.direction = direction;
+                    [firstText, ''].forEach(text => {
+                        const item = document.createElement('li');
+                        item.textContent = text;
+                        list.appendChild(item);
+                    });
+                    contentDiv.replaceChildren(list);
+                    const formatSpy = spyOn(listEditor, 'formatContentModel').and.callThrough();
+
+                    editItem(1, laterText, 'insertText', laterText);
+
+                    expect(formatSpy).not.toHaveBeenCalled();
+                    expect(getComputedStyle(contentDiv.querySelector(listType)!).direction).toBe(
+                        direction
+                    );
+
+                    const nestedList = document.createElement(listType);
+                    nestedList.appendChild(document.createElement('li'));
+                    contentDiv.querySelectorAll('li')[1].appendChild(nestedList);
+
+                    editItem(2, laterText, 'insertText', laterText);
+
+                    expect(formatSpy).not.toHaveBeenCalled();
+                    expect(getComputedStyle(contentDiv.querySelector(listType)!).direction).toBe(
+                        direction
+                    );
+
+                    editItem(0, laterText + firstText, 'insertText', laterText);
+
+                    expect(formatSpy).toHaveBeenCalledTimes(1);
+                    expect(getComputedStyle(contentDiv.querySelector(listType)!).direction).toBe(
+                        oppositeDirection
+                    );
+
+                    editItem(0, firstText, 'deleteContentForward', null);
+
+                    expect(formatSpy).toHaveBeenCalledTimes(2);
+                    expect(getComputedStyle(contentDiv.querySelector(listType)!).direction).toBe(
+                        direction
+                    );
+                    contentDiv.querySelectorAll('li').forEach(item => {
+                        expect(getComputedStyle(item).direction).toBe(direction);
+                    });
+                });
+            });
         });
     });
 

@@ -299,7 +299,7 @@ export class AutoFormatPlugin implements EditorPlugin {
         const rawEvent = event.rawEvent;
         const selection = editor.getDOMSelection();
         if (
-            rawEvent.inputType === 'insertText' &&
+            (rawEvent.inputType === 'insertText' || rawEvent.inputType?.startsWith('delete')) &&
             selection &&
             selection.type === 'range' &&
             selection.range.collapsed
@@ -324,11 +324,30 @@ export class AutoFormatPlugin implements EditorPlugin {
     }
 
     private handleAutoDirection(editor: IEditor, insertedText: string | null, range: Range) {
-        if (!this.options.autoDirection || !insertedText || !getTextDirection(insertedText)) {
+        if (
+            !this.options.autoDirection ||
+            (insertedText !== null && (!insertedText || !getTextDirection(insertedText)))
+        ) {
             return;
         }
 
-        const block = editor.getDOMHelper().findClosestBlockElement(range.startContainer);
+        const domHelper = editor.getDOMHelper();
+        let listItem = domHelper.findClosestElementAncestor(range.startContainer, 'li');
+
+        // Nested input must not change the outer list's direction.
+        while (listItem?.parentElement) {
+            const parentItem = domHelper.findClosestElementAncestor(listItem.parentElement, 'li');
+            if (!parentItem) {
+                break;
+            }
+            listItem = parentItem;
+        }
+
+        if (listItem?.previousElementSibling) {
+            return;
+        }
+
+        const block = listItem || domHelper.findClosestBlockElement(range.startContainer);
         const expectedDirection = getTextDirection(block.textContent || '');
         const inlineDirection = block.style.direction;
         const cachedDirection =
