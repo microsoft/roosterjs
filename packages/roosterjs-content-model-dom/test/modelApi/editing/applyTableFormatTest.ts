@@ -1,4 +1,5 @@
 import { applyTableFormat } from '../../../lib/modelApi/editing/applyTableFormat';
+import { clearTableCellTextFormat } from '../../../lib/modelApi/editing/clearTableCellTextFormat';
 import { TableBorderFormat } from '../../../lib/constants/TableBorderFormat';
 import { getTableMetadata } from '../../../lib/modelApi/metadata/updateTableMetadata';
 import { contentModelToDom } from '../../../lib/modelToDom/contentModelToDom';
@@ -80,6 +81,162 @@ describe('applyTableFormat', () => {
             )
         );
     }
+
+    describe('clearTableCellTextFormat', () => {
+        const options: Parameters<typeof clearTableCellTextFormat>[1][] = [
+            'TotalRow',
+            'LastColumn',
+            'HeaderRow',
+            'FirstColumn',
+            'SelectedCells',
+        ];
+
+        options.forEach(option => {
+            it(`clears only matching text styles in ${option}`, () => {
+                const table = createTable(3, 3);
+                addTextToTable(table);
+
+                table.rows.forEach((row, rowIndex) =>
+                    row.cells.forEach((cell, columnIndex) => {
+                        if (option == 'SelectedCells') {
+                            cell.isSelected = rowIndex == 0 && columnIndex == 0;
+                        }
+
+                        cell.format = {
+                            fontWeight: '600',
+                            textAlign: 'center',
+                            backgroundColor: 'red',
+                            borderTop: '1px solid blue',
+                        };
+                        cell.blocks.forEach(block => {
+                            if (block.blockType == 'Paragraph') {
+                                block.format.textAlign = 'center';
+                                block.segments[0].format = {
+                                    fontWeight: '600',
+                                    italic: true,
+                                    textColor: 'green',
+                                };
+                                block.segments[1].format = {
+                                    fontWeight: '900',
+                                    italic: false,
+                                };
+
+                                if (option == 'SelectedCells') {
+                                    block.segments[0].isSelected =
+                                        rowIndex == 1 && columnIndex == 1;
+                                    block.segments[1].isSelected =
+                                        rowIndex == 2 && columnIndex == 2;
+                                }
+                            }
+                        });
+                    })
+                );
+
+                clearTableCellTextFormat(table.rows, option, {
+                    fontWeight: '600',
+                    italic: true,
+                    textAlign: 'center',
+                    backgroundColor: 'red',
+                    borderTopColor: 'blue',
+                });
+
+                table.rows.forEach((row, rowIndex) =>
+                    row.cells.forEach((cell, columnIndex) => {
+                        const targeted =
+                            (option == 'TotalRow' && rowIndex == 2) ||
+                            (option == 'HeaderRow' && rowIndex == 0) ||
+                            (option == 'LastColumn' && columnIndex == 2) ||
+                            (option == 'FirstColumn' && columnIndex == 0) ||
+                            (option == 'SelectedCells' && rowIndex == columnIndex);
+
+                        expect(cell.format).toEqual({
+                            ...(targeted ? {} : { fontWeight: '600', textAlign: 'center' }),
+                            backgroundColor: 'red',
+                            borderTop: '1px solid blue',
+                        });
+                        cell.blocks.forEach(block => {
+                            if (block.blockType == 'Paragraph') {
+                                expect(block.format).toEqual(
+                                    targeted ? {} : { textAlign: 'center' }
+                                );
+                                expect(block.segments[0].format).toEqual({
+                                    ...(targeted ? {} : { fontWeight: '600', italic: true }),
+                                    textColor: 'green',
+                                });
+                                expect(block.segments[1].format).toEqual({
+                                    fontWeight: '900',
+                                    italic: false,
+                                });
+                                if (option == 'SelectedCells') {
+                                    expect(block.segments[0].isSelected).toBe(
+                                        rowIndex == 1 && columnIndex == 1
+                                    );
+                                    expect(block.segments[1].isSelected).toBe(
+                                        rowIndex == 2 && columnIndex == 2
+                                    );
+                                } else {
+                                    expect(block.segments[1].isSelected).toBe(true);
+                                }
+                            }
+                        });
+                        if (option == 'SelectedCells') {
+                            expect(cell.isSelected).toBe(rowIndex == 0 && columnIndex == 0);
+                        }
+                    })
+                );
+            });
+
+            [null, undefined].forEach(customStyles => {
+                it(`clears default bold styles in ${option} with ${customStyles} styles`, () => {
+                    const table = createTable(1, 1);
+                    addTextToTable(table);
+                    const cell = table.rows[0].cells[0];
+                    cell.format = { fontWeight: 'bold', textAlign: 'end' };
+                    const paragraph = cell.blocks[0];
+
+                    if (paragraph.blockType == 'Paragraph') {
+                        paragraph.segments[0].format = { fontWeight: 'bold', italic: true };
+
+                        clearTableCellTextFormat(table.rows, option, customStyles);
+
+                        expect(cell.format).toEqual({ textAlign: 'end' });
+                        expect(paragraph.segments[0].format).toEqual({ italic: true });
+                    }
+                });
+            });
+
+            it(`handles an empty table or empty rows for ${option}`, () => {
+                expect(() => clearTableCellTextFormat([], option, undefined)).not.toThrow();
+                expect(() =>
+                    clearTableCellTextFormat(createRows(2, 0), option, undefined)
+                ).not.toThrow();
+            });
+        });
+
+        it('leaves cells unchanged when SelectedCells has no selection', () => {
+            const table = createTable(2, 2);
+            const expected = createTable(2, 2);
+
+            [table, expected].forEach(model => {
+                addTextToTable(model);
+                model.rows.forEach(row =>
+                    row.cells.forEach(cell => {
+                        cell.format.fontWeight = 'bold';
+                        cell.blocks.forEach(block => {
+                            if (block.blockType == 'Paragraph') {
+                                block.segments[0].format.fontWeight = 'bold';
+                                block.segments[1].isSelected = false;
+                            }
+                        });
+                    })
+                );
+            });
+
+            clearTableCellTextFormat(table.rows, 'SelectedCells', undefined);
+
+            expect(table).toEqual(expected);
+        });
+    });
 
     function runTest(
         format: TableMetadataFormat | undefined,

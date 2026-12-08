@@ -2,7 +2,7 @@ import { clearSelectedCells } from './clearSelectedCells';
 import { copyPreviousCellSegmentFormat } from './copyPreviousCellSegmentFormat';
 import {
     applyTableFormat,
-    clearTotalRowTextFormat,
+    clearTableCellTextFormat,
     createTableCell,
     getSelectedCells,
     getTableMetadata,
@@ -29,7 +29,7 @@ export function insertTableRow(
         const metadata = getTableMetadata(table);
 
         if (metadata?.hasTotalRow) {
-            clearTotalRowTextFormat(table.rows, metadata.totalRowCustomStyles);
+            clearTableCellTextFormat(table.rows, 'TotalRow', metadata.totalRowCustomStyles);
         }
 
         clearSelectedCells(table, sel);

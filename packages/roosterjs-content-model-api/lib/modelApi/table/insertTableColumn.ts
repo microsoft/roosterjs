@@ -2,7 +2,7 @@ import { clearSelectedCells } from './clearSelectedCells';
 import { copyPreviousCellSegmentFormat } from './copyPreviousCellSegmentFormat';
 import {
     applyTableFormat,
-    clearLastColumnTextFormat,
+    clearTableCellTextFormat,
     createTableCell,
     getSelectedCells,
     getTableMetadata,
@@ -29,7 +29,7 @@ export function insertTableColumn(
         const metadata = getTableMetadata(table);
 
         if (metadata?.hasLastColumn) {
-            clearLastColumnTextFormat(table.rows, metadata.lastColumnCustomStyles);
+            clearTableCellTextFormat(table.rows, 'LastColumn', metadata.lastColumnCustomStyles);
         }
 
         clearSelectedCells(table, sel);

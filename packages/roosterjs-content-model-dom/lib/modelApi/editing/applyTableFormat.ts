@@ -1,5 +1,6 @@
 import { BorderKeys } from '../../formatHandlers/utils/borderKeys';
 import { combineBorderValue, extractBorderValues } from '../../domUtils/style/borderValues';
+import { clearTableCellTextFormat } from './clearTableCellTextFormat';
 import { mutateBlock } from '../common/mutate';
 import { setTableCellBackgroundColor } from './setTableCellBackgroundColor';
 import { TableBorderFormat } from '../../constants/TableBorderFormat';
@@ -42,32 +43,29 @@ type TableStyleCleanup = {
         | 'headerRowCustomStyles'
         | 'lastColumnCustomStyles'
         | 'totalRowCustomStyles';
-    clearFormat: (
-        rows: ShallowMutableContentModelTableRow[],
-        customStyles: TableSpecialCellMetadataFormat | null | undefined
-    ) => void;
+    option: Parameters<typeof clearTableCellTextFormat>[1];
 };
 
 const TableStyleCleanups: TableStyleCleanup[] = [
     {
         flag: 'hasFirstColumn',
         styles: 'firstColumnCustomStyles',
-        clearFormat: clearColumnTextFormat,
+        option: 'FirstColumn',
     },
     {
         flag: 'hasHeaderRow',
         styles: 'headerRowCustomStyles',
-        clearFormat: clearRowTextFormat,
+        option: 'HeaderRow',
     },
     {
         flag: 'hasLastColumn',
         styles: 'lastColumnCustomStyles',
-        clearFormat: clearLastColumnTextFormat,
+        option: 'LastColumn',
     },
     {
         flag: 'hasTotalRow',
         styles: 'totalRowCustomStyles',
-        clearFormat: clearTotalRowTextFormat,
+        option: 'TotalRow',
     },
 ];
 
@@ -97,9 +95,9 @@ export function applyTableFormat(
 
         formatCells(rows, effectiveMetadata, metaOverrides);
 
-        for (const { flag, styles, clearFormat } of TableStyleCleanups) {
+        for (const { flag, styles, option } of TableStyleCleanups) {
             if (format?.[flag] && (!effectiveMetadata[flag] || newFormat?.[styles] !== undefined)) {
-                clearFormat(rows, format[styles]);
+                clearTableCellTextFormat(rows, option, format[styles]);
             }
         }
 
@@ -110,80 +108,6 @@ export function applyTableFormat(
 
         return effectiveMetadata;
     });
-}
-
-function clearColumnTextFormat(
-    rows: ShallowMutableContentModelTableRow[],
-    customStyles: TableSpecialCellMetadataFormat | null | undefined
-) {
-    for (const row of rows) {
-        const cell = row.cells[0];
-
-        if (cell) {
-            clearCellTextFormat(mutateBlock(cell), customStyles);
-        }
-    }
-}
-
-function clearRowTextFormat(
-    rows: ShallowMutableContentModelTableRow[],
-    customStyles: TableSpecialCellMetadataFormat | null | undefined
-) {
-    for (const cell of rows[0]?.cells ?? []) {
-        clearCellTextFormat(mutateBlock(cell), customStyles);
-    }
-}
-
-/**
- * Clear matching text styles from the last column before its position changes.
- * @internal
- */
-export function clearLastColumnTextFormat(
-    rows: ShallowMutableContentModelTableRow[],
-    customStyles: TableSpecialCellMetadataFormat | null | undefined
-) {
-    for (const row of rows) {
-        const cell = row.cells[row.cells.length - 1];
-
-        if (cell) {
-            clearCellTextFormat(mutateBlock(cell), customStyles);
-        }
-    }
-}
-
-/**
- * Clear matching text styles from the total row before its position changes.
- * @internal
- */
-export function clearTotalRowTextFormat(
-    rows: ShallowMutableContentModelTableRow[],
-    customStyles: TableSpecialCellMetadataFormat | null | undefined
-) {
-    for (const cell of rows[rows.length - 1]?.cells ?? []) {
-        clearCellTextFormat(mutateBlock(cell), customStyles);
-    }
-}
-
-function clearCellTextFormat(
-    cell: ShallowMutableContentModelTableCell,
-    customStyles: TableSpecialCellMetadataFormat | null | undefined
-) {
-    const fontWeight = customStyles?.fontWeight ?? 'bold';
-
-    clearStyleIfMatch(cell.format, 'fontWeight', fontWeight);
-    clearStyleIfMatch(cell.format, 'textAlign', customStyles?.textAlign);
-
-    for (const block of cell.blocks) {
-        if (block.blockType == 'Paragraph') {
-            const paragraph = mutateBlock(block);
-
-            for (const segment of paragraph.segments) {
-                clearStyleIfMatch(segment.format, 'fontWeight', fontWeight);
-                clearStyleIfMatch(segment.format, 'italic', customStyles?.italic);
-            }
-            clearStyleIfMatch(paragraph.format, 'textAlign', customStyles?.textAlign);
-        }
-    }
 }
 
 function updateOverrides(
@@ -486,12 +410,6 @@ function setBorderColorIfExists(format: BorderFormat, key: keyof BorderFormat, v
 function setStyleIfDefined<T, K extends keyof T>(format: T, key: K, value: T[K] | undefined) {
     if (value !== undefined) {
         format[key] = value;
-    }
-}
-
-function clearStyleIfMatch<T, K extends keyof T>(format: T, key: K, value: T[K] | undefined) {
-    if (value !== undefined && format[key] === value) {
-        delete format[key];
     }
 }
 
