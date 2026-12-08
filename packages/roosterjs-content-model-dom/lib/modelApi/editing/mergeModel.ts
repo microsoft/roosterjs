@@ -16,6 +16,7 @@ import { normalizeTable } from './normalizeTable';
 import type {
     ContentModelBlock,
     ContentModelBlockFormat,
+    ContentModelDivider,
     ContentModelDocument,
     ContentModelHyperLinkFormat,
     ContentModelListItem,
@@ -62,6 +63,9 @@ export function mergeModel(
         moveParagraphAfterListIntoList(insertPosition);
     }
 
+    // Capture before the trailing paragraph is added to source below
+    const sourceBlockCount = source.blocks.length;
+
     if (addParagraphAfterMergedContent && !mergeTable) {
         const { paragraph, marker } = insertPosition || {};
         const newPara = createParagraph(false /* isImplicit */, paragraph?.format, marker?.format);
@@ -93,7 +97,7 @@ export function mergeModel(
                     break;
 
                 case 'Divider':
-                    insertBlock(insertPosition, block);
+                    insertDivider(insertPosition, block, sourceBlockCount == 1);
                     break;
 
                 case 'Entity':
@@ -466,6 +470,29 @@ function splitParagraph(markerPosition: InsertPoint, newParaFormat: ContentModel
     markerPosition.paragraph = newParagraph;
 
     return newParagraph;
+}
+
+function insertDivider(
+    markerPosition: InsertPoint,
+    divider: ContentModelDivider,
+    isStandaloneDivider: boolean
+) {
+    const { path } = markerPosition;
+    const listItemIndex = isStandaloneDivider
+        ? getClosestAncestorBlockGroupIndex(path, ['ListItem'], ['TableCell'])
+        : -1;
+    const listItem = path[listItemIndex];
+    const listParent = path[listItemIndex + 1];
+    const blockIndex =
+        listItem && listParent ? listParent.blocks.indexOf(listItem as ContentModelListItem) : -1;
+
+    if (blockIndex >= 0) {
+        // Insert before the list item so the list is split without splitting the item content
+        mutateBlock(listParent).blocks.splice(blockIndex, 0, divider);
+    } else {
+        // Mixed source content must keep its order, so insert at the marker
+        insertBlock(markerPosition, divider);
+    }
 }
 
 function insertBlock(markerPosition: InsertPoint, block: ContentModelBlock) {
