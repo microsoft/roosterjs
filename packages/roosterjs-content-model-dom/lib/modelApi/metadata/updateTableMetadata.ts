@@ -51,6 +51,15 @@ const TableFormatDefinition = createObjectDefinition<Required<TableMetadataForma
         headerRowCustomStyles: TableSpecialCellFormatDefinition,
         hasFirstColumn: BooleanDefinition,
         firstColumnCustomStyles: TableSpecialCellFormatDefinition,
+        hasTotalRow: OptionalBooleanDefinition,
+        totalRowColor: createStringDefinition(
+            true /* isOptional */,
+            undefined,
+            true /* allowNull */
+        ),
+        totalRowCustomStyles: TableSpecialCellFormatDefinition,
+        hasLastColumn: OptionalBooleanDefinition,
+        lastColumnCustomStyles: TableSpecialCellFormatDefinition,
         hasBandedColumns: BooleanDefinition,
         hasBandedRows: BooleanDefinition,
         bgColorEven: NullStringDefinition,

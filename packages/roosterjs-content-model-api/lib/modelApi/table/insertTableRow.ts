@@ -1,6 +1,12 @@
 import { clearSelectedCells } from './clearSelectedCells';
 import { copyPreviousCellSegmentFormat } from './copyPreviousCellSegmentFormat';
-import { createTableCell, getSelectedCells } from 'roosterjs-content-model-dom';
+import {
+    applyTableFormat,
+    clearTableCellTextFormat,
+    createTableCell,
+    getSelectedCells,
+    getTableMetadata,
+} from 'roosterjs-content-model-dom';
 import type {
     ShallowMutableContentModelTable,
     TableVerticalInsertOperation,
@@ -8,6 +14,7 @@ import type {
 
 /**
  * Insert a row to the table
+ * Move total-row text styles to the new trailing row while preserving custom cell shades.
  * @param table The table model where the row is to be inserted
  * @param operation The operation to be performed
  */
@@ -19,6 +26,12 @@ export function insertTableRow(
     const insertAbove = operation == 'insertAbove';
 
     if (sel) {
+        const metadata = getTableMetadata(table);
+
+        if (metadata?.hasTotalRow) {
+            clearTableCellTextFormat(table.rows, 'TotalRow', metadata.totalRowCustomStyles);
+        }
+
         clearSelectedCells(table, sel);
 
         for (let i = sel.firstRow; i <= sel.lastRow; i++) {
@@ -40,6 +53,10 @@ export function insertTableRow(
                 }),
                 height: sourceRow.height,
             });
+        }
+
+        if (metadata?.hasTotalRow) {
+            applyTableFormat(table, undefined /* newFormat */, true /* keepCellShade */);
         }
     }
 }

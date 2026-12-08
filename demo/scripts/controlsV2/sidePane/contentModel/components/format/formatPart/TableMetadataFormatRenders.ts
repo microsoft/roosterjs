@@ -39,6 +39,21 @@ export const TableMetadataFormatRenders: FormatRenderer<TableMetadataFormat>[] =
         (format, value) => (format.hasFirstColumn = value)
     ),
     createCheckboxFormatRenderer<TableMetadataFormat>(
+        'HasTotalRow',
+        format => format.hasTotalRow,
+        (format, value) => (format.hasTotalRow = value)
+    ),
+    createColorFormatRenderer<TableMetadataFormat>(
+        'TotalRowColor',
+        format => format.totalRowColor,
+        (format, value) => (format.totalRowColor = value)
+    ),
+    createCheckboxFormatRenderer<TableMetadataFormat>(
+        'HasLastColumn',
+        format => format.hasLastColumn,
+        (format, value) => (format.hasLastColumn = value)
+    ),
+    createCheckboxFormatRenderer<TableMetadataFormat>(
         'HasBandedColumns',
         format => format.hasBandedColumns,
         (format, value) => (format.hasBandedColumns = value)
