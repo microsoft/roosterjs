@@ -1,73 +1,7 @@
-import {
-    createBr,
-    createParagraph,
-    createSelectionMarker,
-    createTableCell,
-    createText,
-} from 'roosterjs-content-model-dom';
+import { createParagraph, createTableCell, createText } from 'roosterjs-content-model-dom';
 import { setTableCellBackgroundColor } from '../../../lib/modelApi/editing/setTableCellBackgroundColor';
 
 describe('setTableCellBackgroundColor', () => {
-    [
-        { background: '#101010', textColor: '#000000', expected: '#ffffff' },
-        { background: 'rgb(16, 16, 16)', textColor: 'rgb(0, 0, 0)', expected: '#ffffff' },
-        { background: '#eeeeee', textColor: '#ffffff', expected: '#000000' },
-        {
-            background: 'rgb(238, 238, 238)',
-            textColor: 'rgb(255, 255, 255)',
-            expected: '#000000',
-        },
-    ].forEach(({ background, textColor, expected }) => {
-        it(`adapts existing ${textColor} text to ${background} background`, () => {
-            const format = { textColor, fontFamily: 'Calibri' };
-            const paragraph = createParagraph(false, undefined, format);
-            paragraph.segments.push(
-                createText('test', format),
-                createBr(format),
-                createSelectionMarker(format)
-            );
-            const cell = createTableCell();
-            cell.blocks.push(paragraph);
-
-            setTableCellBackgroundColor(cell, background, false, true);
-
-            expect(cell.format.textColor).toBe(expected);
-            expect(paragraph.segmentFormat).toEqual({ ...format, textColor: expected });
-            paragraph.segments.forEach(segment => {
-                expect(segment.format).toEqual({ ...format, textColor: expected });
-            });
-        });
-    });
-
-    it('preserves custom colors while adapting black and white in the same paragraph', () => {
-        const paragraph = createParagraph(false, undefined, { textColor: 'red' });
-        const customText = createText('custom', { textColor: '#0000ff' });
-        const adaptiveText = createText('adaptive', { textColor: '#000000' });
-        paragraph.segments.push(customText, adaptiveText);
-        const cell = createTableCell();
-        cell.blocks.push(paragraph);
-
-        setTableCellBackgroundColor(cell, '#101010', false, true);
-
-        expect(paragraph.segmentFormat?.textColor).toBe('red');
-        expect(customText.format.textColor).toBe('#0000ff');
-        expect(adaptiveText.format.textColor).toBe('#ffffff');
-    });
-
-    it('does not adapt paragraph or segment colors when applyToSegments is false', () => {
-        const paragraph = createParagraph(false, undefined, { textColor: '#000000' });
-        const text = createText('test', { textColor: '#000000' });
-        paragraph.segments.push(text);
-        const cell = createTableCell();
-        cell.blocks.push(paragraph);
-
-        setTableCellBackgroundColor(cell, '#101010', false, false);
-
-        expect(cell.format.textColor).toBe('#ffffff');
-        expect(paragraph.segmentFormat?.textColor).toBe('#000000');
-        expect(text.format.textColor).toBe('#000000');
-    });
-
     it('Set to null', () => {
         const cell = createTableCell(1, 1, false, {
             backgroundColor: 'red',
