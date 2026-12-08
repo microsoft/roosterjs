@@ -1,3 +1,11 @@
+## Temporary files and test artifacts
+
+Always use the repository-root `.personal` folder for temporary files, ad hoc
+reproductions, and testing artifacts, including before-and-after screenshots and
+images. Create the folder if it does not exist. These files are local-only and
+must not be committed. Keep permanent regression tests in the existing package
+test directories.
+
 ## Code review guidelines
 
 ### Review order
