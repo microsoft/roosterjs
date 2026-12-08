@@ -1,5 +1,9 @@
 ## Code review guidelines
 
+For PR, branch, commit, or local-change reviews, use the repository's `pr-review`
+skill in `.claude\skills\pr-review\SKILL.md`. Its supporting references map existing
+APIs and repository patterns; verify them against the revision being reviewed.
+
 ### Review order
 
 1. First inspect changed code for code smells, anti-patterns, and bad practices.
