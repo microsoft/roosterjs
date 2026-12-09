@@ -67,15 +67,16 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 
 -   ⬜ paragraph-layout: Alignment, LTR or RTL direction, indent and outdent, line spacing, and space before and after. `api/block/`.
 -   ⬜ block-styles: Headings, block quote, and code. `api/block/`, `api/segment/toggleCode.ts`.
--   ⬜ lists: Bulleted and numbered lists, list styles, and start number. `api/list/`.
+-   ⬜ lists: Bulleted and numbered lists, list styles, list level, and start number. `api/list/`.
 
-### Links, images, tables, and entities
+### Links, images, tables, and other inserted content
 
 -   ⬜ links: Insert and remove links; hover shows a tooltip; Ctrl+click (Cmd+click on Mac) opens the link. `api/link/`, `plugins/hyperlink/`. Platform: Mac.
--   ⬜ images: Insert and change images; set border, shadow, and alt text. `api/image/`.
+-   ⬜ images: Insert and change images; set size, text wrap, border, shadow, and alt text. `api/image/`.
 -   ⬜ image-edit: Resize, rotate, crop, and flip an image. `plugins/imageEdit/`. Platform: touch, Safari.
--   ⬜ tables: Insert tables; shade, border, merge, split, insert and delete rows and columns, and align. `api/table/`.
+-   ⬜ tables: Insert and format tables, including a total row and last column; shade, border, merge, split, insert and delete rows and columns, set cell size, distribute rows and columns, and align. `api/table/`.
 -   ⬜ table-edit: Use hover handles to insert rows and columns, resize, move, and select rows or columns. `plugins/tableEdit/`. Platform: touch.
+-   ⬜ horizontal-lines: Insert a horizontal line (Insert tab), then click it and resize it with its handles or the arrow keys. `api/block/insertHorizontalLine.ts`, `plugins/horizontalLineEdit/`.
 -   ⬜ entities: Embedded content the editor treats as one unit (demo SampleEntity plugin; API Playground Insert Entity). `api/entity/`, `core/corePlugin/entity/`.
 
 ### Automatic formatting and pickers
@@ -83,7 +84,7 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 -   ⬜ auto-format: As you type, get bullets, numbering, links, phone and email links, hyphens, fractions, ordinals, horizontal lines, and text direction. `plugins/autoFormat/`.
 -   ⬜ custom-replace: Replace typed strings, such as `;)` with an emoji. `plugins/customReplace/`.
 -   ⬜ picker: A trigger character opens a picker (demo sample: `@`). `plugins/picker/`, `controlsV2/plugins/SamplePickerPlugin.tsx`.
--   ⬜ emoji: Typing `:` opens an emoji picker. `react/emoji/`.
+-   ⬜ emoji: Typing `:` opens an emoji picker, built on the picker plugin. `react/emoji/`.
 
 ### Find, menus, and editor UI
 
@@ -114,7 +115,7 @@ Each one changes an area above. Toggle them in the demo under Editor Options →
 
 ## How this list was built
 
-Read from `master` at `be9e310` (2026-11-16):
+Read from `master` at `be9e310` (2026-11-16), then updated for the 15 commits up to `cc69e7f` (2026-12-08):
 
 -   Plugins: `packages/roosterjs-content-model-plugins/lib/index.ts` and its folders.
 -   Core: `packages/roosterjs-content-model-core/lib/corePlugin/` and `lib/command/`.
