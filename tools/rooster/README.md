@@ -2,7 +2,7 @@
 
 Checks a RoosterJS behavior the way a user hits it, on two commits, and says whether the check can tell them apart.
 
-> Spike: `playwright-core` was added as an optional dependency for this tool. It needs maintainer approval before anything lands.
+It's built for agents checking their own work, so it answers in a way they can act on: JSON results, an exit code, and `blocked` instead of a guess when a run couldn't validly happen (see [Results](#results)). People can run it too.
 
 ## Usage
 
