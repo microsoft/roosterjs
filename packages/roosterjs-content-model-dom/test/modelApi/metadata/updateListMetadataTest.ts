@@ -42,6 +42,33 @@ describe('getListMetadata', () => {
             unorderedStyleType: 3,
         });
     });
+
+    it('Has custom bullet', () => {
+        const listFormat: ListMetadataFormat = {
+            customBullet: '★',
+        };
+        const list: ContentModelWithDataset<ListMetadataFormat> = {
+            dataset: {
+                editingInfo: JSON.stringify(listFormat),
+            },
+        };
+        const result = getListMetadata(list);
+
+        expect(result).toEqual({
+            customBullet: '★',
+        });
+    });
+
+    it('Invalid custom bullet type', () => {
+        const list: ContentModelWithDataset<ListMetadataFormat> = {
+            dataset: {
+                editingInfo: '{"customBullet":1}',
+            },
+        };
+        const result = getListMetadata(list);
+
+        expect(result).toBeNull();
+    });
 });
 
 describe('updateListMetadata', () => {

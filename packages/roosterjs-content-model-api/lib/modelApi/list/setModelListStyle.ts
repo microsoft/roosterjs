@@ -25,7 +25,18 @@ export function setModelListStyle(model: ReadonlyContentModelDocument, style: Li
             const level = mutateBlock(listItem).levels[levelIndex];
 
             if (level) {
-                updateListMetadata(level, metadata => Object.assign({}, metadata, style));
+                updateListMetadata(level, metadata => {
+                    const result: ListMetadataFormat = Object.assign({}, metadata, style);
+
+                    // The latest chosen bullet style wins, so clear the other one
+                    if (style.customBullet !== undefined) {
+                        delete result.unorderedStyleType;
+                    } else if (style.unorderedStyleType !== undefined) {
+                        delete result.customBullet;
+                    }
+
+                    return result;
+                });
             }
         });
     }

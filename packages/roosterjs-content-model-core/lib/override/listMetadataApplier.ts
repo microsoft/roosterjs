@@ -38,6 +38,17 @@ function shouldApplyToItem(listStyleType: number, listType: 'OL' | 'UL') {
     return style?.indexOf('"') >= 0;
 }
 
+function getCustomBullet(
+    listType: 'OL' | 'UL',
+    metadata: ListMetadataFormat | null
+): string | undefined {
+    return listType == 'UL' && metadata?.customBullet ? metadata.customBullet : undefined;
+}
+
+function getCustomBulletStyleValue(customBullet: string): string {
+    return `"${customBullet.replace(/[\\"]/g, '\\$&')} "`;
+}
+
 /**
  * @internal
  */
@@ -51,6 +62,13 @@ export const listItemMetadataApplier: MetadataApplier<
 
         if (depth >= 0) {
             const listType = context.listFormat.nodeStack[depth + 1]?.listType ?? 'OL';
+            const customBullet = getCustomBullet(listType, metadata);
+
+            if (customBullet) {
+                format.listStyleType = getCustomBulletStyleValue(customBullet);
+                return;
+            }
+
             const listStyleType = getAutoListStyleType(listType, metadata ?? {}, depth);
 
             if (listStyleType !== undefined) {
@@ -81,6 +99,13 @@ export const listLevelMetadataApplier: MetadataApplier<
 
         if (depth >= 0) {
             const listType = context.listFormat.nodeStack[depth + 1]?.listType ?? 'OL';
+
+            if (getCustomBullet(listType, metadata)) {
+                // Custom bullet is applied to list item, same as other quoted list styles
+                delete format.listStyleType;
+                return;
+            }
+
             const listStyleType = getAutoListStyleType(listType, metadata ?? {}, depth);
 
             if (listStyleType !== undefined) {

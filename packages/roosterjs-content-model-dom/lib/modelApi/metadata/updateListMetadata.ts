@@ -5,6 +5,7 @@ import {
     createBooleanDefinition,
     createNumberDefinition,
     createObjectDefinition,
+    createStringDefinition,
 } from './definitionCreators';
 import type {
     ListMetadataFormat,
@@ -32,6 +33,7 @@ export const ListMetadataDefinition: ObjectDefinition<ListMetadataFormat> = crea
             BulletListType.Min,
             BulletListType.Max
         ),
+        customBullet: createStringDefinition(true /** isOptional */),
         applyListStyleFromLevel: createBooleanDefinition(true /*isOptional*/),
     },
     true /** isOptional */,

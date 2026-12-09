@@ -1,4 +1,8 @@
-import { ContentModelListItemFormat, ModelToDomContext } from 'roosterjs-content-model-types';
+import {
+    ContentModelListItemFormat,
+    ContentModelListItemLevelFormat,
+    ModelToDomContext,
+} from 'roosterjs-content-model-types';
 import {
     listItemMetadataApplier,
     listLevelMetadataApplier,
@@ -1017,5 +1021,90 @@ describe('listLevelMetadataApplier', () => {
             runTest(BulletListType.UnfilledArrow, '');
             runTest(BulletListType.Hyphen, '');
         });
+    });
+});
+
+describe('listMetadataApplier with customBullet', () => {
+    let context: ModelToDomContext;
+
+    function setListType(listType: 'OL' | 'UL') {
+        context.listFormat.nodeStack = [
+            {
+                node: {} as Node,
+                refNode: null,
+            },
+            {
+                node: {} as Node,
+                listType,
+                refNode: null,
+            },
+        ];
+    }
+
+    beforeEach(() => {
+        context = createModelToDomContext();
+    });
+
+    it('UL with custom bullet, list item', () => {
+        const format: ContentModelListItemFormat = {};
+        setListType('UL');
+
+        listItemMetadataApplier.applierFunction({ customBullet: '★' }, format, context);
+
+        expect(format).toEqual({ listStyleType: '"★ "' });
+    });
+
+    it('UL with custom bullet, list level', () => {
+        const format: ContentModelListItemLevelFormat = { listStyleType: 'disc' };
+        setListType('UL');
+
+        listLevelMetadataApplier.applierFunction({ customBullet: '★' }, format, context);
+
+        expect(format).toEqual({});
+    });
+
+    it('UL with custom bullet takes precedence over unorderedStyleType', () => {
+        const itemFormat: ContentModelListItemFormat = {};
+        const levelFormat: ContentModelListItemLevelFormat = {};
+        const metadata = {
+            customBullet: '★',
+            unorderedStyleType: BulletListType.Square,
+            applyListStyleFromLevel: true,
+        };
+        setListType('UL');
+
+        listItemMetadataApplier.applierFunction(metadata, itemFormat, context);
+        listLevelMetadataApplier.applierFunction(metadata, levelFormat, context);
+
+        expect(itemFormat).toEqual({ listStyleType: '"★ "' });
+        expect(levelFormat).toEqual({});
+    });
+
+    it('UL with custom bullet that needs escaping', () => {
+        const quoteFormat: ContentModelListItemFormat = {};
+        const backslashFormat: ContentModelListItemFormat = {};
+        setListType('UL');
+
+        listItemMetadataApplier.applierFunction({ customBullet: '"' }, quoteFormat, context);
+        listItemMetadataApplier.applierFunction({ customBullet: '\\' }, backslashFormat, context);
+
+        expect(quoteFormat).toEqual({ listStyleType: '"\\" "' });
+        expect(backslashFormat).toEqual({ listStyleType: '"\\\\ "' });
+    });
+
+    it('OL ignores custom bullet', () => {
+        const itemFormat: ContentModelListItemFormat = {};
+        const levelFormat: ContentModelListItemLevelFormat = {};
+        const metadata = {
+            customBullet: '★',
+            orderedStyleType: NumberingListType.Decimal,
+        };
+        setListType('OL');
+
+        listItemMetadataApplier.applierFunction(metadata, itemFormat, context);
+        listLevelMetadataApplier.applierFunction(metadata, levelFormat, context);
+
+        expect(itemFormat).toEqual({});
+        expect(levelFormat).toEqual({ listStyleType: 'decimal' });
     });
 });
