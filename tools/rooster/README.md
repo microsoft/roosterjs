@@ -7,9 +7,11 @@ Checks a RoosterJS behavior the way a user hits it, on two commits, and says whe
 ## Usage
 
 ```
-yarn rooster verify word-online-table-padding --base c785db6 --candidate 69bbe67 --out <new folder>
-yarn rooster run word-online-table-padding --sha 69bbe67 --out <new folder>
+yarn rooster verify word-online-table-padding --base c785db6 --candidate 69bbe67 --out .personal/rooster/padding-proof
+yarn rooster run word-online-table-padding --sha 69bbe67 --out .personal/rooster/padding-candidate
 ```
+
+Results go in `--out`, which must be a new or empty folder. Without `--out`, each run makes a new folder in `.personal/rooster/`. `.personal/` is the repo's gitignored folder for local files and screenshots (see `.github/copilot-instructions.md`), so results stay out of commits.
 
 Options: `--browser msedge|chrome` (default `msedge`), `--mode browser|synthetic-event` (default `browser`), `--headed`, `--keep-copies`, and `--inject-wrong-build` (a self-test that serves the candidate's build for the base run).
 

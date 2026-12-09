@@ -21,10 +21,11 @@ const repoRoot = path.resolve(__dirname, '..', '..');
 const OUTCOME_CODES = { verified: 0, 'not fixed': 1, inconclusive: 2 };
 
 const USAGE = `Usage:
-  yarn rooster verify <case> --base <sha> --candidate <sha> --out <dir> [options]
-  yarn rooster run <case> --sha <sha> --out <dir> [options]
+  yarn rooster verify <case> --base <sha> --candidate <sha> [--out <dir>] [options]
+  yarn rooster run <case> --sha <sha> [--out <dir>] [options]
 
 Options:
+  --out <dir>                    New or empty folder for the results (default: a new folder in .personal/rooster/)
   --browser msedge|chrome        Installed browser to drive (default: msedge)
   --mode browser|synthetic-event How to paste (default: browser, the only mode that proves the user path)
   --headed                       Show the browser window
@@ -70,6 +71,7 @@ function parseArgs(argv) {
 
     const shas = command == 'verify' ? ['base', 'candidate'] : ['sha'];
     const caseFile = path.join(__dirname, 'cases', caseId || '', 'case.js');
+    options.out = options.out || getDefaultOutDir(command, caseId);
 
     if (command != 'verify' && command != 'run') {
         throw new UsageError('Choose a command: verify or run.');
@@ -77,8 +79,6 @@ function parseArgs(argv) {
         throw new UsageError(`Unknown case: ${caseId}. Cases live in tools/rooster/cases/.`);
     } else if (shas.some(key => !/^[0-9a-f]{7,40}$/i.test(options[key] || ''))) {
         throw new UsageError(`Give ${shas.map(key => `--${key}`).join(' and ')} as commit SHAs.`);
-    } else if (!options.out) {
-        throw new UsageError('Give --out <dir>, a new or empty folder for the results.');
     } else if (
         fs.existsSync(options.out) &&
         (!fs.statSync(options.out).isDirectory() || fs.readdirSync(options.out).length)
@@ -332,6 +332,16 @@ function getHarnessInfo() {
 
 function seconds(ms) {
     return `${Math.round(ms / 1000)}s`;
+}
+
+// Results are local working files, so they go in .personal/, the repo's gitignored folder for them.
+function getDefaultOutDir(command, caseId) {
+    const now = new Date();
+    const pad = value => String(value).padStart(2, '0');
+    const date = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+    const time = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+
+    return path.join(repoRoot, '.personal', 'rooster', `${date}-${time}-${command}-${caseId}`);
 }
 
 function getSetupProblem() {

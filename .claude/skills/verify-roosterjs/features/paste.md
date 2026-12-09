@@ -50,14 +50,16 @@ Markdown auto-conversion: when `MarkdownPastePlugin` has `autoConversion` on, Ma
 `yarn rooster verify` ([tools/rooster](../../../../tools/rooster/README.md)) runs a paste case on two commits. For each commit it builds the demo in a disposable copy, proves by digest that the page loaded that build, pastes the case's fixture with Ctrl+V in a fresh Edge or Chrome profile, and reads the result. Each run writes `result.json` with a verdict (pass, fail, or blocked), a screenshot, a short clip, and the Content Model.
 
 ```
-yarn rooster verify word-online-table-padding --base c785db6 --candidate 69bbe67 --out <new folder>
+yarn rooster verify word-online-table-padding --base c785db6 --candidate 69bbe67 --out .personal/rooster/<run-name>
 ```
+
+Results go in `.personal/`, the repo's gitignored folder for local files; without `--out`, each run gets a new folder in `.personal/rooster/`.
 
 -   ✅ `word-online-table-padding` (#3485): proven 2026-12-01 with harness commit `833aa0f`, `browser` mode, and Microsoft Edge 158.0.4370.33 (headless). In two runs from fresh browser state, the base `c785db6` failed because the "Owner" cell's `padding:0` rendered as `1px`, and the candidate `69bbe67` passed with `0px` and `2px 3px`. A self-test that served the wrong build reported blocked. The "Plain cell" padding alone can't tell the commits apart: it's `2px 3px` on both.
 
 For pastes without a case, use the manual route:
 
-1. Capture: paste the real content once with Ctrl+V. In the Paste pane, open **Advanced actions** and tick "Should mask the text content in clipboard". It replaces the plain text and the text between HTML tags with ■, but leaves attributes, links, and images alone. Click **Export Clipboard Data** to save `clipboardData.json`, and check that it's public-safe before sharing it. The repo's Google Sheets fixture shows the same ■ runs.
+1. Capture: paste the real content once with Ctrl+V. In the Paste pane, open **Advanced actions** and tick "Should mask the text content in clipboard". It replaces the plain text and the text between HTML tags with ■, but leaves attributes, links, and images alone. Click **Export Clipboard Data** to save `clipboardData.json`, keep it in `.personal/`, and check that it's public-safe before sharing it. The repo's Google Sheets fixture shows the same ■ runs.
 2. Replay: **Import Clipboard Data**, choose a **Paste Type**, and click **Paste**. This calls `paste()` directly, so it skips the browser paste event and `CopyPastePlugin`. It replays a fixture; it doesn't prove Ctrl+V works.
 3. Read after the paste: the computed styles of the pasted elements (for example, `getComputedStyle(li).listStyleType`) and the Content Model pane.
 

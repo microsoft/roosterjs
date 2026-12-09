@@ -25,6 +25,7 @@ The RoosterJS maintainers own expected behavior. A page states an expected resul
 -   Read editor state only after the user action: the DOM and its computed styles, the Content Model pane, or Format State.
 -   Never create the symptom by calling editor APIs. API Playground panes replay fixtures; they don't prove the user path.
 -   Keep fixtures public-safe: no customer content, credentials, or internal links.
+-   Put temporary files, captured clipboard data, and screenshots in the repo-root `.personal/` folder, which is gitignored (`.github/copilot-instructions.md`).
 
 ## Proof and skip rules
 
