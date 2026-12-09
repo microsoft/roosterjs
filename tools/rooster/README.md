@@ -2,7 +2,7 @@
 
 Checks a RoosterJS behavior the way a user hits it, on two commits, and says whether the check can tell them apart.
 
-> Spike: `playwright-core` was added as a devDependency for this tool. It needs maintainer approval before anything lands.
+> Spike: `playwright-core` was added as an optional dependency for this tool. It needs maintainer approval before anything lands.
 
 ## Usage
 
@@ -14,6 +14,8 @@ yarn rooster run word-online-table-padding --sha 69bbe67 --out <new folder>
 Options: `--browser msedge|chrome` (default `msedge`), `--mode browser|synthetic-event` (default `browser`), `--headed`, `--keep-copies`, and `--inject-wrong-build` (a self-test that serves the candidate's build for the base run).
 
 You need Node 20+, Yarn 1, git, an installed Edge or Chrome, and network access: installs use the npm feed, and the demo loads React and Fluent UI from cdnjs. For clips, run `node node_modules/playwright-core/cli.js install ffmpeg` once. Without it, runs still work but save no clip.
+
+`playwright-core` needs Node 20, so it's an optional dependency: on older Node, such as the Node 18 that CI uses, `yarn` skips it and the rest of the install still works. Without it, or on Node older than 20, `yarn rooster` stops right away with a message saying what to do, and exits 2.
 
 ## What a run does
 

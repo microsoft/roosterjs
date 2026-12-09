@@ -1,5 +1,15 @@
 'use strict';
 
+// playwright-core is an optional dependency because it needs Node 20, and yarn 1 skips optional
+// packages whose engines don't match. Check before loading anything that needs it.
+const MIN_NODE_MAJOR = 20;
+const setupProblem = getSetupProblem();
+
+if (setupProblem) {
+    console.error(setupProblem);
+    process.exit(2);
+}
+
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -322,6 +332,26 @@ function getHarnessInfo() {
 
 function seconds(ms) {
     return `${Math.round(ms / 1000)}s`;
+}
+
+function getSetupProblem() {
+    const nodeVersion = process.versions.node;
+
+    if (Number(nodeVersion.split('.')[0]) < MIN_NODE_MAJOR) {
+        return `rooster needs Node ${MIN_NODE_MAJOR} or later, but this is Node ${nodeVersion}. Switch to Node ${MIN_NODE_MAJOR}+, run yarn, and try again.`;
+    }
+
+    try {
+        require.resolve('playwright-core');
+    } catch (error) {
+        if (error.code != 'MODULE_NOT_FOUND') {
+            throw error;
+        }
+
+        return `rooster needs playwright-core, which isn't installed. It's an optional dependency that yarn skips on Node versions before ${MIN_NODE_MAJOR}. Run yarn with Node ${MIN_NODE_MAJOR} or later, then try again.`;
+    }
+
+    return null;
 }
 
 main(process.argv.slice(2)).then(

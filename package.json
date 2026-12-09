@@ -68,7 +68,6 @@
         "karma-phantomjs-launcher": "1.0.4",
         "karma-sourcemap-loader": "0.4.0",
         "karma-webpack": "5.0.0",
-        "playwright-core": "1.65.1",
         "prettier": "2.0.5",
         "pretty-quick": "^2.0.1",
         "progress": "2.0.3",
@@ -93,6 +92,9 @@
     "dependencies": {
         "roosterjs-editor-types": "^8.62.0",
         "roosterjs-editor-dom": "^8.62.0"
+    },
+    "optionalDependencies": {
+        "playwright-core": "1.65.1"
     },
     "husky": {
         "hooks": {
