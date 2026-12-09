@@ -55,7 +55,7 @@ yarn rooster verify word-online-table-padding --base c785db6 --candidate 69bbe67
 
 Results go in `.personal/`, the repo's gitignored folder for local files; without `--out`, each run gets a new folder in `.personal/rooster/`.
 
--   ✅ `word-online-table-padding` (#3485): proven 2026-12-01 with harness commit `833aa0f`, `browser` mode, and Microsoft Edge 158.0.4370.33 (headless). In two runs from fresh browser state, the base `c785db6` failed because the "Owner" cell's `padding:0` rendered as `1px`, and the candidate `69bbe67` passed with `0px` and `2px 3px`. A self-test that served the wrong build reported blocked. The "Plain cell" padding alone can't tell the commits apart: it's `2px 3px` on both.
+-   ✅ `word-online-table-padding` (#3485): proven 2026-12-08 with harness commit `70ff5c3`, `browser` mode, and Microsoft Edge 158.0.4370.33 (headless). The base `c785db6` fails because the "Owner" cell's `padding:0` renders as `1px`, and the candidate `69bbe67` passes with `0px` and `2px 3px`. A self-test that served the wrong build reported blocked, and two earlier runs on 2026-12-01 gave the same results. The "Plain cell" padding alone can't tell the commits apart: it's `2px 3px` on both.
 
 For pastes without a case, use the manual route:
 
