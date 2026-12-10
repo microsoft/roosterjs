@@ -57,7 +57,8 @@ function writeJson(file, value) {
 }
 
 function readJson(file) {
-    return JSON.parse(fs.readFileSync(file, 'utf8'));
+    // Windows PowerShell 5's Set-Content -Encoding utf8 starts the file with a byte order mark.
+    return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 }
 
 function timestamp() {
