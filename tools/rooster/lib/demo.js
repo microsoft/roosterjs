@@ -161,6 +161,7 @@ class Demo {
         this.consoleErrors.length = 0;
         this.prePaste = null;
         this.lastPaste = null;
+        this.stateNote = null;
 
         try {
             await page.goto(this.origin + '/', { waitUntil: 'load', timeout: 60000 });
@@ -394,15 +395,8 @@ class Demo {
      */
     async undo() {
         const page = this.page;
-        const isFocused = await page.evaluate(
-            selector => document.activeElement == document.querySelector(selector),
-            EDITOR_SELECTOR
-        );
 
-        if (!isFocused) {
-            await page.focus(EDITOR_SELECTOR);
-        }
-
+        await this.focusEditor();
         await page.keyboard.press('ControlOrMeta+Z');
         await this.waitForSettle();
 
@@ -440,6 +434,42 @@ class Demo {
         };
     }
 
+    async focusEditor() {
+        const isFocused = await this.page.evaluate(
+            selector => document.activeElement == document.querySelector(selector),
+            EDITOR_SELECTOR
+        );
+
+        if (!isFocused) {
+            await this.page.focus(EDITOR_SELECTOR);
+        }
+    }
+
+    /**
+     * After an undo check in a session: press redo like a user (Ctrl+Shift+Z, then Ctrl+Y for
+     * builds that only have that) and say whether the editor shows expectedHtml again. If it
+     * doesn't, later commands say why the editor is empty.
+     */
+    async redo(expectedHtml) {
+        let after = null;
+
+        for (const keys of ['ControlOrMeta+Shift+Z', 'Control+Y']) {
+            await this.focusEditor();
+            await this.page.keyboard.press(keys);
+            await this.waitForSettle();
+            after = await this.readState({ styles: false });
+
+            if (after.html == expectedHtml) {
+                this.stateNote = null;
+                return { restored: true, keys, reason: `${keys} put the paste back.` };
+            }
+        }
+
+        this.stateNote =
+            "The undo check pressed Ctrl+Z and redo didn't bring the paste back, so the editor still shows how it was before the paste. Paste again to keep going.";
+        return { restored: false, reason: this.stateNote };
+    }
+
     /**
      * Save a screenshot: the page, the editor, or one element in it (selector, with a margin so a
      * list marker outside the element is in the picture). scale renders the picture at that many
@@ -466,7 +496,9 @@ class Demo {
             if (!box) {
                 throw new Blocked(
                     'target-missing',
-                    `Nothing in the editor matches ${selector || EDITOR_SELECTOR}.`
+                    `Nothing in the editor matches ${selector || EDITOR_SELECTOR}.${
+                        this.stateNote ? ' ' + this.stateNote : ''
+                    }`
                 );
             }
 

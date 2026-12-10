@@ -1,6 +1,6 @@
 'use strict';
 
-const { UsageError } = require('./common');
+const { UsageError, firstLine, readJson } = require('./common');
 const { NO_HOOK_NOTE } = require('./demo');
 
 /**
@@ -86,6 +86,65 @@ const KINDS = {
 
 // What the list probe records for each marker and its item's text.
 const MARKER_PROPERTIES = ['fontSize', 'fontFamily', 'fontWeight', 'fontStyle', 'color'];
+
+// The fields a checks file can have when it isn't a plain list.
+const CHECKS_FILE_FIELDS = ['about', 'checks', 'expectedBaseFailures'];
+
+/**
+ * Read a --checks file: a list of checks, or { "about": "<what they're for>", "checks": [...],
+ * "expectedBaseFailures": ["<id>", ...] }. expectedBaseFailures is null when the file doesn't name
+ * any; an empty list means every check must pass on both builds. Any other field is an error, so
+ * a misspelled one can't quietly change what verify means.
+ */
+function readChecksFile(file) {
+    let data;
+
+    try {
+        data = readJson(file);
+    } catch (error) {
+        throw new UsageError(`${file}: ${firstLine(error)}`);
+    }
+
+    if (Array.isArray(data)) {
+        return { about: null, checks: normalizeChecks(data, file), expectedBaseFailures: null };
+    } else if (!data || typeof data != 'object') {
+        throw new UsageError(`${file} must hold a list of checks, or { "checks": [...] }.`);
+    }
+
+    const unknown = Object.keys(data).filter(key => !CHECKS_FILE_FIELDS.includes(key));
+
+    if (unknown.length) {
+        throw new UsageError(
+            `${file} has ${unknown.join(
+                ', '
+            )}, which a checks file doesn't take. It takes ${CHECKS_FILE_FIELDS.join(', ')}.`
+        );
+    } else if (data.about !== undefined && typeof data.about != 'string') {
+        throw new UsageError(`${file}: about must be a string.`);
+    } else if (
+        data.expectedBaseFailures !== undefined &&
+        !(
+            Array.isArray(data.expectedBaseFailures) &&
+            data.expectedBaseFailures.every(id => typeof id == 'string')
+        )
+    ) {
+        throw new UsageError(`${file}: expectedBaseFailures must be a list of check ids.`);
+    }
+
+    const checks = normalizeChecks(data.checks, file);
+
+    (data.expectedBaseFailures || []).forEach(id => {
+        if (!checks.some(check => check.id == id)) {
+            throw new UsageError(`${file}: expectedBaseFailures names ${id}, which isn't a check.`);
+        }
+    });
+
+    return {
+        about: data.about || null,
+        checks,
+        expectedBaseFailures: data.expectedBaseFailures || null,
+    };
+}
 
 function normalizeChecks(checks, origin) {
     if (!Array.isArray(checks)) {
@@ -825,6 +884,7 @@ module.exports = {
     FIELDS,
     KINDS,
     normalizeChecks,
+    readChecksFile,
     startChecks,
     finishChecks,
     verdictOf,

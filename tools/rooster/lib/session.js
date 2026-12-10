@@ -9,7 +9,13 @@ const common = require('./common');
 const { ensureBuild, isProcessAlive } = require('./builds');
 const { Demo } = require('./demo');
 const { loadSample } = require('./samples');
-const { normalizeChecks, startChecks, finishChecks, verdictOf } = require('./checks');
+const {
+    normalizeChecks,
+    readChecksFile,
+    startChecks,
+    finishChecks,
+    verdictOf,
+} = require('./checks');
 
 const { repoRoot, personalRoot, Blocked, UsageError, firstLine, short, sleep, writeJson } = common;
 const sessionsRoot = path.join(personalRoot, 'sessions');
@@ -395,6 +401,7 @@ async function observe(demo, session, request, count) {
         schemaVersion: 1,
         command: request.command,
         session: session.name,
+        about: request.about || null,
         build: {
             sha: session.sha,
             patch: session.patch,
@@ -456,6 +463,13 @@ async function observe(demo, session, request, count) {
 
     if (checks.length) {
         await finishChecks(demo, checks, results);
+
+        if (checks.some(check => check.kind == 'undo')) {
+            // The undo check pressed Ctrl+Z; put the paste back so the session can keep going.
+            const redo = await demo.redo(state.html || '');
+            record.redo = { restored: redo.restored, keys: redo.keys || null, reason: redo.reason };
+        }
+
         record.checks = results.map(result => {
             const copy = { ...result };
             delete copy.rect;
@@ -476,6 +490,7 @@ async function observe(demo, session, request, count) {
 
     record.pageErrors = demo.pageErrors.slice();
     record.consoleErrors = demo.consoleErrors.slice();
+    record.note = demo.stateNote || null;
     record.text = (state.text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
     record.exitCode = EXIT_CODES[record.verdict];
     record.outDir = outDir;
@@ -576,13 +591,10 @@ async function drive(options) {
         common.assertFreshDir(request.out);
     }
     if (options.checks) {
-        try {
-            request.checks = normalizeChecks(common.readJson(options.checks), options.checks);
-        } catch (error) {
-            throw error instanceof UsageError
-                ? error
-                : new UsageError(`${options.checks}: ${firstLine(error)}`);
-        }
+        // A session runs the checks only; expectedBaseFailures matters to verify.
+        const file = readChecksFile(options.checks);
+        request.checks = file.checks;
+        request.about = file.about;
     }
 
     const reply = await send(session, request);
@@ -617,6 +629,12 @@ function printReply(reply) {
             `${check.passed ? '✓' : check.blocked ? '?' : '✗'} ${check.id}: ${check.summary}`
         )
     );
+    if (reply.redo) {
+        console.log(`Redo after the undo check: ${reply.redo.reason}`);
+    }
+    if (reply.note && !(reply.redo && !reply.redo.restored)) {
+        console.log(`Note: ${reply.note}`);
+    }
     (reply.pageErrors || []).forEach(error => console.log(`Page error: ${error.message}`));
     console.log(`${reply.verdict.toUpperCase()}: ${reply.reason}`);
     if (reply.outDir) {
