@@ -234,13 +234,118 @@ function probeChecks({ selector, checks }) {
         const rect = element.getBoundingClientRect();
         return { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
     };
-    const find = check =>
-        Array.from(root.querySelectorAll(check.selector || '*')).filter(
-            element =>
-                (check.text === undefined || normalize(element.textContent) == check.text) &&
-                (check.textContains === undefined ||
-                    normalize(element.textContent).includes(check.textContains))
+    // Text as it reads on screen: a <br> or a block boundary counts as a space, which
+    // textContent leaves out ("First item<br>Wrapped line" reads "First item Wrapped line").
+    const shownText = (element, skipLists) => {
+        let text = '';
+        const walk = node => {
+            if (node.nodeType == Node.TEXT_NODE) {
+                text += node.data;
+            } else if (node.nodeType == Node.ELEMENT_NODE) {
+                const display = getComputedStyle(node).display;
+                const isBlock = !display.startsWith('inline') && display != 'contents';
+
+                if (node.tagName == 'BR') {
+                    text += ' ';
+                } else if (
+                    display != 'none' &&
+                    !(skipLists && (node.tagName == 'OL' || node.tagName == 'UL'))
+                ) {
+                    text += isBlock ? ' ' : '';
+                    node.childNodes.forEach(walk);
+                    text += isBlock ? ' ' : '';
+                }
+            }
+        };
+        element.childNodes.forEach(walk);
+        return normalize(text);
+    };
+    // A text or textContains locator matches the text as shown or the joined-up textContent.
+    const matchesText = (element, check) => {
+        const fits = value =>
+            (check.text === undefined || value == check.text) &&
+            (check.textContains === undefined || value.includes(check.textContains));
+
+        return (
+            (check.text === undefined && check.textContains === undefined) ||
+            fits(normalize(element.textContent)) ||
+            fits(shownText(element))
         );
+    };
+    const find = check =>
+        Array.from(root.querySelectorAll(check.selector || '*')).filter(element =>
+            matchesText(element, check)
+        );
+    // What every piece of text inside the element shows. RoosterJS writes bold, italic, and
+    // underline as <b>, <i>, and <u> inside spans, so the element's own style can miss them.
+    const effectiveStyle = (element, keys) => {
+        const runs = [];
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+            if (walker.currentNode.data.trim()) {
+                runs.push(walker.currentNode);
+            }
+        }
+        if (!runs.length) {
+            return { style: {}, noText: true };
+        }
+        const isClear = value => value == 'rgba(0, 0, 0, 0)' || value == 'transparent';
+        const read = (node, key) => {
+            const own = node.parentElement;
+
+            if (key == 'textDecorationLine' || key == 'textDecoration') {
+                // A line drawn by any element around the text, the editor included, shows on it.
+                const lines = new Set();
+                for (let el = own; el && el != root.parentElement; el = el.parentElement) {
+                    getComputedStyle(el)
+                        .textDecorationLine.split(' ')
+                        .forEach(line => lines.add(line));
+                }
+                const drawn = ['underline', 'overline', 'line-through'].filter(line =>
+                    lines.has(line)
+                );
+                return drawn.length ? drawn.join(' ') : 'none';
+            } else if (key == 'backgroundColor') {
+                // The nearest background painted behind the text, inside the editor.
+                for (let el = own; el && el != root; el = el.parentElement) {
+                    const value = getComputedStyle(el).backgroundColor;
+                    if (!isClear(value)) {
+                        return value;
+                    }
+                }
+                return 'rgba(0, 0, 0, 0)';
+            } else if (key == 'verticalAlign') {
+                // A <sup> or <sub> around the text, up to its block.
+                for (let el = own; el && el != root; el = el.parentElement) {
+                    const style = getComputedStyle(el);
+                    if (!style.display.startsWith('inline')) {
+                        break;
+                    } else if (style.verticalAlign != 'baseline') {
+                        return style.verticalAlign;
+                    }
+                }
+                return 'baseline';
+            }
+            return getComputedStyle(own)[key];
+        };
+        const style = {};
+        keys.forEach(key => {
+            const seen = new Map();
+            runs.forEach(node => {
+                const value = read(node, key);
+                if (!seen.has(value)) {
+                    seen.set(value, normalize(node.data).slice(0, 20));
+                }
+            });
+            style[key] =
+                seen.size == 1
+                    ? seen.keys().next().value
+                    : `mixed: ${Array.from(seen)
+                          .map(([value, text]) => `${value} ("${text}")`)
+                          .join(', ')}`;
+        });
+        return { style, runs: runs.length };
+    };
 
     return checks.map(check => {
         switch (check.kind) {
@@ -248,6 +353,13 @@ function probeChecks({ selector, checks }) {
                 const element = find(check)[check.nth || 0];
                 if (!element) {
                     return { found: false };
+                }
+                if (check.effective) {
+                    return {
+                        found: true,
+                        ...effectiveStyle(element, Object.keys(check.expect)),
+                        rect: rectOf(element),
+                    };
                 }
                 const computed = getComputedStyle(element, check.pseudo || null);
                 const style = {};
@@ -350,7 +462,8 @@ function probeChecks({ selector, checks }) {
                     return {
                         level,
                         listType: item.parentElement ? item.parentElement.tagName : null,
-                        text: normalize(clone.textContent),
+                        text: shownText(item, true),
+                        rawText: normalize(clone.textContent),
                         marginLeft: getComputedStyle(item).marginLeft,
                         marker: fontOf(getComputedStyle(item, '::marker')),
                         textStyle: textElement ? fontOf(getComputedStyle(textElement)) : null,
@@ -365,7 +478,8 @@ function probeChecks({ selector, checks }) {
                 }
                 const rows = Array.from(table.rows).map(row =>
                     Array.from(row.cells).map(cell => ({
-                        text: normalize(cell.textContent),
+                        text: shownText(cell),
+                        rawText: normalize(cell.textContent),
                         colSpan: cell.colSpan,
                         rowSpan: cell.rowSpan,
                     }))
@@ -378,6 +492,7 @@ function probeChecks({ selector, checks }) {
                         ...rows.map(cells => cells.reduce((sum, cell) => sum + cell.colSpan, 0))
                     ),
                     cells: rows.map(cells => cells.map(cell => cell.text)),
+                    rawCells: rows.map(cells => cells.map(cell => cell.rawText)),
                     rect: rectOf(table),
                 };
             }

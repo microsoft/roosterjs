@@ -6,8 +6,9 @@ const { NO_HOOK_NOTE } = require('./demo');
 /**
  * Typed checks, used by cases and by ad hoc --checks files. Each check is an object with a kind:
  *
- * css          { selector, text?, textContains?, nth?, pseudo?, expect: { paddingTop: '0px' } }
- *              computed styles; pseudo reads a pseudo-element such as '::marker'
+ * css          { selector, text?, textContains?, nth?, pseudo?, effective?,
+ *              expect: { paddingTop: '0px' } } computed styles; pseudo reads a pseudo-element
+ *              such as '::marker', and effective reads what the text inside shows
  * text         { selector?, text?, expect: { equals | contains | notContains | matches } }
  *              the element's (default: the editor's) text, whitespace collapsed
  * dom          { selector, text?, expect: { count | min | max | tagName | attributes } }
@@ -28,14 +29,15 @@ const { NO_HOOK_NOTE } = require('./demo');
  *              the page loaded
  * pasteSource  { expect: 'wordDesktop' } the paste path the editor took (inferred)
  *
- * text matches an element's whole text and textContains part of it, whitespace collapsed. In
- * model matches, a null value means the field must be absent. A selector is always searched
- * inside the editor.
+ * Text is read as it shows, so a <br> or block boundary counts as a space, with whitespace
+ * collapsed. text matches an element's whole text and textContains part of it (the joined-up
+ * textContent works too). In model matches, a null value means the field must be absent. A
+ * selector is always searched inside the editor.
  */
 // Printed by `yarn rooster checks`, and mirrored in tools/rooster/README.md.
 const FIELDS = `Every check is { "kind": ..., "id": optional name used in results }, plus:
 
-css           selector, text | textContains, nth, pseudo ("::marker")
+css           selector, text | textContains, nth, pseudo ("::marker") | effective (true)
               expect: { <camelCase CSS property>: "<computed value>" }
 text          selector (default: the editor), text | textContains, nth
               expect: { equals | contains: [...] | notContains: [...] | matches: "<regex>" }
@@ -58,8 +60,15 @@ noPageErrors  consoleErrors: true (optional)
 pasteSource   expect: "wordDesktop" | "wacComponents" | "excel" | "powerPointDesktop" |
                       "oneNoteDesktop" | "googleSheets" | "default"
 
-text matches an element's whole text and textContains part of it, both with whitespace collapsed.
-Selectors are searched inside the editor. In model matches, null means the field must be absent.`;
+css reads the element's own style. RoosterJS writes bold, italic, and underline as <b>, <i>, and
+<u> inside a span, so the span alone can read fontWeight "400" while its text is bold. effective:
+true reads what the text inside shows instead, including lines, highlights, and <sup>/<sub> from
+around it; if pieces of the text differ, it reads "mixed: ...". A model check works too.
+
+Text is read as it shows: a <br> or block boundary counts as a space, and whitespace is collapsed.
+text matches an element's whole text and textContains part of it (the joined-up textContent works
+too). Selectors are searched inside the editor. In model matches, null means the field must be
+absent.`;
 
 const KINDS = {
     css: { reasonCode: 'style-mismatch', needsDom: true },
@@ -101,6 +110,10 @@ function normalizeChecks(checks, origin) {
             throw new UsageError(`${where}: a ${check.kind} check needs expect.`);
         } else if (['css', 'dom', 'layout'].includes(check.kind) && !check.selector) {
             throw new UsageError(`${where}: a ${check.kind} check needs a selector.`);
+        } else if (check.kind == 'css' && check.effective && check.pseudo) {
+            throw new UsageError(
+                `${where}: effective reads the element's text, so it can't be used with pseudo.`
+            );
         } else if (check.kind == 'model' && !check.path == !check.where) {
             throw new UsageError(`${where}: a model check needs either path or where.`);
         } else if (
@@ -244,6 +257,13 @@ const EVALUATORS = {
     css(check, probe) {
         if (!probe.found) {
             return missing(check);
+        } else if (probe.noText) {
+            return {
+                passed: false,
+                expected: check.expect,
+                actual: null,
+                summary: `${describeTarget(check)} is empty, so there's no text formatting to read`,
+            };
         }
 
         const passed = Object.keys(check.expect).every(
@@ -359,7 +379,11 @@ const EVALUATORS = {
                 return;
             }
             Object.keys(wanted).forEach(key => {
-                if (item[key] !== wanted[key]) {
+                // Text also accepts the joined-up textContent form that checks used to read.
+                const matches =
+                    item[key] === wanted[key] || (key == 'text' && item.rawText === wanted[key]);
+
+                if (!matches) {
                     problems.push(
                         `item ${index + 1} ${key} is ${item[key]}, expected ${wanted[key]}`
                     );
@@ -413,7 +437,7 @@ const EVALUATORS = {
         if (expect.columns !== undefined && probe.columns !== expect.columns) {
             problems.push(`${probe.columns} columns, expected ${expect.columns}`);
         }
-        if (expect.cells && JSON.stringify(probe.cells) !== JSON.stringify(expect.cells)) {
+        if (expect.cells && !cellsMatch(probe, expect.cells)) {
             problems.push(
                 `cells are ${JSON.stringify(probe.cells)}, expected ${JSON.stringify(expect.cells)}`
             );
@@ -682,6 +706,22 @@ function missing(check) {
     };
 }
 
+/**
+ * Each expected cell matches the cell's text as shown or its joined-up textContent.
+ */
+function cellsMatch(probe, cells) {
+    return (
+        Array.isArray(cells) &&
+        cells.length == probe.cells.length &&
+        cells.every(
+            (row, r) =>
+                Array.isArray(row) &&
+                row.length == probe.cells[r].length &&
+                row.every((text, c) => text === probe.cells[r][c] || text === probe.rawCells[r][c])
+        )
+    );
+}
+
 function describeTarget(check) {
     const textPart =
         check.text !== undefined
@@ -692,7 +732,9 @@ function describeTarget(check) {
 
     switch (check.kind) {
         case 'css':
-            return `${check.selector}${textPart}${check.pseudo || ''}`;
+            return `${check.selector}${textPart}${check.pseudo || ''}${
+                check.effective ? "'s text" : ''
+            }`;
         case 'dom':
         case 'layout':
             return `${check.selector}${textPart}`;
