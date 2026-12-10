@@ -4,7 +4,8 @@ const { UsageError, firstLine, readJson } = require('./common');
 const { NO_HOOK_NOTE } = require('./demo');
 
 /**
- * Typed checks, used by cases and by ad hoc --checks files. Each check is an object with a kind:
+ * Typed checks, used by cases and by ad hoc --checks files. Each check is an object with a kind
+ * and an optional basis (report, map, or assumption: where its expectation comes from):
  *
  * css          { selector, text?, textContains?, nth?, pseudo?, effective?, piece?,
  *              expect: { paddingTop: '0px' } } computed styles; pseudo reads a pseudo-element
@@ -40,7 +41,8 @@ const { NO_HOOK_NOTE } = require('./demo');
  * be absent. A selector is always searched inside the editor.
  */
 // Printed by `yarn rooster checks`, and mirrored in tools/rooster/README.md.
-const FIELDS = `Every check is { "kind": ..., "id": optional name used in results }, plus:
+const FIELDS = `Every check is { "kind": ..., "id": optional name used in results, "basis": where
+its expectation comes from }, plus:
 
 css           selector, text | textContains, nth, pseudo ("::marker") | effective (true),
               piece ("<part of the element's text>"; reads only that part, effective implied)
@@ -69,6 +71,11 @@ pasteSource   from: "path" (default) | "editor" | "clipboard"
               expect: "wordDesktop" | "wacComponents" | "excel" | "powerPointDesktop" |
                       "oneNoteDesktop" | "googleSheets" | "default" (from editor or clipboard:
                       "excelDesktop" | "excelOnline" | "excelNonNativeEvent" instead of "excel")
+
+basis: "report" (the bug report asks for it), "map" (the feature map expects it, including the
+house rules: undo and noPageErrors checks are "map" unless they say otherwise), or "assumption"
+(nobody asked for it yet). verify prints each failure with its basis, and when every check the
+candidate fails is an assumption, it says needs judgment instead of not fixed.
 
 Values: any expected number or px value can be a range, { "min": 1 } or { "min": "13px", "max":
 "16px" }, and any expected value can be a list of acceptable values, such as
@@ -119,6 +126,15 @@ const PASTE_SOURCE_BASES = ['path', 'editor', 'clipboard'];
 
 // The fields a checks file can have when it isn't a plain list.
 const CHECKS_FILE_FIELDS = ['about', 'checks', 'expectedBaseFailures'];
+
+// Where a check's expectation comes from: the bug report, the feature map (house rules included),
+// or the reproducer's own assumption. An assumption can guard a fix, but it can't reject one by
+// itself (see compareRuns in rooster.js).
+const BASES = ['report', 'map', 'assumption'];
+
+// The house rules every paste keeps, so checks of these kinds are map checks unless they say
+// otherwise.
+const HOUSE_RULE_KINDS = ['undo', 'noPageErrors'];
 
 /**
  * Read a --checks file: a list of checks, or { "about": "<what they're for>", "checks": [...],
@@ -195,6 +211,8 @@ function normalizeChecks(checks, origin) {
 
         if (ids.has(id)) {
             throw new UsageError(`${where}: id ${id} is used twice.`);
+        } else if (check.basis != null && !BASES.includes(check.basis)) {
+            throw new UsageError(`${where}: basis is one of ${BASES.join(', ')}.`);
         } else if (needsExpect && check.expect === undefined) {
             throw new UsageError(`${where}: a ${check.kind} check needs expect.`);
         } else if (['css', 'dom', 'layout'].includes(check.kind) && !check.selector) {
@@ -264,8 +282,13 @@ function normalizeChecks(checks, origin) {
 
         validateExpectValues(check, where);
         ids.add(id);
+
+        const basis = check.basis || (HOUSE_RULE_KINDS.includes(check.kind) ? 'map' : null);
+
         // piece only makes sense for what the text shows.
-        return check.piece !== undefined ? { ...check, id, effective: true } : { ...check, id };
+        return check.piece !== undefined
+            ? { ...check, id, basis, effective: true }
+            : { ...check, id, basis };
     });
 }
 
@@ -301,7 +324,12 @@ async function startChecks(demo, checks) {
     }
 
     return checks.map(check => {
-        const base = { id: check.id, kind: check.kind, target: describeTarget(check) };
+        const base = {
+            id: check.id,
+            kind: check.kind,
+            basis: check.basis || null,
+            target: describeTarget(check),
+        };
 
         if (needsHook(check) && !demo.hasHook) {
             return { ...base, passed: null, blocked: true, summary: NO_HOOK_NOTE };
@@ -688,7 +716,11 @@ const EVALUATORS = {
         ['leftGap', 'rightGap', 'topGap', 'width', 'height'].forEach(key => {
             if (expect[key] !== undefined && !matchesValue(probe[key], expect[key], tolerance)) {
                 problems.push(
-                    `${key} is ${probe[key]}px, expected ${describeWanted(expect[key], 'px')}`
+                    `${key} is ${probe[key]}px, expected ${describeWanted(
+                        expect[key],
+                        'px',
+                        check.tolerance
+                    )}`
                 );
             }
         });
@@ -713,9 +745,11 @@ const EVALUATORS = {
             passed: problems.length == 0,
             expected: expect,
             actual,
-            summary: `${describeTarget(check)} ${describeLayout(check, probe)}${
-                problems.length ? `: ${problems.join('; ')}` : ', as expected'
-            }`,
+            summary: problems.length
+                ? `${describeTarget(check)}${
+                      check.within ? ` (in its ${check.within})` : ''
+                  }: ${problems.join('; ')}`
+                : `${describeTarget(check)} ${describeLayout(check, probe)}, as expected`,
         };
     },
 
@@ -1062,6 +1096,11 @@ function toList(value) {
     return value === undefined ? [] : Array.isArray(value) ? value : [value];
 }
 
+// How a check's basis prints next to a failure.
+function basisLabel(check) {
+    return check.basis || 'no basis';
+}
+
 /**
  * An expected value can be exact, a range { "min": a, "max": b } (either end, as a number or a px
  * value such as "12px"), or a list of acceptable values, each exact or a range. tolerance applies
@@ -1105,17 +1144,22 @@ function toNumber(value) {
     return match ? parseFloat(match[1]) : null;
 }
 
-function describeWanted(wanted, unit = '') {
+function describeWanted(wanted, unit = '', tolerance = 0) {
     const end = value => (typeof value == 'number' ? `${value}${unit}` : String(value));
 
     if (Array.isArray(wanted)) {
-        return `one of ${wanted.map(option => describeWanted(option, unit)).join(', ')}`;
+        return `one of ${wanted.map(option => describeWanted(option, unit, tolerance)).join(', ')}`;
     } else if (isRange(wanted)) {
         return wanted.min !== undefined && wanted.max !== undefined
             ? `between ${end(wanted.min)} and ${end(wanted.max)}`
             : wanted.min !== undefined
             ? `at least ${end(wanted.min)}`
             : `at most ${end(wanted.max)}`;
+    } else if (typeof wanted == 'number' && tolerance > 0) {
+        // A tolerance widens an exact number, so say how far.
+        return `${end(wanted)} ± ${end(tolerance)} (${end(round1(wanted - tolerance))} to ${end(
+            round1(wanted + tolerance)
+        )})`;
     }
 
     return end(wanted);
@@ -1183,22 +1227,31 @@ function round1(value) {
     return Math.round(value * 10) / 10;
 }
 
-// What a layout check measured: the values it was asked about, or both side gaps by default.
+// What a passing layout check measured: only the values it asserts (both side gaps for centered).
 function describeLayout(check, probe) {
     const expect = check.expect || {};
     const of = check.within ? ` of its ${check.within}` : '';
-    const sides = `sits ${probe.leftGap}px from the left and ${probe.rightGap}px from the right${of}`;
+    const gaps = [];
     const parts = [];
 
-    if (
-        expect.leftGap !== undefined ||
-        expect.rightGap !== undefined ||
-        expect.centered !== undefined
-    ) {
-        parts.push(sides);
+    if (expect.leftGap !== undefined || expect.centered !== undefined) {
+        gaps.push(`${probe.leftGap}px from the left`);
+    }
+    if (expect.rightGap !== undefined || expect.centered !== undefined) {
+        gaps.push(`${probe.rightGap}px from the right`);
     }
     if (expect.topGap !== undefined) {
-        parts.push(`sits ${probe.topGap}px from the top${of}`);
+        gaps.push(`${probe.topGap}px from the top`);
+    }
+    if (gaps.length) {
+        parts.push(
+            `sits ${gaps.slice(0, -1).join(', ')}${gaps.length > 1 ? ' and ' : ''}${
+                gaps[gaps.length - 1]
+            }${of}`
+        );
+    }
+    if (expect.centered) {
+        parts.push('is centered');
     }
     if (expect.width !== undefined) {
         parts.push(`is ${probe.width}px wide`);
@@ -1207,7 +1260,9 @@ function describeLayout(check, probe) {
         parts.push(`is ${probe.height}px tall`);
     }
 
-    return parts.length ? parts.join(', ') : sides;
+    return parts.length
+        ? parts.join(', ')
+        : `sits ${probe.leftGap}px from the left and ${probe.rightGap}px from the right${of}`;
 }
 
 // For markersInside: the smallest gap between any marker's ink and its ancestor's inner edges.
@@ -1232,11 +1287,13 @@ function markerGapNote(expect, probe) {
 module.exports = {
     FIELDS,
     KINDS,
+    BASES,
     normalizeChecks,
     readChecksFile,
     startChecks,
     finishChecks,
     verdictOf,
+    basisLabel,
     findMismatch,
     describeStyle,
 };

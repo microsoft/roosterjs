@@ -107,11 +107,81 @@ function getHarnessInfo() {
     return {
         name: 'rooster',
         version: HARNESS_VERSION,
+        // What identifies the harness: the git tree of tools/rooster as it is on disk, so a
+        // result stays comparable across commits that don't touch the tool.
+        tree: harnessTree(),
         commit: git(repoRoot, ['rev-parse', 'HEAD']),
         uncommittedChanges: !!changes,
         playwrightCore: readJson(playwrightPackage).version,
         node: process.version,
     };
+}
+
+/**
+ * The git tree hash of tools/rooster with the files as they are on disk, committed or not: the
+ * same hash as `git rev-parse HEAD:tools/rooster` once they're committed. It writes nothing to git.
+ */
+function harnessTree() {
+    const prefix = 'tools/rooster/';
+    const modes = new Map(
+        git(repoRoot, ['ls-files', '-s', '--', prefix])
+            .split('\n')
+            .filter(Boolean)
+            .map(line => {
+                const [info, file] = line.split('\t');
+                return [file, info.split(' ')[0]];
+            })
+    );
+    const files = git(repoRoot, ['ls-files', '--cached', '--others', '--exclude-standard', prefix])
+        .split('\n')
+        .filter(file => file && fs.existsSync(path.join(repoRoot, file)));
+    // hash-object applies the same line-ending filters git add would.
+    const hashed = spawnSync('git', ['hash-object', '--stdin-paths'], {
+        cwd: repoRoot,
+        input: files.join('\n') + '\n',
+        encoding: 'utf8',
+        windowsHide: true,
+    });
+
+    if (hashed.status !== 0) {
+        throw new Error(`git hash-object failed: ${(hashed.stderr || '').trim()}`);
+    }
+
+    const ids = hashed.stdout.trim().split('\n');
+    const root = {};
+
+    files.forEach((file, index) => {
+        const parts = file.slice(prefix.length).split('/');
+        let node = root;
+
+        parts.slice(0, -1).forEach(part => (node = node[part] = node[part] || {}));
+        node[parts[parts.length - 1]] = { id: ids[index], mode: modes.get(file) || '100644' };
+    });
+
+    const treeId = node => {
+        const entries = Object.keys(node).map(name =>
+            node[name].id && typeof node[name].id == 'string'
+                ? { name, mode: node[name].mode, id: node[name].id, order: name }
+                : { name, mode: '40000', id: treeId(node[name]), order: name + '/' }
+        );
+        entries.sort((a, b) => Buffer.compare(Buffer.from(a.order), Buffer.from(b.order)));
+
+        const body = Buffer.concat(
+            entries.map(entry =>
+                Buffer.concat([
+                    Buffer.from(`${entry.mode} ${entry.name}\0`),
+                    Buffer.from(entry.id, 'hex'),
+                ])
+            )
+        );
+
+        return crypto
+            .createHash('sha1')
+            .update(Buffer.concat([Buffer.from(`tree ${body.length}\0`), body]))
+            .digest('hex');
+    };
+
+    return treeId(root);
 }
 
 module.exports = {

@@ -11,7 +11,8 @@ const {
     finishChecks,
     verdictOf,
 } = require('./checks');
-const { Blocked, firstLine, short, writeJson, repoRoot } = require('./common');
+const { Blocked, firstLine, writeJson, repoRoot } = require('./common');
+const { describeBuild } = require('./builds');
 
 const EXIT_CODES = { pass: 0, fail: 1, blocked: 2 };
 const RESULT_SCHEMA = 2;
@@ -84,7 +85,13 @@ async function runCase(options) {
         verdict: 'blocked',
         reasonCode: 'not-run',
         reason: 'The run did not finish.',
-        checks: caseDef.checks.map(check => ({ id: check.id, kind: check.kind, passed: null })),
+        checks: caseDef.checks.map(check => ({
+            id: check.id,
+            kind: check.kind,
+            basis: check.basis || null,
+            passed: null,
+        })),
+        houseRules: null,
         observed: {},
         artifacts: {},
         notes: [],
@@ -196,9 +203,7 @@ async function drive(demo, result, { caseDef, sample, mode, outDir }) {
             .map(item => ({ rect: item.rect, passed: item.passed })),
         passed: sofar == 'pass',
         lines: [
-            `rooster · ${caseDef.id} · ${result.role} ${short(result.requestedBuild.sha)}${
-                result.requestedBuild.patch ? ' + planted patch' : ''
-            }`,
+            `rooster · ${caseDef.id} · ${result.role} ${describeBuild(result.requestedBuild)}`,
             `${mode == 'browser' ? 'Browser paste (Ctrl+V)' : `Paste mode: ${mode}`} · ${
                 demo.browserInfo.name
             } ${demo.browserInfo.version}${demo.headed ? '' : ' (headless)'}`,
@@ -227,12 +232,60 @@ async function drive(demo, result, { caseDef, sample, mode, outDir }) {
         delete copy.pending;
         return copy;
     });
-    result.observed.pageErrors = demo.pageErrors;
-    result.observed.consoleErrors = demo.consoleErrors;
+    result.observed.pageErrors = demo.pageErrors.slice();
+    result.observed.consoleErrors = demo.consoleErrors.slice();
     result.observed.loadErrors = demo.loadErrors;
+    result.houseRules = await readHouseRules(demo, results);
 
     const verdict = verdictOf(results);
     setVerdict(result, verdict.verdict, verdict.reasonCode, verdict.reason);
+}
+
+/**
+ * The house rules every paste keeps, whatever the checks ask: the paste was handled (or the run
+ * is blocked), no page errors, and one Ctrl+Z puts the editor back. They're reported, not part of
+ * the verdict; a check of kind undo or noPageErrors makes one count. Without an undo check, this
+ * presses Ctrl+Z once more, after everything else is measured and saved.
+ */
+async function readHouseRules(demo, results) {
+    const rules = {
+        pasteHandled: {
+            ok: true,
+            detail: demo.hasHook
+                ? 'The editor ran beforePaste and finished with a Paste change.'
+                : "The editor's content changed.",
+        },
+        noPageErrors: {
+            ok: demo.pageErrors.length == 0,
+            detail: demo.pageErrors.length
+                ? demo.pageErrors.map(error => error.message).join(' | ')
+                : 'No uncaught errors.',
+        },
+    };
+    const undoCheck = results.find(item => item.kind == 'undo' && item.undo);
+
+    if (undoCheck) {
+        const restored = undoCheck.undo.htmlRestored && undoCheck.undo.modelRestored !== false;
+
+        rules.undoRestores = {
+            ok: restored,
+            detail: restored
+                ? 'One Ctrl+Z put the editor back to how it was before the paste.'
+                : `After one Ctrl+Z the editor still differs from before the paste. It shows: "${undoCheck.undo.textAfter.slice(
+                      0,
+                      80
+                  )}"`,
+        };
+    } else {
+        try {
+            const undo = await demo.undo();
+            rules.undoRestores = { ok: undo.compared ? undo.restored : null, detail: undo.reason };
+        } catch (error) {
+            rules.undoRestores = { ok: null, detail: `Couldn't check: ${firstLine(error)}` };
+        }
+    }
+
+    return rules;
 }
 
 function describeRequestedBuild(build) {
