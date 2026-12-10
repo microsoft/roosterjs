@@ -52,15 +52,29 @@ const INSTALL_ARGS = [
 // Lockfiles from before #3442 (2026-08-20) resolve packages from the public npm registry.
 const PUBLIC_REGISTRY = /https:\/\/registry\.(yarnpkg\.com|npmjs\.org)\//;
 
+// Builds and kept installs live in .personal/rooster/, or with ROOSTER_BUILD_CACHE set, in that
+// folder, which several checkouts can share: builds are keyed by commit and patch digest, every
+// cached file is rehashed before use, and lock files keep two processes from making one build.
+function sharedCache() {
+    return process.env.ROOSTER_BUILD_CACHE ? path.resolve(process.env.ROOSTER_BUILD_CACHE) : null;
+}
+
 function cacheRoot() {
-    return path.join(personalRoot, 'builds');
+    return path.join(sharedCache() || personalRoot, 'builds');
+}
+
+function describeCache() {
+    return sharedCache()
+        ? `${sharedCache()} (ROOSTER_BUILD_CACHE, shared by every checkout that sets it)`
+        : `${personalRoot} (set ROOSTER_BUILD_CACHE to share builds across checkouts)`;
 }
 
 /**
- * Get the demo build of a commit, optionally with a patch applied to the disposable copy (to plant
- * a bug for a self-test; the patch is never committed). Builds are cached in
- * .personal/rooster/builds/<key>, and every cached file's sha256 is checked before it's reused.
- * Returns { requestedSha, sha, patch, key, dir, files, ok, error, fromCache, timings }.
+ * Get the demo build of a commit, optionally with a patch applied to the disposable copy (to try
+ * a fix or plant a bug; the patch is never committed). Builds are cached in
+ * .personal/rooster/builds/<key>, or ROOSTER_BUILD_CACHE/builds/<key>, and every cached file's
+ * sha256 is checked before it's reused.
+ * Returns { requestedSha, sha, patch, key, dir, files, ok, error, fromCache, warnings, timings }.
  */
 async function ensureBuild({ repoRoot, sha, patchFile, log, logFile, keepCopy }) {
     const started = Date.now();
@@ -481,7 +495,7 @@ async function runInstall(build, copyDir, { repoRoot, log, logFile }) {
 }
 
 function installsRoot() {
-    return path.join(personalRoot, 'installs');
+    return path.join(sharedCache() || personalRoot, 'installs');
 }
 
 /**
@@ -933,6 +947,7 @@ module.exports = {
     BUNDLE_FILE,
     ensureBuild,
     describeBuild,
+    describeCache,
     hashFiles,
     listBuilds,
     clearBuilds,
