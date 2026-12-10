@@ -14,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const common = require('./lib/common');
 const { ensureBuild, listBuilds, clearBuilds } = require('./lib/builds');
-const { loadCase, runCase, EXIT_CODES, RESULT_SCHEMA } = require('./lib/runCase');
+const { loadCase, adHocCase, runCase, EXIT_CODES, RESULT_SCHEMA } = require('./lib/runCase');
 
 const { repoRoot, UsageError, createLogger, seconds, short, writeJson } = common;
 const casesRoot = path.join(__dirname, 'cases');
@@ -40,6 +40,9 @@ Explore in a session (one build, one browser, driven step by step):
 Check and compare (one command, fresh browser):
   run <case> --sha <sha> [--patch <file>]             Run a case on one build
   verify <case> --base <sha> --candidate <sha>        Prove a case fails on base and passes on candidate
+  run|verify --sample <file> --checks <file> ...      The same for a sample and checks with no kept case
+                                                      (verify: any check fails on base, unless the
+                                                      checks file names expectedBaseFailures)
   diff --base <sha> --candidate <sha> [--samples <dir>]
                                                       Paste every sample into both builds and report
                                                       every difference
@@ -51,7 +54,8 @@ Check and compare (one command, fresh browser):
 Options:
   --session <name>              Session to drive (default: the only one running)
   --out <dir>                   New or empty folder for results (default: a new folder in .personal/rooster/)
-  --checks <file>               JSON list of checks to run (see tools/rooster/README.md)
+  --checks <file>               JSON list of checks to run (see tools/rooster/README.md), or for run and
+                                verify { "checks": [...], "expectedBaseFailures": ["<id>", ...] }
   --samples <dir>               Folder of samples for diff (default: tools/rooster/samples)
   --patch, --base-patch, --candidate-patch <file>
                                 Apply a patch to the build's disposable copy (to plant a bug for a
@@ -87,12 +91,24 @@ const COMMANDS = {
     checks: {},
     run: {
         positional: 'case',
-        values: ['sha', 'patch', 'out', 'browser', 'mode'],
+        optionalPositional: true,
+        values: ['sha', 'patch', 'out', 'browser', 'mode', 'sample', 'checks'],
         switches: ['headed', 'keep-copies'],
     },
     verify: {
         positional: 'case',
-        values: ['base', 'candidate', 'base-patch', 'candidate-patch', 'out', 'browser', 'mode'],
+        optionalPositional: true,
+        values: [
+            'base',
+            'candidate',
+            'base-patch',
+            'candidate-patch',
+            'out',
+            'browser',
+            'mode',
+            'sample',
+            'checks',
+        ],
         switches: ['headed', 'keep-copies', 'inject-wrong-build'],
     },
     diff: {
@@ -164,11 +180,30 @@ function parseArgs(argv) {
             throw new UsageError(`Give --${key} as a commit SHA.`);
         }
     });
-    ['patch', 'basePatch', 'candidatePatch', 'checks'].forEach(key => {
+    ['patch', 'basePatch', 'candidatePatch', 'checks', 'sample'].forEach(key => {
         if (options[key] && !fs.existsSync(options[key])) {
             throw new UsageError(`${options[key]} doesn't exist.`);
         }
     });
+
+    if (['run', 'verify'].includes(command)) {
+        if (!options.case == !options.sample) {
+            throw new UsageError(
+                `${command} needs a case, or --sample <file> and --checks <file>, but not both.`
+            );
+        } else if (!options.sample != !options.checks) {
+            throw new UsageError(
+                '--sample and --checks go together: the sample to paste and the checks to run.'
+            );
+        }
+    }
+
+    if (options.sample) {
+        // An ad hoc case lives next to its sample, so runCase finds the sample the same way.
+        options.sample = path.resolve(options.sample);
+        options.caseDir = path.dirname(options.sample);
+        options.adHocCase = adHocCase(options.sample, options.checks);
+    }
 
     if (options.case) {
         options.caseDir = path.join(casesRoot, options.case);
@@ -184,7 +219,10 @@ function parseArgs(argv) {
     }
 
     if (['run', 'verify', 'diff', 'selftest'].includes(command)) {
-        options.out = path.resolve(options.out || common.defaultOutDir(command, options.case));
+        const name =
+            options.case ||
+            (options.sample && path.basename(options.sample, path.extname(options.sample)));
+        options.out = path.resolve(options.out || common.defaultOutDir(command, name));
         common.assertFreshDir(options.out);
     }
 
@@ -240,7 +278,7 @@ async function runOrVerify(options) {
     const out = options.out;
     fs.mkdirSync(out, { recursive: true });
     const log = options.log || createLogger(path.join(out, 'rooster.log'));
-    const caseDef = loadCase(options.caseDir);
+    const caseDef = options.adHocCase || loadCase(options.caseDir);
     const harness = common.getHarnessInfo();
     const roles =
         options.command == 'verify'
@@ -310,6 +348,7 @@ async function runOrVerify(options) {
         harness,
         case: caseDef.id,
         calibrates: caseDef.calibrates || null,
+        adHoc: caseDef.adHoc || null,
         outcome: comparison.outcome,
         reason: comparison.reason,
         injectedFault: options.injectWrongBuild ? 'wrong-build' : null,
@@ -327,7 +366,8 @@ async function runOrVerify(options) {
 }
 
 /**
- * verified: the base fails exactly the case's expectedBaseFailures and the candidate passes.
+ * verified: the base fails exactly the case's expectedBaseFailures (for an ad hoc case without
+ * them, at least one check) and the candidate passes.
  * not fixed: the candidate fails. inconclusive: anything else, including any blocked run.
  */
 function compareRuns(caseDef, base, candidate) {
@@ -358,14 +398,21 @@ function compareRuns(caseDef, base, candidate) {
     }
 
     const failing = base.checks.filter(check => check.passed === false).map(check => check.id);
-    const expected = caseDef.expectedBaseFailures || [];
+    const expected = caseDef.expectedBaseFailures;
 
-    if (failing.sort().join() != [...expected].sort().join()) {
+    if (!expected && caseDef.adHoc) {
+        return {
+            outcome: 'verified',
+            reason: `The base fails ${failing.join(', ')} (${
+                base.reason
+            }) and the candidate passes. No expectedBaseFailures were named, so any failing check counted.`,
+        };
+    } else if (failing.sort().join() != [...(expected || [])].sort().join()) {
         return {
             outcome: 'inconclusive',
-            reason: `The base failed ${failing.join(', ')}, but the case expects ${expected.join(
-                ', '
-            )} to fail: ${base.reason}`,
+            reason: `The base failed ${failing.join(', ')}, but the case expects ${(
+                expected || []
+            ).join(', ')} to fail: ${base.reason}`,
         };
     }
 

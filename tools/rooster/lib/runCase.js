@@ -5,7 +5,15 @@ const path = require('path');
 const { Demo } = require('./demo');
 const { loadSample } = require('./samples');
 const { normalizeChecks, startChecks, finishChecks, verdictOf } = require('./checks');
-const { Blocked, firstLine, short, writeJson, repoRoot } = require('./common');
+const {
+    Blocked,
+    UsageError,
+    firstLine,
+    readJson,
+    short,
+    writeJson,
+    repoRoot,
+} = require('./common');
 
 const EXIT_CODES = { pass: 0, fail: 1, blocked: 2 };
 const RESULT_SCHEMA = 2;
@@ -18,13 +26,48 @@ function loadCase(caseDir) {
     const origin = `cases/${path.basename(caseDir)}/case.js`;
 
     caseDef.checks = normalizeChecks(caseDef.checks, origin);
-    (caseDef.expectedBaseFailures || []).forEach(id => {
-        if (!caseDef.checks.some(check => check.id == id)) {
-            throw new Error(`${origin}: expectedBaseFailures names ${id}, which isn't a check.`);
-        }
-    });
+    checkExpectedBaseFailures(caseDef, origin);
 
     return caseDef;
+}
+
+/**
+ * A case made on the spot from a sample and a checks file, for a one-off check. The checks file
+ * is a list of checks, or { checks, expectedBaseFailures }. Without expectedBaseFailures, verify
+ * accepts any failing check on the base.
+ */
+function adHocCase(sampleFile, checksFile) {
+    let data;
+
+    try {
+        data = readJson(checksFile);
+    } catch (error) {
+        throw new UsageError(`${checksFile}: ${firstLine(error)}`);
+    }
+
+    const isList = Array.isArray(data);
+    const caseDef = {
+        id: `ad hoc ${path.basename(sampleFile)}`,
+        summary: `${path.basename(sampleFile)} with the checks in ${path.basename(checksFile)}`,
+        source: null,
+        adHoc: { sample: sampleFile, checks: path.resolve(checksFile) },
+        sample: path.basename(sampleFile),
+        checks: normalizeChecks(isList ? data : data && data.checks, checksFile),
+        expectedBaseFailures: (!isList && data.expectedBaseFailures) || null,
+    };
+
+    checkExpectedBaseFailures(caseDef, checksFile, UsageError);
+    return caseDef;
+}
+
+function checkExpectedBaseFailures(caseDef, origin, ErrorType = Error) {
+    (caseDef.expectedBaseFailures || []).forEach(id => {
+        if (!caseDef.checks.some(check => check.id == id)) {
+            throw new ErrorType(
+                `${origin}: expectedBaseFailures names ${id}, which isn't a check.`
+            );
+        }
+    });
 }
 
 /**
@@ -229,4 +272,11 @@ function setVerdict(result, verdict, reasonCode, reason) {
     result.reason = reason;
 }
 
-module.exports = { loadCase, runCase, describeRequestedBuild, EXIT_CODES, RESULT_SCHEMA };
+module.exports = {
+    loadCase,
+    adHocCase,
+    runCase,
+    describeRequestedBuild,
+    EXIT_CODES,
+    RESULT_SCHEMA,
+};
