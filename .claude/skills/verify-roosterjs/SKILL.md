@@ -12,7 +12,7 @@ description: Check RoosterJS editor behavior the way a user hits it, in a real b
 ## Launch
 
 1. `yarn rooster doctor` checks Node 20+, `playwright-core`, git, Edge and Chrome, cdnjs (the demo loads React and Fluent UI from it), and every running session.
-2. `yarn rooster up --sha <sha>` builds that commit's demo, or reuses its cached build in `.personal/rooster/builds/`. It serves the build on 127.0.0.1 and opens it in a fresh headless browser profile. A first build takes about 4 minutes; a cached one starts in seconds.
+2. `yarn rooster up --sha <sha>` builds that commit's demo, or reuses its cached build in `.personal/rooster/builds/`. It serves the build on 127.0.0.1 and opens it in a fresh headless browser profile. A first build takes about 4 minutes; a cached one starts in seconds. Older commits work too: lockfiles from before #3442 install through the registry in this checkout's `.npmrc` (or `ROOSTER_NPM_REGISTRY`), and builds from before the DevTools hook (#3455) keep every DOM check.
 3. `up` keeps running until `down`. Start it as a background command and wait for the "ready" line. In a terminal, add `--detach`.
 
 ## Doctor
@@ -25,7 +25,7 @@ Run `yarn rooster doctor` before every drive and again after anything surprising
 -   `yarn rooster undo` presses Ctrl+Z and says whether the editor went back to how it was before the paste.
 -   `yarn rooster observe [--checks <file>]` saves what the editor shows now. `yarn rooster screenshot [<file>]` saves a screenshot.
 -   Samples are `.html` files (pasted as `text/html`) or the JSON the demo's Paste pane exports. The library is [`tools/rooster/samples/paste/`](../../../tools/rooster/samples/paste/README.md); its `index.json` says where each sample came from and which paste source it should take.
--   Checks are a JSON list of typed expectations: `css`, `text`, `dom`, `list`, `table`, `model`, `image`, `undo`, `noPageErrors`, and `pasteSource`. For example, `[{ "kind": "list", "expect": { "items": [{ "level": 1, "text": "One" }, { "level": 2, "text": "Two" }] } }, { "kind": "undo" }]`.
+-   Checks are a JSON list of typed expectations: `css` (add `"pseudo": "::marker"` for list markers), `text`, `dom`, `list`, `table`, `layout` (where an element sits in the editor, and whether it's centered), `model`, `image`, `undo` (add `"expect": { "empty": true }` to require an empty editor), `noPageErrors`, and `pasteSource`. Text color and alignment are `css` checks. For example, `[{ "kind": "list", "expect": { "items": [{ "level": 1, "text": "One" }, { "level": 2, "text": "Two" }] } }, { "kind": "undo" }]`.
 
 ## Compare two builds
 

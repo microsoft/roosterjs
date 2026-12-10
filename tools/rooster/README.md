@@ -36,6 +36,8 @@ Each commit is built once: a `git worktree add --detach` copy in the temp folder
 
 `--patch <file>` (or `--base-patch` and `--candidate-patch`) applies a patch to the disposable copy first, to plant a bug for a self-test. The patch is never committed, and the build is cached under the commit plus the patch's digest.
 
+Lockfiles from before #3442 (2026-08-20) resolve packages from the public npm registry. For those commits, rooster points the copy's `yarn.lock` at the registry in this checkout's `.npmrc` for the install only, and restores it afterward; the lockfile's hashes still pin every package. Set `ROOSTER_NPM_REGISTRY` to use another npm registry instead. `build.json` records when this happened.
+
 Every page load proves which build it got: every response must carry the run's nonce, and the sha256 of every file the page loaded, including `scripts/demo.js`, must match the build. Otherwise the run is `blocked`.
 
 ## Paste modes and the clipboard
@@ -70,20 +72,21 @@ Builds older than the DevTools hook (#3455) still paste and record HTML, text, s
 
 `--checks <file>` takes a JSON list. A case uses the same list.
 
-| Kind           | What it checks                                                                                 | Example                                                                                                     |
-| -------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `css`          | Computed styles of the first element matching `selector` (and `text`)                          | `{ "kind": "css", "selector": "td", "text": "Owner", "expect": { "paddingTop": "0px" } }`                   |
-| `text`         | The editor's (or an element's) text, whitespace collapsed                                      | `{ "kind": "text", "expect": { "contains": ["Owner", "Plain cell"] } }`                                     |
-| `dom`          | How many elements match, and the first one's tag and attributes                                | `{ "kind": "dom", "selector": "h1", "expect": { "count": 1 } }`                                             |
-| `list`         | Every `li` in order: nesting level, list type, text, and left margin                           | `{ "kind": "list", "expect": { "items": [{ "level": 1, "text": "One" }, { "level": 2, "text": "Two" }] } }` |
-| `table`        | A table's rows, columns, and cell text                                                         | `{ "kind": "table", "expect": { "rows": 1, "columns": 2 } }`                                                |
-| `model`        | The Content Model: nodes like `where`, or the value at `path`                                  | `{ "kind": "model", "where": { "blockType": "Table" }, "expect": { "count": 1 } }`                          |
-| `image`        | An image's count, attributes, load state, and rendered and natural size                        | `{ "kind": "image", "expect": { "loaded": true, "width": "200px" } }`                                       |
-| `undo`         | One Ctrl+Z puts the editor back to how it was before the paste                                 | `{ "kind": "undo" }`                                                                                        |
-| `noPageErrors` | No uncaught page errors since the page loaded (add `"consoleErrors": true` for console errors) | `{ "kind": "noPageErrors" }`                                                                                |
-| `pasteSource`  | The paste path the editor took                                                                 | `{ "kind": "pasteSource", "expect": "wordDesktop" }`                                                        |
+| Kind           | What it checks                                                                                                                                             | Example                                                                                                           |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `css`          | Computed styles of the first element matching `selector` (and `text`), or of a pseudo-element with `pseudo`                                                | `{ "kind": "css", "selector": "li", "text": "One", "pseudo": "::marker", "expect": { "color": "rgb(0, 0, 0)" } }` |
+| `text`         | The editor's (or an element's) text, whitespace collapsed                                                                                                  | `{ "kind": "text", "expect": { "contains": ["Owner", "Plain cell"] } }`                                           |
+| `dom`          | How many elements match, and the first one's tag and attributes                                                                                            | `{ "kind": "dom", "selector": "h1", "expect": { "count": 1 } }`                                                   |
+| `list`         | Every `li` in order: nesting level, list type, text, and left margin                                                                                       | `{ "kind": "list", "expect": { "items": [{ "level": 1, "text": "One" }, { "level": 2, "text": "Two" }] } }`       |
+| `table`        | A table's rows, columns, and cell text                                                                                                                     | `{ "kind": "table", "expect": { "rows": 1, "columns": 2 } }`                                                      |
+| `layout`       | Where an element sits in the editor's content box: its left, right, and top gaps, its size, and whether it's centered (within `tolerance`, 1px by default) | `{ "kind": "layout", "selector": "table", "expect": { "centered": true } }`                                       |
+| `model`        | The Content Model: nodes like `where`, or the value at `path`                                                                                              | `{ "kind": "model", "where": { "blockType": "Table" }, "expect": { "count": 1 } }`                                |
+| `image`        | An image's count, attributes, load state, and rendered and natural size                                                                                    | `{ "kind": "image", "expect": { "loaded": true, "width": "200px" } }`                                             |
+| `undo`         | One Ctrl+Z puts the editor back to how it was before the paste, or with `"expect": { "empty": true }`, leaves no text                                      | `{ "kind": "undo", "expect": { "empty": true } }`                                                                 |
+| `noPageErrors` | No uncaught page errors since the page loaded (add `"consoleErrors": true` for console errors)                                                             | `{ "kind": "noPageErrors" }`                                                                                      |
+| `pasteSource`  | The paste path the editor took                                                                                                                             | `{ "kind": "pasteSource", "expect": "wordDesktop" }`                                                              |
 
-Selectors are searched inside the editor. In a `model` `matches`, an object matches when every listed field matches, and `null` means the field must be absent. `undo` runs last, after the evidence is saved, because it changes the editor.
+Selectors are searched inside the editor. `text` matches an element's whole text, and `textContains` part of it, with whitespace collapsed. Text color and alignment are `css` checks, for example `{ "color": "rgb(0, 0, 0)", "textAlign": "center" }`. In a `model` `matches`, an object matches when every listed field matches, and `null` means the field must be absent. Undo checks run last, after the evidence is saved, and share one Ctrl+Z.
 
 ## Results
 
@@ -113,14 +116,14 @@ A case is a kept check that proves rooster can see one kind of problem in a real
 
 Each case is `cases/<id>/case.js`: the sample, an optional required `pasteSource`, the checks, the `expectedBaseFailures`, and a `proof` (base, candidate, and any planted patch) that `selftest` re-runs.
 
-| Case                        | Calibrates      | Known bad → known good                                                          |
-| --------------------------- | --------------- | ------------------------------------------------------------------------------- |
-| `word-online-table-padding` | `css`           | `c785db6` → `69bbe67` (#3485)                                                   |
-| `word-desktop-nested-list`  | `list`, `model` | `7a998cc` → `c9e400c` (#3469)                                                   |
-| `word-heading-bold-leak`    | `dom`           | `5da4980` → `c785db6` (#3484)                                                   |
-| `oversized-image`           | `image`         | `80e65b7` → `84d11b0` (#3199), DOM only: these builds predate the DevTools hook |
-| `pasted-table-rows`         | `table`, `text` | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
-| `undo-restores`             | `undo`          | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
-| `no-page-errors`            | `noPageErrors`  | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+| Case                        | Calibrates                 | Known bad → known good                                                          |
+| --------------------------- | -------------------------- | ------------------------------------------------------------------------------- |
+| `word-online-table-padding` | `css`                      | `c785db6` → `69bbe67` (#3485)                                                   |
+| `word-desktop-nested-list`  | `list`, `model`, `layout`  | `7a998cc` → `c9e400c` (#3469)                                                   |
+| `word-heading-bold-leak`    | `dom`, `css` on `::marker` | `5da4980` → `c785db6` (#3484)                                                   |
+| `oversized-image`           | `image`                    | `80e65b7` → `84d11b0` (#3199), DOM only: these builds predate the DevTools hook |
+| `pasted-table-rows`         | `table`, `text`            | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+| `undo-restores`             | `undo`, both ways          | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+| `no-page-errors`            | `noPageErrors`             | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
 
 The three Word cases also require the paste to take the `wordDesktop` or `wacComponents` path, so a run that takes another path is blocked, not failed.
