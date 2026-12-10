@@ -45,6 +45,9 @@ const INSTALL_ARGS = [
     '600000',
 ];
 
+// Lockfiles from before #3442 (2026-08-20) resolve packages from the public npm registry.
+const PUBLIC_REGISTRY = /https:\/\/registry\.(yarnpkg\.com|npmjs\.org)\//;
+
 function cacheRoot() {
     return path.join(personalRoot, 'builds');
 }
@@ -92,6 +95,7 @@ async function ensureBuild({ repoRoot, sha, patchFile, log, logFile, keepCopy })
 
             if (cached.ok) {
                 build.files = cached.files;
+                build.installedThrough = cached.installedThrough;
                 build.fromCache = true;
                 log(`Using the cached build of ${describeBuild(build)}`);
             } else {
@@ -158,7 +162,7 @@ function readCachedBuild(build) {
             }
         }
 
-        return { ok: true, files: expected };
+        return { ok: true, files: expected, installedThrough: manifest.installedThrough || null };
     } catch (error) {
         return { ok: false, problem: firstLine(error) };
     }
@@ -206,16 +210,49 @@ async function makeBuild(build, { repoRoot, log, logFile, keepCopy }) {
         done = step('installMs', 'Installing with its yarn.lock');
         // One install at a time across rooster processes: parallel yarn installs share a cache.
         const unlockInstall = await lock(path.join(cacheRoot(), 'yarn-install.lock'), log);
+        const lockFile = path.join(copyDir, 'yarn.lock');
+        const lockText = fs.readFileSync(lockFile, 'utf8');
+        const usesPublicRegistry = PUBLIC_REGISTRY.test(lockText);
+        const registry = process.env.ROOSTER_NPM_REGISTRY || readNpmrcRegistry(repoRoot);
         let installCode;
+
+        // Lockfiles from before #3442 resolve from the public npm registry. Point the copy's
+        // lockfile at the registry this checkout uses (its .npmrc, or ROOSTER_NPM_REGISTRY) for
+        // the install only. The lockfile's hashes still pin every package, and yarn.lock is
+        // restored before the build is checked.
+        if (usesPublicRegistry && registry && !PUBLIC_REGISTRY.test(registry)) {
+            fs.writeFileSync(
+                lockFile,
+                lockText.replace(
+                    new RegExp(PUBLIC_REGISTRY.source, 'g'),
+                    registry.endsWith('/') ? registry : registry + '/'
+                )
+            );
+            build.installedThrough = process.env.ROOSTER_NPM_REGISTRY
+                ? 'ROOSTER_NPM_REGISTRY'
+                : '.npmrc registry';
+            log(
+                `Its yarn.lock uses the public npm registry; installing through the ${build.installedThrough}`
+            );
+        }
 
         try {
             const [command, args, shell] = yarnCommand(INSTALL_ARGS);
             installCode = await runLogged(command, args, copyDir, logFile, shell);
         } finally {
             unlockInstall();
+            if (build.installedThrough) {
+                git(copyDir, ['checkout', '--', 'yarn.lock']);
+            }
         }
         if (installCode !== 0) {
-            throw new Error(`yarn install failed (exit ${installCode}); see ${logFile}`);
+            throw new Error(
+                `yarn install failed (exit ${installCode}); see ${logFile}${
+                    usesPublicRegistry && !build.installedThrough
+                        ? '. Its yarn.lock uses the public npm registry; if your network blocks it, set ROOSTER_NPM_REGISTRY to an npm registry you can reach'
+                        : ''
+                }`
+            );
         }
         done();
 
@@ -251,6 +288,7 @@ async function makeBuild(build, { repoRoot, log, logFile, keepCopy }) {
             sha: build.sha,
             patchSha256: build.patch ? build.patch.sha256 : null,
             patchFile: build.patch ? build.patch.file : null,
+            installedThrough: build.installedThrough || null,
             files,
             builtAt: new Date().toISOString(),
             node: process.version,
@@ -265,6 +303,20 @@ async function makeBuild(build, { repoRoot, log, logFile, keepCopy }) {
         } else {
             removeCopy(repoRoot, copyDir, isWorktree, log);
         }
+    }
+}
+
+/**
+ * The npm registry in this checkout's .npmrc, if it names one.
+ */
+function readNpmrcRegistry(repoRoot) {
+    try {
+        const match = fs
+            .readFileSync(path.join(repoRoot, '.npmrc'), 'utf8')
+            .match(/^\s*registry\s*=\s*(\S+)/m);
+        return match ? match[1] : null;
+    } catch {
+        return null;
     }
 }
 

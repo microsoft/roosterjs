@@ -219,6 +219,7 @@ function describeRequestedBuild(build) {
               }
             : null,
         fromCache: build.fromCache,
+        installedThrough: build.installedThrough || null,
     };
 }
 
