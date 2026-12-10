@@ -404,6 +404,51 @@
             "from": {
                 "synthetic": true
             }
+        },
+        {
+            "id": "word-desktop-bold-list-heading",
+            "app": "Word Desktop",
+            "description": "Made-up Word notes with numbered headings, 1 bold from a <b> and 1.1 bold from its heading style, then a bulleted list in li markup with one bold item and one bold lead-in.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "powerpoint-table-bulleted-cell",
+            "app": "PowerPoint Desktop",
+            "description": "A made-up 2x2 PowerPoint table in 18pt with gray 1pt borders, whose Status cell holds two bullets.",
+            "pasteSource": "powerPointDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "powerpoint-table-numbered-cell",
+            "app": "PowerPoint Desktop",
+            "description": "The same kind of made-up PowerPoint table with a numbered list (1, 2) in its Steps cell.",
+            "pasteSource": "powerPointDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "powerpoint-table-big-numbers",
+            "app": "PowerPoint Desktop",
+            "description": "A made-up one-row PowerPoint table whose narrow cell holds a 28pt numbered list that starts at 9, so the wide numbers 10 and 11 need room inside the cell.",
+            "pasteSource": "powerPointDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "powerpoint-bullets-outside-table",
+            "app": "PowerPoint Desktop",
+            "description": "Two made-up 18pt PowerPoint bullets with no table, whose paragraphs set their own font size: the control for the table samples.",
+            "pasteSource": "powerPointDesktop",
+            "from": {
+                "synthetic": true
+            }
         }
     ]
 }
