@@ -1,0 +1,9 @@
+{
+    "types": ["text/plain", "text/html"],
+    "text": "Weekend trail guide\r\n\r\nBefore you go: check the trail map and the weather forecast.\r\n\r\nWhat to pack\r\nWater and snacks\r\nA light rain jacket\r\nA charged phone\r\n\r\nTrails close at sunset.",
+    "image": null,
+    "files": [],
+    "rawHtml": "<html>\r\n<body>\r\n<!--StartFragment--><h2 style=\"font-family: Arial, Helvetica, sans-serif; color: rgb(33, 37, 41); font-size: 24px; font-weight: 700; margin: 0px 0px 12px;\">Weekend trail guide</h2><p style=\"font-family: Arial, Helvetica, sans-serif; color: rgb(33, 37, 41); font-size: 16px; margin: 0px 0px 12px;\"><strong>Before you go:</strong> check the <a href=\"https://example.com/trails/map\" style=\"color: rgb(13, 110, 253); text-decoration: underline;\">trail map</a> and the weather forecast.</p><h3 style=\"font-family: Arial, Helvetica, sans-serif; color: rgb(33, 37, 41); font-size: 19px; font-weight: 700; margin: 0px 0px 8px;\">What to pack</h3><ul style=\"font-family: Arial, Helvetica, sans-serif; color: rgb(33, 37, 41); font-size: 16px; margin: 0px 0px 12px; padding-left: 32px;\"><li>Water and snacks</li><li>A light rain jacket</li><li>A charged phone</li></ul><p style=\"font-family: Arial, Helvetica, sans-serif; color: rgb(33, 37, 41); font-size: 16px; margin: 0px;\">Trails close at <em>sunset</em>.</p><!--EndFragment-->\r\n</body>\r\n</html>",
+    "customValues": {},
+    "pasteNativeEvent": true
+}

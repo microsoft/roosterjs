@@ -8,9 +8,10 @@ Each `<id>.json` is one clipboard in the shape the demo saves from **API Playgro
 
 ## Where they came from
 
-They're the distinct clipboard inputs of the paste e2e tests in `packages/roosterjs-content-model-plugins/test/paste/e2e/` at master `cc69e7f`. `from` names the test file and tests. Most are captures from the app; the ones described as hand-written are short HTML written by the test.
+-   28 are the distinct clipboard inputs of the paste e2e tests in `packages/roosterjs-content-model-plugins/test/paste/e2e/` at master `cc69e7f`. `from` names the test file and tests. Most are captures from the app; the ones described as hand-written are short HTML written by the test.
+-   4 are synthetic, for kinds the tests don't cover: plain text only, a web page snippet, a web page table, and an image-only clipboard. Their content is made up.
 
-They were changed to match a fresh export:
+The harvested inputs were changed to match a fresh export:
 
 -   `snapshotBeforePaste`, from the old export format, is gone.
 -   `html` and `htmlFirstLevelChildTags` are gone. `paste()` derives them from `rawHtml` each time.

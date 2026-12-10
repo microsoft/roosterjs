@@ -323,6 +323,42 @@
                 "tests": ["Paste Table and keep borders"],
                 "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
             }
+        },
+        {
+            "id": "web-page-snippet",
+            "app": "Web page",
+            "description": "A made-up trail guide snippet with two headings, bold and italic text, a link, and a bullet list, in the markup a browser copies.",
+            "pasteSource": "default",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "web-page-table",
+            "app": "Web page",
+            "description": "A made-up opening hours table with a shaded header row and bordered cells, in the markup a browser copies.",
+            "pasteSource": "default",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "text-plain-notes",
+            "app": "Plain text",
+            "description": "Made-up notes as plain text only: a blank line, tab-indented lines, a double space, an email address, and a URL.",
+            "pasteSource": "default",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "image-png-only",
+            "app": "Image",
+            "description": "Only a 24x16 PNG on the clipboard (a dark blue square on light blue), as a screenshot tool would copy it.",
+            "pasteSource": "default",
+            "from": {
+                "synthetic": true
+            }
         }
     ]
 }
