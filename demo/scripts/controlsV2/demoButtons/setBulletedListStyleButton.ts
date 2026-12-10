@@ -1,7 +1,6 @@
-import { BulletListType, getFirstSelectedListItem } from 'roosterjs-content-model-dom';
-import { setListType, setModelListStyle } from 'roosterjs-content-model-api';
+import { BulletListType } from 'roosterjs-content-model-dom';
 import { showInputDialog } from 'roosterjs-react';
-import type { IEditor, ListMetadataFormat } from 'roosterjs-content-model-types';
+import { toggleBullet } from 'roosterjs-content-model-api';
 import type { CancelButtonStringKey, OkButtonStringKey, RibbonButton } from 'roosterjs-react';
 
 declare global {
@@ -38,30 +37,6 @@ function getCharacterCount(value: string): number {
         : Array.from(value).length;
 }
 
-function applyBulletedListStyle(editor: IEditor, style: ListMetadataFormat) {
-    editor.focus();
-    editor.formatContentModel(
-        (model, context) => {
-            const listItem = getFirstSelectedListItem(model);
-            const isInBulletList = listItem?.levels[listItem.levels.length - 1]?.listType == 'UL';
-            let listTypeChanged = false;
-
-            // Start a new bulleted list (or convert a numbered list) before applying the style
-            if (!isInBulletList) {
-                context.newPendingFormat = 'preserve';
-                listTypeChanged = setListType(model, 'UL');
-            }
-
-            const styleApplied = setModelListStyle(model, style);
-
-            return styleApplied || listTypeChanged;
-        },
-        {
-            apiName: 'setBulletedListStyle',
-        }
-    );
-}
-
 export const setBulletedListStyleButton: RibbonButton<
     | 'ribbonButtonBulletedListStyle'
     | typeof CustomBulletKey
@@ -91,11 +66,11 @@ export const setBulletedListStyleButton: RibbonButton<
                 const bullet = values?.bullet.trim();
 
                 if (bullet && getCharacterCount(bullet) == 1) {
-                    applyBulletedListStyle(editor, { customBullet: bullet });
+                    toggleBullet(editor, false, { customBullet: bullet });
                 }
             });
         } else {
-            applyBulletedListStyle(editor, { unorderedStyleType: parseInt(key) });
+            toggleBullet(editor, false, { unorderedStyleType: parseInt(key) });
         }
     },
 };
