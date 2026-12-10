@@ -2,7 +2,7 @@
 
 A user copies content from somewhere, such as a web page, Word, Excel, PowerPoint, OneNote, Google Sheets, or Word Online, and pastes it into the editor. RoosterJS reads the clipboard, works out where the content came from, cleans it up for that source, and merges it at the caret, keeping the source formatting by default. Right after the paste, a small "(Ctrl)" button offers other ways to paste the same content.
 
-Status: 🟡 drafted. One case is ✅ proven with `verify` (see [Driving it with verify](#driving-it-with-verify)); the rest of the page hasn't been checked yet. Expected results come from existing tests; anything else is marked "needs maintainer confirmation". Paths use the code roots from the [map index](README.md#areas).
+Status: 🟡 drafted. Seven cases are ✅ proven with rooster (see [Driving it with rooster](#driving-it-with-rooster)); the rest of the page hasn't been checked yet. Expected results come from existing tests; anything else is marked "needs maintainer confirmation". Paths use the code roots from the [map index](README.md#areas).
 
 ## Sub-features
 
@@ -43,21 +43,57 @@ Markdown auto-conversion: when `MarkdownPastePlugin` has `autoConversion` on, Ma
 3. To paste another way, click "(Ctrl)" and pick an option, or press and release Ctrl, then press P, T, M, or I. You can also choose a **Paste Type** in the pane and click **Paste**.
 4. To inspect the result, switch the side pane to **Content Model**. Hover a row to show 🔎 (Content), 🖹 (Format), and 🅙 (JSON); click 🔎 on "Document" to expand it.
 5. **Paste** and **Paste as Markdown** are on the ribbon's Paragraph and Main tabs. The browser may ask for clipboard permission first.
-6. To start clean between runs, click **Presets** → **Wipe Editor**, or load the page with `?preset=wipe`.
+6. To start clean between runs, click **Presets** → **Wipe Editor**, or press Ctrl+A and then Delete. Avoid `?preset=wipe` for now (see Gotchas).
 
-## Driving it with verify
+## Driving it with rooster
 
-`yarn rooster verify` ([tools/rooster](../../../../tools/rooster/README.md)) runs a paste case on two commits. For each commit it builds the demo in a disposable copy, proves by digest that the page loaded that build, pastes the case's fixture with Ctrl+V in a fresh Edge or Chrome profile, and reads the result. Each run writes `result.json` with a verdict (pass, fail, or blocked), a screenshot, a short clip, and the Content Model.
+`yarn rooster` ([`tools/rooster`](../../../../tools/rooster/README.md); start at [`SKILL.md`](../SKILL.md)) pastes with a real Ctrl+V in Edge or Chrome, on the commit you name, and saves what happened.
+
+Explore one build:
 
 ```
-yarn rooster verify word-online-table-padding --base c785db6 --candidate 69bbe67 --out .personal/rooster/<run-name>
+yarn rooster doctor
+yarn rooster up --sha <sha>        # keeps running; start it in the background and wait for "ready"
+yarn rooster paste tools/rooster/samples/paste/word-desktop-nested-bullets.json --checks checks.json
+yarn rooster undo
+yarn rooster down
 ```
 
-Results go in `.personal/`, the repo's gitignored folder for local files; without `--out`, each run gets a new folder in `.personal/rooster/`.
+`paste` reloads the demo, so each paste starts empty. It prints the paste path the editor took, inferred from the processors in its `beforePaste` event (for example `wordDesktop`, seen from `wordContainerParser`). It saves the Content Model, HTML, text, computed styles, a screenshot, and the HTML the paste event delivered, in `.personal/rooster/sessions/<name>/`.
 
--   ✅ `word-online-table-padding` (#3485): proven 2026-12-08 with harness commit `70ff5c3`, `browser` mode, and Microsoft Edge 158.0.4370.33 (headless). The base `c785db6` fails because the "Owner" cell's `padding:0` renders as `1px`, and the candidate `69bbe67` passes with `0px` and `2px 3px`. A self-test that served the wrong build reported blocked, and two earlier runs on 2026-12-01 gave the same results. The "Plain cell" padding alone can't tell the commits apart: it's `2px 3px` on both.
+Samples: [`tools/rooster/samples/paste/`](../../../../tools/rooster/samples/paste/README.md) has 32 clipboards, covering every source above: 28 from the e2e tests listed below, plus synthetic plain text, web page, and image ones. To add one, capture it with the manual route below and pass the `.json` to `paste`.
 
-For pastes without a case, use the manual route:
+Useful checks for paste (every kind is in the [README](../../../../tools/rooster/README.md#checks)):
+
+-   `pasteSource`: the path the editor took: `wordDesktop`, `wacComponents`, `excel` (all three Excel sources look the same), `powerPointDesktop`, `oneNoteDesktop`, `googleSheets`, or `default`.
+-   `list`: each item's nesting level, list type, text, and left margin.
+-   `css`, `dom`, `table`, `text`, `image`, and `model` for what the paste produced, then `undo` and `noPageErrors`.
+
+Compare two builds, for any change to paste:
+
+```
+yarn rooster diff --base <merge-base> --candidate <head>
+```
+
+It pastes every sample into both builds and reports every difference in the Content Model, HTML, computed styles, text, and paste path, with side-by-side screenshots. On every sample it also checks that the paste was handled, that the page raised no errors, and that one Ctrl+Z put the editor back. Each difference is either intended or a bug.
+
+Kept cases, one per kind of check, each failing on a known-bad build and passing on a known-good one (`yarn rooster verify <case> --base <sha> --candidate <sha>`, or all of them with `yarn rooster selftest`):
+
+-   ✅ `word-online-table-padding` (`css`, #3485): the base `c785db6` renders the "Owner" cell's `padding:0` as `1px`, and the candidate `69bbe67` renders `0px`. "Plain cell" is `2px 3px` on both, so it can't tell them apart on its own.
+-   ✅ `word-desktop-nested-list` (`list` and `model`, #3469): on the base `7a998cc`, nested items get Word's left margin (`96px` and `144px`) on top of the list's indent, and nested levels get `marginTop: "1em"`. On `c9e400c`, they're `0px` and `"0in"`.
+-   ✅ `word-heading-bold-leak` (`dom`, #3484): the base `5da4980` wraps "Body after subsection", "Table body", and "Body after table" in `<b>`, so 6 elements are bold. `c785db6` keeps only the 3 the source made bold.
+-   ✅ `oversized-image` (`image`, #3199): on the base `80e65b7`, an image declared 3000×1500 renders `1208px` × `1500px`, squeezed to the editor's width but not its height. On `84d11b0` it renders at its natural `200px` × `100px`. Both builds predate the DevTools hook, so this case checks the DOM only.
+-   ✅ `pasted-table-rows` (`table` and `text`), `undo-restores` (`undo`), and `no-page-errors` (`noPageErrors`): no fixed bug was at hand, so each known-bad build is `cc69e7f` with a planted patch, applied only to a throwaway copy. They drop a pasted table's last row (3 rows, no "Saturday"), add a second undo step (one Ctrl+Z leaves the pasted text), and throw an uncaught error after the paste.
+
+All seven were proven on 2026-12-09 by `yarn rooster selftest` with harness commit `d84ade2`, `browser` mode, and Microsoft Edge 158.0.4370.61 (headless). The same run caught a deliberately wrong build (blocked) and found no differences between two copies of `cc69e7f`. `word-online-table-padding` was also proven on 2026-12-01 and 2026-12-08.
+
+`diff` was proven the same day with the same harness:
+
+-   `c785db6` → `69bbe67` (#3485): 4 of the 32 samples changed, all Word Online, including the "Owner" cell's padding going from `1px` to `0px`. The other 28 were the same, and the house rules held on all 32.
+-   `cc69e7f` against itself, twice (once in `selftest`): no differences.
+-   `cc69e7f` against itself plus a planted patch that turns pasted text red (kept out of the repo): 22 samples changed. The other 10 give their text its own color, so a red default can't show.
+-   On `3abd612`, from before the DevTools hook, `paste` with text, list, Undo, and page-error checks passed, and a Content Model check was blocked, as expected.
+    To capture a new sample, or for anything rooster can't drive yet, use the manual route:
 
 1. Capture: paste the real content once with Ctrl+V. In the Paste pane, open **Advanced actions** and tick "Should mask the text content in clipboard". It replaces the plain text and the text between HTML tags with ■, but leaves attributes, links, and images alone. Click **Export Clipboard Data** to save `clipboardData.json`, keep it in `.personal/`, and check that it's public-safe before sharing it. The repo's Google Sheets fixture shows the same ■ runs.
 2. Replay: **Import Clipboard Data**, choose a **Paste Type**, and click **Paste**. This calls `paste()` directly, so it skips the browser paste event and `CopyPastePlugin`. It replays a fixture; it doesn't prove Ctrl+V works.
@@ -65,11 +101,11 @@ For pastes without a case, use the manual route:
 
 What the RoosterJS team expects, as asserted by existing tests. Test files are in `packages/roosterjs-content-model-plugins/test/paste/e2e/` unless noted. The repo's test command runs them: `yarn test:fast --testPathPattern=paste`.
 
--   Word: body text around numbered headings, in bullets, and in or after tables keeps the body font (Aptos, 10pt, black, normal weight); bold lead-ins stay bold, and heading colors stay. `cmPasteFromWordTest.ts` "E2E isolate Word list fonts from following paragraphs and tables" (Chrome only).
+-   Word: body text around numbered headings, in bullets, and in or after tables keeps the body font (Aptos, 10pt, black, normal weight); bold lead-ins stay bold, and heading colors stay. `cmPasteFromWordTest.ts` "E2E isolate Word list fonts from following paragraphs and tables" (Chrome only). The normal weight is ✅ proven by rooster (`word-heading-bold-leak`, above).
 -   Word: numbered headings keep their labels (1, 2.1, 3.1) as inside list markers, start flush with the editor's left edge, and keep their top spacing; an ordinary bullet list keeps 40px left padding. `cmPasteFromWordTest.ts` "E2E preserve Word numbered heading labels and spacing" (Chrome only).
--   Word: nested list levels get no top margin. `wordNestedListMarginTest.ts` (Chrome only).
+-   Word: nested list levels get no top margin. `wordNestedListMarginTest.ts` (Chrome only). ✅ Proven by rooster (`word-desktop-nested-list`, above).
 -   Word Online: numbered headings keep labels such as 2.1.1 and their color, start flush left, and keep text on the marker line; plain body text after them stays black and normal weight. `cmPasteFromWacTest.ts` "Preserve Word Online outline labels, alignment, and heading marker fonts".
--   Word Online: table cell padding, 8pt superscripts and subscripts, and bullet indents are kept. `cmPasteFromWacTest.ts` "Preserve Word Online table padding and explicitly sized superscripts and subscripts". The cell padding is ✅ proven by `verify` (`word-online-table-padding`, above).
+-   Word Online: table cell padding, 8pt superscripts and subscripts, and bullet indents are kept. `cmPasteFromWacTest.ts` "Preserve Word Online table padding and explicitly sized superscripts and subscripts". The cell padding is ✅ proven by rooster (`word-online-table-padding`, above).
 -   Word Online: empty paragraphs after tables keep their height and lose the selection highlight, and no extra lines appear. `cmPasteFromWacTest.ts` "Preserve empty Word Online paragraphs after tables without adding lines to populated paragraphs".
 -   Excel desktop, Excel Online, and Excel `shadow-workbook` pastes run the Excel handler (`cmPasteFromExcelTest.ts`, `cmPasteFromExcelOnlineTest.ts`, `cmPasteFromExcelNonNativeTest.ts`, each "E2E"). Borderless cells get a `1px solid rgb(212, 212, 212)` border (`cmPasteFromExcelNonNativeTest.ts`).
 -   Excel: cell text color is kept. `cmPasteFromExcelOnlineTest.ts` "E2E Table with table cells with text color"; `cmPasteFromExcelTest.ts` "Copy Table with text color in cell" (Chrome only).
@@ -99,3 +135,8 @@ Needs maintainer confirmation:
 -   The "(Ctrl)" button only appears after a paste with both text and `text/html`. Holding Ctrl while pressing a letter dismisses it (`createPasteOptionPlugin.ts`).
 -   `itChromeOnly` tests are skipped outside Chrome, Edge included. `yarn test:fast` runs Chrome.
 -   The `WordLikeStyles` experimental feature (#3482) changes list spacing and image alignment. Record whether it was on.
+-   Google Sheets detection can't fire in the demo. The demo turns pasted HTML into a document with DOMPurify (`demo/scripts/utils/trustedHTMLHandler.ts`), which removes the unknown `<google-sheets-html-origin>` element before `isGoogleSheetDocument` looks for it, so a Google Sheets paste takes the `default` path, through Ctrl+V and the Paste pane alike. A host with its own `trustedHTMLHandler` may differ. Needs maintainer confirmation that this is intended.
+-   A Ctrl+V paste event doesn't carry web custom clipboard formats such as Excel's `web data/shadow-workbook`, even when they're on the clipboard, so `excelNonNativeEvent` isn't reachable with Ctrl+V. It's for apps that read the clipboard themselves; the ribbon's Paste button, which reads it with the async Clipboard API, may reach it (not checked).
+-   With `?preset=wipe` in the URL, clicking **Paste** in the Paste pane can leave the editor empty while the "(Ctrl)" button still appears; without the preset it works. A likely cause is `MainPane.renderEditor` applying the preset again on each render. Not confirmed, so treat it as a possible demo bug and clear the editor with Ctrl+A and Delete instead.
+-   The browser rewrites HTML that a script puts on the clipboard. Edge 158 keeps Word's `<html>` attributes, `<meta name=ProgId>`, `<style>`, and conditional comments, but wraps a fragment in `<html><head></head><body>` and turns `<![if !supportLists]>` into `<!--[if !supportLists]-->`. `received-clipboard.html` in each rooster result shows what the paste event delivered.
+-   A headless browser has its own clipboard, so `yarn rooster` doesn't touch yours, and parallel runs don't touch each other's. With `--headed`, the browser uses the system clipboard.
