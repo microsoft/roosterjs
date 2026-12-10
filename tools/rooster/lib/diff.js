@@ -363,7 +363,12 @@ function compareSample(sample, base, candidate) {
                 `Style of ${change.tag}${change.text ? ` "${clip(change.text, 30)}"` : ''} (${
                     change.key
                 }): ${change.changes
-                    .map(c => `${c.property} ${c.base ?? '(none)'} → ${c.candidate ?? '(none)'}`)
+                    .map(
+                        c =>
+                            `${c.property} ${c.base ?? '(none)'} → ${c.candidate ?? '(none)'}${
+                                c.followedBy ? ' (its border colors follow it)' : ''
+                            }`
+                    )
                     .join(', ')}`
             )
         );
@@ -461,13 +466,29 @@ function diffStyles(base, candidate) {
         }
 
         const properties = new Set([...Object.keys(item.style), ...Object.keys(other.style)]);
-        const changed = [...properties]
+        let changed = [...properties]
             .filter(property => item.style[property] !== other.style[property])
             .map(property => ({
                 property,
                 base: item.style[property],
                 candidate: other.style[property],
             }));
+        const colorChange = changed.find(change => change.property == 'color');
+
+        if (colorChange) {
+            // A border color that isn't set follows color, so it isn't a separate difference.
+            const following = BORDER_COLORS.filter(
+                property =>
+                    item.style[property] === item.style.color &&
+                    other.style[property] === other.style.color &&
+                    changed.some(change => change.property == property)
+            );
+
+            if (following.length) {
+                changed = changed.filter(change => !following.includes(change.property));
+                colorChange.followedBy = following;
+            }
+        }
 
         if (changed.length) {
             changes.push({ key, tag: item.tag, text: item.text, changes: changed });
@@ -476,6 +497,13 @@ function diffStyles(base, candidate) {
 
     return changes;
 }
+
+const BORDER_COLORS = [
+    'border-top-color',
+    'border-right-color',
+    'border-bottom-color',
+    'border-left-color',
+];
 
 /**
  * One tag per line, so a line diff of two editors' HTML is readable.
