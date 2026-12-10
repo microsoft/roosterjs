@@ -111,7 +111,7 @@ css           selector, text | textContains, nth, pseudo ("::marker") | effectiv
               piece ("<part of the element's text>"; reads only that part, effective implied)
               expect: { <camelCase CSS property>: "<computed value>" }
 text          selector (default: the editor), text | textContains, nth
-              expect: { equals | contains: [...] | notContains: [...] | matches: "<regex>" }
+              expect: { equals | contains: [...] | notContains: [...] }
 dom           selector, text | textContains, nth
               expect: { count | min | max | tagName | attributes: { <name>: "<value>" | null } }
 list          selector (default: the editor)

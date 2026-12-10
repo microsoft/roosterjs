@@ -11,7 +11,7 @@ const { NO_HOOK_NOTE } = require('./demo');
  *              expect: { paddingTop: '0px' } } computed styles; pseudo reads a pseudo-element
  *              such as '::marker', effective reads what the text inside shows, and piece reads
  *              only part of that text
- * text         { selector?, text?, expect: { equals | contains | notContains | matches } }
+ * text         { selector?, text?, expect: { equals | contains | notContains } }
  *              the element's (default: the editor's) text, whitespace collapsed
  * dom          { selector, text?, expect: { count | min | max | tagName | attributes } }
  * list         { selector?, expect: { items: [{ level, text, listType, marginLeft }],
@@ -48,7 +48,7 @@ css           selector, text | textContains, nth, pseudo ("::marker") | effectiv
               piece ("<part of the element's text>"; reads only that part, effective implied)
               expect: { <camelCase CSS property>: "<computed value>" }
 text          selector (default: the editor), text | textContains, nth
-              expect: { equals | contains: [...] | notContains: [...] | matches: "<regex>" }
+              expect: { equals | contains: [...] | notContains: [...] }
 dom           selector, text | textContains, nth
               expect: { count | min | max | tagName | attributes: { <name>: "<value>" | null } }
 list          selector (default: the editor)
@@ -119,6 +119,9 @@ const MARKER_PROPERTIES = ['fontSize', 'fontFamily', 'fontWeight', 'fontStyle', 
 
 // A list check needs at least one of these.
 const LIST_EXPECTATIONS = ['items', 'markersMatchText', 'markersInside', 'textOnMarkerLine'];
+
+// What a text check can compare. Anything else would be ignored, and the check would pass.
+const TEXT_EXPECTATIONS = ['equals', 'contains', 'notContains'];
 
 // What a pasteSource check compares: the path inferred from the editor's processors (default), or
 // RoosterJS's detection rules applied to what the editor got or to the clipboard as received.
@@ -202,7 +205,8 @@ function normalizeChecks(checks, origin) {
     return checks.map((check, index) => {
         const where = `${origin}, check ${index + 1}`;
 
-        if (!check || !KINDS[check.kind]) {
+        // An own property, so a kind like "constructor" can't pass as one of the kinds.
+        if (!check || !Object.prototype.hasOwnProperty.call(KINDS, check.kind)) {
             throw new UsageError(`${where}: kind must be one of ${Object.keys(KINDS).join(', ')}.`);
         }
 
@@ -215,6 +219,12 @@ function normalizeChecks(checks, origin) {
             throw new UsageError(`${where}: basis is one of ${BASES.join(', ')}.`);
         } else if (needsExpect && check.expect === undefined) {
             throw new UsageError(`${where}: a ${check.kind} check needs expect.`);
+        } else if (check.kind == 'text' && !isTextExpectation(check.expect)) {
+            throw new UsageError(
+                `${where}: a text check's expect is a string, or has only ${TEXT_EXPECTATIONS.join(
+                    ', '
+                )}.`
+            );
         } else if (['css', 'dom', 'layout'].includes(check.kind) && !check.selector) {
             throw new UsageError(`${where}: a ${check.kind} check needs a selector.`);
         } else if (check.kind == 'css' && check.effective && check.pseudo) {
@@ -296,6 +306,16 @@ function isSelector(value) {
     return typeof value == 'string' && value.trim().length > 0;
 }
 
+function isTextExpectation(expect) {
+    const keys =
+        expect && typeof expect == 'object' && !Array.isArray(expect) ? Object.keys(expect) : [];
+
+    return (
+        typeof expect == 'string' ||
+        (keys.length > 0 && keys.every(key => TEXT_EXPECTATIONS.includes(key)))
+    );
+}
+
 // The clipboard's rule-based source doesn't need the DevTools hook.
 function needsHook(check) {
     return (
@@ -343,7 +363,7 @@ async function startChecks(demo, checks) {
                 ? evaluateModel(check, state.model)
                 : check.kind == 'pasteSource'
                 ? evaluatePasteSource(check, demo.lastPaste)
-                : EVALUATORS[check.kind](check, probe);
+                : evaluateDom(check, probe);
 
         return { ...base, ...evaluation, rect: probe ? probe.rect || null : null };
     });
@@ -488,10 +508,6 @@ const EVALUATORS = {
                 problems.push(`contains "${part}"`);
             }
         });
-        if (expect.matches && !new RegExp(expect.matches).test(text)) {
-            problems.push(`doesn't match /${expect.matches}/`);
-        }
-
         return {
             passed: problems.length == 0,
             expected: expect,
@@ -809,6 +825,19 @@ const EVALUATORS = {
         };
     },
 };
+
+// Looked up through a Map, so a check's kind can only ever find one of the evaluators above.
+const EVALUATOR_BY_KIND = new Map(Object.entries(EVALUATORS));
+
+function evaluateDom(check, probe) {
+    const evaluate = EVALUATOR_BY_KIND.get(check.kind);
+
+    if (typeof evaluate != 'function') {
+        throw new Error(`rooster has no way to evaluate a ${check.kind} check.`);
+    }
+
+    return evaluate(check, probe);
+}
 
 function evaluateModel(check, model) {
     const expect = check.expect;

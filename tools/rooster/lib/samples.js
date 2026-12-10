@@ -141,16 +141,29 @@ function readIndex(file, metadata) {
 
 function htmlToText(html) {
     const entities = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
-
-    return html
-        .replace(/<!--[\s\S]*?-->/g, '')
-        .replace(/<(head|style|script)\b[\s\S]*?<\/\1>/gi, '')
+    const withoutComments = removeAll(html, /<!--[\s\S]*?-->/g);
+    const withoutBlocks = removeAll(withoutComments, /<(head|style|script)\b[\s\S]*?<\/\1>/gi);
+    const withBreaks = withoutBlocks
         .replace(/<\/(p|li|tr|div|h[1-6]|blockquote|pre)>|<br\s*\/?>/gi, '\n')
-        .replace(/<\/t[dh]>/gi, '\t')
-        .replace(/<[^>]*>/g, '')
+        .replace(/<\/t[dh]>/gi, '\t');
+
+    return removeAll(withBreaks, /<[^>]*>/g)
         .replace(/&(nbsp|amp|lt|gt|quot|#39);/g, (_, name) => entities[name])
         .replace(/[ \t]*\n\s*/g, '\n')
         .trim();
+}
+
+// Removing one match can bring the pieces of another together, so repeat until none are left.
+function removeAll(text, pattern) {
+    let result = text;
+    let previous;
+
+    do {
+        previous = result;
+        result = result.replace(pattern, '');
+    } while (result != previous);
+
+    return result;
 }
 
 /**
