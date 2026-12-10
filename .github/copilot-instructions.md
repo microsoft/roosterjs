@@ -1,8 +1,12 @@
-## Code review guidelines
+## Temporary files and test artifacts
 
-For PR, branch, commit, or local-change reviews, use the repository's `pr-review`
-skill in `.claude\skills\pr-review\SKILL.md`. Its supporting references map existing
-APIs and repository patterns; verify them against the revision being reviewed.
+Always use the repository-root `.personal` folder for temporary files, ad hoc
+reproductions, and testing artifacts, including before-and-after screenshots and
+images. Create the folder if it does not exist. These files are local-only and
+must not be committed. Keep permanent regression tests in the existing package
+test directories.
+
+## Code review guidelines
 
 ### Review order
 
@@ -51,8 +55,11 @@ Treat these as investigation prompts, not automatic findings. Explain the concre
 ### Reporting findings
 
 -   Report actionable problems introduced or worsened by the change. Do not flag unrelated pre-existing issues.
+-   When a verified pre-existing problem is related to the PR but was not introduced or worsened by it, open a separate GitHub issue instead of asking the author to fix it in the PR or treating it as a blocking review finding.
+-   Before opening an issue, search for an existing issue describing the same problem and reuse it to avoid duplicates. Include the code evidence, triggering scenario, concrete impact, and a link to the PR in new issues; link the new or existing issue in the review as a non-blocking follow-up.
 -   Prioritize correctness and maintainability risks over cosmetic style. Respect intentional behavior changes supported by the requirements.
 -   For each finding, identify the affected location, describe the triggering scenario and concrete impact, and suggest a focused correction.
+-   For each potential regression reported, include reproducible steps as a numbered list, specifying any required setup or input, the actions to perform, and the expected versus actual behavior. State whether the steps were verified by execution or derived from code analysis.
 -   Ground findings in code evidence. Verify assumptions against callers, types, and tests; omit speculative findings when the evidence does not establish a problem.
 -   Keep each comment focused on one distinct issue, avoid duplicates, and order findings by severity.
 -   If no actionable issues are found, say so without inventing findings. State validation gaps when relevant.
