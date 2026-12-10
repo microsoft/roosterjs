@@ -9,7 +9,7 @@ Each `<id>.json` is one clipboard in the shape the demo saves from **API Playgro
 ## Where they came from
 
 -   28 are the distinct clipboard inputs of the paste e2e tests in `packages/roosterjs-content-model-plugins/test/paste/e2e/` at master `cc69e7f`. `from` names the test file and tests. Most are captures from the app; the ones described as hand-written are short HTML written by the test.
--   4 are synthetic, for kinds the tests don't cover: plain text only, a web page snippet, a web page table, and an image-only clipboard. Their content is made up.
+-   9 are synthetic, for kinds the tests don't cover: plain text only, a web page snippet, a web page table, an image-only clipboard, and five for Word line heights in percent, Word lists with their indent written inline, and style sheets where a more specific rule comes before a later `p` rule. Their content is made up.
 
 The harvested inputs were changed to match a fresh export:
 

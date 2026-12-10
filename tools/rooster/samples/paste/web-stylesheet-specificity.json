@@ -1,0 +1,9 @@
+{
+    "types": ["text/plain", "text/html"],
+    "text": "Fall bake sale\r\n\r\nWelcome! The bake sale opens at 9:00 AM in the school gym.\r\n\r\nPlease label anything that contains nuts.\r\n\r\nPies are $8, cookies are $1, and muffins are $2.\r\n\r\nThanks for helping the library fund.",
+    "image": null,
+    "files": [],
+    "rawHtml": "<html>\r\n<head>\r\n<meta charset=\"utf-8\">\r\n<style>\r\nh2 { font-family: Georgia, serif; font-size: 22px; color: #2b2b2b; margin: 0 0 10px; }\r\n#welcome { color: #1b5e20; font-style: normal; }\r\n.reminder { color: #9c4a00; font-style: normal; }\r\narticle p { color: #0b3d91; font-style: normal; }\r\np { color: #707070; font-style: italic; font-family: Verdana, Geneva, sans-serif; font-size: 15px; margin: 0 0 10px; }\r\n</style>\r\n</head>\r\n<body>\r\n<!--StartFragment--><article><h2>Fall bake sale</h2><p id=\"welcome\" class=\"reminder\">Welcome! The bake sale opens at 9:00 AM in the school gym.</p><p class=\"reminder\">Please label anything that contains nuts.</p><p>Pies are $8, cookies are $1, and muffins are $2.</p></article><p>Thanks for helping the library fund.</p><!--EndFragment-->\r\n</body>\r\n</html>",
+    "customValues": {},
+    "pasteNativeEvent": true
+}

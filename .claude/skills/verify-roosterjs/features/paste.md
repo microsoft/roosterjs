@@ -61,7 +61,7 @@ yarn rooster down
 
 `paste` reloads the demo, so each paste starts empty. It prints the paste path the editor took, inferred from the processors in its `beforePaste` event (for example `wordDesktop`, seen from `wordContainerParser`). It saves the Content Model, HTML, text, computed styles, a screenshot, and the HTML the paste event delivered, in `.personal/rooster/sessions/<name>/`.
 
-Samples: [`tools/rooster/samples/paste/`](../../../../tools/rooster/samples/paste/README.md) has 32 clipboards, covering every source above: 28 from the e2e tests listed below, plus synthetic plain text, web page, and image ones. To add one, capture it with the manual route below and pass the `.json` to `paste`.
+Samples: [`tools/rooster/samples/paste/`](../../../../tools/rooster/samples/paste/README.md) has 37 clipboards, covering every source above: 28 from the e2e tests listed below, plus 9 synthetic ones. Those are plain text, web pages, an image, Word line heights in percent, Word lists with their indent written inline, and style sheets where a more specific rule comes before a later `p` rule. To add one, capture it with the manual route below and pass the `.json` to `paste`. When `diff` can't see a change you know about, that's a missing sample.
 
 Useful checks for paste (every kind is in the [README](../../../../tools/rooster/README.md#checks)):
 

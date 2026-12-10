@@ -359,6 +359,51 @@
             "from": {
                 "synthetic": true
             }
+        },
+        {
+            "id": "word-desktop-percent-line-height",
+            "app": "Word Desktop",
+            "description": "Made-up Word body text and a bullet list where paragraphs and their runs carry percentage line heights (107% and 115%).",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "word-desktop-list-inline-margins",
+            "app": "Word Desktop",
+            "description": "Made-up Word lists that mix List Paragraph and Normal-style items, some with Word's default indent inline: .5in in one list, 36pt in the other, which starts with a Normal-style item.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "word-desktop-classed-list-add-space",
+            "app": "Word Desktop",
+            "description": "A made-up two-level Word numbered list where every item is a List Paragraph (CxSpFirst, CxSpMiddle, CxSpLast) with its indent and mso-add-space inline.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "web-stylesheet-specificity",
+            "app": "Web page",
+            "description": "Made-up HTML with its own style sheet, where ID, class, and descendant rules set color and font style, and a later, less specific p rule sets them too.",
+            "pasteSource": "default",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "word-desktop-class-vs-later-p-rule",
+            "app": "Word Desktop",
+            "description": "Made-up Word paragraphs whose font comes only from the MsoNormal rule (Calibri 11pt), which Word's style sheet follows with its Normal (Web) p rule (Times New Roman 12pt); one paragraph really is Normal (Web).",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "synthetic": true
+            }
         }
     ]
 }
