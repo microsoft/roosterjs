@@ -9,6 +9,7 @@ import { unwrap } from '../../domUtils/unwrap';
 import type {
     ContentModelBlockHandler,
     ContentModelListItem,
+    ContentModelSegmentFormat,
     ModelToDomContext,
     ModelToDomListStackItem,
 } from 'roosterjs-content-model-types';
@@ -81,7 +82,7 @@ export const handleListItem: ContentModelBlockHandler<ContentModelListItem> = (
         // Need to apply listItemElement formats after applying metadata since the list numbers value relies on the result of metadata handling
         applyFormat(li, context.formatAppliers.listItemElement, listItem.format, context);
 
-        stackFormat(context, listItem.formatHolder.format, () => {
+        stackFormat(context, getFormatShownByListItem(listItem), () => {
             stackFormat(
                 context,
                 listItem.format.direction ? { direction: listItem.format.direction } : null,
@@ -116,3 +117,15 @@ export const handleListItem: ContentModelBlockHandler<ContentModelListItem> = (
 
     return refNode;
 };
+
+// The LI shows its format holder's font, size, color, and weight through its own style, so its children
+// can skip them. Italic and underline would be written by wrapping text in I and U, but the LI has no text
+// of its own when it is formatted, so it can't show them, and its children must still write them.
+function getFormatShownByListItem(listItem: ContentModelListItem): ContentModelSegmentFormat {
+    const format = { ...listItem.formatHolder.format };
+
+    delete format.italic;
+    delete format.underline;
+
+    return format;
+}

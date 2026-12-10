@@ -191,6 +191,61 @@ describe('End to end test for DOM => Model => DOM/TEXT', () => {
         );
     });
 
+    it('list with italic and underline on list items', () => {
+        runTest(
+            '<ul><li style="font-style: italic">a</li><li style="text-decoration: underline">b</li></ul>',
+            {
+                blockGroupType: 'Document',
+                blocks: [
+                    {
+                        blockType: 'BlockGroup',
+                        blockGroupType: 'ListItem',
+                        blocks: [
+                            {
+                                blockType: 'Paragraph',
+                                segments: [
+                                    { segmentType: 'Text', text: 'a', format: { italic: true } },
+                                ],
+                                format: {},
+                                isImplicit: true,
+                            },
+                        ],
+                        levels: [{ listType: 'UL', format: {}, dataset: {} }],
+                        formatHolder: {
+                            segmentType: 'SelectionMarker',
+                            isSelected: false,
+                            format: { italic: true },
+                        },
+                        format: {},
+                    },
+                    {
+                        blockType: 'BlockGroup',
+                        blockGroupType: 'ListItem',
+                        blocks: [
+                            {
+                                blockType: 'Paragraph',
+                                segments: [
+                                    { segmentType: 'Text', text: 'b', format: { underline: true } },
+                                ],
+                                format: {},
+                                isImplicit: true,
+                            },
+                        ],
+                        levels: [{ listType: 'UL', format: {}, dataset: {} }],
+                        formatHolder: {
+                            segmentType: 'SelectionMarker',
+                            isSelected: false,
+                            format: { underline: true },
+                        },
+                        format: {},
+                    },
+                ],
+            },
+            'a\r\nb',
+            '<ul><li><i>a</i></li><li><u>b</u></li></ul>'
+        );
+    });
+
     it('list with dummy item', () => {
         runTest(
             '<ol><li>1</li><ol><li>a</li></ol><li style="display:block">b</li><li>2</li></ol>',

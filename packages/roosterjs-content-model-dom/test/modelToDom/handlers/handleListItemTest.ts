@@ -349,6 +349,26 @@ describe('handleListItem without format handler', () => {
         });
     });
 
+    it('UL with italic and underline on list and segment', () => {
+        const format = { fontWeight: 'bold', italic: true, underline: true };
+        const listItem = createListItem([createListLevel('UL')], format);
+        const para = createParagraph();
+
+        para.segments.push(createText('test', format));
+        listItem.blocks.push(para);
+
+        handleBlockGroupChildrenSpy.and.callThrough();
+
+        const parent = document.createElement('div');
+
+        handleListItem(document, parent, listItem, context, null);
+
+        // The LI carries bold as a style, but it can't show italic or underline, so the text keeps them
+        expect(parent.outerHTML).toBe(
+            '<div><ul><li style="font-weight: bold;"><div role="presentation"><i><u>test</u></i></div></li></ul></div>'
+        );
+    });
+
     it('With onNodeCreated', () => {
         const listLevel0 = createListLevel('OL');
         const listItem: ContentModelListItem = {
