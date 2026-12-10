@@ -113,9 +113,14 @@ A case is a kept check that proves rooster can see one kind of problem in a real
 
 Each case is `cases/<id>/case.js`: the sample, an optional required `pasteSource`, the checks, the `expectedBaseFailures`, and a `proof` (base, candidate, and any planted patch) that `selftest` re-runs.
 
-| Case                        | Calibrates     | Known bad → known good                                    |
-| --------------------------- | -------------- | --------------------------------------------------------- |
-| `word-online-table-padding` | `css`          | `c785db6` → `69bbe67` (#3485)                             |
-| `oversized-image`           | `image`        | `80e65b7` → `84d11b0` (#3199), DOM only: no DevTools hook |
-| `undo-restores`             | `undo`         | `cc69e7f` + `planted.patch` → `cc69e7f`                   |
-| `no-page-errors`            | `noPageErrors` | `cc69e7f` + `planted.patch` → `cc69e7f`                   |
+| Case                        | Calibrates      | Known bad → known good                                                          |
+| --------------------------- | --------------- | ------------------------------------------------------------------------------- |
+| `word-online-table-padding` | `css`           | `c785db6` → `69bbe67` (#3485)                                                   |
+| `word-desktop-nested-list`  | `list`, `model` | `7a998cc` → `c9e400c` (#3469)                                                   |
+| `word-heading-bold-leak`    | `dom`           | `5da4980` → `c785db6` (#3484)                                                   |
+| `oversized-image`           | `image`         | `80e65b7` → `84d11b0` (#3199), DOM only: these builds predate the DevTools hook |
+| `pasted-table-rows`         | `table`, `text` | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+| `undo-restores`             | `undo`          | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+| `no-page-errors`            | `noPageErrors`  | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+
+The three Word cases also require the paste to take the `wordDesktop` or `wacComponents` path, so a run that takes another path is blocked, not failed.
