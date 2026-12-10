@@ -40,13 +40,20 @@ function installObservers() {
         onPluginEvent: (editor, event) => {
             if (event.eventType == 'beforePaste') {
                 const option = event.domToModelOption || {};
+                // A <meta http-equiv> has no name, so it shows up under an empty key; skip it.
+                const htmlAttributes = {};
+                Object.keys(event.htmlAttributes || {}).forEach(key => {
+                    if (key) {
+                        htmlAttributes[key] = event.htmlAttributes[key];
+                    }
+                });
                 record.beforePaste.push({
                     pasteType: event.pasteType,
                     pasteNativeEvent: !!(
                         event.clipboardData && event.clipboardData.pasteNativeEvent
                     ),
                     clipboardTypes: (event.clipboardData && event.clipboardData.types) || [],
-                    htmlAttributes: event.htmlAttributes || {},
+                    htmlAttributes,
                     processorOverride: namesOf(option.processorOverride),
                     additionalFormatParsers: namesOf(option.additionalFormatParsers),
                     additionalAllowedTags: (option.additionalAllowedTags || []).slice(),
@@ -185,6 +192,14 @@ function readEditorState({ selector, styleProps }) {
                         style[property] = computed.getPropertyValue(property);
                     }
                 });
+                // A list item's bullet or number is its ::marker, styled apart from its text.
+                if (child.tagName == 'LI') {
+                    const marker = getComputedStyle(child, '::marker');
+                    ['color', 'font-family', 'font-size', 'font-weight', 'font-style'].forEach(
+                        property =>
+                            (style[`::marker ${property}`] = marker.getPropertyValue(property))
+                    );
+                }
                 state.styles.push({
                     key,
                     tag,
@@ -312,11 +327,33 @@ function probeChecks({ selector, checks }) {
                     }
                     const clone = item.cloneNode(true);
                     clone.querySelectorAll('ol,ul').forEach(list => list.remove());
+                    // The element holding the item's own text, to compare its marker with.
+                    const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+                    let textElement = null;
+                    while (!textElement && walker.nextNode()) {
+                        const node = walker.currentNode;
+                        let inNestedList = false;
+                        for (let el = node.parentElement; el && el != item; el = el.parentElement) {
+                            inNestedList = inNestedList || el.tagName == 'OL' || el.tagName == 'UL';
+                        }
+                        if (node.textContent.trim() && !inNestedList) {
+                            textElement = node.parentElement;
+                        }
+                    }
+                    const fontOf = style => ({
+                        color: style.color,
+                        fontFamily: style.fontFamily,
+                        fontSize: style.fontSize,
+                        fontWeight: style.fontWeight,
+                        fontStyle: style.fontStyle,
+                    });
                     return {
                         level,
                         listType: item.parentElement ? item.parentElement.tagName : null,
                         text: normalize(clone.textContent),
                         marginLeft: getComputedStyle(item).marginLeft,
+                        marker: fontOf(getComputedStyle(item, '::marker')),
+                        textStyle: textElement ? fontOf(getComputedStyle(textElement)) : null,
                     };
                 });
                 return { found: true, items, rect: rectOf(scope) };

@@ -32,6 +32,35 @@ const { NO_HOOK_NOTE } = require('./demo');
  * model matches, a null value means the field must be absent. A selector is always searched
  * inside the editor.
  */
+// Printed by `yarn rooster checks`, and mirrored in tools/rooster/README.md.
+const FIELDS = `Every check is { "kind": ..., "id": optional name used in results }, plus:
+
+css           selector, text | textContains, nth, pseudo ("::marker")
+              expect: { <camelCase CSS property>: "<computed value>" }
+text          selector (default: the editor), text | textContains, nth
+              expect: { equals | contains: [...] | notContains: [...] | matches: "<regex>" }
+dom           selector, text | textContains, nth
+              expect: { count | min | max | tagName | attributes: { <name>: "<value>" | null } }
+list          selector (default: the editor)
+              expect: { items: [{ level, listType: "OL" | "UL", text, marginLeft }],
+                        markersMatchText: ["fontSize", "fontFamily", "fontWeight", "fontStyle", "color"] }
+table         nth
+              expect: { rows | columns | cells: [["a", "b"], ...] }
+layout        selector, text | textContains, nth, tolerance (px, default 1)
+              expect: { leftGap | rightGap | topGap | width | height (px) | centered: true | false }
+model         path ("blocks[0].format") | where ({ "blockType": "Table" })
+              expect: { equals | matches | count | exists }
+image         selector (default "img"), nth
+              expect: { count | loaded | src | alt | width | height | naturalWidth | naturalHeight |
+                        attributes }
+undo          expect: { empty: true } (optional; default: back to how it was before the paste)
+noPageErrors  consoleErrors: true (optional)
+pasteSource   expect: "wordDesktop" | "wacComponents" | "excel" | "powerPointDesktop" |
+                      "oneNoteDesktop" | "googleSheets" | "default"
+
+text matches an element's whole text and textContains part of it, both with whitespace collapsed.
+Selectors are searched inside the editor. In model matches, null means the field must be absent.`;
+
 const KINDS = {
     css: { reasonCode: 'style-mismatch', needsDom: true },
     text: { reasonCode: 'text-mismatch', needsDom: true },
@@ -45,6 +74,9 @@ const KINDS = {
     noPageErrors: { reasonCode: 'page-errors' },
     pasteSource: { reasonCode: 'paste-source-mismatch', needsHook: true },
 };
+
+// What the list probe records for each marker and its item's text.
+const MARKER_PROPERTIES = ['fontSize', 'fontFamily', 'fontWeight', 'fontStyle', 'color'];
 
 function normalizeChecks(checks, origin) {
     if (!Array.isArray(checks)) {
@@ -71,6 +103,27 @@ function normalizeChecks(checks, origin) {
             throw new UsageError(`${where}: a ${check.kind} check needs a selector.`);
         } else if (check.kind == 'model' && !check.path == !check.where) {
             throw new UsageError(`${where}: a model check needs either path or where.`);
+        } else if (
+            check.kind == 'list' &&
+            !Array.isArray(check.expect) &&
+            !(check.expect && (check.expect.items || check.expect.markersMatchText))
+        ) {
+            throw new UsageError(
+                `${where}: a list check needs expect.items or expect.markersMatchText.`
+            );
+        } else if (
+            check.kind == 'list' &&
+            check.expect.markersMatchText &&
+            !(
+                Array.isArray(check.expect.markersMatchText) &&
+                check.expect.markersMatchText.length > 0 &&
+                check.expect.markersMatchText.every(name => MARKER_PROPERTIES.includes(name))
+            )
+        ) {
+            // An unknown name would compare undefined with undefined and pass.
+            throw new UsageError(
+                `${where}: markersMatchText takes a list of ${MARKER_PROPERTIES.join(', ')}.`
+            );
         }
 
         ids.add(id);
@@ -291,14 +344,15 @@ const EVALUATORS = {
             return missing(check);
         }
 
-        const expectedItems = Array.isArray(check.expect) ? check.expect : check.expect.items;
+        const expect = Array.isArray(check.expect) ? { items: check.expect } : check.expect;
+        const expectedItems = expect.items;
         const items = probe.items;
         const problems = [];
 
-        if (items.length != expectedItems.length) {
+        if (expectedItems && items.length != expectedItems.length) {
             problems.push(`${items.length} list items, expected ${expectedItems.length}`);
         }
-        expectedItems.forEach((wanted, index) => {
+        (expectedItems || []).forEach((wanted, index) => {
             const item = items[index];
 
             if (!item) {
@@ -313,9 +367,31 @@ const EVALUATORS = {
             });
         });
 
+        // A relational check: each bullet or number looks like its own item's text.
+        if (expect.markersMatchText) {
+            if (!items.length) {
+                problems.push('there are no list items');
+            }
+            items.forEach((item, index) => {
+                expect.markersMatchText.forEach(property => {
+                    const marker = item.marker[property];
+                    const text = item.textStyle ? item.textStyle[property] : undefined;
+
+                    if (marker !== text) {
+                        problems.push(
+                            `item ${index + 1} ("${clip(
+                                item.text,
+                                20
+                            )}") marker ${property} is ${marker}, its text ${text}`
+                        );
+                    }
+                });
+            });
+        }
+
         return {
             passed: problems.length == 0,
-            expected: expectedItems,
+            expected: expect,
             actual: items,
             summary: `List items (${items
                 .map(item => `${item.level}:${clip(item.text, 20)}`)
@@ -704,6 +780,7 @@ function clip(text, length = 60) {
 }
 
 module.exports = {
+    FIELDS,
     KINDS,
     normalizeChecks,
     startChecks,
