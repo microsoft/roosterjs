@@ -88,16 +88,16 @@ Kept cases, one per kind of check, each failing on a known-bad build and passing
 -   ✅ `oversized-image` (`image`, #3199): on the base `80e65b7`, an image declared 3000×1500 renders `1208px` × `1500px`, squeezed to the editor's width but not its height. On `84d11b0` it renders at its natural `200px` × `100px`. Both builds predate the DevTools hook, so this case checks the DOM only.
 -   ✅ `pasted-table-rows` (`table` and `text`), `undo-restores` (`undo`, both ways), and `no-page-errors` (`noPageErrors`): no fixed bug was at hand, so each known-bad build is `cc69e7f` with a planted patch, applied only to a throwaway copy. They drop a pasted table's last row (3 rows, no "Saturday"), add a second undo step (one Ctrl+Z leaves the pasted text), and throw an uncaught error after the paste.
 
-All seven were proven on 2026-12-09 by `yarn rooster selftest` with harness commit `d7263cf`, `browser` mode, and Microsoft Edge 158.0.4370.61 (headless). The same run caught a deliberately wrong build (blocked) and found no differences between two copies of `cc69e7f`. `word-online-table-padding` was also proven on 2026-12-01 and 2026-12-08.
+All seven were proven again on 2026-12-10 by `yarn rooster selftest` with harness commit `efcb752`, `browser` mode, and Microsoft Edge 158.0.4370.61 (headless). The same run caught a deliberately wrong build (blocked) and found no differences between two copies of `cc69e7f` across all 37 samples. `word-online-table-padding` was also proven on 2026-12-01, 2026-12-08, and 2026-12-09.
 
-`diff` was proven the same day with harness `d84ade2`, which has the same `diff`:
+`diff`, proven on 2026-12-10 with harness `efcb752`:
 
--   `c785db6` → `69bbe67` (#3485): 4 of the 32 samples changed, all Word Online, including the "Owner" cell's padding going from `1px` to `0px`. The other 28 were the same, and the house rules held on all 32.
+-   `c785db6` → `69bbe67` (#3485): 4 of the 37 samples changed, all Word Online, including the "Owner" cell's padding going from `1px` to `0px`. The other 33 were the same, and the house rules held on all 37.
 -   `cc69e7f` against itself, twice (once in `selftest`): no differences.
--   `cc69e7f` against itself plus a planted patch that turns pasted text red (kept out of the repo): 22 samples changed. The other 10 give their text its own color, so a red default can't show.
--   On `3abd612`, from before the DevTools hook, `paste` with text, list, Undo, and page-error checks passed, and a Content Model check was blocked, as expected.
+-   `cc69e7f` against itself plus a planted patch that turns pasted text red (kept out of the repo), on the 32 samples the library had then: 22 changed. The other 10 give their text its own color, so a red default can't show. Border colors that only follow the text color are folded into the color change.
+-   On `3abd612`, from before the DevTools hook (2026-12-09, harness `d7263cf`), `paste` with text, list, Undo, and page-error checks passed, and a Content Model check was blocked, as expected.
 
-Older commits, proven with harness `d7263cf`: `e09c2c5` predates both #3442 and the DevTools hook. With no setting, `up` installed its lockfile through this checkout's `.npmrc` registry, and `paste` passed list-item position, `::marker` color and size, text color and alignment, a table that isn't centered, an empty editor after one Ctrl+Z, and no page errors.
+Older commits: `e09c2c5` predates both #3442 and the DevTools hook. With no setting, `up` installed its lockfile through this checkout's `.npmrc` registry (harness `d7263cf`). With harness `1d52e3a`, `paste` passed list-item position, `::marker` color and size, every bullet matching its own text, text color and alignment, a table that isn't centered, an empty editor after one Ctrl+Z, and no page errors.
 
 To capture a new sample, or for anything rooster can't drive yet, use the manual route:
 
