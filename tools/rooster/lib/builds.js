@@ -427,11 +427,18 @@ function clearBuilds(log) {
  */
 async function lock(lockFile, log) {
     fs.mkdirSync(path.dirname(lockFile), { recursive: true });
-    let announced = false;
+    let waitingSince = null;
 
     for (;;) {
         try {
             fs.writeFileSync(lockFile, String(process.pid), { flag: 'wx' });
+            if (waitingSince) {
+                log(
+                    `It's this process's turn now, after waiting ${Math.round(
+                        (Date.now() - waitingSince) / 1000
+                    )}s for ${path.basename(lockFile)}`
+                );
+            }
             return () => fs.rmSync(lockFile, { force: true });
         } catch (error) {
             if (error.code != 'EEXIST') {
@@ -452,9 +459,11 @@ async function lock(lockFile, log) {
         if (isStale) {
             fs.rmSync(lockFile, { force: true });
         } else {
-            if (!announced) {
-                log(`Waiting for another rooster process to finish with ${lockFile}`);
-                announced = true;
+            if (!waitingSince) {
+                log(
+                    `Waiting for another rooster process to finish with ${path.basename(lockFile)}`
+                );
+                waitingSince = Date.now();
             }
             await sleep(1000);
         }
