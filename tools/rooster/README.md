@@ -1,62 +1,121 @@
-# rooster verify
+# rooster
 
-Checks a RoosterJS behavior the way a user hits it, on two commits, and says whether the check can tell them apart.
+Drives the RoosterJS demo the way a user does, on the exact commits you name, in an installed Edge or Chrome, and reports what happened with evidence.
 
-It's built for agents checking their own work, so it answers in a way they can act on: JSON results, an exit code, and `blocked` instead of a guess when a run couldn't validly happen (see [Results](#results)). People can run it too.
+It's built for agents checking their own work, so it answers in a way they can act on: JSON results, an exit code, and `blocked` instead of a guess when a run couldn't validly happen. People can run it too. The agent-facing guide is [`.claude/skills/verify-roosterjs/SKILL.md`](../../.claude/skills/verify-roosterjs/SKILL.md); the feature map next to it says what correct looks like.
 
 ## Usage
 
 ```
-yarn rooster verify word-online-table-padding --base c785db6 --candidate 69bbe67 --out .personal/rooster/padding-proof
-yarn rooster run word-online-table-padding --sha 69bbe67 --out .personal/rooster/padding-candidate
+yarn rooster doctor
+yarn rooster up --sha 69bbe67                  # keeps running; start it in the background
+yarn rooster paste tools/rooster/samples/paste/word-online-table.json --checks my-checks.json
+yarn rooster undo
+yarn rooster down
+
+yarn rooster diff --base c785db6 --candidate 69bbe67
+yarn rooster verify word-online-table-padding --base c785db6 --candidate 69bbe67
+yarn rooster selftest
 ```
 
-Results go in `--out`, which must be a new or empty folder. Without `--out`, each run makes a new folder in `.personal/rooster/`. `.personal/` is the repo's gitignored folder for local files and screenshots (see `.github/copilot-instructions.md`), so results stay out of commits.
+`yarn rooster` with no arguments prints every command and option.
 
-Options: `--browser msedge|chrome` (default `msedge`), `--mode browser|synthetic-event` (default `browser`), `--headed`, `--keep-copies`, and `--inject-wrong-build` (a self-test that serves the candidate's build for the base run).
+-   **Sessions** explore one build step by step. `up` builds the commit's demo (or reuses the cached build), serves it on 127.0.0.1, and opens it in a fresh headless browser profile. It keeps running until `down`, Ctrl+C, or 30 idle minutes: agents start it as a background command and wait for the "ready" line, and in a terminal `--detach` starts it in the background. `paste`, `observe`, `undo`, and `screenshot` drive it; `--session <name>` picks one when several are running.
+-   **`run` and `verify`** check a kept case on one build, or on a base and a candidate.
+-   **`diff`** pastes every sample into two builds and reports every difference.
+-   **`selftest`** re-proves every kept case, the wrong-build check, and a zero-difference diff.
+-   **`build`** and **`builds`** warm, list, or clear the build cache.
 
-You need Node 20+, Yarn 1, git, an installed Edge or Chrome, and network access: installs use the npm feed, and the demo loads React and Fluent UI from cdnjs. For clips, run `node node_modules/playwright-core/cli.js install ffmpeg` once. Without it, runs still work but save no clip.
+Results go in `.personal/rooster/`, the repo's gitignored folder for local files and screenshots (see `.github/copilot-instructions.md`): session commands in `sessions/<name>/<NNN>-<command>/`, and the other commands in a new timestamped folder, or `--out` (a new or empty folder).
 
-`playwright-core` needs Node 20, so it's an optional dependency: on older Node, such as the Node 18 that CI uses, `yarn` skips it and the rest of the install still works. Without it, or on Node older than 20, `yarn rooster` stops right away with a message saying what to do, and exits 2.
+You need Node 20+, Yarn 1, git, an installed Edge or Chrome, and network access: installs use the npm feed, and the demo loads React and Fluent UI from cdnjs. For clips, run `node node_modules/playwright-core/cli.js install ffmpeg` once; without it, runs still work but save no clip. `playwright-core` is an optional dependency because it needs Node 20: on older Node, such as CI's Node 18, `yarn` skips it, and `yarn rooster` stops with a message saying what to do.
 
-## What a run does
+## Builds
 
-1. Copies the commit with `git worktree add --detach` into the temp folder, installs it with its own `yarn.lock` (`yarn install --frozen-lockfile --ignore-scripts`), and builds the demo with its own `webpack.config.js`, the config `yarn start` serves.
-2. Serves that copy on 127.0.0.1 with a free port, then proves the page loaded it: every response must carry the run's nonce, and the sha256 of every loaded file, including `scripts/demo.js`, must match the copy's build. Otherwise the run is `blocked`.
-3. Launches the browser with a fresh profile, opens the demo, focuses the empty editor, puts the fixture on the clipboard as `text/html`, and presses Ctrl+V.
-4. Confirms the paste took the case's path: in browser mode the paste event must be trusted, and the editor's `beforePaste` event (seen through the DevTools hook) must show the case's processor.
-5. Waits for the targets, reads their computed style, and saves evidence.
-6. Removes the copies, unless you pass `--keep-copies`.
+Each commit is built once: a `git worktree add --detach` copy in the temp folder, installed with its own `yarn.lock` (`yarn install --frozen-lockfile --ignore-scripts`, one install at a time), and built with its own `webpack.config.js`, the config `yarn start` serves. `index.html` and `scripts/` go to `.personal/rooster/builds/<sha>/` with a `build.json` of every file's sha256, and the copy is removed. A cached build is rehashed before every use.
 
-`verify` does this for the base and the candidate, then compares them.
+`--patch <file>` (or `--base-patch` and `--candidate-patch`) applies a patch to the disposable copy first, to plant a bug for a self-test. The patch is never committed, and the build is cached under the commit plus the patch's digest.
+
+Every page load proves which build it got: every response must carry the run's nonce, and the sha256 of every file the page loaded, including `scripts/demo.js`, must match the build. Otherwise the run is `blocked`.
+
+## Paste modes and the clipboard
+
+`browser` mode (the default) clicks into the editor, writes the sample to the clipboard with the async Clipboard API, and presses Ctrl+V; only it proves the user path. `synthetic-event` dispatches a `paste` event from script. Every result records its mode.
+
+-   Edge and Chrome keep Office markers through the clipboard: `<html>` attributes, `<meta name=ProgId>`, `<style>`, and conditional comments. A fragment comes back wrapped in `<html><head></head><body>`.
+-   Each headless browser has its own clipboard, so runs don't touch yours or each other's. With `--headed`, the browser uses the system clipboard.
+-   In browser mode, a paste is blocked unless the paste event is trusted and its `text/plain` matches the sample's, which catches anything else on the clipboard.
+
+## Samples
+
+A sample is one clipboard:
+
+-   `.html` or `.htm`: pasted as `text/html`. `text/plain` comes from a `.txt` file with the same name, or else from the HTML's text.
+-   `.json`: what the demo's Paste pane exports (**Export Clipboard Data**), a `ClipboardData` object. `rawHtml` is pasted as `text/html`, `text` as `text/plain`, and `imageDataUri` as `image/png`. `web …` custom types go on empty, but a Ctrl+V paste event doesn't carry them.
+
+[`samples/paste/`](samples/paste/README.md) has 32, from the paste e2e tests plus a few synthetic ones. Its `index.json` gives each sample's app, origin, and expected paste source. `diff --samples <dir>` reads any folder recursively and skips names starting with `_` or `.`.
+
+## What a paste records
+
+`paste` reloads the demo first, so every paste starts from an empty editor with a fresh undo stack. It waits until the editor reports a finished paste (`contentChanged` from `Paste`) and stops changing, and until its images load. Then it saves:
+
+-   `observation.json`: the build, browser, mode, sample, paste event, the editor's `beforePaste` processors and parsers, the paste source inferred from them, page errors, and check results.
+-   `content-model.json`, `editor.html`, `text.txt`, `styles.json` (computed styles of every element in the editor, by tag path), `screenshot.png`, and `received-clipboard.html` (the HTML the paste event delivered).
+
+The paste source is inferred from the processors and parsers each source installs (`lib/pasteSource.js`), because `PastePlugin` doesn't report it.
+
+Builds older than the DevTools hook (#3455) still paste and record HTML, text, styles, screenshots, and Undo. The Content Model and the paste path are reported as unavailable, and only checks that need them are blocked.
+
+## Checks
+
+`--checks <file>` takes a JSON list. A case uses the same list.
+
+| Kind           | What it checks                                                                                 | Example                                                                                                     |
+| -------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `css`          | Computed styles of the first element matching `selector` (and `text`)                          | `{ "kind": "css", "selector": "td", "text": "Owner", "expect": { "paddingTop": "0px" } }`                   |
+| `text`         | The editor's (or an element's) text, whitespace collapsed                                      | `{ "kind": "text", "expect": { "contains": ["Owner", "Plain cell"] } }`                                     |
+| `dom`          | How many elements match, and the first one's tag and attributes                                | `{ "kind": "dom", "selector": "h1", "expect": { "count": 1 } }`                                             |
+| `list`         | Every `li` in order: nesting level, list type, text, and left margin                           | `{ "kind": "list", "expect": { "items": [{ "level": 1, "text": "One" }, { "level": 2, "text": "Two" }] } }` |
+| `table`        | A table's rows, columns, and cell text                                                         | `{ "kind": "table", "expect": { "rows": 1, "columns": 2 } }`                                                |
+| `model`        | The Content Model: nodes like `where`, or the value at `path`                                  | `{ "kind": "model", "where": { "blockType": "Table" }, "expect": { "count": 1 } }`                          |
+| `image`        | An image's count, attributes, load state, and rendered and natural size                        | `{ "kind": "image", "expect": { "loaded": true, "width": "200px" } }`                                       |
+| `undo`         | One Ctrl+Z puts the editor back to how it was before the paste                                 | `{ "kind": "undo" }`                                                                                        |
+| `noPageErrors` | No uncaught page errors since the page loaded (add `"consoleErrors": true` for console errors) | `{ "kind": "noPageErrors" }`                                                                                |
+| `pasteSource`  | The paste path the editor took                                                                 | `{ "kind": "pasteSource", "expect": "wordDesktop" }`                                                        |
+
+Selectors are searched inside the editor. In a `model` `matches`, an object matches when every listed field matches, and `null` means the field must be absent. `undo` runs last, after the evidence is saved, because it changes the editor.
 
 ## Results
 
-Each run writes to its own folder (`base/` and `candidate/` for `verify`):
+| Verdict | Meaning                                                                                                                                                                               | `run`, `paste`, `observe` exit code |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| pass    | Every check passed (or, with no checks, the command did what it says).                                                                                                                | 0                                   |
+| fail    | A check ran and a value was wrong or missing.                                                                                                                                         | 1                                   |
+| blocked | The run couldn't validly happen: the build, browser, or clipboard failed, the wrong build was served, the paste took the wrong path, or a check needs something the build can't give. | 2                                   |
 
--   `result.json`: the case, harness version and commit, requested and observed build (including the bundle digest), fixture digest, paste mode, browser and version, verdict and reason, expected and actual values, and artifact names.
--   `screenshot.png` after the paste, `screenshot-annotated.png` with outlines and a caption added after measuring, `paste.webm` showing the paste and the settled result, `content-model.json` from `window.__ROOSTERJS_DEVTOOLS_EDITORS__`, and `received-clipboard.html`, the HTML the paste event delivered.
+| `verify` outcome | Meaning                                                                             | Exit code |
+| ---------------- | ----------------------------------------------------------------------------------- | --------- |
+| verified         | The base fails exactly the case's `expectedBaseFailures`, and the candidate passes. | 0         |
+| not fixed        | The candidate fails.                                                                | 1         |
+| inconclusive     | Anything else, including a blocked run or a base that passes too.                   | 2         |
 
-`verify` also writes `verify.json`, `rooster.log`, and a build log per commit.
+| `diff` outcome | Meaning                                                                                                                                          | Exit code |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
+| same           | No differences, and every sample kept the house rules on both builds: the paste was handled, no page errors, and one Ctrl+Z restored the editor. | 0         |
+| different      | At least one difference in the Content Model, HTML, computed styles, text, or paste path, or a broken house rule.                                | 1         |
+| blocked        | A build failed or a sample couldn't run.                                                                                                         | 2         |
 
-| Verdict | Meaning                                                                                                                                 | `run` exit code |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| pass    | The check ran and every expected value matched.                                                                                         | 0               |
-| fail    | The check ran and a value was wrong or missing.                                                                                         | 1               |
-| blocked | The run couldn't validly happen: the build, browser, or clipboard failed, the wrong build was served, or the paste took the wrong path. | 2               |
-
-| Outcome      | Meaning                                                               | `verify` exit code |
-| ------------ | --------------------------------------------------------------------- | ------------------ |
-| verified     | The base fails for the case's named reason, and the candidate passes. | 0                  |
-| not fixed    | The candidate fails.                                                  | 1                  |
-| inconclusive | Anything else, including a blocked run or a base that passes too.     | 2                  |
-
-Missing or malformed output is never a pass.
-
-## Paste modes
-
-Only `browser` mode (Ctrl+V with the clipboard) proves the user path. `synthetic-event` dispatches a `paste` event from script. Every result records its mode.
+`run` writes `result.json`, screenshots before and after annotation, `paste.webm`, `content-model.json`, `editor.html`, and `received-clipboard.html`. `verify` adds `verify.json` and a folder per side. `diff` writes `diff.json`, `diff.md`, and a folder per sample with each side's evidence and a `side-by-side.png` for changed samples. It treats empty-string Content Model values as unset, and notes, without failing, a sample whose paste source differs from `index.json` when the demo can't reach that source. Missing or malformed output is never a pass.
 
 ## Cases
 
-There's one case so far: `cases/word-online-table-padding/` (#3485). `case.js` holds the steps and checks. `fixture.html` mirrors the HTML from the public test and is deliberately left unformatted.
+A case is a kept check that proves rooster can see one kind of problem in a real browser: it fails on a known-bad build for the named reason and passes on a known-good one. Cases test the tool, not RoosterJS. A fix keeps its regression test in the package tests, and one-off repros and screenshots stay in `.personal/`. Add a case only for a new kind of check.
+
+Each case is `cases/<id>/case.js`: the sample, an optional required `pasteSource`, the checks, the `expectedBaseFailures`, and a `proof` (base, candidate, and any planted patch) that `selftest` re-runs.
+
+| Case                        | Calibrates     | Known bad → known good                                    |
+| --------------------------- | -------------- | --------------------------------------------------------- |
+| `word-online-table-padding` | `css`          | `c785db6` → `69bbe67` (#3485)                             |
+| `oversized-image`           | `image`        | `80e65b7` → `84d11b0` (#3199), DOM only: no DevTools hook |
+| `undo-restores`             | `undo`         | `cc69e7f` + `planted.patch` → `cc69e7f`                   |
+| `no-page-errors`            | `noPageErrors` | `cc69e7f` + `planted.patch` → `cc69e7f`                   |
