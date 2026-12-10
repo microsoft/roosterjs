@@ -60,13 +60,25 @@ async function runSelftest(options, { runOrVerify }) {
     }
 
     if (cases.length) {
-        const { name, caseDef } = cases[0];
+        // The wrong build has to differ from the right one, so prefer a case with two commits.
+        const { name, caseDef } =
+            cases.find(
+                item =>
+                    item.caseDef.proof.base != item.caseDef.proof.candidate &&
+                    !item.caseDef.proof.basePatch &&
+                    !item.caseDef.proof.candidatePatch
+            ) || cases[0];
+        const proof = caseDef.proof;
         const faultOut = path.join(out, 'wrong-build');
         await runOrVerify({
             command: 'verify',
             caseDir: path.join(casesRoot, name),
-            base: caseDef.proof.base,
-            candidate: caseDef.proof.candidate,
+            base: proof.base,
+            candidate: proof.candidate,
+            basePatch: proof.basePatch ? path.join(casesRoot, name, proof.basePatch) : undefined,
+            candidatePatch: proof.candidatePatch
+                ? path.join(casesRoot, name, proof.candidatePatch)
+                : undefined,
             injectWrongBuild: true,
             out: faultOut,
             mode: 'browser',
