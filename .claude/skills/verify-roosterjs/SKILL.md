@@ -45,7 +45,7 @@ Everything goes in `.personal/rooster/`, the repo's gitignored folder for local 
 -   A result counts only after a healthy doctor, and only if it records the requested commit, the bundle digest the page loaded, the paste mode, the browser and version, and the paste path.
 -   Blocked means couldn't run, never a pass. Missing or malformed output is never a pass.
 -   Trust a kind of check only after it has failed on a known bug and passed on its fix. The kept cases in `tools/rooster/cases/` do that, one per kind of check. Cases test the tool, not RoosterJS: a fix keeps its regression test in the package tests (`yarn test:fast`), and one-off repros and screenshots stay in `.personal/`. Add a case only for a new kind of check.
--   `yarn rooster selftest` re-proves every kept case, the wrong-build check, and a zero-difference diff.
+-   `yarn rooster selftest` re-proves every kept case, the wrong-build check, and a zero-difference diff. On a cold build cache it builds about a dozen commits and takes over half an hour, so start it in the background early. Its zero-difference diff builds whatever `HEAD` is when it gets there; pass `--sha` to pin it.
 
 ## Cleanup
 
