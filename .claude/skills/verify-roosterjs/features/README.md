@@ -1,6 +1,6 @@
 # RoosterJS feature map
 
-A behavior-level map of RoosterJS: what people do in the editor, how to reach each feature, what correct looks like, and what can fool you. Agents read it first, to decide what to drive and what evidence counts. Maintainers can walk it as a regression checklist.
+A behavior-level map of RoosterJS: what people do in the editor, how to reach each feature, what correct looks like, and what can fool you. Agents read it first, to decide what to drive and what evidence counts. Maintainers can walk it as a regression checklist. [`../SKILL.md`](../SKILL.md) says how to drive a feature and prove a result with `yarn rooster`.
 
 The RoosterJS maintainers own expected behavior. A page states an expected result only when an existing test asserts it, and marks anything else "needs maintainer confirmation".
 
@@ -30,7 +30,7 @@ The RoosterJS maintainers own expected behavior. A page states an expected resul
 ## Proof and skip rules
 
 -   ✅ needs a check that drove the user path and read the expected result.
--   A run that couldn't validly happen (blocked CDN, no clipboard permission, the wrong paste source detected, an unsupported browser) is "couldn't run", never a pass. `yarn rooster verify` reports it as `blocked`.
+-   A run that couldn't validly happen (blocked CDN, no clipboard permission, the wrong paste source detected, an unsupported browser) is "couldn't run", never a pass. `yarn rooster` reports it as `blocked`.
 -   A skipped test isn't a pass. `itChromeOnly` tests turn into `xit` outside Chrome, Edge included (`packages/roosterjs-content-model-dom/test/testUtils.ts`).
 -   Tie every expected result to the test that asserts it, or mark it "needs maintainer confirmation".
 
@@ -133,7 +133,7 @@ Each feature page is `features/<area>.md`, named after its area id above. It ope
 
 1. `Sub-features`: entry points and variants, with the code behind each.
 2. `How to get to it (user POV)`: steps from opening the demo to using the feature, with the labels a user sees.
-3. `Driving it with verify`: the feature's `yarn rooster verify` cases (`tools/rooster/`), each with the date, commit, and browser it was proven on, and the manual route for everything else.
+3. `Driving it with rooster`: how to drive the feature with `yarn rooster` (`tools/rooster/`): its samples, useful checks, and kept cases, each case with the date, commit, and browser it was proven on, plus the manual route for anything rooster can't drive yet.
 4. `Gotchas`: what can fool you, such as detection rules, browser differences, demo-only defaults, and skipped tests.
 
 State expected results inside those sections, each tied to the test that asserts it or marked "needs maintainer confirmation".
