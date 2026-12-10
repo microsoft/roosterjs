@@ -2,15 +2,17 @@
 
 /**
  * A bold Word heading doesn't make the paragraphs after it bold (#3484).
- * Calibrates the dom check (which elements the paste created) and css on a pseudo-element (a
- * list marker). Before the fix, a Word list item's format (here a numbered h3's bold) leaked into
- * every later paragraph and table cell, so "Body after subsection", "Table body", and "Body after
- * table" came out wrapped in <b>, while the heading's own bold, and so its number's, was lost.
+ * Calibrates the dom check (which elements the paste created), css on a pseudo-element (a list
+ * marker), and css with effective (what the text shows). Before the fix, a Word list item's
+ * format (here a numbered h3's bold) leaked into every later paragraph and table cell, so "Body
+ * after subsection", "Table body", and "Body after table" came out wrapped in <b>, while the
+ * heading's own bold, and so its number's, was lost. RoosterJS puts that <b> inside the span, so
+ * the span's own fontWeight reads 400 on both builds; only its text's weight shows the leak.
  */
 module.exports = {
     id: 'word-heading-bold-leak',
     summary: 'Pasting Word headings keeps their bold out of the paragraphs that follow.',
-    calibrates: ['dom', 'css ::marker'],
+    calibrates: ['dom', 'css ::marker', 'css effective'],
     source: {
         pr: 3484,
         test: 'packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromWordTest.ts',
@@ -58,7 +60,21 @@ module.exports = {
             pseudo: '::marker',
             expect: { fontWeight: '700' },
         },
+        {
+            // What a reader sees: the body text's own weight, through any <b> inside the span.
+            id: 'body-text-not-bold',
+            kind: 'css',
+            selector: 'span',
+            text: 'Body after subsection',
+            effective: true,
+            expect: { fontWeight: '400' },
+        },
     ],
 
-    expectedBaseFailures: ['bold-elements', 'body-not-bold', 'subsection-marker-bold'],
+    expectedBaseFailures: [
+        'bold-elements',
+        'body-not-bold',
+        'subsection-marker-bold',
+        'body-text-not-bold',
+    ],
 };
