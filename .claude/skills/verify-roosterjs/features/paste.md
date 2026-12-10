@@ -19,7 +19,7 @@ Paste types (`types/enum/PasteType.ts`, applied in `core/command/paste/mergePast
 -   `normal`: keep the source formatting. Pasted text with no color of its own becomes black.
 -   `mergeFormat`: use the destination's formatting, but keep the source's bold, italic, underline, and strikethrough (`dom/modelApi/editing/mergeModel.ts`).
 -   `asPlainText`: paste the text only.
--   `asImage`: paste the clipboard's image, if it has one (`dom/domUtils/event/createPasteFragment.ts`).
+-   `asImage`: paste the clipboard's image, if it has one. With no image, it pastes the HTML, or else the text (`dom/domUtils/event/createPasteFragment.ts`).
 -   `asMarkdown`: convert Markdown text. Needs `MarkdownPastePlugin`, and only applies when the clipboard data didn't come from a browser paste event, as with the ribbon button (`markdown/plugins/MarkdownPastePlugin.ts`).
 
 Paste sources (`KnownPasteSourceType` in `plugins/paste/pasteSourceValidations/getDocumentSource.ts`), checked in this order; the first match wins:
@@ -126,7 +126,7 @@ Needs maintainer confirmation:
 -   Expected results in Safari, Firefox, Edge, Android, and iOS for the Chrome-only tests above.
 -   Expected results for sources with no e2e test, such as web pages and other editors.
 -   Whether `singleImage` should be reachable from `PastePlugin`.
--   Which paste options should appear, and when (for example, Paste as image with no image on the clipboard).
+-   Which paste options should appear, and when. Today all four always appear, so Paste as image shows even with no image on the clipboard (`react/pasteOptions/`).
 -   Expected list spacing and image alignment after a paste with `WordLikeStyles` on.
 
 ## Gotchas
@@ -147,6 +147,6 @@ Needs maintainer confirmation:
 -   Google Sheets detection can't fire in the demo. The demo turns pasted HTML into a document with DOMPurify (`demo/scripts/utils/trustedHTMLHandler.ts`), which removes the unknown `<google-sheets-html-origin>` element before `isGoogleSheetDocument` looks for it, so a Google Sheets paste takes the `default` path, through Ctrl+V and the Paste pane alike. A host with its own `trustedHTMLHandler` may differ. Needs maintainer confirmation that this is intended.
 -   The same DOMPurify step drops prefixed `<html>` attributes, such as `xmlns:w` and Excel's `xmlns:x`, before detection. So in the demo, Word desktop is detected only from its ProgId `<meta>`, and Excel desktop is detected as Excel Online, which runs the same handler. A trimmed Word fixture with `xmlns:w` but no ProgId takes `default` (seen with rooster on `cc69e7f`; `received-clipboard.html` still has `xmlns:w`). Needs maintainer confirmation that this is intended.
 -   A Ctrl+V paste event doesn't carry web custom clipboard formats such as Excel's `web data/shadow-workbook`, even when they're on the clipboard, so `excelNonNativeEvent` isn't reachable with Ctrl+V. It's for apps that read the clipboard themselves; the ribbon's Paste button, which reads it with the async Clipboard API, may reach it (not checked).
--   With `?preset=wipe` in the URL, clicking **Paste** in the Paste pane can leave the editor empty while the "(Ctrl)" button still appears; without the preset it works. A likely cause is `MainPane.renderEditor` applying the preset again on each render. Not confirmed, so treat it as a possible demo bug and clear the editor with Ctrl+A and Delete instead.
+-   With `?preset=wipe` in the URL, clicking **Paste** in the Paste pane can leave the editor empty while the "(Ctrl)" button still appears; without the preset it works. A likely cause: `MainPane.renderEditor` reads `?preset` and applies it every time it runs. Whether clicking **Paste** makes it run again isn't confirmed, so treat it as a possible demo bug and clear the editor with Ctrl+A and Delete instead.
 -   The browser rewrites HTML that a script puts on the clipboard. Edge 158 keeps Word's `<html>` attributes, `<meta name=ProgId>`, `<style>`, and conditional comments, but wraps a fragment in `<html><head></head><body>` and turns `<![if !supportLists]>` into `<!--[if !supportLists]-->`. `received-clipboard.html` in each rooster result shows what the paste event delivered.
 -   A headless browser has its own clipboard, so `yarn rooster` doesn't touch yours, and parallel runs don't touch each other's. With `--headed`, the browser uses the system clipboard.
