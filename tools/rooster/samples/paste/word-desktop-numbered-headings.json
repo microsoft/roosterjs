@@ -1,0 +1,9 @@
+{
+    "types": ["text/html"],
+    "text": "",
+    "image": null,
+    "files": [],
+    "rawHtml": "<html><head>\n                <meta name=\"ProgId\" content=\"Word.Document\">\n                <style>\n                    h1 { margin: 6pt 0 0 .2in; text-indent: -.2in; font-size: 14pt; }\n                    h2 { margin: 10pt 0 0 .4in; text-indent: -.4in; font-size: 12pt; }\n                    p { margin: 0 0 8pt; }\n                    @list l0:level1 { mso-level-text: %1; }\n                    @list l0:level2 { mso-level-text: \"%1\\.%2\"; }\n                    @list l1:level1 { mso-level-number-format: bullet; }\n                </style>\n                </head><body><!--StartFragment-->\n                <p>Introduction</p>\n                <h1 style=\"mso-list:l0 level1 lfo1\"><span><span style=\"mso-list:Ignore\">1<span>&nbsp;&nbsp;</span></span></span>Executive summary</h1>\n                <p>Summary</p>\n                <h1 style=\"mso-list:l0 level1 lfo1\"><span><span style=\"mso-list:Ignore\">2<span>&nbsp;&nbsp;</span></span></span>Details</h1>\n                <h2 style=\"mso-list:l0 level2 lfo1\"><span><span style=\"mso-list:Ignore\">2.1<span>&nbsp;&nbsp;</span></span></span>Unified Teams data</h2>\n                <h2 style=\"mso-list:l0 level2 lfo1\"><span style=\"mso-list:Ignore\">2.2<span>&nbsp;&nbsp;</span></span>Next subsection</h2>\n                <h1 style=\"mso-list:l0 level1 lfo1\"><span><span style=\"mso-list:Ignore\">3<span>&nbsp;&nbsp;</span></span></span>Next section</h1>\n                <h2 style=\"mso-list:l0 level2 lfo1\"><span><span style=\"mso-list:Ignore\">3.1<span>&nbsp;&nbsp;</span></span></span>Restarted subsection</h2>\n                <p>Teams</p>\n                <p style=\"mso-list:l1 level1 lfo2\">Ordinary bullet</p>\n                <!--EndFragment--></body></html>",
+    "customValues": {},
+    "pasteNativeEvent": false
+}
