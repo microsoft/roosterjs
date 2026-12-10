@@ -16,20 +16,21 @@ yarn rooster down
 yarn rooster diff --base c785db6 --candidate 69bbe67
 yarn rooster verify word-online-table-padding --base c785db6 --candidate 69bbe67
 yarn rooster verify --sample my-sample.json --checks my-checks.json --base c785db6 --candidate 69bbe67
+yarn rooster selftest --quick                  # after changing tools/rooster: the first drive, under a minute
 yarn rooster selftest
 ```
 
 `yarn rooster` with no arguments prints every command and option, and `yarn rooster checks` prints every kind of check and its fields.
 
--   **Sessions** explore one build step by step. `up` builds the commit's demo (or reuses the cached build), serves it on 127.0.0.1, and opens it in a fresh headless browser profile. It keeps running until `down`, Ctrl+C, or 30 idle minutes: agents start it as a background command and wait for the "ready" line, and in a terminal `--detach` starts it in the background. `paste`, `observe`, `undo`, and `screenshot` drive it; `--session <name>` picks one when several are running. `screenshot --selector <css> --scale <n>` crops around one element in the editor at n times the pixel density.
--   **`run` and `verify`** check a kept case on one build, or on a base and a candidate. With `--sample <file> --checks <file>` instead of a case, they check any sample without keeping a case, for a one-off "does this fix work" answer. A plain list of checks lets `verify` count any failing check on the base; `{ "checks": [...], "expectedBaseFailures": ["<id>"] }` names the ones that must fail, like a case.
+-   **Sessions** explore one build step by step. `up` builds the commit's demo (or reuses the cached build), serves it on 127.0.0.1, and opens it in a fresh headless browser profile. It keeps running until `down`, Ctrl+C, or 30 idle minutes: agents start it as a background command and wait for the "ready" line, and in a terminal `--detach` starts it in the background. `paste`, `observe`, `undo`, and `screenshot` drive it; `--session <name>` picks one when several are running. `screenshot --selector <css> --scale <n>` crops around one element in the editor at n times the pixel density. An `undo` check in `paste --checks` or `observe --checks` presses Ctrl+Z, so the session presses redo afterward and says whether the paste came back.
+-   **`run` and `verify`** check a kept case on one build, or on a base and a candidate. With `--sample <file> --checks <file>` instead of a case, they check any sample without keeping a case, for a one-off "does this fix work" answer. A plain list of checks lets `verify` count any failing check on the base; `{ "checks": [...], "expectedBaseFailures": ["<id>"] }` names the ones that must fail, like a case, and `"expectedBaseFailures": []` makes a control that must pass on both builds.
 -   **`diff`** pastes every sample into two builds and reports every difference.
--   **`selftest`** re-proves every kept case, the wrong-build check, and a zero-difference diff.
+-   **`selftest`** runs the documented first drive through the command line, then re-proves every kept case, the wrong-build check, and a zero-difference diff. `selftest --quick` runs just the first drive, on the commit where the branch left `origin/master`.
 -   **`build`** and **`builds`** warm, list, or clear the build cache.
 
 Results go in `.personal/rooster/`, the repo's gitignored folder for local files and screenshots (see `.github/copilot-instructions.md`): session commands in `sessions/<name>/<NNN>-<command>/`, and the other commands in a new timestamped folder, or `--out` (a new or empty folder).
 
-You need Node 20+, Yarn 1, git, an installed Edge or Chrome, and network access: installs use the npm feed, and the demo loads React and Fluent UI from cdnjs. For clips, run `node node_modules/playwright-core/cli.js install ffmpeg` once; without it, runs still work but save no clip. `playwright-core` is an optional dependency because it needs Node 20: on older Node, such as CI's Node 18, `yarn` skips it, and `yarn rooster` stops with a message saying what to do. In a fresh checkout, `yarn install --frozen-lockfile --ignore-scripts` installs everything rooster needs; plain `yarn` also runs postinstall scripts, and if one of them fails, `yarn rooster doctor` still decides whether rooster is ready.
+You need Node 20+, Yarn 1, git, an installed Edge or Chrome, and network access: installs use the npm feed, and the demo loads React and Fluent UI from cdnjs. For clips, run `node node_modules/playwright-core/cli.js install ffmpeg` once; without it, runs still work but save no clip. `playwright-core` is an optional dependency because it needs Node 20: on older Node, such as CI's Node 18, `yarn` skips it, and `yarn rooster` stops with a message saying what to do. In a fresh checkout, `yarn install --frozen-lockfile --ignore-scripts` installs everything rooster needs; plain `yarn` also runs postinstall scripts, and if one of them fails, `yarn rooster doctor` still decides whether rooster is ready. `yarn rooster` is `node tools/rooster/rooster.js`, so in a checkout whose `package.json` doesn't have the `rooster` script, run that directly.
 
 ## Builds
 
@@ -71,7 +72,7 @@ Builds older than the DevTools hook (#3455) still paste and record HTML, text, s
 
 ## Checks
 
-`--checks <file>` takes a JSON list. A case uses the same list.
+`--checks <file>` takes a JSON list, or an object: `{ "about": "<what these checks are for>", "checks": [...], "expectedBaseFailures": ["<id>"] }`. `about` is recorded with the results, `expectedBaseFailures` only matters to `verify` (an empty list makes a control), and any other field is an error, so a misspelled one can't quietly change a verdict. A case uses the same list. Paste once without checks and read `editor.html` before writing selectors: the editor often writes the sample's text with different elements.
 
 | Kind           | What it checks                                                                                                                                                        | Example                                                                                                           |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -138,11 +139,11 @@ absent.
 | fail    | A check ran and a value was wrong or missing.                                                                                                                                         | 1                                   |
 | blocked | The run couldn't validly happen: the build, browser, or clipboard failed, the wrong build was served, the paste took the wrong path, or a check needs something the build can't give. | 2                                   |
 
-| `verify` outcome | Meaning                                                                                                                       | Exit code |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------- |
-| verified         | The base fails exactly the case's `expectedBaseFailures` (ad hoc without them: at least one check), and the candidate passes. | 0         |
-| not fixed        | The candidate fails.                                                                                                          | 1         |
-| inconclusive     | Anything else, including a blocked run or a base that passes too.                                                             | 2         |
+| `verify` outcome | Meaning                                                                                                                                                                                       | Exit code |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| verified         | The base fails exactly the case's `expectedBaseFailures` (ad hoc without them: at least one check), and the candidate passes. With `"expectedBaseFailures": []`, a control: both builds pass. | 0         |
+| not fixed        | The candidate fails.                                                                                                                                                                          | 1         |
+| inconclusive     | Anything else, including a blocked run or a base that passes too.                                                                                                                             | 2         |
 
 | `diff` outcome | Meaning                                                                                                                                          | Exit code |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |

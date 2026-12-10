@@ -7,7 +7,7 @@ description: Check RoosterJS editor behavior the way a user hits it, in a real b
 
 `yarn rooster` drives the RoosterJS demo in an installed Edge or Chrome, on the commits you name, and answers with evidence and a verdict an agent can act on: JSON results, an exit code, and **blocked** instead of a guess when a run couldn't validly happen. The feature map in [`features/`](features/README.md) says what each area does, how to reach it, and what correct looks like. Paste is the first mapped area: [`features/paste.md`](features/paste.md).
 
-`yarn rooster` with no arguments lists every command. [`tools/rooster/README.md`](../../../tools/rooster/README.md) has the details: check kinds, sample formats, and result files.
+`yarn rooster` with no arguments lists every command. [`tools/rooster/README.md`](../../../tools/rooster/README.md) has the details: check kinds, sample formats, and result files. `yarn rooster` runs `node tools/rooster/rooster.js`, so in a checkout whose `package.json` doesn't have the `rooster` script, run that instead.
 
 ## Launch
 
@@ -18,22 +18,23 @@ description: Check RoosterJS editor behavior the way a user hits it, in a real b
 
 ## Doctor
 
-Run `yarn rooster doctor` before every drive and again after anything surprising. It proves the session serves the requested build: the sha256 of `index.html` and `scripts/demo.js` must match the build's manifest, and every response carries the session's nonce. It also confirms the editor is ready, clipboard permission is granted, and no page errors happened since the last load. Don't drive an unhealthy session: a result from the wrong build or a stuck page isn't evidence.
+Run `yarn rooster doctor` before every drive and again after anything surprising. It takes about 4 seconds with a session running, so it's cheap. It proves the session serves the requested build: the sha256 of `index.html` and `scripts/demo.js` must match the build's manifest, and every response carries the session's nonce. It also confirms the editor is ready, clipboard permission is granted, and no page errors happened since the last load. Don't drive an unhealthy session: a result from the wrong build or a stuck page isn't evidence.
 
 ## Drive
 
--   `yarn rooster paste <sample> [--checks <file>]` reloads the demo (a fresh editor and undo stack), clicks into the editor, puts the sample on the clipboard, presses Ctrl+V, and waits for the editor to settle. It prints the paste path the editor took and saves what happened.
--   `yarn rooster undo` presses Ctrl+Z and says whether the editor went back to how it was before the paste.
+-   `yarn rooster paste <sample> [--checks <file>]` reloads the demo (a fresh editor and undo stack), clicks into the editor, puts the sample on the clipboard, presses Ctrl+V, and waits for the editor to settle. It prints the paste path the editor took and saves what happened. Paste once without checks and read the `editor.html` it saves before you write selectors: the editor often writes the same text with different elements than the sample (a heading's text straight in its `li`, or "Lead:" as a `<b>` inside a span it shares with the next words).
+-   `yarn rooster undo` presses Ctrl+Z and says whether the editor went back to how it was before the paste. An `undo` check in `paste --checks` or `observe --checks` presses Ctrl+Z too, and the session then presses redo, so the paste is back for your next step; the reply says whether redo worked.
 -   `yarn rooster observe [--checks <file>]` saves what the editor shows now. `yarn rooster screenshot [<file>]` saves a screenshot; `--selector <css> --scale 4` crops around one element in the editor at 4 times the pixel density, so a 1px difference is easy to see.
 -   Samples are `.html` files (pasted as `text/html`) or the JSON the demo's Paste pane exports. The library is [`tools/rooster/samples/paste/`](../../../tools/rooster/samples/paste/README.md); its `index.json` says where each sample came from and which paste source it should take.
 -   Checks are a JSON list of typed expectations: `css` (add `"pseudo": "::marker"` for list markers), `text`, `dom`, `list` (with `"markersMatchText": ["fontSize", "fontFamily"]`, every bullet or number must look like its own item's text), `table`, `layout` (where an element sits in the editor, and whether it's centered), `model`, `image`, `undo` (add `"expect": { "empty": true }` to require an empty editor), `noPageErrors`, and `pasteSource`. Text color and alignment are `css` checks. `yarn rooster checks` lists every field. Prefer relational expectations and selectors that don't depend on markup: a fixed build may write the same text with different elements. For example, `[{ "kind": "list", "expect": { "items": [{ "level": 1, "text": "One" }, { "level": 2, "text": "Two" }] } }, { "kind": "undo" }]`.
+-   A checks file can also be `{ "about": "<what these checks are for>", "checks": [...], "expectedBaseFailures": ["<id>"] }`. Sessions run its `checks` and record its `about`; `verify` also uses `expectedBaseFailures`. Any other field is an error, so a typo can't quietly change a verdict.
 -   `css` reads the matched element's own style, and RoosterJS writes bold, italic, and underline as `<b>`, `<i>`, and `<u>` inside a span. To check how text looks, add `"effective": true`, which reads what the text itself shows, or use a `model` check. Text is read as it shows: a `<br>` or block boundary counts as a space.
 
 ## Compare two builds
 
 -   `yarn rooster diff --base <sha> --candidate <sha>` pastes every sample into both builds and reports every difference in the Content Model, rendered HTML, computed styles, and text, with side-by-side screenshots of changed samples. On every sample it also checks the house rules: the paste was handled, no page errors, and one Ctrl+Z restores the editor. Exit 0: the same. 1: different, or a house rule broke. 2: couldn't run.
 -   `yarn rooster verify <case> --base <sha> --candidate <sha>` runs a kept case: it must fail on the base for the case's named reason and pass on the candidate.
--   `yarn rooster verify --sample <file> --checks <file> --base <sha> --candidate <sha>` gives the same verdict for any sample and checks, with no kept case. Use it for a fix's before and after, instead of comparing session pastes by hand. With a plain list of checks, any check failing on the base counts; `{ "checks": [...], "expectedBaseFailures": ["<id>"] }` names the ones that must fail. `run --sample <file> --checks <file> --sha <sha>` checks one build.
+-   `yarn rooster verify --sample <file> --checks <file> --base <sha> --candidate <sha>` gives the same verdict for any sample and checks, with no kept case. Use it for a fix's before and after, instead of comparing session pastes by hand. With a plain list of checks, any check failing on the base counts; `{ "checks": [...], "expectedBaseFailures": ["<id>"] }` names the ones that must fail, and `"expectedBaseFailures": []` makes a control that must pass on both builds (verified when it does). `run --sample <file> --checks <file> --sha <sha>` checks one build.
 
 ## Evidence
 
@@ -45,7 +46,8 @@ Everything goes in `.personal/rooster/`, the repo's gitignored folder for local 
 -   A result counts only after a healthy doctor, and only if it records the requested commit, the bundle digest the page loaded, the paste mode, the browser and version, and the paste path.
 -   Blocked means couldn't run, never a pass. Missing or malformed output is never a pass.
 -   Trust a kind of check only after it has failed on a known bug and passed on its fix. The kept cases in `tools/rooster/cases/` do that, one per kind of check. Cases test the tool, not RoosterJS: a fix keeps its regression test in the package tests (`yarn test:fast`), and one-off repros and screenshots stay in `.personal/`. Add a case only for a new kind of check.
--   `yarn rooster selftest` re-proves every kept case, the wrong-build check, and a zero-difference diff. On a cold build cache it builds about a dozen commits and takes over half an hour, so start it in the background early. Its zero-difference diff builds whatever `HEAD` is when it gets there; pass `--sha` to pin it.
+-   `yarn rooster selftest` first runs the documented first drive through the command line (`up`, `doctor`, `paste` with and without checks, `observe`, `screenshot`, `undo`, `down`, `run`, and a control `verify`), then re-proves every kept case, the wrong-build check, and a zero-difference diff. On a cold build cache it builds about a dozen commits and takes over half an hour, so start it in the background early. Its zero-difference diff builds whatever `HEAD` is when it gets there; pass `--sha` to pin it.
+-   After changing `tools/rooster/`, run `yarn rooster selftest --quick`: just the first drive, on the commit where your branch left `origin/master`, in under a minute with a cached build. Run the full `selftest` before you push.
 
 ## Cleanup
 

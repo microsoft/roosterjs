@@ -63,6 +63,8 @@ yarn rooster down
 
 Samples: [`tools/rooster/samples/paste/`](../../../../tools/rooster/samples/paste/README.md) has 37 clipboards, covering every source above: 28 from the e2e tests listed below, plus 9 synthetic ones. Those are plain text, web pages, an image, Word line heights in percent, Word lists with their indent written inline, and style sheets where a more specific rule comes before a later `p` rule. To add one, capture it with the manual route below and pass the `.json` to `paste`. When `diff` can't see a change you know about, that's a missing sample.
 
+Before writing checks, paste once without them and read the `editor.html` it saves: the demo puts a heading's text straight into its `li`, and writes "Lead:" as a `<b>` inside a span it shares with the next words, so selectors written from the sample often find nothing.
+
 Useful checks for paste (every kind is in the [README](../../../../tools/rooster/README.md#checks)):
 
 -   `pasteSource`: the path the editor took: `wordDesktop`, `wacComponents`, `excel` (all three Excel sources look the same), `powerPointDesktop`, `oneNoteDesktop`, `googleSheets`, or `default`.
