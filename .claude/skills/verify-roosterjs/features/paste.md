@@ -30,7 +30,7 @@ Paste sources (`KnownPasteSourceType` in `plugins/paste/pasteSourceValidations/g
 -   `wacComponents` (Word Online) → `plugins/paste/WacComponents/`.
 -   `googleSheets` → keeps the `google-sheets-html-origin` element.
 -   `singleImage` → never returned today: its only caller, `PastePlugin`, doesn't pass `shouldConvertSingleImage`.
--   `excelNonNativeEvent` (an Excel `web data/shadow-workbook` item plus one table) → `plugins/paste/Excel/`.
+-   `excelNonNativeEvent` (an Excel `web data/shadow-workbook` item plus one table) → `plugins/paste/Excel/`, also for `normal` and `mergeFormat` only.
 -   `oneNoteDesktop` → `plugins/paste/oneNote/`.
 -   `default` → shared cleanup only. Every source also gets the shared parsers (links, table borders, image sizes) and `DefaultSanitizers` (`plugins/paste/PastePlugin.ts`).
 
@@ -133,7 +133,7 @@ Needs maintainer confirmation:
 
 -   The public demo tracks `master`. Record the commit when you run locally.
 -   Detection reads markup, so trimming a fixture can change the path. Word desktop needs `xmlns:w` on `<html>` or `<meta name="ProgId" content="Word.Document">` (`dom/domUtils/retrieveDocumentMetadata.ts`); in the demo, only the `<meta>` counts (see below). Word Online needs a match for `WAC_IDENTIFY_SELECTOR` (`plugins/paste/WacComponents/constants.ts`): Word Online list markup, image wrappers, comment highlights, or table helper `div`s. A table-only fixture without them can fall through to `default`. Check the result against that source's expected shape, or spy on the handler in a test as the e2e tests do.
--   Excel handling runs only for `normal` and `mergeFormat` (core `pasteTest.ts` "Excel Online | Plain Text"). The default border is skipped when the host sets `allowExcelNoBorderTable` (demo: Editor Options → Plugins → Paste → "Do not add border for Excel table").
+-   Excel handling runs only for `normal` and `mergeFormat` (`plugins/paste/PastePlugin.ts`). Core `pasteTest.ts` "Excel Online | Plain Text" checks that a plain-text paste skips it, and `cmPasteFromExcelTest.ts` "E2E paste as image" checks the same for an image paste. The default border is skipped when the host sets `allowExcelNoBorderTable` (demo: Editor Options → Plugins → Paste → "Do not add border for Excel table").
 -   On Android, RoosterJS leaves the paste to the browser unless the clipboard has a text item or a typed file; Office apps put an untyped file there (`shouldPreventDefaultPaste` in `CopyPastePlugin.ts`).
 -   Safari strips Word's clipboard metadata, so Word detection falls back to scanning the raw HTML (`isWordDesktopDocument.ts`). Real Safari runs need `yarn test:safari` on macOS.
 -   The demo turns on Markdown auto-conversion, so Markdown-looking text changes right after Ctrl+V; the package default is off. Replayed JSON keeps the captured `pasteNativeEvent` flag, so Markdown handling follows how the content was first pasted, not how you replay it.
