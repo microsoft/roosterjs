@@ -6,7 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { spawn, spawnSync } = require('child_process');
 const common = require('./common');
-const { ensureBuild, isProcessAlive, describeBuild } = require('./builds');
+const { ensureBuild, isProcessAlive, describeBuild, describeCache } = require('./builds');
 const { Demo } = require('./demo');
 const { loadSample, indexEntryFor } = require('./samples');
 const { INFERRED_SOURCE, UNREACHABLE_SOURCES } = require('./pasteSource');
@@ -540,12 +540,11 @@ async function doctorChecks(demo, session) {
 
     for (const file of ['index.html', 'scripts/demo.js']) {
         try {
-            const response = await fetch(`${demo.origin}/${file}`);
-            const data = Buffer.from(await response.arrayBuffer());
-            const digest = common.sha256(data);
+            const response = await httpGet(`${demo.origin}/${file}`);
+            const digest = common.sha256(response.body);
             const expected = session.build.files[file].sha256;
             add(
-                response.headers.get('x-rooster-run') == demo.nonce && digest == expected,
+                response.headers['x-rooster-run'] == demo.nonce && digest == expected,
                 `Server serves the build of ${describeBuild(session)}: ${file}`,
                 `sha256 ${digest.slice(0, 12)}, expected ${expected.slice(0, 12)}`
             );
@@ -728,7 +727,13 @@ function send(session, request, timeoutMs = 300000) {
                 port: session.controlPort,
                 method: 'POST',
                 path: '/',
-                headers: { 'Content-Type': 'application/json', 'x-rooster-token': session.token },
+                // No pooled connection, so the command can end as soon as it has its reply.
+                agent: false,
+                headers: {
+                    'Content-Type': 'application/json',
+                    Connection: 'close',
+                    'x-rooster-token': session.token,
+                },
                 timeout: timeoutMs,
             },
             res => {
@@ -785,18 +790,19 @@ async function doctor(options) {
     }
 
     try {
-        const response = await fetch(
-            'https://cdnjs.cloudflare.com/ajax/libs/react/16.14.0/umd/react.production.min.js',
-            { method: 'GET', signal: AbortSignal.timeout(8000) }
+        const response = await httpGet(
+            'https://cdnjs.cloudflare.com/ajax/libs/react/16.14.0/umd/react.production.min.js'
         );
         add(
-            response.ok,
+            response.status >= 200 && response.status < 300,
             'cdnjs (the demo loads React and Fluent UI from it)',
             `HTTP ${response.status}`
         );
     } catch (error) {
         add(false, 'cdnjs (the demo loads React and Fluent UI from it)', firstLine(error));
     }
+
+    add(true, 'Build cache', describeCache());
 
     const ffmpegRoot = path.join(
         process.env.LOCALAPPDATA || path.join(require('os').homedir(), '.cache'),
@@ -888,6 +894,36 @@ function isNodeProcess(pid) {
         windowsHide: true,
     });
     return /^"node\.exe"/i.test((result.stdout || '').trim());
+}
+
+/**
+ * GET a URL without keeping its connection open, so the process can end on its own afterward.
+ * Resolves { status, headers, body }.
+ */
+function httpGet(url, timeoutMs = 8000) {
+    const client = url.startsWith('https:') ? require('https') : http;
+
+    return new Promise((resolve, reject) => {
+        const req = client.get(
+            url,
+            { agent: false, headers: { Connection: 'close' }, timeout: timeoutMs },
+            res => {
+                const chunks = [];
+                res.on('data', chunk => chunks.push(chunk));
+                res.on('end', () =>
+                    resolve({
+                        status: res.statusCode,
+                        headers: res.headers,
+                        body: Buffer.concat(chunks),
+                    })
+                );
+                res.on('error', reject);
+            }
+        );
+
+        req.on('timeout', () => req.destroy(new Error(`timed out after ${timeoutMs / 1000}s`)));
+        req.on('error', reject);
+    });
 }
 
 function pad(count) {

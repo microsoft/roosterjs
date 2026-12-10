@@ -456,8 +456,8 @@ async function runOrVerify(options) {
 }
 
 /**
- * One side's result: its verdict, every failing check with its basis (but only the ids of the
- * base's expected failures, since the base is meant to fail them), and the house rules.
+ * One side's result: its verdict, then for a failing run every check's value, the failing ones
+ * with their basis (and, on the base, whether the case expects them to fail), and the house rules.
  */
 function logRun(log, role, result, expectedFailures) {
     const failed = result.checks.filter(check => check.passed === false);
@@ -467,18 +467,18 @@ function logRun(log, role, result, expectedFailures) {
     } else if (result.verdict == 'pass') {
         log(`${role}: PASS: all ${result.checks.length} checks passed.`);
     } else {
-        const expected = expectedFailures || (role == 'base' ? failed.map(check => check.id) : []);
-        const asExpected = failed.filter(check => expected.includes(check.id));
+        const expected = role == 'base' ? expectedFailures : null;
 
         log(`${role}: FAIL: ${failed.length} of ${result.checks.length} checks failed.`);
-        if (asExpected.length) {
-            log(`${role}:   as expected: ${asExpected.map(check => check.id).join(', ')}`);
-        }
-        failed
-            .filter(check => !expected.includes(check.id))
-            .forEach(check =>
-                log(`${role}:   ✗ ${check.id} [${basisLabel(check)}]: ${check.summary}`)
-            );
+        result.checks.forEach(check =>
+            log(
+                check.passed
+                    ? `${role}:   ✓ ${check.id}: ${check.summary}`
+                    : `${role}:   ${check.blocked ? '?' : '✗'} ${check.id} [${basisLabel(check)}]${
+                          expected && expected.includes(check.id) ? ' (expected)' : ''
+                      }: ${check.summary}`
+            )
+        );
     }
 
     log(`${role}: house rules: ${describeHouseRules(result.houseRules)}`);
@@ -799,11 +799,13 @@ function getSetupProblem() {
 module.exports = { compareRuns, readResult, runOrVerify };
 
 if (require.main === module) {
+    // Set the exit code and let the process end on its own: on Node 24 for Windows, process.exit()
+    // right after network I/O can trip a libuv assertion and crash instead of exiting.
     main(process.argv.slice(2)).then(
-        code => process.exit(code),
+        code => (process.exitCode = code),
         error => {
             console.error(error);
-            process.exit(2);
+            process.exitCode = 2;
         }
     );
 }
