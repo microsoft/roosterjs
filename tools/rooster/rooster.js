@@ -11,87 +11,173 @@ if (setupProblem) {
 }
 
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
-const { git, prepareBuild, removeBuild } = require('./build');
-const { runCase } = require('./runCase');
+const common = require('./lib/common');
+const { ensureBuild, listBuilds, clearBuilds } = require('./lib/builds');
+const { loadCase, runCase, EXIT_CODES, RESULT_SCHEMA } = require('./lib/runCase');
 
-const HARNESS_VERSION = '0.1.0';
-const repoRoot = path.resolve(__dirname, '..', '..');
+const { repoRoot, UsageError, createLogger, seconds, short, writeJson } = common;
+const casesRoot = path.join(__dirname, 'cases');
 const OUTCOME_CODES = { verified: 0, 'not fixed': 1, inconclusive: 2 };
 
-const USAGE = `Usage:
-  yarn rooster verify <case> --base <sha> --candidate <sha> [--out <dir>] [options]
-  yarn rooster run <case> --sha <sha> [--out <dir>] [options]
+const USAGE = `Usage: yarn rooster <command> [options]
+
+Explore in a session (one build, one browser, driven step by step):
+  up --sha <sha> [--patch <file>] [--session <name>]   Build (or reuse) the commit and open the demo.
+                                                      Stays running until down; start it as a
+                                                      background command and wait for "ready", or
+                                                      add --detach in a terminal
+  doctor [--session <name>]                           Check the setup and the session
+  paste <sample> [--checks <file>] [--out <dir>]      Paste a sample like a user and save what happened
+  observe [--checks <file>] [--out <dir>]             Save what the editor shows now
+  undo [--out <dir>]                                  Press Ctrl+Z and compare with before the paste
+  screenshot [<file>]                                 Save a screenshot
+  down [--session <name> | --all]                     Close the session
+
+Check and compare (one command, fresh browser):
+  run <case> --sha <sha> [--patch <file>]             Run a case on one build
+  verify <case> --base <sha> --candidate <sha>        Prove a case fails on base and passes on candidate
+  diff --base <sha> --candidate <sha> [--samples <dir>]
+                                                      Paste every sample into both builds and report
+                                                      every difference
+  selftest [--sha <sha>]                              Re-prove every case, the wrong-build check, and a
+                                                      zero-difference diff
+  build --sha <sha> [--patch <file>]                  Build (or check the cached build of) a commit
+  builds [--clear]                                    List (or remove) cached demo builds
 
 Options:
-  --out <dir>                    New or empty folder for the results (default: a new folder in .personal/rooster/)
-  --browser msedge|chrome        Installed browser to drive (default: msedge)
-  --mode browser|synthetic-event How to paste (default: browser, the only mode that proves the user path)
-  --headed                       Show the browser window
-  --keep-copies                  Keep the disposable copies after the run
-  --inject-wrong-build           Self-test for verify: serve the candidate's build for the base run
+  --session <name>              Session to drive (default: the only one running)
+  --out <dir>                   New or empty folder for results (default: a new folder in .personal/rooster/)
+  --checks <file>               JSON list of checks to run (see tools/rooster/README.md)
+  --samples <dir>               Folder of samples for diff (default: tools/rooster/samples)
+  --patch, --base-patch, --candidate-patch <file>
+                                Apply a patch to the build's disposable copy (to plant a bug for a
+                                self-test; it's never committed)
+  --browser msedge|chrome       Installed browser to drive (default: msedge)
+  --mode browser|synthetic-event
+                                How to paste (default: browser, the only mode that proves the user path)
+  --headed                      Show the browser window
+  --detach                      up: start the session in the background and return when it's ready
+  --idle-minutes <n>            Close an idle session after n minutes (default: 30)
+  --keep-copies                 Keep the disposable copies of the commits
+  --inject-wrong-build          Self-test for verify: serve the candidate's build for the base run
 
-run exits 0 (pass), 1 (fail), or 2 (blocked).
-verify exits 0 (verified), 1 (not fixed), or 2 (inconclusive).`;
+Exit codes: run, paste, and observe 0 pass, 1 fail, 2 blocked. verify 0 verified, 1 not fixed,
+2 inconclusive. diff 0 no differences, 1 differences or broken house rules, 2 blocked.
+Session commands and doctor 0 ok, 2 not.`;
 
-class UsageError extends Error {}
+const COMMANDS = {
+    up: {
+        values: ['sha', 'patch', 'session', 'browser', 'idle-minutes'],
+        switches: ['headed', 'detach'],
+    },
+    doctor: { values: ['session'] },
+    paste: { positional: 'sample', values: ['session', 'mode', 'out', 'checks'] },
+    observe: { values: ['session', 'out', 'checks'] },
+    undo: { values: ['session', 'out'] },
+    screenshot: { positional: 'file', optionalPositional: true, values: ['session'] },
+    down: { values: ['session'], switches: ['all'] },
+    run: {
+        positional: 'case',
+        values: ['sha', 'patch', 'out', 'browser', 'mode'],
+        switches: ['headed', 'keep-copies'],
+    },
+    verify: {
+        positional: 'case',
+        values: ['base', 'candidate', 'base-patch', 'candidate-patch', 'out', 'browser', 'mode'],
+        switches: ['headed', 'keep-copies', 'inject-wrong-build'],
+    },
+    diff: {
+        values: ['base', 'candidate', 'base-patch', 'candidate-patch', 'samples', 'out', 'browser'],
+        switches: ['headed', 'keep-copies'],
+    },
+    selftest: { values: ['out', 'browser', 'sha'], switches: ['headed'] },
+    build: { values: ['sha', 'patch'], switches: ['keep-copies'] },
+    builds: { switches: ['clear'] },
+    __daemon: { positional: 'sessionFile' },
+};
 
 function parseArgs(argv) {
-    const [command, caseId, ...rest] = argv;
-    const options = {
-        command,
-        caseId,
-        browser: 'msedge',
-        mode: 'browser',
-        headed: false,
-        keepCopies: false,
-        injectWrongBuild: false,
-    };
-    const valueFlags = { '--base': 'base', '--candidate': 'candidate', '--sha': 'sha' };
-    Object.assign(valueFlags, { '--out': 'out', '--browser': 'browser', '--mode': 'mode' });
-    const switches = { '--headed': 'headed', '--keep-copies': 'keepCopies' };
-    switches['--inject-wrong-build'] = 'injectWrongBuild';
+    const [command, ...rest] = argv;
+    const spec = COMMANDS[command];
+
+    if (!spec) {
+        throw new UsageError(command ? `Unknown command: ${command}` : 'Choose a command.');
+    }
+
+    const options = { command, browser: 'msedge', mode: 'browser' };
+    const camel = name => name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
 
     for (let i = 0; i < rest.length; i++) {
         const arg = rest[i];
 
-        if (valueFlags[arg]) {
-            const value = rest[++i];
-            if (!value || value.startsWith('--')) {
-                throw new UsageError(`${arg} needs a value.`);
+        if (arg.startsWith('--')) {
+            const name = arg.slice(2);
+
+            if ((spec.switches || []).includes(name)) {
+                options[camel(name)] = true;
+            } else if ((spec.values || []).includes(name)) {
+                const value = rest[++i];
+
+                if (value === undefined || value.startsWith('--')) {
+                    throw new UsageError(`${arg} needs a value.`);
+                }
+                options[camel(name)] = value;
+            } else {
+                throw new UsageError(`${command} doesn't take ${arg}.`);
             }
-            options[valueFlags[arg]] = value;
-        } else if (switches[arg]) {
-            options[switches[arg]] = true;
+        } else if (spec.positional && options[spec.positional] === undefined) {
+            options[spec.positional] = arg;
         } else {
-            throw new UsageError(`Unknown argument: ${arg}`);
+            throw new UsageError(`Unexpected argument: ${arg}`);
         }
     }
 
-    const shas = command == 'verify' ? ['base', 'candidate'] : ['sha'];
-    const caseFile = path.join(__dirname, 'cases', caseId || '', 'case.js');
-    options.out = options.out || getDefaultOutDir(command, caseId);
-
-    if (command != 'verify' && command != 'run') {
-        throw new UsageError('Choose a command: verify or run.');
-    } else if (!/^[a-z0-9-]+$/.test(caseId || '') || !fs.existsSync(caseFile)) {
-        throw new UsageError(`Unknown case: ${caseId}. Cases live in tools/rooster/cases/.`);
-    } else if (shas.some(key => !/^[0-9a-f]{7,40}$/i.test(options[key] || ''))) {
-        throw new UsageError(`Give ${shas.map(key => `--${key}`).join(' and ')} as commit SHAs.`);
-    } else if (
-        fs.existsSync(options.out) &&
-        (!fs.statSync(options.out).isDirectory() || fs.readdirSync(options.out).length)
-    ) {
-        throw new UsageError(
-            `${options.out} isn't an empty folder. Use a fresh folder for each run.`
-        );
-    } else if (options.browser != 'msedge' && options.browser != 'chrome') {
+    if (spec.positional && !spec.optionalPositional && !options[spec.positional]) {
+        throw new UsageError(`${command} needs a ${spec.positional}.`);
+    }
+    if (!['msedge', 'chrome'].includes(options.browser)) {
         throw new UsageError('--browser must be msedge or chrome.');
-    } else if (options.mode != 'browser' && options.mode != 'synthetic-event') {
+    }
+    if (!['browser', 'synthetic-event'].includes(options.mode)) {
         throw new UsageError('--mode must be browser or synthetic-event.');
-    } else if (options.injectWrongBuild && command != 'verify') {
-        throw new UsageError('--inject-wrong-build only works with verify.');
+    }
+
+    const required = {
+        up: ['sha'],
+        run: ['sha'],
+        build: ['sha'],
+        verify: ['base', 'candidate'],
+        diff: ['base', 'candidate'],
+    }[command];
+
+    (required || []).forEach(key => {
+        if (!/^[0-9a-f]{7,40}$/i.test(options[key] || '')) {
+            throw new UsageError(`Give --${key} as a commit SHA.`);
+        }
+    });
+    ['patch', 'basePatch', 'candidatePatch', 'checks'].forEach(key => {
+        if (options[key] && !fs.existsSync(options[key])) {
+            throw new UsageError(`${options[key]} doesn't exist.`);
+        }
+    });
+
+    if (options.case) {
+        options.caseDir = path.join(casesRoot, options.case);
+
+        if (
+            !/^[a-z0-9-]+$/.test(options.case) ||
+            !fs.existsSync(path.join(options.caseDir, 'case.js'))
+        ) {
+            throw new UsageError(
+                `Unknown case: ${options.case}. Cases live in tools/rooster/cases/.`
+            );
+        }
+    }
+
+    if (['run', 'verify', 'diff', 'selftest'].includes(command)) {
+        options.out = path.resolve(options.out || common.defaultOutDir(command, options.case));
+        common.assertFreshDir(options.out);
     }
 
     return options;
@@ -110,95 +196,94 @@ async function main(argv) {
         throw error;
     }
 
-    const started = Date.now();
-    const out = path.resolve(options.out);
-    fs.mkdirSync(out, { recursive: true });
-    const logFile = path.join(out, 'rooster.log');
-    const log = message => {
-        const line = `[${new Date().toISOString()}] ${message}`;
-        console.log(line);
-        fs.appendFileSync(logFile, line + '\n');
-    };
+    try {
+        switch (options.command) {
+            case 'run':
+            case 'verify':
+                return await runOrVerify(options);
+            case 'diff':
+                return await require('./lib/diff').runDiff(options);
+            case 'selftest':
+                return await require('./lib/selftest').runSelftest(options, { runOrVerify });
+            case 'build':
+                return await buildOne(options);
+            case 'builds':
+                return listOrClearBuilds(options);
+            default:
+                return await require('./lib/session').runSessionCommand(options);
+        }
+    } catch (error) {
+        if (error instanceof UsageError) {
+            console.error(error.message);
+            return 2;
+        }
+        throw error;
+    }
+}
 
-    const caseDir = path.join(__dirname, 'cases', options.caseId);
-    const caseDef = require(path.join(caseDir, 'case.js'));
-    const harness = getHarnessInfo();
+/**
+ * run: one case on one build. verify: the case on the base and the candidate, then compare.
+ */
+async function runOrVerify(options) {
+    const started = Date.now();
+    const out = options.out;
+    fs.mkdirSync(out, { recursive: true });
+    const log = options.log || createLogger(path.join(out, 'rooster.log'));
+    const caseDef = loadCase(options.caseDir);
+    const harness = common.getHarnessInfo();
     const roles =
         options.command == 'verify'
             ? [
-                  ['base', options.base],
-                  ['candidate', options.candidate],
+                  ['base', options.base, options.basePatch],
+                  ['candidate', options.candidate, options.candidatePatch],
               ]
-            : [['run', options.sha]];
-    const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'rooster-'));
+            : [['run', options.sha, options.patch]];
     const builds = {};
     const results = {};
     const timings = {};
-    const cleanUp = () => {
-        Object.values(builds).forEach(build => removeBuild(repoRoot, build, log));
-        fs.rmSync(workRoot, { recursive: true, force: true, maxRetries: 3 });
-    };
-    const onInterrupt = () => {
-        log('Interrupted; removing disposable copies.');
-        cleanUp();
-        process.exit(2);
-    };
 
-    process.once('SIGINT', onInterrupt);
-    log(`rooster ${HARNESS_VERSION} ${options.command} ${caseDef.id}; results in ${out}`);
+    log(`rooster ${common.HARNESS_VERSION} ${options.command} ${caseDef.id}; results in ${out}`);
 
-    try {
-        for (const [role, sha] of roles) {
-            log(`${role}: preparing ${sha}`);
-            builds[role] = await prepareBuild({
-                repoRoot,
-                sha,
-                workRoot,
-                logFile: path.join(out, `${role}-build.log`),
-                log: message => log(`${role}: ${message}`),
-            });
-            timings[`${role}Build`] = builds[role].timings;
-            log(
-                builds[role].ok
-                    ? `${role}: built in ${seconds(builds[role].timings.totalMs)}`
-                    : `${role}: couldn't build: ${builds[role].error}`
-            );
-        }
+    for (const [role, sha, patchFile] of roles) {
+        log(`${role}: preparing ${sha}${patchFile ? ` + ${path.basename(patchFile)}` : ''}`);
+        builds[role] = await ensureBuild({
+            repoRoot,
+            sha,
+            patchFile,
+            keepCopy: options.keepCopies,
+            logFile: path.join(out, `${role}-build.log`),
+            log: message => log(`${role}: ${message}`),
+        });
+        timings[`${role}Build`] = builds[role].timings;
+        log(
+            builds[role].ok
+                ? `${role}: ready in ${seconds(builds[role].timings.totalMs)}`
+                : `${role}: couldn't build: ${builds[role].error}`
+        );
+    }
 
-        for (const [role] of roles) {
-            const isFaulty = options.injectWrongBuild && role == 'base';
-            log(`${role}: running ${caseDef.id} (${options.mode} paste, ${options.browser})`);
-            const runDir = options.command == 'verify' ? path.join(out, role) : out;
-            await runCase({
-                role,
-                caseDef,
-                caseDir,
-                expectedBuild: builds[role],
-                servedBuild: isFaulty ? builds.candidate : builds[role],
-                knownBuilds: Object.values(builds),
-                injectedFault: isFaulty ? "wrong-build: served the candidate's build" : null,
-                outDir: runDir,
-                mode: options.mode,
-                channel: options.browser,
-                headed: options.headed,
-                harness,
-                repoRoot,
-            });
-            results[role] = readResult(path.join(runDir, 'result.json'));
-            timings[`${role}RunMs`] = results[role].elapsedMs;
-            log(`${role}: ${results[role].verdict.toUpperCase()}: ${results[role].reason}`);
-        }
-    } finally {
-        process.removeListener('SIGINT', onInterrupt);
-        const cleanupStart = Date.now();
+    for (const [role] of roles) {
+        const isFaulty = options.injectWrongBuild && role == 'base';
+        const runDir = options.command == 'verify' ? path.join(out, role) : out;
 
-        if (options.keepCopies) {
-            log(`Kept the disposable copies in ${workRoot}`);
-        } else {
-            log('Removing disposable copies');
-            cleanUp();
-        }
-        timings.cleanupMs = Date.now() - cleanupStart;
+        log(`${role}: running ${caseDef.id} (${options.mode} paste, ${options.browser})`);
+        await runCase({
+            role,
+            caseDef,
+            caseDir: options.caseDir,
+            build: builds[role],
+            servedBuild: isFaulty ? builds.candidate : builds[role],
+            knownBuilds: Object.values(builds),
+            injectedFault: isFaulty ? "wrong-build: served the candidate's build" : null,
+            outDir: runDir,
+            mode: options.mode,
+            channel: options.browser,
+            headed: options.headed,
+            harness,
+        });
+        results[role] = readResult(path.join(runDir, 'result.json'));
+        timings[`${role}RunMs`] = results[role].elapsedMs;
+        log(`${role}: ${results[role].verdict.toUpperCase()}: ${results[role].reason}`);
     }
 
     timings.totalMs = Date.now() - started;
@@ -208,11 +293,12 @@ async function main(argv) {
         return results.run.exitCode;
     }
 
-    const comparison = compare(caseDef, results.base, results.candidate);
+    const comparison = compareRuns(caseDef, results.base, results.candidate);
     const summary = {
-        schemaVersion: 1,
+        schemaVersion: RESULT_SCHEMA,
         harness,
         case: caseDef.id,
+        calibrates: caseDef.calibrates || null,
         outcome: comparison.outcome,
         reason: comparison.reason,
         injectedFault: options.injectWrongBuild ? 'wrong-build' : null,
@@ -222,7 +308,7 @@ async function main(argv) {
         finishedAt: new Date().toISOString(),
     };
 
-    fs.writeFileSync(path.join(out, 'verify.json'), JSON.stringify(summary, null, 2) + '\n');
+    writeJson(path.join(out, 'verify.json'), summary);
     log(`${caseDef.id}: ${comparison.outcome.toUpperCase()}. ${comparison.reason}`);
     log(`Done in ${seconds(timings.totalMs)}. Summary: ${path.join(out, 'verify.json')}`);
 
@@ -230,10 +316,10 @@ async function main(argv) {
 }
 
 /**
- * verified: the base fails for the case's named reason and the candidate passes.
+ * verified: the base fails exactly the case's expectedBaseFailures and the candidate passes.
  * not fixed: the candidate fails. inconclusive: anything else, including any blocked run.
  */
-function compare(caseDef, base, candidate) {
+function compareRuns(caseDef, base, candidate) {
     const blocked = [
         ['base', base],
         ['candidate', candidate],
@@ -246,10 +332,10 @@ function compare(caseDef, base, candidate) {
                 .map(([role, result]) => `The ${role} couldn't run: ${result.reason}`)
                 .join(' '),
         };
-    } else if (base.mode != candidate.mode || base.fixture.sha256 != candidate.fixture.sha256) {
+    } else if (base.mode != candidate.mode || base.sample.sha256 != candidate.sample.sha256) {
         return {
             outcome: 'inconclusive',
-            reason: 'The two runs used different paste modes or fixtures.',
+            reason: 'The two runs used different paste modes or samples.',
         };
     } else if (candidate.verdict == 'fail') {
         return { outcome: 'not fixed', reason: `The candidate fails: ${candidate.reason}` };
@@ -258,10 +344,17 @@ function compare(caseDef, base, candidate) {
             outcome: 'inconclusive',
             reason: 'The base passes too, so this check cannot tell the two builds apart.',
         };
-    } else if (base.reasonCode != caseDef.expectedBaseFailure) {
+    }
+
+    const failing = base.checks.filter(check => check.passed === false).map(check => check.id);
+    const expected = caseDef.expectedBaseFailures || [];
+
+    if (failing.sort().join() != [...expected].sort().join()) {
         return {
             outcome: 'inconclusive',
-            reason: `The base failed for a different reason (${base.reasonCode}): ${base.reason}`,
+            reason: `The base failed ${failing.join(', ')}, but the case expects ${expected.join(
+                ', '
+            )} to fail: ${base.reason}`,
         };
     }
 
@@ -278,10 +371,11 @@ function readResult(file) {
     try {
         const result = JSON.parse(fs.readFileSync(file, 'utf8'));
         const isValid =
-            result.schemaVersion === 1 &&
+            result.schemaVersion === RESULT_SCHEMA &&
             ['pass', 'fail', 'blocked'].includes(result.verdict) &&
             typeof result.reason == 'string' &&
-            result.exitCode === { pass: 0, fail: 1, blocked: 2 }[result.verdict];
+            Array.isArray(result.checks) &&
+            result.exitCode === EXIT_CODES[result.verdict];
 
         if (isValid) {
             return result;
@@ -293,7 +387,8 @@ function readResult(file) {
             reasonCode: 'missing-result',
             reason: `${file} is missing or malformed: ${error.message}`,
             exitCode: 2,
-            fixture: {},
+            checks: [],
+            sample: {},
         };
     }
 }
@@ -302,10 +397,16 @@ function summarize(result, input, file) {
     return {
         requested: input,
         sha: result.requestedBuild ? result.requestedBuild.sha : null,
+        patch: result.requestedBuild ? result.requestedBuild.patch : null,
         verdict: result.verdict,
         reasonCode: result.reasonCode,
         reason: result.reason,
-        checks: result.checks || [],
+        checks: (result.checks || []).map(check => ({
+            id: check.id,
+            kind: check.kind,
+            passed: check.passed,
+            summary: check.summary,
+        })),
         mode: result.mode || null,
         browser: result.browser || null,
         bundleSha256: result.observedBuild ? result.observedBuild.bundleSha256 : null,
@@ -313,35 +414,51 @@ function summarize(result, input, file) {
     };
 }
 
-function getHarnessInfo() {
-    const playwrightPackage = path.join(
-        path.dirname(require.resolve('playwright-core')),
-        'package.json'
+/**
+ * Build (or check the cached build of) one commit, so later commands start right away.
+ */
+async function buildOne(options) {
+    const log = createLogger(null);
+    const build = await ensureBuild({
+        repoRoot,
+        sha: options.sha,
+        patchFile: options.patch,
+        keepCopy: options.keepCopies,
+        logFile: path.join(
+            common.personalRoot,
+            'builds',
+            `${common.timestamp()}-${options.sha}.log`
+        ),
+        log,
+    });
+
+    log(build.ok ? `Ready: ${build.dir}` : `Couldn't build ${options.sha}: ${build.error}`);
+    return build.ok ? 0 : 2;
+}
+
+function listOrClearBuilds(options) {
+    const log = createLogger(null);
+
+    if (options.clear) {
+        clearBuilds(log);
+        return 0;
+    }
+
+    const builds = listBuilds();
+
+    if (!builds.length) {
+        console.log('No cached builds.');
+    }
+    builds.forEach(build =>
+        console.log(
+            `${short(build.sha) || build.key}${
+                build.patchFile ? ` + ${path.basename(build.patchFile)}` : ''
+            }  ${(build.bytes / 1024 / 1024).toFixed(1)} MB  built ${build.builtAt || 'unknown'}  ${
+                build.dir
+            }`
+        )
     );
-    const changes = git(repoRoot, ['status', '--porcelain', '--', 'tools/rooster', 'package.json']);
-
-    return {
-        name: 'rooster',
-        version: HARNESS_VERSION,
-        commit: git(repoRoot, ['rev-parse', 'HEAD']),
-        uncommittedChanges: !!changes,
-        playwrightCore: JSON.parse(fs.readFileSync(playwrightPackage, 'utf8')).version,
-        node: process.version,
-    };
-}
-
-function seconds(ms) {
-    return `${Math.round(ms / 1000)}s`;
-}
-
-// Results are local working files, so they go in .personal/, the repo's gitignored folder for them.
-function getDefaultOutDir(command, caseId) {
-    const now = new Date();
-    const pad = value => String(value).padStart(2, '0');
-    const date = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
-    const time = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-
-    return path.join(repoRoot, '.personal', 'rooster', `${date}-${time}-${command}-${caseId}`);
+    return 0;
 }
 
 function getSetupProblem() {
@@ -364,10 +481,14 @@ function getSetupProblem() {
     return null;
 }
 
-main(process.argv.slice(2)).then(
-    code => process.exit(code),
-    error => {
-        console.error(error);
-        process.exit(2);
-    }
-);
+module.exports = { compareRuns, readResult, runOrVerify };
+
+if (require.main === module) {
+    main(process.argv.slice(2)).then(
+        code => process.exit(code),
+        error => {
+            console.error(error);
+            process.exit(2);
+        }
+    );
+}
