@@ -22,9 +22,9 @@ yarn rooster selftest
 
 `yarn rooster` with no arguments prints every command and option, and `yarn rooster checks` prints every kind of check and its fields.
 
--   **Sessions** explore one build step by step. `up` builds the commit's demo (or reuses the cached build), serves it on 127.0.0.1, and opens it in a fresh headless browser profile. It keeps running until `down`, Ctrl+C, or 30 idle minutes: agents start it as a background command and wait for the "ready" line, and in a terminal `--detach` starts it in the background. `paste`, `observe`, `undo`, `key`, `click`, and `screenshot` drive it; `--session <name>` picks one when several are running. `screenshot --selector <css> --scale <n>` crops around one element in the editor at n times the pixel density. An `undo` check in `paste --checks` or `observe --checks` presses Ctrl+Z, so the session presses redo afterward and says whether the paste came back.
+-   **Sessions** explore one build step by step. `up` builds the commit's demo (or reuses the cached build), serves it on 127.0.0.1, and opens it in a fresh headless browser profile. It keeps running until `down`, Ctrl+C, or 30 idle minutes: agents start it as a background command and wait for the "ready" line, and in a terminal `--detach` starts it in the background. `paste`, `observe`, `undo`, `key`, `click`, and `screenshot` drive it; `--session <name>` picks one when several are running. `screenshot --selector <css> --scale <n>` crops to one element in the editor at n times the pixel density, and `--padding <px>` adds room around it (a list's markers sit outside its items). An `undo` check in `paste --checks` or `observe --checks` presses Ctrl+Z, so the session presses redo afterward and says whether the paste came back.
 -   **`key` and `click`** act like a user after a paste, then save what the editor shows, like `observe`. `key Control t` presses each key in order (Playwright key names; `Control,t` works as one argument too), and `click --text "(Ctrl)"`, `--title "Paste text (T)"`, or `--selector <css>` clicks one element on the page (`--nth` picks among several). That's how to reach the paste types other than `normal`: after a Ctrl+V, Control then P, T, M, or I picks the "(Ctrl)" paste option (Paste as is, Paste text, merge format, or Paste as image). Each reply says whether the editor pasted again, and with which paste type.
--   **`run` and `verify`** check a kept case on one build, or on a base and a candidate. With `--sample <file> --checks <file>` instead of a case, they check any sample without keeping a case, for a one-off "does this fix work" answer. A plain list of checks lets `verify` count any failing check on the base; `{ "checks": [...], "expectedBaseFailures": ["<id>"] }` names the ones that must fail, like a case, and `"expectedBaseFailures": []` makes a control that must pass on both builds.
+-   **`run` and `verify`** check a kept case on one build, or on a base and a candidate. With `--sample <file> --checks <file>` instead of a case, they check any sample without keeping a case, for a one-off "does this fix work" answer. A plain list of checks lets `verify` count any failing check on the base; `{ "checks": [...], "expectedBaseFailures": ["<id>"] }` names the ones that must fail, like a case, and `"expectedBaseFailures": []` makes a control that must pass on both builds. Each check can say where its expectation comes from with `basis`; when every check the candidate fails is an `assumption`, `verify` says needs judgment instead of not fixed.
 -   **`diff`** pastes every sample into two builds and reports every difference.
 -   **`selftest`** runs the documented first drive through the command line, then re-proves every kept case, the wrong-build check, and a zero-difference diff. `selftest --quick` runs just the first drive, on the commit where the branch left `origin/master`.
 -   **`build`** and **`builds`** warm, list, or clear the build cache.
@@ -35,9 +35,11 @@ You need Node 20+, Yarn 1, git, an installed Edge or Chrome, and network access:
 
 ## Builds
 
-Each commit is built once: a `git worktree add --detach` copy in the temp folder, installed with its own `yarn.lock` (`yarn install --frozen-lockfile --ignore-scripts`, one install at a time), and built with its own `webpack.config.js`, the config `yarn start` serves. `index.html` and `scripts/` go to `.personal/rooster/builds/<sha>/` with a `build.json` of every file's sha256, and the copy is removed. A cached build is rehashed before every use.
+Each commit is built once: a `git worktree add --detach` copy in the temp folder, installed with its own `yarn.lock` (`yarn install --frozen-lockfile --ignore-scripts`, one install at a time), and built with its own `webpack.config.js`, the config `yarn start` serves. `index.html` and `scripts/` go to `.personal/rooster/builds/<sha>/` with a `build.json` of every file's sha256. The build reports ready as soon as it's saved, and the copy is removed in the background. A cached build is rehashed before every use.
 
-`--patch <file>` (or `--base-patch` and `--candidate-patch`) applies a patch to the disposable copy first, to plant a bug for a self-test. The patch is never committed, and the build is cached under the commit plus the patch's digest.
+An install takes minutes, and most builds don't change what's installed, so each install is kept in `.personal/rooster/installs/<key>` and moved into the next copy with the same key: the same `yarn.lock`, the same dependency lists in every `package.json`, and the same Node major version. Moving it keeps every path inside the copy, so the bundle is byte for byte what a fresh install gives. One build uses a kept install at a time, and the 4 most recently used are kept. A patched build of a commit that's been built before skips the install: about a minute, instead of 5 or 6.
+
+`--patch <file>` (or `--base-patch` and `--candidate-patch`) applies a patch to the disposable copy first, to try a fix or plant a bug for a self-test. The patch is never committed, and the build is cached under the commit plus the patch's digest. Every command names a patched build by both, such as `cc69e7f + fix.patch (sha256 1a2b3c4d5e6f)`, and the build log says when the patch was applied and which files it changed. A patch with a byte order mark, or saved as UTF-16 by Windows PowerShell's `>`, is read as the same text. When a patched build's bundle is byte-identical to the same commit's build without the patch, rooster warns that the patch changes nothing the demo runs, and `verify` and `diff` warn when their two builds have the same bundle.
 
 Lockfiles from before #3442 (2026-08-20) resolve packages from the public npm registry. For those commits, rooster points the copy's `yarn.lock` at the registry in this checkout's `.npmrc` for the install only, and restores it afterward; the lockfile's hashes still pin every package. Set `ROOSTER_NPM_REGISTRY` to use another npm registry instead. `build.json` records when this happened.
 
@@ -58,7 +60,7 @@ A sample is one clipboard:
 -   `.html` or `.htm`: pasted as `text/html`. `text/plain` comes from a `.txt` file with the same name, or else from the HTML's text.
 -   `.json`: what the demo's Paste pane exports (**Export Clipboard Data**), a `ClipboardData` object. `rawHtml` is pasted as `text/html`, `text` as `text/plain`, and `imageDataUri` as `image/png`. `web …` custom types go on empty, but a Ctrl+V paste event doesn't carry them.
 
-[`samples/paste/`](samples/paste/README.md) has 37: 28 from the paste e2e tests and 9 synthetic ones. Its `index.json` gives each sample's app, origin, and expected paste source. `diff --samples <dir>` reads any folder recursively and skips names starting with `_` or `.`.
+[`samples/paste/`](samples/paste/README.md) has 42: 28 from the paste e2e tests and 14 synthetic ones. Its `index.json` gives each sample's app, origin, and expected paste source. `diff --samples <dir>` reads any folder recursively and skips names starting with `_` or `.`.
 
 ## What a paste records
 
@@ -74,6 +76,8 @@ Builds older than the DevTools hook (#3455) still paste and record HTML, text, s
 ## Checks
 
 `--checks <file>` takes a JSON list, or an object: `{ "about": "<what these checks are for>", "checks": [...], "expectedBaseFailures": ["<id>"] }`. `about` is recorded with the results, `expectedBaseFailures` only matters to `verify` (an empty list makes a control), and any other field is an error, so a misspelled one can't quietly change a verdict. A case uses the same list. Paste once without checks and read `editor.html` before writing selectors: the editor often writes the sample's text with different elements.
+
+Every check can say where its expectation comes from, with `"basis"`: `report` (the bug report asks for it), `map` (the feature map expects it; `undo` and `noPageErrors` checks are `map` unless they say otherwise), or `assumption` (nobody asked for it yet). An assumption can guard a fix but not reject one on its own: when every check the candidate fails is an assumption, `verify` says needs judgment.
 
 | Kind           | What it checks                                                                                                                                                                                                                                                                                                                                          | Example                                                                                                           |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -98,7 +102,8 @@ Any expected number or px value can be a range, `{ "min": 1 }` or `{ "min": "13p
 Every field, as `yarn rooster checks` prints it:
 
 ```text
-Every check is { "kind": ..., "id": optional name used in results }, plus:
+Every check is { "kind": ..., "id": optional name used in results, "basis": where
+its expectation comes from }, plus:
 
 css           selector, text | textContains, nth, pseudo ("::marker") | effective (true),
               piece ("<part of the element's text>"; reads only that part, effective implied)
@@ -127,6 +132,11 @@ pasteSource   from: "path" (default) | "editor" | "clipboard"
               expect: "wordDesktop" | "wacComponents" | "excel" | "powerPointDesktop" |
                       "oneNoteDesktop" | "googleSheets" | "default" (from editor or clipboard:
                       "excelDesktop" | "excelOnline" | "excelNonNativeEvent" instead of "excel")
+
+basis: "report" (the bug report asks for it), "map" (the feature map expects it, including the
+house rules: undo and noPageErrors checks are "map" unless they say otherwise), or "assumption"
+(nobody asked for it yet). verify prints each failure with its basis, and when every check the
+candidate fails is an assumption, it says needs judgment instead of not fixed.
 
 Values: any expected number or px value can be a range, { "min": 1 } or { "min": "13px", "max":
 "16px" }, and any expected value can be a list of acceptable values, such as
@@ -163,8 +173,9 @@ absent.
 | `verify` outcome | Meaning                                                                                                                                                                                       | Exit code |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
 | verified         | The base fails exactly the case's `expectedBaseFailures` (ad hoc without them: at least one check), and the candidate passes. With `"expectedBaseFailures": []`, a control: both builds pass. | 0         |
-| not fixed        | The candidate fails.                                                                                                                                                                          | 1         |
-| inconclusive     | Anything else, including a blocked run or a base that passes too.                                                                                                                             | 2         |
+| not fixed        | The candidate fails a check whose basis isn't `assumption`.                                                                                                                                   | 1         |
+| needs judgment   | It would be verified, but the candidate fails checks whose basis is `assumption`. Nobody asked for those, so they can't reject a fix on their own; `verify.json` names them.                  | 2         |
+| inconclusive     | Anything else, including a blocked run or a base that passes too. It names only the difference: the expected failures that passed and the failures nobody expected.                           | 2         |
 
 | `diff` outcome | Meaning                                                                                                                                          | Exit code |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
@@ -172,7 +183,13 @@ absent.
 | different      | At least one difference in the Content Model, HTML, computed styles, text, or paste path, or a broken house rule.                                | 1         |
 | blocked        | A build failed or a sample couldn't run.                                                                                                         | 2         |
 
-`run` writes `result.json`, screenshots before and after annotation, `paste.webm`, `content-model.json`, `editor.html`, and `received-clipboard.html`. `verify` adds `verify.json` and a folder per side. `diff` writes `diff.json`, `diff.md`, and a folder per sample with each side's evidence and a `side-by-side.png` for changed samples. It treats empty-string Content Model values as unset, folds a border color that only follows a changed text color into that color change, and notes, without failing, a sample whose paste source differs from `index.json` when the demo can't reach that source. Missing or malformed output is never a pass.
+`run` writes `result.json`, screenshots before and after annotation, `paste.webm`, `content-model.json`, `editor.html`, and `received-clipboard.html`. Every run also records the house rules, whatever its checks: the paste was handled, no page errors, and one Ctrl+Z puts the editor back (without an `undo` check, rooster presses Ctrl+Z once after everything is measured). They count toward the verdict only through an `undo` or `noPageErrors` check. `run` and `verify` print every failing check with its basis, and the house rules for each build.
+
+`verify` adds `verify.json` and a folder per side. `verify.json` has the outcome and its `exitCode`, the checks that need judgment, each side's checks with their basis and its house rules, and `warnings`: a patch that leaves the bundle as it was, two builds with the same bundle, or a house rule the candidate breaks that no check covers.
+
+`diff` writes `diff.json`, `diff.md`, and a folder per sample with each side's evidence and a `side-by-side.png` for changed samples. Besides each element's own computed styles, it compares the style every piece of visible text shows, with the words lined up, so a `<b>` that's gone from around a word shows as `Text "Subsection": fontWeight 700 → 400` even though no element is left to compare. It treats empty-string Content Model values as unset, folds a border color that only follows a changed text color into that color change, leaves out text that only moved to another line, says "unavailable" for the paste path on builds without the DevTools hook, and notes, without failing, a sample whose paste source differs from `index.json` when the demo can't reach that source. Missing or malformed output is never a pass.
+
+Results name the harness by the git tree of `tools/rooster` as it was on disk (`harness.tree`), so they stay comparable across commits that don't change the tool: `git rev-parse <commit>:tools/rooster` gives the same hash.
 
 ## Cases
 
