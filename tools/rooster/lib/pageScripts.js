@@ -395,7 +395,8 @@ function editorFingerprint(selector) {
 
 /**
  * Read what the editor shows now: its HTML, text, Content Model, and (optionally) the computed
- * styles of every element in it, keyed by a tag path like div[0]/table[0]/tbody[0]/tr[0]/td[1].
+ * styles of every element in it, keyed by a tag path like div[0]/table[0]/tbody[0]/tr[0]/td[1],
+ * plus the style each piece of visible text shows (runs).
  */
 function readEditorState({ selector, styleProps }) {
     const root = document.querySelector(selector);
@@ -415,6 +416,7 @@ function readEditorState({ selector, styleProps }) {
 
     if (root && styleProps) {
         const sizeTags = ['IMG', 'TABLE', 'TD', 'TH'];
+        const keyOf = new Map();
         const ownText = element =>
             Array.from(element.childNodes)
                 .filter(node => node.nodeType == Node.TEXT_NODE)
@@ -433,6 +435,7 @@ function readEditorState({ selector, styleProps }) {
                 const computed = getComputedStyle(child);
                 const style = {};
 
+                keyOf.set(child, key);
                 styleProps.forEach(property => {
                     const isSize = property == 'width' || property == 'height';
                     if (!isSize || sizeTags.includes(child.tagName)) {
@@ -461,6 +464,78 @@ function readEditorState({ selector, styleProps }) {
 
         state.styles = [];
         walk(root, '');
+
+        // What each piece of visible text shows, read like a css check with effective: an
+        // element's own style misses a <b> that comes or goes around its text. block is the
+        // nearest block around the text, so text in different blocks isn't read as one word.
+        const isClear = value => value == 'rgba(0, 0, 0, 0)' || value == 'transparent';
+        const textWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+
+        state.runs = [];
+        while (textWalker.nextNode()) {
+            const node = textWalker.currentNode;
+            const own = node.parentElement;
+            const text = node.data.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ');
+
+            if (!text.trim() || !own || !own.getClientRects().length) {
+                continue;
+            }
+
+            const computed = getComputedStyle(own);
+
+            if (computed.visibility != 'visible') {
+                continue;
+            }
+
+            const lines = new Set();
+            let background = 'rgba(0, 0, 0, 0)';
+            let verticalAlign = 'baseline';
+            let block = own;
+
+            for (let el = own; el && el != root.parentElement; el = el.parentElement) {
+                getComputedStyle(el)
+                    .textDecorationLine.split(' ')
+                    .forEach(line => lines.add(line));
+            }
+            for (let el = own; el && el != root; el = el.parentElement) {
+                const value = getComputedStyle(el).backgroundColor;
+                if (!isClear(value)) {
+                    background = value;
+                    break;
+                }
+            }
+            for (let el = own; el && el != root; el = el.parentElement) {
+                const style = getComputedStyle(el);
+                if (!style.display.startsWith('inline')) {
+                    break;
+                } else if (style.verticalAlign != 'baseline') {
+                    verticalAlign = style.verticalAlign;
+                    break;
+                }
+            }
+            while (block && block != root && getComputedStyle(block).display.startsWith('inline')) {
+                block = block.parentElement;
+            }
+
+            state.runs.push({
+                text,
+                key: keyOf.get(own) || '',
+                block: keyOf.get(block) || '',
+                style: {
+                    fontWeight: computed.fontWeight,
+                    fontStyle: computed.fontStyle,
+                    fontSize: computed.fontSize,
+                    fontFamily: computed.fontFamily,
+                    color: computed.color,
+                    textDecorationLine:
+                        ['underline', 'overline', 'line-through']
+                            .filter(line => lines.has(line))
+                            .join(' ') || 'none',
+                    backgroundColor: background,
+                    verticalAlign,
+                },
+            });
+        }
     }
 
     return state;
