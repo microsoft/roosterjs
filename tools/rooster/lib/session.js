@@ -8,7 +8,8 @@ const { spawn, spawnSync } = require('child_process');
 const common = require('./common');
 const { ensureBuild, isProcessAlive } = require('./builds');
 const { Demo } = require('./demo');
-const { loadSample } = require('./samples');
+const { loadSample, indexEntryFor } = require('./samples');
+const { INFERRED_SOURCE, UNREACHABLE_SOURCES } = require('./pasteSource');
 const {
     normalizeChecks,
     readChecksFile,
@@ -380,6 +381,8 @@ async function handle(demo, session, request, count) {
         case 'paste':
         case 'observe':
         case 'undo':
+        case 'key':
+        case 'click':
             return observe(demo, session, request, count);
         default:
             throw new Error(`Unknown command ${request.command}`);
@@ -432,6 +435,22 @@ async function observe(demo, session, request, count) {
         };
         fs.writeFileSync(path.join(outDir, 'received-clipboard.html'), paste.receivedHtml || '');
         record.artifacts.receivedClipboard = 'received-clipboard.html';
+
+        // The library's index.json says which path each sample should take; some can't on the demo.
+        const entry = indexEntryFor(sample.file);
+        if (entry && entry.pasteSource && paste.pasteSource.source) {
+            const wanted = INFERRED_SOURCE[entry.pasteSource] || entry.pasteSource;
+            record.expectedPasteSource = {
+                expected: entry.pasteSource,
+                actual: paste.pasteSource.source,
+                matches: paste.pasteSource.source == wanted,
+                onTheDemo: UNREACHABLE_SOURCES[entry.pasteSource] || null,
+            };
+        }
+    } else if (request.command == 'key') {
+        record.step = await demo.pressKeys(request.keys);
+    } else if (request.command == 'click') {
+        record.step = await demo.clickTarget(request.target);
     } else if (request.command == 'undo') {
         const undo = await demo.undo();
         record.undo = {
@@ -484,6 +503,8 @@ async function observe(demo, session, request, count) {
             reason:
                 request.command == 'undo'
                     ? record.undo.reason
+                    : request.command == 'key' || request.command == 'click'
+                    ? `${describeStep(record.step)} Saved what the editor shows now.`
                     : `Saved what the editor shows${record.paste ? ' after the paste' : ''}.`,
         });
     }
@@ -575,6 +596,15 @@ async function drive(options) {
         request.sample = path.resolve(options.sample);
         request.mode = options.mode;
         loadSample(request.sample, repoRoot);
+    } else if (options.command == 'key') {
+        request.keys = options.keys;
+    } else if (options.command == 'click') {
+        request.target = {
+            text: options.text,
+            title: options.title,
+            selector: options.selector,
+            nth: options.nth,
+        };
     } else if (options.command == 'screenshot' && options.file) {
         request.file = path.resolve(options.file);
     }
@@ -617,6 +647,39 @@ function printReply(reply) {
                 ? `Paste path: ${source.source} (inferred: ${source.evidence})`
                 : `Paste path: unknown. ${source.evidence}`
         );
+        const rules = source.rules || {};
+        if (rules.editor && rules.clipboard && rules.editor.source == rules.clipboard.source) {
+            console.log(
+                `By RoosterJS's rules: ${rules.editor.source} (${rules.editor.because}), for both the clipboard and what the editor got.`
+            );
+        } else {
+            if (rules.editor) {
+                console.log(
+                    `By RoosterJS's rules, what the editor got: ${rules.editor.source} (${rules.editor.because}).`
+                );
+            }
+            if (rules.clipboard) {
+                console.log(
+                    `By RoosterJS's rules, the clipboard as received: ${
+                        rules.clipboard.source || 'unknown'
+                    } (${rules.clipboard.because}).`
+                );
+            }
+        }
+        (source.notes || []).forEach(note => console.log(`Note: ${note}`));
+        const expected = reply.expectedPasteSource;
+        if (expected && !expected.matches) {
+            console.log(
+                `Note: index.json expects ${expected.expected}${
+                    expected.onTheDemo
+                        ? `, which is expected on the demo: ${expected.onTheDemo}.`
+                        : `, but this paste took ${expected.actual}.`
+                }`
+            );
+        }
+    }
+    if (reply.step) {
+        console.log(describeStep(reply.step));
     }
     if (reply.undo) {
         console.log(`Undo: ${reply.undo.reason}`);
@@ -815,6 +878,17 @@ function isNodeProcess(pid) {
 
 function pad(count) {
     return String(count).padStart(3, '0');
+}
+
+function describeStep(step) {
+    const action = step.keys ? `Pressed ${step.keys.join(', ')}.` : `Clicked ${step.target}.`;
+    const pastes = step.pastes || [];
+
+    return `${action} ${
+        pastes.length
+            ? `The editor pasted again: ${pastes.join(', ')}.`
+            : 'The editor made no new paste.'
+    }`;
 }
 
 module.exports = { runSessionCommand, listSessions };

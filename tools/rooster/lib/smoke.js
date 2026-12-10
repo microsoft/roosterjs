@@ -52,6 +52,9 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
         ],
         // After the undo check, the paste must be back for this to find a list item.
         ['screenshot', at('after-undo-check.png'), '--session', session, '--selector', 'li'],
+        // Escape closes the "(Ctrl)" paste options; clicking the editor changes nothing.
+        ['key', 'Escape', '--session', session, '--out', at('key')],
+        ['click', '--selector', '#RoosterJsContentDiv', '--session', session, '--out', at('click')],
         ['undo', '--session', session, '--out', at('undo')],
         ['down', '--session', session],
         ['checks'],

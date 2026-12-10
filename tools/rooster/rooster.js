@@ -31,6 +31,11 @@ Explore in a session (one build, one browser, driven step by step):
   paste <sample> [--checks <file>] [--out <dir>]      Paste a sample like a user and save what happened
   observe [--checks <file>] [--out <dir>]             Save what the editor shows now
   undo [--out <dir>]                                  Press Ctrl+Z and compare with before the paste
+  key <key> [<key> ...] [--checks <file>]             Press keys in order (Control, t, Enter, Control+Z),
+                                                      then save what the editor shows
+  click --text <text> | --title <title> | --selector <css> [--nth <n>] [--checks <file>]
+                                                      Click one element on the page, then save what the
+                                                      editor shows
   screenshot [<file>] [--selector <css>] [--scale <n>]
                                                       Save a screenshot, or a crop around one element
                                                       in the editor, n times sharper
@@ -85,6 +90,8 @@ const COMMANDS = {
     paste: { positional: 'sample', values: ['session', 'mode', 'out', 'checks'] },
     observe: { values: ['session', 'out', 'checks'] },
     undo: { values: ['session', 'out'] },
+    key: { positional: 'keys', variadic: true, values: ['session', 'out', 'checks'] },
+    click: { values: ['session', 'out', 'checks', 'text', 'title', 'selector', 'nth'] },
     screenshot: {
         positional: 'file',
         optionalPositional: true,
@@ -153,6 +160,11 @@ function parseArgs(argv) {
             } else {
                 throw new UsageError(`${command} doesn't take ${arg}.`);
             }
+        } else if (spec.variadic) {
+            // PowerShell can pass "Control,t" as one argument, so commas separate too.
+            options[spec.positional] = (options[spec.positional] || []).concat(
+                arg.split(',').filter(Boolean)
+            );
         } else if (spec.positional && options[spec.positional] === undefined) {
             options[spec.positional] = arg;
         } else {
@@ -161,7 +173,25 @@ function parseArgs(argv) {
     }
 
     if (spec.positional && !spec.optionalPositional && !options[spec.positional]) {
-        throw new UsageError(`${command} needs a ${spec.positional}.`);
+        throw new UsageError(
+            spec.variadic
+                ? `${command} needs at least one ${spec.positional.replace(/s$/, '')}.`
+                : `${command} needs a ${spec.positional}.`
+        );
+    }
+    if (command == 'click') {
+        const targets = ['text', 'title', 'selector'].filter(key => options[key] !== undefined);
+
+        if (targets.length != 1) {
+            throw new UsageError('click needs exactly one of --text, --title, or --selector.');
+        }
+        if (options.nth !== undefined) {
+            options.nth = Number(options.nth);
+
+            if (!Number.isInteger(options.nth) || options.nth < 0) {
+                throw new UsageError('--nth is a whole number from 0.');
+            }
+        }
     }
     if (!['msedge', 'chrome'].includes(options.browser)) {
         throw new UsageError('--browser must be msedge or chrome.');
