@@ -2,14 +2,15 @@
 
 /**
  * Word Desktop nested lists paste without extra spacing (#3469).
- * Calibrates two kinds of check: list (each item's nesting level and left margin) and model (the
- * Content Model's list level format). Before the fix, nested items kept Word's left margin
- * (96px and 144px) on top of the list's own indent, and nested levels got a 1em top margin.
+ * Calibrates three kinds of check: list (each item's nesting level and left margin), model (the
+ * Content Model's list level format), and layout (where an item sits in the editor). Before the
+ * fix, nested items kept Word's left margin (96px and 144px) on top of the list's own indent, and
+ * nested levels got a 1em top margin.
  */
 module.exports = {
     id: 'word-desktop-nested-list',
     summary: 'Pasting a nested Word Desktop list keeps its levels without extra indent or spacing.',
-    calibrates: ['list', 'model'],
+    calibrates: ['list', 'model', 'layout'],
     source: {
         pr: 3469,
         test: 'packages/roosterjs-content-model-plugins/test/paste/e2e/wordNestedListMarginTest.ts',
@@ -45,7 +46,15 @@ module.exports = {
             path: 'blocks[1].levels[1].format',
             expect: { matches: { marginTop: '0in', paddingLeft: null } },
         },
+        {
+            // A level-2 item starts one list indent (40px) past a level-1 item, at 80px.
+            id: 'nested-item-position',
+            kind: 'layout',
+            selector: 'li',
+            text: 'Compose window',
+            expect: { leftGap: 80 },
+        },
     ],
 
-    expectedBaseFailures: ['nested-item-indent', 'nested-level-format'],
+    expectedBaseFailures: ['nested-item-indent', 'nested-level-format', 'nested-item-position'],
 };

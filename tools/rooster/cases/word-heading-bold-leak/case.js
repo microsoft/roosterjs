@@ -2,14 +2,15 @@
 
 /**
  * A bold Word heading doesn't make the paragraphs after it bold (#3484).
- * Calibrates the dom check: which elements the paste created. Before the fix, a Word list item's
- * format (here a numbered h3's bold) leaked into every later paragraph and table cell, so
- * "Body after subsection", "Table body", and "Body after table" came out wrapped in <b>.
+ * Calibrates the dom check (which elements the paste created) and css on a pseudo-element (a
+ * list marker). Before the fix, a Word list item's format (here a numbered h3's bold) leaked into
+ * every later paragraph and table cell, so "Body after subsection", "Table body", and "Body after
+ * table" came out wrapped in <b>, while the heading's own bold, and so its number's, was lost.
  */
 module.exports = {
     id: 'word-heading-bold-leak',
     summary: 'Pasting Word headings keeps their bold out of the paragraphs that follow.',
-    calibrates: 'dom',
+    calibrates: ['dom', 'css ::marker'],
     source: {
         pr: 3484,
         test: 'packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromWordTest.ts',
@@ -48,7 +49,16 @@ module.exports = {
             text: 'Lead:',
             expect: { count: 1 },
         },
+        {
+            // The numbered h3 "Subsection" is bold, and so is its "1.1.1" marker.
+            id: 'subsection-marker-bold',
+            kind: 'css',
+            selector: 'li',
+            textContains: 'Subsection',
+            pseudo: '::marker',
+            expect: { fontWeight: '700' },
+        },
     ],
 
-    expectedBaseFailures: ['bold-elements', 'body-not-bold'],
+    expectedBaseFailures: ['bold-elements', 'body-not-bold', 'subsection-marker-bold'],
 };

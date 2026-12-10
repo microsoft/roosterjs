@@ -6,24 +6,31 @@ const { NO_HOOK_NOTE } = require('./demo');
 /**
  * Typed checks, used by cases and by ad hoc --checks files. Each check is an object with a kind:
  *
- * css          { selector, text?, nth?, expect: { paddingTop: '0px', ... } } computed styles
+ * css          { selector, text?, textContains?, nth?, pseudo?, expect: { paddingTop: '0px' } }
+ *              computed styles; pseudo reads a pseudo-element such as '::marker'
  * text         { selector?, text?, expect: { equals | contains | notContains | matches } }
  *              the element's (default: the editor's) text, whitespace collapsed
  * dom          { selector, text?, expect: { count | min | max | tagName | attributes } }
  * list         { selector?, expect: { items: [{ level, text, listType, marginLeft }] } }
  *              every li in document order; level counts the ol/ul around it in the editor
  * table        { nth?, expect: { rows | columns | cells } }
+ * layout       { selector, text?, textContains?, nth?, tolerance?, expect: { leftGap | rightGap |
+ *              topGap | width | height | centered } } where the element sits in the editor's
+ *              content box, in px (default tolerance 1px; centered allows 2px)
  * model        { path | where, expect: { equals | matches | count | exists } }
  *              the Content Model; where finds nodes whose fields match, path reads one value
  * image        { selector?, nth?, expect: { count | loaded | src | alt | width | height |
  *              naturalWidth | naturalHeight | attributes } }
- * undo         { } one Ctrl+Z puts the editor back to how it was before the paste
+ * undo         { expect?: { empty: true } } one Ctrl+Z puts the editor back to how it was before
+ *              the paste, or with empty: true, leaves it with no text. All undo checks share one
+ *              Ctrl+Z.
  * noPageErrors { consoleErrors? } no uncaught errors (and, if asked, no console errors) since
  *              the page loaded
  * pasteSource  { expect: 'wordDesktop' } the paste path the editor took (inferred)
  *
- * In `text` and `matches`, strings compare exactly; in model `matches`, a null value means the
- * field must be absent. A selector is always searched inside the editor.
+ * text matches an element's whole text and textContains part of it, whitespace collapsed. In
+ * model matches, a null value means the field must be absent. A selector is always searched
+ * inside the editor.
  */
 const KINDS = {
     css: { reasonCode: 'style-mismatch', needsDom: true },
@@ -31,6 +38,7 @@ const KINDS = {
     dom: { reasonCode: 'dom-mismatch', needsDom: true },
     list: { reasonCode: 'list-mismatch', needsDom: true },
     table: { reasonCode: 'table-mismatch', needsDom: true },
+    layout: { reasonCode: 'layout-mismatch', needsDom: true },
     image: { reasonCode: 'image-mismatch', needsDom: true },
     model: { reasonCode: 'model-mismatch', needsHook: true },
     undo: { reasonCode: 'undo-mismatch' },
@@ -59,7 +67,7 @@ function normalizeChecks(checks, origin) {
             throw new UsageError(`${where}: id ${id} is used twice.`);
         } else if (needsExpect && check.expect === undefined) {
             throw new UsageError(`${where}: a ${check.kind} check needs expect.`);
-        } else if (['css', 'dom'].includes(check.kind) && !check.selector) {
+        } else if (['css', 'dom', 'layout'].includes(check.kind) && !check.selector) {
             throw new UsageError(`${where}: a ${check.kind} check needs a selector.`);
         } else if (check.kind == 'model' && !check.path == !check.where) {
             throw new UsageError(`${where}: a model check needs either path or where.`);
@@ -103,26 +111,55 @@ async function startChecks(demo, checks) {
 }
 
 /**
- * Fill in the undo and noPageErrors results. Undo presses Ctrl+Z, so it runs last.
+ * Fill in the undo and noPageErrors results. Undo presses Ctrl+Z once, so it runs last, and
+ * every undo check reads that one Ctrl+Z.
  */
 async function finishChecks(demo, checks, results) {
-    const undoIndex = checks.findIndex(check => check.kind == 'undo');
-
-    if (undoIndex >= 0) {
+    if (checks.some(check => check.kind == 'undo')) {
         const undo = await demo.undo();
-        results[undoIndex] = {
-            ...results[undoIndex],
-            pending: false,
-            passed: undo.compared ? undo.restored : null,
-            blocked: !undo.compared,
-            expected: 'the editor as it was before the paste',
-            actual: undo.restored ? 'the editor as it was before the paste' : undo.reason,
-            summary: undo.reason,
-            undo: {
-                htmlRestored: undo.htmlRestored,
-                modelRestored: undo.modelRestored,
-            },
-        };
+        const afterText = ((undo.after && undo.after.text) || '').replace(/\s+/g, ' ').trim();
+
+        checks.forEach((check, index) => {
+            if (check.kind != 'undo') {
+                return;
+            }
+
+            const wantsEmpty = !!(check.expect && check.expect.empty);
+            const passed = !undo.compared ? null : wantsEmpty ? afterText == '' : undo.restored;
+            const summary = !undo.compared
+                ? undo.reason
+                : wantsEmpty
+                ? passed
+                    ? 'One Ctrl+Z left the editor empty.'
+                    : `After one Ctrl+Z the editor still shows "${afterText.slice(0, 80)}"`
+                : undo.reason;
+
+            results[index] = {
+                ...results[index],
+                pending: false,
+                passed,
+                blocked: !undo.compared,
+                expected: wantsEmpty
+                    ? 'an empty editor after one Ctrl+Z'
+                    : 'the editor as it was before the paste',
+                actual: passed
+                    ? wantsEmpty
+                        ? 'an empty editor'
+                        : results[index].expected
+                    : summary,
+                summary,
+                undo: {
+                    htmlRestored: undo.htmlRestored,
+                    modelRestored: undo.modelRestored,
+                    textAfter: afterText.slice(0, 200),
+                },
+            };
+            results[index].actual = passed
+                ? wantsEmpty
+                    ? 'an empty editor'
+                    : 'the editor as it was before the paste'
+                : summary;
+        });
     }
 
     checks.forEach((check, index) => {
@@ -315,6 +352,49 @@ const EVALUATORS = {
                     ? problems.join('; ')
                     : `${probe.rows}x${probe.columns}, as expected`
             }`,
+        };
+    },
+
+    layout(check, probe) {
+        if (!probe.found) {
+            return missing(check);
+        }
+
+        const expect = check.expect;
+        const tolerance = check.tolerance !== undefined ? check.tolerance : 1;
+        const slack = Math.max(2, tolerance);
+        const centered = Math.abs(probe.leftGap - probe.rightGap) <= slack && probe.leftGap > slack;
+        const problems = [];
+
+        ['leftGap', 'rightGap', 'topGap', 'width', 'height'].forEach(key => {
+            if (expect[key] !== undefined && Math.abs(probe[key] - expect[key]) > tolerance) {
+                problems.push(`${key} is ${probe[key]}px, expected ${expect[key]}px`);
+            }
+        });
+        if (expect.centered !== undefined && centered !== expect.centered) {
+            problems.push(
+                `it's ${centered ? '' : 'not '}centered (gaps ${probe.leftGap}px left, ${
+                    probe.rightGap
+                }px right)`
+            );
+        }
+
+        const actual = {
+            leftGap: probe.leftGap,
+            rightGap: probe.rightGap,
+            topGap: probe.topGap,
+            width: probe.width,
+            height: probe.height,
+            centered,
+        };
+
+        return {
+            passed: problems.length == 0,
+            expected: expect,
+            actual,
+            summary: `${describeTarget(check)} sits ${probe.leftGap}px from the left and ${
+                probe.rightGap
+            }px from the right${problems.length ? `: ${problems.join('; ')}` : ', as expected'}`,
         };
     },
 
@@ -527,14 +607,21 @@ function missing(check) {
 }
 
 function describeTarget(check) {
+    const textPart =
+        check.text !== undefined
+            ? ` "${check.text}"`
+            : check.textContains !== undefined
+            ? ` containing "${check.textContains}"`
+            : '';
+
     switch (check.kind) {
         case 'css':
+            return `${check.selector}${textPart}${check.pseudo || ''}`;
         case 'dom':
-            return `${check.selector}${check.text !== undefined ? ` "${check.text}"` : ''}`;
+        case 'layout':
+            return `${check.selector}${textPart}`;
         case 'text':
-            return check.selector
-                ? `${check.selector}${check.text ? ` "${check.text}"` : ''}`
-                : 'Editor';
+            return check.selector ? `${check.selector}${textPart}` : 'Editor';
         case 'list':
             return check.selector ? `Lists in ${check.selector}` : 'Lists';
         case 'table':

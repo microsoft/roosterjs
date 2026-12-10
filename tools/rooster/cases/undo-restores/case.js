@@ -29,7 +29,8 @@ module.exports = {
             expect: { contains: ['Weekend trail guide', 'Trails close at sunset.'] },
         },
         { id: 'undo', kind: 'undo' },
+        { id: 'undo-empties', kind: 'undo', expect: { empty: true } },
     ],
 
-    expectedBaseFailures: ['undo'],
+    expectedBaseFailures: ['undo', 'undo-empties'],
 };

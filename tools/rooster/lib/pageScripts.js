@@ -221,7 +221,10 @@ function probeChecks({ selector, checks }) {
     };
     const find = check =>
         Array.from(root.querySelectorAll(check.selector || '*')).filter(
-            element => check.text === undefined || normalize(element.textContent) == check.text
+            element =>
+                (check.text === undefined || normalize(element.textContent) == check.text) &&
+                (check.textContains === undefined ||
+                    normalize(element.textContent).includes(check.textContains))
         );
 
     return checks.map(check => {
@@ -231,10 +234,42 @@ function probeChecks({ selector, checks }) {
                 if (!element) {
                     return { found: false };
                 }
-                const computed = getComputedStyle(element);
+                const computed = getComputedStyle(element, check.pseudo || null);
                 const style = {};
                 Object.keys(check.expect).forEach(key => (style[key] = computed[key]));
                 return { found: true, style, rect: rectOf(element) };
+            }
+            case 'layout': {
+                const element = find(check)[check.nth || 0];
+                if (!element) {
+                    return { found: false };
+                }
+                // Measure against the editor's content box, so gaps don't include its padding.
+                const box = root.getBoundingClientRect();
+                const editorStyle = getComputedStyle(root);
+                const contentLeft =
+                    box.left +
+                    parseFloat(editorStyle.borderLeftWidth) +
+                    parseFloat(editorStyle.paddingLeft);
+                const contentRight =
+                    box.right -
+                    parseFloat(editorStyle.borderRightWidth) -
+                    parseFloat(editorStyle.paddingRight);
+                const contentTop =
+                    box.top +
+                    parseFloat(editorStyle.borderTopWidth) +
+                    parseFloat(editorStyle.paddingTop);
+                const rect = element.getBoundingClientRect();
+                const round = value => Math.round(value * 10) / 10;
+                return {
+                    found: true,
+                    leftGap: round(rect.left - contentLeft),
+                    rightGap: round(contentRight - rect.right),
+                    topGap: round(rect.top - contentTop),
+                    width: round(rect.width),
+                    height: round(rect.height),
+                    rect: rectOf(element),
+                };
             }
             case 'text': {
                 const element = check.selector ? find(check)[check.nth || 0] : root;
