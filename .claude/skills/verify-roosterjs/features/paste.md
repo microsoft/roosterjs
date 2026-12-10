@@ -66,8 +66,9 @@ Samples: [`tools/rooster/samples/paste/`](../../../../tools/rooster/samples/past
 Useful checks for paste (every kind is in the [README](../../../../tools/rooster/README.md#checks)):
 
 -   `pasteSource`: the path the editor took: `wordDesktop`, `wacComponents`, `excel` (all three Excel sources look the same), `powerPointDesktop`, `oneNoteDesktop`, `googleSheets`, or `default`.
--   `list`: each item's nesting level, list type, text, and left margin.
--   `css`, `dom`, `table`, `text`, `image`, and `model` for what the paste produced, then `undo` and `noPageErrors`.
+-   `list`: each item's nesting level, list type, text, and left margin. For the markers themselves, use `css` with `"pseudo": "::marker"`.
+-   `layout`: where a pasted table or list item sits in the editor, and whether it's centered.
+-   `css` for text color, alignment, and spacing; `dom`, `table`, `text`, `image`, and `model` for what the paste produced; then `undo` (with `"expect": { "empty": true }`, one Ctrl+Z must leave the editor empty) and `noPageErrors`.
 
 Compare two builds, for any change to paste:
 
@@ -80,20 +81,22 @@ It pastes every sample into both builds and reports every difference in the Cont
 Kept cases, one per kind of check, each failing on a known-bad build and passing on a known-good one (`yarn rooster verify <case> --base <sha> --candidate <sha>`, or all of them with `yarn rooster selftest`):
 
 -   ✅ `word-online-table-padding` (`css`, #3485): the base `c785db6` renders the "Owner" cell's `padding:0` as `1px`, and the candidate `69bbe67` renders `0px`. "Plain cell" is `2px 3px` on both, so it can't tell them apart on its own.
--   ✅ `word-desktop-nested-list` (`list` and `model`, #3469): on the base `7a998cc`, nested items get Word's left margin (`96px` and `144px`) on top of the list's indent, and nested levels get `marginTop: "1em"`. On `c9e400c`, they're `0px` and `"0in"`.
--   ✅ `word-heading-bold-leak` (`dom`, #3484): the base `5da4980` wraps "Body after subsection", "Table body", and "Body after table" in `<b>`, so 6 elements are bold. `c785db6` keeps only the 3 the source made bold.
+-   ✅ `word-desktop-nested-list` (`list`, `model`, and `layout`, #3469): on the base `7a998cc`, nested items get Word's left margin (`96px` and `144px`) on top of the list's indent, so "Compose window" starts `136px` into the editor, and nested levels get `marginTop: "1em"`. On `c9e400c`, the margins are `0px`, the item starts at `80px`, and the top margin is `"0in"`.
+-   ✅ `word-heading-bold-leak` (`dom`, and `css` on `::marker`, #3484): the base `5da4980` wraps "Body after subsection", "Table body", and "Body after table" in `<b>`, so 6 elements are bold, and the bold "Subsection" heading's number has weight 400. `c785db6` keeps only the 3 the source made bold, and the number is 700.
 -   ✅ `oversized-image` (`image`, #3199): on the base `80e65b7`, an image declared 3000×1500 renders `1208px` × `1500px`, squeezed to the editor's width but not its height. On `84d11b0` it renders at its natural `200px` × `100px`. Both builds predate the DevTools hook, so this case checks the DOM only.
--   ✅ `pasted-table-rows` (`table` and `text`), `undo-restores` (`undo`), and `no-page-errors` (`noPageErrors`): no fixed bug was at hand, so each known-bad build is `cc69e7f` with a planted patch, applied only to a throwaway copy. They drop a pasted table's last row (3 rows, no "Saturday"), add a second undo step (one Ctrl+Z leaves the pasted text), and throw an uncaught error after the paste.
+-   ✅ `pasted-table-rows` (`table` and `text`), `undo-restores` (`undo`, both ways), and `no-page-errors` (`noPageErrors`): no fixed bug was at hand, so each known-bad build is `cc69e7f` with a planted patch, applied only to a throwaway copy. They drop a pasted table's last row (3 rows, no "Saturday"), add a second undo step (one Ctrl+Z leaves the pasted text), and throw an uncaught error after the paste.
 
-All seven were proven on 2026-12-09 by `yarn rooster selftest` with harness commit `d84ade2`, `browser` mode, and Microsoft Edge 158.0.4370.61 (headless). The same run caught a deliberately wrong build (blocked) and found no differences between two copies of `cc69e7f`. `word-online-table-padding` was also proven on 2026-12-01 and 2026-12-08.
+All seven were proven on 2026-12-09 by `yarn rooster selftest` with harness commit `d7263cf`, `browser` mode, and Microsoft Edge 158.0.4370.61 (headless). The same run caught a deliberately wrong build (blocked) and found no differences between two copies of `cc69e7f`. `word-online-table-padding` was also proven on 2026-12-01 and 2026-12-08.
 
-`diff` was proven the same day with the same harness:
+`diff` was proven the same day with harness `d84ade2`, which has the same `diff`:
 
 -   `c785db6` → `69bbe67` (#3485): 4 of the 32 samples changed, all Word Online, including the "Owner" cell's padding going from `1px` to `0px`. The other 28 were the same, and the house rules held on all 32.
 -   `cc69e7f` against itself, twice (once in `selftest`): no differences.
 -   `cc69e7f` against itself plus a planted patch that turns pasted text red (kept out of the repo): 22 samples changed. The other 10 give their text its own color, so a red default can't show.
 -   On `3abd612`, from before the DevTools hook, `paste` with text, list, Undo, and page-error checks passed, and a Content Model check was blocked, as expected.
-    To capture a new sample, or for anything rooster can't drive yet, use the manual route:
+
+Older commits, proven with harness `d7263cf`: `e09c2c5` predates both #3442 and the DevTools hook. With no setting, `up` installed its lockfile through this checkout's `.npmrc` registry, and `paste` passed list-item position, `::marker` color and size, text color and alignment, a table that isn't centered, an empty editor after one Ctrl+Z, and no page errors.
+To capture a new sample, or for anything rooster can't drive yet, use the manual route:
 
 1. Capture: paste the real content once with Ctrl+V. In the Paste pane, open **Advanced actions** and tick "Should mask the text content in clipboard". It replaces the plain text and the text between HTML tags with ■, but leaves attributes, links, and images alone. Click **Export Clipboard Data** to save `clipboardData.json`, keep it in `.personal/`, and check that it's public-safe before sharing it. The repo's Google Sheets fixture shows the same ■ runs.
 2. Replay: **Import Clipboard Data**, choose a **Paste Type**, and click **Paste**. This calls `paste()` directly, so it skips the browser paste event and `CopyPastePlugin`. It replays a fixture; it doesn't prove Ctrl+V works.
