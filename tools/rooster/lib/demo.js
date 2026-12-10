@@ -6,7 +6,7 @@ const path = require('path');
 const { chromium } = require('playwright-core');
 const scripts = require('./pageScripts');
 const { BUNDLE_FILE } = require('./builds');
-const { inferPasteSource } = require('./pasteSource');
+const { inferPasteSource, describePasteSource, WAC_IDENTIFY_SELECTOR } = require('./pasteSource');
 const { startServer } = require('./server');
 const { Blocked, firstLine, sha256, short, sleep } = require('./common');
 
@@ -114,7 +114,9 @@ class Demo {
             await demo.context.grantPermissions(['clipboard-read', 'clipboard-write'], {
                 origin: demo.origin,
             });
-            await demo.context.addInitScript(scripts.installObservers);
+            await demo.context.addInitScript(scripts.installObservers, {
+                wacSelector: WAC_IDENTIFY_SELECTOR,
+            });
             demo.page = await demo.context.newPage();
             demo.page.on('pageerror', error =>
                 demo.pageErrors.push({ message: firstLine(error), at: new Date().toISOString() })
@@ -281,6 +283,16 @@ class Demo {
         const after = await this.readState({ styles: false });
         const pasteEvent = record.pasteEvents[0];
         const beforePaste = record.beforePaste[0] || null;
+        // RoosterJS's detection rules on the clipboard as received; this needs no DevTools hook.
+        const clipboard = await this.scratchPage()
+            .then(scratch =>
+                scratch.evaluate(scripts.clipboardFacts, {
+                    html: pasteEvent.html,
+                    types: pasteEvent.types,
+                    wacSelector: WAC_IDENTIFY_SELECTOR,
+                })
+            )
+            .catch(error => ({ unavailable: firstLine(error) }));
         const result = {
             mode,
             sample: {
@@ -309,9 +321,13 @@ class Demo {
             hasHook: this.hasHook,
             beforePaste,
             pasteChanged: !!record.contentChanged.find(event => event.source == 'Paste'),
-            pasteSource: this.hasHook
-                ? inferPasteSource(beforePaste)
-                : { source: null, inferred: false, evidence: NO_HOOK_NOTE },
+            pasteSource: describePasteSource(
+                this.hasHook
+                    ? inferPasteSource(beforePaste)
+                    : { source: null, inferred: false, evidence: NO_HOOK_NOTE },
+                this.hasHook ? beforePaste : null,
+                clipboard
+            ),
             editorChanged: after.html != this.prePaste.html,
             settled,
         };
@@ -339,6 +355,143 @@ class Demo {
 
         this.lastPaste = result;
         return result;
+    }
+
+    /**
+     * A blank page in a context of its own, for parsing HTML. The demo's CSP lets only DOMPurify
+     * make TrustedHTML, so the demo page can't parse a plain string, and rooster leaves it alone.
+     */
+    async scratchPage() {
+        if (!this.scratch || this.scratch.isClosed()) {
+            const context = await this.browser.newContext();
+            this.scratch = await context.newPage();
+        }
+
+        return this.scratch;
+    }
+
+    /**
+     * For a list check with markersInside: each list item's marker ink, from pixels, against the
+     * inner edge of the nearest ancestor matching markersInside. Scroll positions are put back.
+     */
+    async measureMarkerInk(check, items) {
+        const page = this.page;
+        const results = [];
+
+        await page.evaluate(scripts.saveScroll, EDITOR_SELECTOR);
+        try {
+            for (let index = 0; index < items.length; index++) {
+                const item = items[index];
+                const band = await page.evaluate(scripts.markerBand, {
+                    selector: EDITOR_SELECTOR,
+                    liIndex: item.liIndex,
+                    within: check.expect.markersInside,
+                });
+                const result = { index, text: item.text, ...band };
+
+                if (band.hasAncestor && !band.error) {
+                    const png = await page.screenshot({ clip: band.clip });
+                    Object.assign(
+                        result,
+                        await page.evaluate(scripts.inkScan, {
+                            selector: EDITOR_SELECTOR,
+                            liIndex: item.liIndex,
+                            clip: band.clip,
+                            png: png.toString('base64'),
+                        })
+                    );
+                }
+                results.push(result);
+            }
+        } finally {
+            await page.evaluate(scripts.restoreScroll).catch(() => {});
+        }
+
+        return results;
+    }
+
+    /**
+     * Press keys like a user, in order. Each is a Playwright key name or chord, such as Control,
+     * t, Enter, or Control+Z. Keys go to whatever has focus; with nothing focused, the editor.
+     * Returns the paste types of any pastes the editor made meanwhile, such as a "(Ctrl)" option.
+     */
+    async pressKeys(keys) {
+        const page = this.page;
+        const before = await this.pasteCount();
+        const focusedEditor = await page.evaluate(selector => {
+            const active = document.activeElement;
+            if (!active || active == document.body) {
+                document.querySelector(selector).focus();
+                return true;
+            }
+            return false;
+        }, EDITOR_SELECTOR);
+
+        for (const key of keys) {
+            await page.keyboard.press(key);
+        }
+        await this.waitForSettle();
+
+        return { keys, focusedEditor, pastes: await this.pastesSince(before) };
+    }
+
+    /**
+     * Click one element on the page like a user: the element whose visible text contains text, the
+     * one with exactly that title, or a CSS selector. More than one match is blocked unless nth
+     * picks one (0 is the first).
+     */
+    async clickTarget(target) {
+        const page = this.page;
+        const label =
+            target.text !== undefined
+                ? `the text "${target.text}"`
+                : target.title !== undefined
+                ? `the title "${target.title}"`
+                : target.selector;
+        // Visible text often shares its element with an icon's glyph, so text isn't exact.
+        const locator =
+            target.text !== undefined
+                ? page.getByText(target.text)
+                : target.title !== undefined
+                ? page.getByTitle(target.title, { exact: true })
+                : page.locator(target.selector);
+        const count = await locator.count();
+
+        if (!count) {
+            throw new Blocked('target-missing', `Nothing on the page matches ${label}.`);
+        } else if (count > 1 && target.nth === undefined) {
+            throw new Blocked(
+                'target-ambiguous',
+                `${count} elements match ${label}. Add --nth <n> to pick one (0 is the first).`
+            );
+        } else if (target.nth !== undefined && target.nth >= count) {
+            throw new Blocked(
+                'target-missing',
+                `${count} elements match ${label}, so there's no --nth ${target.nth}.`
+            );
+        }
+
+        const before = await this.pasteCount();
+        await locator.nth(target.nth || 0).click({ timeout: 5000 });
+        await this.waitForSettle();
+
+        return { target: label, matched: count, pastes: await this.pastesSince(before) };
+    }
+
+    pasteCount() {
+        return this.page.evaluate(() =>
+            window.__rooster ? window.__rooster.beforePaste.length : 0
+        );
+    }
+
+    pastesSince(count) {
+        return this.page.evaluate(
+            from =>
+                window.__rooster
+                    ? window.__rooster.beforePaste.slice(from).map(paste => paste.pasteType)
+                    : [],
+            count
+        );
     }
 
     /**

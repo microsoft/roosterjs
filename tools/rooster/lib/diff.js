@@ -8,25 +8,9 @@ const { Demo } = require('./demo');
 const { findSamples } = require('./samples');
 
 const { repoRoot, Blocked, UsageError, firstLine, seconds, short, writeJson } = common;
+const { INFERRED_SOURCE, UNREACHABLE_SOURCES } = require('./pasteSource');
 const DIFF_SCHEMA = 1;
 const MAX_LISTED = 12;
-
-// The paste path names rooster infers, for getDocumentSource names it can't tell apart: every
-// Excel source installs the same processors.
-const INFERRED_SOURCE = {
-    excelDesktop: 'excel',
-    excelOnline: 'excel',
-    excelNonNativeEvent: 'excel',
-};
-
-// Sources a Ctrl+V on the demo can't reach, and why. A sample's index.json pasteSource that isn't
-// met is a warning, not a broken house rule.
-const UNREACHABLE_SOURCES = {
-    excelNonNativeEvent:
-        "a Ctrl+V paste event doesn't carry Excel's web data/shadow-workbook format; this source is for apps that read the clipboard themselves",
-    googleSheets:
-        "the demo's DOMPurify setup (demo/scripts/utils/trustedHTMLHandler.ts) removes <google-sheets-html-origin> before detection runs",
-};
 
 /**
  * rooster diff: paste every sample into the base and the candidate builds, then report every

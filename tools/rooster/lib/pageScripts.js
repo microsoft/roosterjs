@@ -7,9 +7,18 @@
  * Installed before the demo's own scripts run. It only observes: paste events, plus the editor's
  * beforePaste and contentChanged plugin events through the DevTools hook
  * (RoosterJsDevToolsHook), which reports each plugin event after every plugin has handled it.
+ * wacSelector is RoosterJS's WAC_IDENTIFY_SELECTOR, for recording what detection saw.
  */
-function installObservers() {
+function installObservers(options) {
+    const wacSelector = (options && options.wacSelector) || null;
     const record = { pasteEvents: [], beforePaste: [], contentChanged: [] };
+    const has = (root, selector) => {
+        try {
+            return !!(root && selector && root.querySelector(selector));
+        } catch (error) {
+            return null;
+        }
+    };
     const namesOf = map => {
         const names = {};
         Object.keys(map || {}).forEach(key => {
@@ -54,6 +63,12 @@ function installObservers() {
                     ),
                     clipboardTypes: (event.clipboardData && event.clipboardData.types) || [],
                     htmlAttributes,
+                    htmlFirstLevelChildTags:
+                        (event.clipboardData && event.clipboardData.htmlFirstLevelChildTags) || [],
+                    fragmentHas: {
+                        wacElements: has(event.fragment, wacSelector),
+                        googleSheetsOrigin: has(event.fragment, 'google-sheets-html-origin'),
+                    },
                     processorOverride: namesOf(option.processorOverride),
                     additionalFormatParsers: namesOf(option.additionalFormatParsers),
                     additionalAllowedTags: (option.additionalAllowedTags || []).slice(),
@@ -121,6 +136,238 @@ function dispatchSyntheticPaste({ selector, html, text }) {
         .dispatchEvent(
             new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })
         );
+}
+
+/**
+ * What getDocumentSource would read from the clipboard as the paste event delivered it, before
+ * anything in the page touched it: the <html> attributes plus each <meta name>'s content, the
+ * top-level tags, and whether it has Word Online markup or a Google Sheets element.
+ */
+function clipboardFacts({ html, types, wacSelector }) {
+    const doc = new DOMParser().parseFromString(html || '', 'text/html');
+    const htmlAttributes = {};
+    const htmlElement = doc.querySelector('html');
+    const has = selector => {
+        try {
+            return !!doc.querySelector(selector);
+        } catch (error) {
+            return null;
+        }
+    };
+
+    Array.from((htmlElement && htmlElement.attributes) || []).forEach(
+        attribute => (htmlAttributes[attribute.name] = attribute.value)
+    );
+    Array.from(doc.querySelectorAll('meta')).forEach(meta => {
+        if (meta.name) {
+            htmlAttributes[meta.name] = meta.content;
+        }
+    });
+
+    const firstLevelTags = [];
+    for (let child = doc.body.firstChild; child; child = child.nextSibling) {
+        if (child.nodeType == Node.TEXT_NODE) {
+            if (child.nodeValue.replace(/(\r\n|\r|\n)/gm, '').trim()) {
+                firstLevelTags.push('');
+            }
+        } else if (child.nodeType == Node.ELEMENT_NODE) {
+            firstLevelTags.push(child.tagName);
+        }
+    }
+
+    return {
+        htmlAttributes,
+        clipboardTypes: types || [],
+        firstLevelTags,
+        hasWacElements: has(wacSelector),
+        hasGoogleSheetsOrigin: has('google-sheets-html-origin'),
+    };
+}
+
+/**
+ * Remember every scroll position from the editor up, so measuring marker ink (which scrolls list
+ * items into view) can put them back.
+ */
+function saveScroll(selector) {
+    const saved = [];
+    for (let el = document.querySelector(selector); el; el = el.parentElement) {
+        saved.push([el, el.scrollTop, el.scrollLeft]);
+    }
+    window.__roosterScroll = { saved, x: window.scrollX, y: window.scrollY };
+}
+
+function restoreScroll() {
+    const state = window.__roosterScroll;
+    if (state) {
+        state.saved.forEach(([el, top, left]) => {
+            el.scrollTop = top;
+            el.scrollLeft = left;
+        });
+        window.scrollTo(state.x, state.y);
+        window.__roosterScroll = null;
+    }
+}
+
+/**
+ * Where to look for one list item's marker ink. A ::marker has no box, so this scrolls the item
+ * (liIndex among the editor's li elements) into view and returns a band on screen: the marker's
+ * line, from 40px outside the inner edge of the nearest ancestor matching within up to where the
+ * item's text starts (mirrored for right-to-left).
+ */
+function markerBand({ selector, liIndex, within }) {
+    const root = document.querySelector(selector);
+    const item = root && root.querySelectorAll('li')[liIndex];
+    if (!item) {
+        return { hasAncestor: true, error: 'the list item is gone' };
+    }
+    const ancestor = item.parentElement && item.parentElement.closest(within);
+    if (!ancestor || !root.contains(ancestor)) {
+        return { hasAncestor: false };
+    }
+
+    // Scroll the item into view vertically only: a cell wider than the editor would otherwise
+    // scroll sideways and push the markers off screen.
+    const lefts = [];
+    for (let el = item.parentElement; el; el = el.parentElement) {
+        lefts.push([el, el.scrollLeft]);
+    }
+    const windowX = window.scrollX;
+    item.scrollIntoView({ block: 'center', inline: 'nearest' });
+    lefts.forEach(([el, left]) => (el.scrollLeft = left));
+    window.scrollTo(windowX, window.scrollY);
+
+    const box = ancestor.getBoundingClientRect();
+    const ancestorStyle = getComputedStyle(ancestor);
+    const innerLeft = box.left + parseFloat(ancestorStyle.borderLeftWidth);
+    const innerRight = box.right - parseFloat(ancestorStyle.borderRightWidth);
+    const itemRect = item.getBoundingClientRect();
+    const itemStyle = getComputedStyle(item);
+    const fontSize = parseFloat(itemStyle.fontSize);
+    const rtl = itemStyle.direction == 'rtl';
+
+    // The item's own first text, not a nested list's.
+    const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+    let textRect = null;
+    while (!textRect && walker.nextNode()) {
+        const node = walker.currentNode;
+        let inNestedList = false;
+        for (let el = node.parentElement; el && el != item; el = el.parentElement) {
+            inNestedList = inNestedList || el.tagName == 'OL' || el.tagName == 'UL';
+        }
+        if (node.data.trim() && !inNestedList) {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            textRect = range.getClientRects()[0] || null;
+        }
+    }
+
+    // When the text starts below the marker's line, the marker has that line to itself.
+    const onMarkerLine = textRect && textRect.top - itemRect.top < fontSize;
+    const bottom = textRect
+        ? onMarkerLine
+            ? textRect.bottom
+            : textRect.top
+        : itemRect.top + fontSize * 1.5;
+    const textEdge = onMarkerLine ? (rtl ? textRect.right : textRect.left) : null;
+    let x0 = rtl ? (textEdge !== null ? textEdge : itemRect.right - fontSize * 3) : innerLeft - 40;
+    let x1 = rtl ? innerRight + 40 : textEdge !== null ? textEdge : itemRect.left + fontSize * 3;
+    let y0 = itemRect.top;
+    let y1 = bottom;
+
+    x0 = Math.max(0, Math.floor(x0));
+    x1 = Math.min(window.innerWidth, Math.ceil(x1));
+    y0 = Math.max(0, Math.floor(y0));
+    y1 = Math.min(window.innerHeight, Math.ceil(y1));
+
+    if (x1 - x0 < 1 || y1 - y0 < 1) {
+        return { hasAncestor: true, error: "its marker's line isn't on screen" };
+    }
+
+    return {
+        hasAncestor: true,
+        rtl,
+        innerLeft,
+        innerRight,
+        clip: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 },
+    };
+}
+
+/**
+ * Find the marker's ink in a screenshot of markerBand's clip: pixels unlike the band's most common
+ * color, where the element under the pixel is the list item itself, which is what a hit on its
+ * ::marker reports. Text, neighboring cells, and borders belong to other elements.
+ */
+async function inkScan({ selector, liIndex, clip, png }) {
+    const item = document.querySelector(selector).querySelectorAll('li')[liIndex];
+    const bytes = Uint8Array.from(atob(png), ch => ch.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.drawImage(bitmap, 0, 0);
+    const { data, width, height } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+    const scaleX = width / clip.width;
+    const scaleY = height / clip.height;
+
+    const counts = new Map();
+    for (let i = 0; i < data.length; i += 4) {
+        const key = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
+        counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    let background = 0;
+    let most = -1;
+    counts.forEach((count, key) => {
+        if (count > most) {
+            most = count;
+            background = key;
+        }
+    });
+    const red = (background >> 16) & 255;
+    const green = (background >> 8) & 255;
+    const blue = background & 255;
+
+    let inkLeft = null;
+    let inkRight = null;
+    let inkPixels = 0;
+    // Who owns the ink-colored pixels that aren't the item's, to explain a miss.
+    const others = new Map();
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const i = (y * width + x) * 4;
+            const distance =
+                Math.abs(data[i] - red) +
+                Math.abs(data[i + 1] - green) +
+                Math.abs(data[i + 2] - blue);
+            if (distance < 96) {
+                continue;
+            }
+            const hit = document.elementFromPoint(
+                clip.x + (x + 0.5) / scaleX,
+                clip.y + (y + 0.5) / scaleY
+            );
+            if (hit !== item) {
+                const name = hit ? hit.tagName.toLowerCase() : 'nothing';
+                others.set(name, (others.get(name) || 0) + 1);
+                continue;
+            }
+            inkPixels++;
+            const left = clip.x + x / scaleX;
+            const right = clip.x + (x + 1) / scaleX;
+            inkLeft = inkLeft === null ? left : Math.min(inkLeft, left);
+            inkRight = inkRight === null ? right : Math.max(inkRight, right);
+        }
+    }
+
+    return {
+        inkPixels,
+        inkLeft,
+        inkRight,
+        otherInk: Array.from(others)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 3)
+            .map(([name, count]) => `${name} (${count}px)`),
+    };
 }
 
 /**
@@ -236,30 +483,51 @@ function probeChecks({ selector, checks }) {
     };
     // Text as it reads on screen: a <br> or a block boundary counts as a space, which
     // textContent leaves out ("First item<br>Wrapped line" reads "First item Wrapped line").
-    const shownText = (element, skipLists) => {
-        let text = '';
+    // Each character keeps the text node it came from, so part of the text can be found again.
+    const textChars = (element, skipLists) => {
+        const chars = [];
+        const add = (ch, node) => {
+            if (!/\s/.test(ch)) {
+                chars.push({ ch, node });
+            } else if (chars.length && chars[chars.length - 1].ch != ' ') {
+                chars.push({ ch: ' ', node });
+            }
+        };
         const walk = node => {
             if (node.nodeType == Node.TEXT_NODE) {
-                text += node.data;
+                for (const ch of node.data) {
+                    add(ch, node);
+                }
             } else if (node.nodeType == Node.ELEMENT_NODE) {
                 const display = getComputedStyle(node).display;
                 const isBlock = !display.startsWith('inline') && display != 'contents';
 
                 if (node.tagName == 'BR') {
-                    text += ' ';
+                    add(' ', null);
                 } else if (
                     display != 'none' &&
                     !(skipLists && (node.tagName == 'OL' || node.tagName == 'UL'))
                 ) {
-                    text += isBlock ? ' ' : '';
+                    if (isBlock) {
+                        add(' ', null);
+                    }
                     node.childNodes.forEach(walk);
-                    text += isBlock ? ' ' : '';
+                    if (isBlock) {
+                        add(' ', null);
+                    }
                 }
             }
         };
         element.childNodes.forEach(walk);
-        return normalize(text);
+        if (chars.length && chars[chars.length - 1].ch == ' ') {
+            chars.pop();
+        }
+        return chars;
     };
+    const shownText = (element, skipLists) =>
+        textChars(element, skipLists)
+            .map(char => char.ch)
+            .join('');
     // A text or textContains locator matches the text as shown or the joined-up textContent.
     const matchesText = (element, check) => {
         const fits = value =>
@@ -278,12 +546,28 @@ function probeChecks({ selector, checks }) {
         );
     // What every piece of text inside the element shows. RoosterJS writes bold, italic, and
     // underline as <b>, <i>, and <u> inside spans, so the element's own style can miss them.
-    const effectiveStyle = (element, keys) => {
+    // With piece, only the text nodes behind the first place that text shows are read.
+    const effectiveStyle = (element, keys, piece) => {
         const runs = [];
-        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-        while (walker.nextNode()) {
-            if (walker.currentNode.data.trim()) {
-                runs.push(walker.currentNode);
+        if (piece !== undefined) {
+            const chars = textChars(element);
+            const text = chars.map(char => char.ch).join('');
+            const wanted = normalize(piece);
+            const at = text.indexOf(wanted);
+            if (at < 0) {
+                return { style: {}, pieceMissing: true, shownText: text.slice(0, 120) };
+            }
+            chars.slice(at, at + wanted.length).forEach(char => {
+                if (char.node && char.ch != ' ' && !runs.includes(char.node)) {
+                    runs.push(char.node);
+                }
+            });
+        } else {
+            const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+            while (walker.nextNode()) {
+                if (walker.currentNode.data.trim()) {
+                    runs.push(walker.currentNode);
+                }
             }
         }
         if (!runs.length) {
@@ -357,7 +641,7 @@ function probeChecks({ selector, checks }) {
                 if (check.effective) {
                     return {
                         found: true,
-                        ...effectiveStyle(element, Object.keys(check.expect)),
+                        ...effectiveStyle(element, Object.keys(check.expect), check.piece),
                         rect: rectOf(element),
                     };
                 }
@@ -371,21 +655,39 @@ function probeChecks({ selector, checks }) {
                 if (!element) {
                     return { found: false };
                 }
-                // Measure against the editor's content box, so gaps don't include its padding.
-                const box = root.getBoundingClientRect();
-                const editorStyle = getComputedStyle(root);
-                const contentLeft =
-                    box.left +
-                    parseFloat(editorStyle.borderLeftWidth) +
-                    parseFloat(editorStyle.paddingLeft);
-                const contentRight =
-                    box.right -
-                    parseFloat(editorStyle.borderRightWidth) -
-                    parseFloat(editorStyle.paddingRight);
-                const contentTop =
-                    box.top +
-                    parseFloat(editorStyle.borderTopWidth) +
-                    parseFloat(editorStyle.paddingTop);
+                let contentLeft;
+                let contentRight;
+                let contentTop;
+                if (check.within) {
+                    // Measure against the nearest element around it that matches within, from its
+                    // inner border edge: inside its border, with its padding.
+                    const ancestor =
+                        element.parentElement && element.parentElement.closest(check.within);
+                    if (!ancestor || !root.contains(ancestor)) {
+                        return { found: true, noAncestor: true, rect: rectOf(element) };
+                    }
+                    const box = ancestor.getBoundingClientRect();
+                    const style = getComputedStyle(ancestor);
+                    contentLeft = box.left + parseFloat(style.borderLeftWidth);
+                    contentRight = box.right - parseFloat(style.borderRightWidth);
+                    contentTop = box.top + parseFloat(style.borderTopWidth);
+                } else {
+                    // Measure against the editor's content box, so gaps don't include its padding.
+                    const box = root.getBoundingClientRect();
+                    const editorStyle = getComputedStyle(root);
+                    contentLeft =
+                        box.left +
+                        parseFloat(editorStyle.borderLeftWidth) +
+                        parseFloat(editorStyle.paddingLeft);
+                    contentRight =
+                        box.right -
+                        parseFloat(editorStyle.borderRightWidth) -
+                        parseFloat(editorStyle.paddingRight);
+                    contentTop =
+                        box.top +
+                        parseFloat(editorStyle.borderTopWidth) +
+                        parseFloat(editorStyle.paddingTop);
+                }
                 const rect = element.getBoundingClientRect();
                 const round = value => Math.round(value * 10) / 10;
                 return {
@@ -426,6 +728,7 @@ function probeChecks({ selector, checks }) {
                 if (!scope) {
                     return { found: false };
                 }
+                const allItems = Array.from(root.querySelectorAll('li'));
                 const items = Array.from(scope.querySelectorAll('li')).map(item => {
                     let level = 0;
                     for (
@@ -441,16 +744,30 @@ function probeChecks({ selector, checks }) {
                     clone.querySelectorAll('ol,ul').forEach(list => list.remove());
                     // The element holding the item's own text, to compare its marker with.
                     const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
-                    let textElement = null;
-                    while (!textElement && walker.nextNode()) {
+                    let textNode = null;
+                    while (!textNode && walker.nextNode()) {
                         const node = walker.currentNode;
                         let inNestedList = false;
                         for (let el = node.parentElement; el && el != item; el = el.parentElement) {
                             inNestedList = inNestedList || el.tagName == 'OL' || el.tagName == 'UL';
                         }
                         if (node.textContent.trim() && !inNestedList) {
-                            textElement = node.parentElement;
+                            textNode = node;
                         }
+                    }
+                    const textElement = textNode ? textNode.parentElement : null;
+                    // Like the Word Online e2e test: the text starts on the marker's line when its
+                    // top is less than one font size below the item's top.
+                    let textDrop = null;
+                    if (textNode) {
+                        const range = document.createRange();
+                        range.selectNode(textNode);
+                        textDrop =
+                            Math.round(
+                                (range.getBoundingClientRect().top -
+                                    item.getBoundingClientRect().top) *
+                                    10
+                            ) / 10;
                     }
                     const fontOf = style => ({
                         color: style.color,
@@ -461,12 +778,18 @@ function probeChecks({ selector, checks }) {
                     });
                     return {
                         level,
+                        liIndex: allItems.indexOf(item),
                         listType: item.parentElement ? item.parentElement.tagName : null,
                         text: shownText(item, true),
                         rawText: normalize(clone.textContent),
                         marginLeft: getComputedStyle(item).marginLeft,
                         marker: fontOf(getComputedStyle(item, '::marker')),
                         textStyle: textElement ? fontOf(getComputedStyle(textElement)) : null,
+                        textDrop,
+                        textOnMarkerLine:
+                            textDrop === null
+                                ? null
+                                : textDrop < parseFloat(getComputedStyle(item).fontSize),
                     };
                 });
                 return { found: true, items, rect: rectOf(scope) };
@@ -578,6 +901,11 @@ module.exports = {
     installObservers,
     writeClipboard,
     dispatchSyntheticPaste,
+    clipboardFacts,
+    saveScroll,
+    restoreScroll,
+    markerBand,
+    inkScan,
     editorFingerprint,
     readEditorState,
     probeChecks,

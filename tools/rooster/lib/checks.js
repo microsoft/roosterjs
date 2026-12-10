@@ -6,18 +6,21 @@ const { NO_HOOK_NOTE } = require('./demo');
 /**
  * Typed checks, used by cases and by ad hoc --checks files. Each check is an object with a kind:
  *
- * css          { selector, text?, textContains?, nth?, pseudo?, effective?,
+ * css          { selector, text?, textContains?, nth?, pseudo?, effective?, piece?,
  *              expect: { paddingTop: '0px' } } computed styles; pseudo reads a pseudo-element
- *              such as '::marker', and effective reads what the text inside shows
+ *              such as '::marker', effective reads what the text inside shows, and piece reads
+ *              only part of that text
  * text         { selector?, text?, expect: { equals | contains | notContains | matches } }
  *              the element's (default: the editor's) text, whitespace collapsed
  * dom          { selector, text?, expect: { count | min | max | tagName | attributes } }
- * list         { selector?, expect: { items: [{ level, text, listType, marginLeft }] } }
+ * list         { selector?, expect: { items: [{ level, text, listType, marginLeft }],
+ *              markersMatchText?, markersInside?, textOnMarkerLine? } }
  *              every li in document order; level counts the ol/ul around it in the editor
  * table        { nth?, expect: { rows | columns | cells } }
- * layout       { selector, text?, textContains?, nth?, tolerance?, expect: { leftGap | rightGap |
- *              topGap | width | height | centered } } where the element sits in the editor's
- *              content box, in px (default tolerance 1px; centered allows 2px)
+ * layout       { selector, text?, textContains?, nth?, tolerance?, within?, expect: { leftGap |
+ *              rightGap | topGap | width | height | centered } } where the element sits in the
+ *              editor's content box (or inside the nearest within ancestor's border), in px
+ *              (default tolerance 1px; centered allows 2px)
  * model        { path | where, expect: { equals | matches | count | exists } }
  *              the Content Model; where finds nodes whose fields match, path reads one value
  * image        { selector?, nth?, expect: { count | loaded | src | alt | width | height |
@@ -27,28 +30,33 @@ const { NO_HOOK_NOTE } = require('./demo');
  *              Ctrl+Z.
  * noPageErrors { consoleErrors? } no uncaught errors (and, if asked, no console errors) since
  *              the page loaded
- * pasteSource  { expect: 'wordDesktop' } the paste path the editor took (inferred)
+ * pasteSource  { from?, expect: 'wordDesktop' } the paste path the editor took (inferred), or
+ *              RoosterJS's detection rules on what the editor got or on the clipboard
  *
- * Text is read as it shows, so a <br> or block boundary counts as a space, with whitespace
- * collapsed. text matches an element's whole text and textContains part of it (the joined-up
- * textContent works too). In model matches, a null value means the field must be absent. A
- * selector is always searched inside the editor.
+ * Expected numbers and px values can be ranges ({ min, max }), and any expected value can be a
+ * list of acceptable values. Text is read as it shows, so a <br> or block boundary counts as a
+ * space, with whitespace collapsed. text matches an element's whole text and textContains part of
+ * it (the joined-up textContent works too). In model matches, a null value means the field must
+ * be absent. A selector is always searched inside the editor.
  */
 // Printed by `yarn rooster checks`, and mirrored in tools/rooster/README.md.
 const FIELDS = `Every check is { "kind": ..., "id": optional name used in results }, plus:
 
-css           selector, text | textContains, nth, pseudo ("::marker") | effective (true)
+css           selector, text | textContains, nth, pseudo ("::marker") | effective (true),
+              piece ("<part of the element's text>"; reads only that part, effective implied)
               expect: { <camelCase CSS property>: "<computed value>" }
 text          selector (default: the editor), text | textContains, nth
               expect: { equals | contains: [...] | notContains: [...] | matches: "<regex>" }
 dom           selector, text | textContains, nth
               expect: { count | min | max | tagName | attributes: { <name>: "<value>" | null } }
 list          selector (default: the editor)
-              expect: { items: [{ level, listType: "OL" | "UL", text, marginLeft }],
-                        markersMatchText: ["fontSize", "fontFamily", "fontWeight", "fontStyle", "color"] }
+              expect: { items: [{ level, listType: "OL" | "UL", text, marginLeft, textOnMarkerLine }],
+                        markersMatchText: ["fontSize", "fontFamily", "fontWeight", "fontStyle", "color"],
+                        markersInside: "<ancestor, such as td>",
+                        textOnMarkerLine: true }
 table         nth
               expect: { rows | columns | cells: [["a", "b"], ...] }
-layout        selector, text | textContains, nth, tolerance (px, default 1)
+layout        selector, text | textContains, nth, tolerance (px, default 1), within ("<ancestor>")
               expect: { leftGap | rightGap | topGap | width | height (px) | centered: true | false }
 model         path ("blocks[0].format") | where ({ "blockType": "Table" })
               expect: { equals | matches | count | exists }
@@ -57,13 +65,28 @@ image         selector (default "img"), nth
                         attributes }
 undo          expect: { empty: true } (optional; default: back to how it was before the paste)
 noPageErrors  consoleErrors: true (optional)
-pasteSource   expect: "wordDesktop" | "wacComponents" | "excel" | "powerPointDesktop" |
-                      "oneNoteDesktop" | "googleSheets" | "default"
+pasteSource   from: "path" (default) | "editor" | "clipboard"
+              expect: "wordDesktop" | "wacComponents" | "excel" | "powerPointDesktop" |
+                      "oneNoteDesktop" | "googleSheets" | "default" (from editor or clipboard:
+                      "excelDesktop" | "excelOnline" | "excelNonNativeEvent" instead of "excel")
+
+Values: any expected number or px value can be a range, { "min": 1 } or { "min": "13px", "max":
+"16px" }, and any expected value can be a list of acceptable values, such as
+"fontFamily": ["Calibri", "Aptos"]. A layout tolerance applies to exact numbers only.
 
 css reads the element's own style. RoosterJS writes bold, italic, and underline as <b>, <i>, and
 <u> inside a span, so the span alone can read fontWeight "400" while its text is bold. effective:
 true reads what the text inside shows instead, including lines, highlights, and <sup>/<sub> from
-around it; if pieces of the text differ, it reads "mixed: ...". A model check works too.
+around it; if pieces of the text differ, it reads "mixed: ...". piece reads just one part.
+
+layout within measures from the nearest matching ancestor's inner border edge (inside its border,
+padding included). list markersInside measures each marker's ink from a screenshot against that
+same edge, since a ::marker has no box. textOnMarkerLine: an item's text starts less than one
+font size below the item's top, like the Word Online e2e test.
+
+pasteSource from "editor" applies rooster's copy of RoosterJS's detection rules to what the
+editor got; from "clipboard", to the clipboard as received, which needs no DevTools hook but only
+says which path a build with those rules would take.
 
 Text is read as it shows: a <br> or block boundary counts as a space, and whitespace is collapsed.
 text matches an element's whole text and textContains part of it (the joined-up textContent works
@@ -86,6 +109,13 @@ const KINDS = {
 
 // What the list probe records for each marker and its item's text.
 const MARKER_PROPERTIES = ['fontSize', 'fontFamily', 'fontWeight', 'fontStyle', 'color'];
+
+// A list check needs at least one of these.
+const LIST_EXPECTATIONS = ['items', 'markersMatchText', 'markersInside', 'textOnMarkerLine'];
+
+// What a pasteSource check compares: the path inferred from the editor's processors (default), or
+// RoosterJS's detection rules applied to what the editor got or to the clipboard as received.
+const PASTE_SOURCE_BASES = ['path', 'editor', 'clipboard'];
 
 // The fields a checks file can have when it isn't a plain list.
 const CHECKS_FILE_FIELDS = ['about', 'checks', 'expectedBaseFailures'];
@@ -173,15 +203,35 @@ function normalizeChecks(checks, origin) {
             throw new UsageError(
                 `${where}: effective reads the element's text, so it can't be used with pseudo.`
             );
+        } else if (
+            check.kind == 'css' &&
+            check.piece !== undefined &&
+            (typeof check.piece != 'string' || !check.piece.trim() || check.pseudo)
+        ) {
+            throw new UsageError(
+                `${where}: piece is the part of the element's text to read, so it's a string, and it can't be used with pseudo.`
+            );
+        } else if (
+            check.kind == 'layout' &&
+            check.within !== undefined &&
+            !isSelector(check.within)
+        ) {
+            throw new UsageError(`${where}: within is a CSS selector for an element around it.`);
         } else if (check.kind == 'model' && !check.path == !check.where) {
             throw new UsageError(`${where}: a model check needs either path or where.`);
         } else if (
+            check.kind == 'pasteSource' &&
+            check.from !== undefined &&
+            !PASTE_SOURCE_BASES.includes(check.from)
+        ) {
+            throw new UsageError(`${where}: from is one of ${PASTE_SOURCE_BASES.join(', ')}.`);
+        } else if (
             check.kind == 'list' &&
             !Array.isArray(check.expect) &&
-            !(check.expect && (check.expect.items || check.expect.markersMatchText))
+            !(check.expect && LIST_EXPECTATIONS.some(key => check.expect[key] !== undefined))
         ) {
             throw new UsageError(
-                `${where}: a list check needs expect.items or expect.markersMatchText.`
+                `${where}: a list check needs one of expect.${LIST_EXPECTATIONS.join(', expect.')}.`
             );
         } else if (
             check.kind == 'list' &&
@@ -196,11 +246,38 @@ function normalizeChecks(checks, origin) {
             throw new UsageError(
                 `${where}: markersMatchText takes a list of ${MARKER_PROPERTIES.join(', ')}.`
             );
+        } else if (
+            check.kind == 'list' &&
+            check.expect.markersInside !== undefined &&
+            !isSelector(check.expect.markersInside)
+        ) {
+            throw new UsageError(
+                `${where}: markersInside is a CSS selector for the element the markers must stay inside, such as "td".`
+            );
+        } else if (
+            check.kind == 'list' &&
+            check.expect.textOnMarkerLine !== undefined &&
+            check.expect.textOnMarkerLine !== true
+        ) {
+            throw new UsageError(`${where}: textOnMarkerLine takes true.`);
         }
 
+        validateExpectValues(check, where);
         ids.add(id);
-        return { ...check, id };
+        // piece only makes sense for what the text shows.
+        return check.piece !== undefined ? { ...check, id, effective: true } : { ...check, id };
     });
+}
+
+function isSelector(value) {
+    return typeof value == 'string' && value.trim().length > 0;
+}
+
+// The clipboard's rule-based source doesn't need the DevTools hook.
+function needsHook(check) {
+    return (
+        !!KINDS[check.kind].needsHook && !(check.kind == 'pasteSource' && check.from == 'clipboard')
+    );
 }
 
 /**
@@ -214,10 +291,19 @@ async function startChecks(demo, checks) {
     const needsModel = checks.some(check => check.kind == 'model');
     const state = needsModel && demo.hasHook ? await demo.readState({ styles: false }) : null;
 
+    // A ::marker has no box, so marker ink is measured from pixels, after the DOM probe.
+    for (let index = 0; index < domChecks.length; index++) {
+        const check = domChecks[index];
+
+        if (check.kind == 'list' && check.expect.markersInside && probes[index].found) {
+            probes[index].ink = await demo.measureMarkerInk(check, probes[index].items);
+        }
+    }
+
     return checks.map(check => {
         const base = { id: check.id, kind: check.kind, target: describeTarget(check) };
 
-        if (KINDS[check.kind].needsHook && !demo.hasHook) {
+        if (needsHook(check) && !demo.hasHook) {
             return { ...base, passed: null, blocked: true, summary: NO_HOOK_NOTE };
         } else if (check.kind == 'undo' || check.kind == 'noPageErrors') {
             return { ...base, passed: null, pending: true };
@@ -316,6 +402,17 @@ const EVALUATORS = {
     css(check, probe) {
         if (!probe.found) {
             return missing(check);
+        } else if (probe.pieceMissing) {
+            return {
+                passed: false,
+                missing: true,
+                expected: check.expect,
+                actual: null,
+                summary: `${describeTarget(check)} doesn't have "${check.piece}" (it reads "${clip(
+                    probe.shownText,
+                    60
+                )}")`,
+            };
         } else if (probe.noText) {
             return {
                 passed: false,
@@ -325,8 +422,8 @@ const EVALUATORS = {
             };
         }
 
-        const passed = Object.keys(check.expect).every(
-            key => probe.style[key] === check.expect[key]
+        const passed = Object.keys(check.expect).every(key =>
+            matchesValue(probe.style[key], check.expect[key])
         );
         const expected = describeStyle(check.expect);
         const actual = describeStyle(probe.style);
@@ -381,8 +478,8 @@ const EVALUATORS = {
         const expect = check.expect;
         const problems = [];
 
-        if (expect.count !== undefined && probe.count !== expect.count) {
-            problems.push(`${probe.count} found, expected ${expect.count}`);
+        if (expect.count !== undefined && !matchesValue(probe.count, expect.count)) {
+            problems.push(`${probe.count} found, expected ${describeWanted(expect.count)}`);
         }
         if (expect.min !== undefined && probe.count < expect.min) {
             problems.push(`${probe.count} found, expected at least ${expect.min}`);
@@ -440,11 +537,14 @@ const EVALUATORS = {
             Object.keys(wanted).forEach(key => {
                 // Text also accepts the joined-up textContent form that checks used to read.
                 const matches =
-                    item[key] === wanted[key] || (key == 'text' && item.rawText === wanted[key]);
+                    matchesValue(item[key], wanted[key]) ||
+                    (key == 'text' && matchesValue(item.rawText, wanted[key]));
 
                 if (!matches) {
                     problems.push(
-                        `item ${index + 1} ${key} is ${item[key]}, expected ${wanted[key]}`
+                        `item ${index + 1} ${key} is ${item[key]}, expected ${describeWanted(
+                            wanted[key]
+                        )}`
                     );
                 }
             });
@@ -472,13 +572,65 @@ const EVALUATORS = {
             });
         }
 
+        if (expect.textOnMarkerLine) {
+            if (!items.some(item => item.textOnMarkerLine !== null)) {
+                problems.push('no list item has text');
+            }
+            items.forEach((item, index) => {
+                if (item.textOnMarkerLine === false) {
+                    problems.push(
+                        `item ${index + 1} ("${clip(item.text, 20)}") starts ${
+                            item.textDrop
+                        }px below its marker's line`
+                    );
+                }
+            });
+        }
+
+        if (expect.markersInside) {
+            const measured = (probe.ink || []).filter(ink => ink.hasAncestor);
+
+            if (!measured.length) {
+                problems.push(`no list item is inside a ${expect.markersInside}`);
+            }
+            measured.forEach(ink => {
+                const label = `item ${ink.index + 1} ("${clip(ink.text, 20)}")`;
+
+                if (ink.error) {
+                    problems.push(`${label}: ${ink.error}`);
+                } else if (!ink.inkPixels) {
+                    problems.push(
+                        `${label} shows no marker ink${
+                            ink.otherInk && ink.otherInk.length
+                                ? ` (the ink there belongs to ${ink.otherInk.join(', ')})`
+                                : ''
+                        }`
+                    );
+                } else if (ink.inkLeft < ink.innerLeft - 0.5) {
+                    problems.push(
+                        `${label}'s marker ink starts ${round1(
+                            ink.innerLeft - ink.inkLeft
+                        )}px left of its ${expect.markersInside}'s inner edge`
+                    );
+                } else if (ink.inkRight > ink.innerRight + 0.5) {
+                    problems.push(
+                        `${label}'s marker ink ends ${round1(
+                            ink.inkRight - ink.innerRight
+                        )}px right of its ${expect.markersInside}'s inner edge`
+                    );
+                }
+            });
+        }
+
         return {
             passed: problems.length == 0,
             expected: expect,
-            actual: items,
+            actual: expect.markersInside ? { items, markers: probe.ink || [] } : items,
             summary: `List items (${items
                 .map(item => `${item.level}:${clip(item.text, 20)}`)
-                .join(', ')})${problems.length ? `: ${problems.join('; ')}` : ', as expected'}`,
+                .join(', ')})${markerGapNote(expect, probe)}${
+                problems.length ? `: ${problems.join('; ')}` : ', as expected'
+            }`,
         };
     },
 
@@ -490,11 +642,11 @@ const EVALUATORS = {
         const expect = check.expect;
         const problems = [];
 
-        if (expect.rows !== undefined && probe.rows !== expect.rows) {
-            problems.push(`${probe.rows} rows, expected ${expect.rows}`);
+        if (expect.rows !== undefined && !matchesValue(probe.rows, expect.rows)) {
+            problems.push(`${probe.rows} rows, expected ${describeWanted(expect.rows)}`);
         }
-        if (expect.columns !== undefined && probe.columns !== expect.columns) {
-            problems.push(`${probe.columns} columns, expected ${expect.columns}`);
+        if (expect.columns !== undefined && !matchesValue(probe.columns, expect.columns)) {
+            problems.push(`${probe.columns} columns, expected ${describeWanted(expect.columns)}`);
         }
         if (expect.cells && !cellsMatch(probe, expect.cells)) {
             problems.push(
@@ -517,6 +669,14 @@ const EVALUATORS = {
     layout(check, probe) {
         if (!probe.found) {
             return missing(check);
+        } else if (probe.noAncestor) {
+            return {
+                passed: false,
+                missing: true,
+                expected: check.expect,
+                actual: null,
+                summary: `${describeTarget(check)} has no ${check.within} around it in the editor`,
+            };
         }
 
         const expect = check.expect;
@@ -526,8 +686,10 @@ const EVALUATORS = {
         const problems = [];
 
         ['leftGap', 'rightGap', 'topGap', 'width', 'height'].forEach(key => {
-            if (expect[key] !== undefined && Math.abs(probe[key] - expect[key]) > tolerance) {
-                problems.push(`${key} is ${probe[key]}px, expected ${expect[key]}px`);
+            if (expect[key] !== undefined && !matchesValue(probe[key], expect[key], tolerance)) {
+                problems.push(
+                    `${key} is ${probe[key]}px, expected ${describeWanted(expect[key], 'px')}`
+                );
             }
         });
         if (expect.centered !== undefined && centered !== expect.centered) {
@@ -551,9 +713,9 @@ const EVALUATORS = {
             passed: problems.length == 0,
             expected: expect,
             actual,
-            summary: `${describeTarget(check)} sits ${probe.leftGap}px from the left and ${
-                probe.rightGap
-            }px from the right${problems.length ? `: ${problems.join('; ')}` : ', as expected'}`,
+            summary: `${describeTarget(check)} ${describeLayout(check, probe)}${
+                problems.length ? `: ${problems.join('; ')}` : ', as expected'
+            }`,
         };
     },
 
@@ -561,8 +723,8 @@ const EVALUATORS = {
         const expect = check.expect;
         const problems = [];
 
-        if (expect.count !== undefined && probe.count !== expect.count) {
-            problems.push(`${probe.count} images, expected ${expect.count}`);
+        if (expect.count !== undefined && !matchesValue(probe.count, expect.count)) {
+            problems.push(`${probe.count} images, expected ${describeWanted(expect.count)}`);
         }
         if (!probe.found) {
             return expect.count === 0
@@ -576,8 +738,8 @@ const EVALUATORS = {
         }
 
         ['loaded', 'alt', 'width', 'height', 'naturalWidth', 'naturalHeight'].forEach(key => {
-            if (expect[key] !== undefined && probe[key] !== expect[key]) {
-                problems.push(`${key} is ${probe[key]}, expected ${expect[key]}`);
+            if (expect[key] !== undefined && !matchesValue(probe[key], expect[key])) {
+                problems.push(`${key} is ${probe[key]}, expected ${describeWanted(expect[key])}`);
             }
         });
         if (expect.src !== undefined && !matchesText(probe.src, expect.src)) {
@@ -631,8 +793,8 @@ function evaluateModel(check, model) {
     const problems = [];
     const first = nodes[0];
 
-    if (expect.count !== undefined && nodes.length !== expect.count) {
-        problems.push(`${nodes.length} found, expected ${expect.count}`);
+    if (expect.count !== undefined && !matchesValue(nodes.length, expect.count)) {
+        problems.push(`${nodes.length} found, expected ${describeWanted(expect.count)}`);
     }
     if (expect.exists !== undefined && nodes.length > 0 !== expect.exists) {
         problems.push(expect.exists ? 'not found' : 'found, expected none');
@@ -659,16 +821,36 @@ function evaluateModel(check, model) {
     };
 }
 
+/**
+ * from "path" (the default): the path inferred from the processors the editor installed.
+ * "editor": RoosterJS's detection rules on what the editor got, which can tell excelDesktop from
+ * excelOnline. "clipboard": the same rules on the clipboard as the page received it, which needs
+ * no DevTools hook but says only which path a build with those rules would take.
+ */
 function evaluatePasteSource(check, paste) {
-    const source = paste && paste.pasteSource ? paste.pasteSource.source : null;
+    const info = paste && paste.pasteSource ? paste.pasteSource : null;
+    const from = check.from || 'path';
+    const rule = info && info.rules ? info.rules[from] : null;
+    const source = from == 'path' ? (info ? info.source : null) : rule ? rule.source : null;
+    const evidence =
+        from == 'path'
+            ? info
+                ? info.evidence
+                : 'no paste seen'
+            : rule
+            ? `by RoosterJS's rules on the ${from == 'editor' ? "editor's inputs" : 'clipboard'}: ${
+                  rule.because
+              }`
+            : `the ${from} rules weren't recorded`;
+    const label = from == 'path' ? 'The paste took the' : `RoosterJS's rules give the ${from} the`;
 
     return {
         passed: source === check.expect,
         expected: check.expect,
         actual: source,
-        summary: `The paste took the ${source || 'unknown'} path${
+        summary: `${label} ${source || 'unknown'} path${
             source === check.expect ? '' : `; expected ${check.expect}`
-        } (${paste && paste.pasteSource ? paste.pasteSource.evidence : 'no paste seen'})`,
+        } (${evidence})`,
     };
 }
 
@@ -792,7 +974,11 @@ function describeTarget(check) {
     switch (check.kind) {
         case 'css':
             return `${check.selector}${textPart}${check.pseudo || ''}${
-                check.effective ? "'s text" : ''
+                check.piece !== undefined
+                    ? `'s text "${check.piece}"`
+                    : check.effective
+                    ? "'s text"
+                    : ''
             }`;
         case 'dom':
         case 'layout':
@@ -813,13 +999,14 @@ function describeTarget(check) {
 }
 
 /**
- * Summarize computed style values, writing four sides as a CSS shorthand when they're all there.
+ * Summarize computed style values (or expected ones, which can be ranges or lists), writing four
+ * sides as a CSS shorthand when they're all there.
  */
 function describeStyle(style) {
     const keys = Object.keys(style);
     const sides = ['Top', 'Right', 'Bottom', 'Left'];
     const shorthand = ['padding', 'margin'].find(name =>
-        sides.every(side => keys.includes(name + side))
+        sides.every(side => keys.includes(name + side) && typeof style[name + side] == 'string')
     );
 
     if (shorthand && keys.length == 4) {
@@ -838,7 +1025,7 @@ function describeStyle(style) {
 
     return {
         label: keys.join(', '),
-        value: keys.map(key => style[key]).join(', '),
+        value: keys.map(key => describeWanted(style[key])).join(', '),
     };
 }
 
@@ -875,9 +1062,171 @@ function toList(value) {
     return value === undefined ? [] : Array.isArray(value) ? value : [value];
 }
 
+/**
+ * An expected value can be exact, a range { "min": a, "max": b } (either end, as a number or a px
+ * value such as "12px"), or a list of acceptable values, each exact or a range. tolerance applies
+ * to exact numbers only.
+ */
+function matchesValue(actual, wanted, tolerance = 0) {
+    if (Array.isArray(wanted)) {
+        return wanted.some(option => matchesValue(actual, option, tolerance));
+    } else if (isRange(wanted)) {
+        const value = toNumber(actual);
+
+        return (
+            value !== null &&
+            (wanted.min === undefined || value >= toNumber(wanted.min)) &&
+            (wanted.max === undefined || value <= toNumber(wanted.max))
+        );
+    } else if (typeof wanted == 'number' && typeof actual == 'number') {
+        return Math.abs(actual - wanted) <= tolerance;
+    }
+
+    return actual === wanted;
+}
+
+function isRange(value) {
+    return (
+        !!value &&
+        typeof value == 'object' &&
+        !Array.isArray(value) &&
+        Object.keys(value).length > 0 &&
+        Object.keys(value).every(key => key == 'min' || key == 'max')
+    );
+}
+
+// 12, "12", and "12.5px" are numbers; anything else isn't.
+function toNumber(value) {
+    if (typeof value == 'number') {
+        return value;
+    }
+
+    const match = typeof value == 'string' && /^\s*(-?\d+(?:\.\d+)?)(px)?\s*$/.exec(value);
+    return match ? parseFloat(match[1]) : null;
+}
+
+function describeWanted(wanted, unit = '') {
+    const end = value => (typeof value == 'number' ? `${value}${unit}` : String(value));
+
+    if (Array.isArray(wanted)) {
+        return `one of ${wanted.map(option => describeWanted(option, unit)).join(', ')}`;
+    } else if (isRange(wanted)) {
+        return wanted.min !== undefined && wanted.max !== undefined
+            ? `between ${end(wanted.min)} and ${end(wanted.max)}`
+            : wanted.min !== undefined
+            ? `at least ${end(wanted.min)}`
+            : `at most ${end(wanted.max)}`;
+    }
+
+    return end(wanted);
+}
+
+/**
+ * Throws unless wanted is a value, a list of values, or a range with number ends, min <= max.
+ */
+function validateWanted(wanted, where) {
+    if (Array.isArray(wanted)) {
+        if (!wanted.length || wanted.some(option => Array.isArray(option))) {
+            throw new UsageError(`${where} must be a value, a list of values, or { min, max }.`);
+        }
+        wanted.forEach(option => validateWanted(option, where));
+    } else if (wanted && typeof wanted == 'object') {
+        const ends = ['min', 'max'].filter(key => wanted[key] !== undefined);
+
+        if (
+            !isRange(wanted) ||
+            ends.some(key => toNumber(wanted[key]) === null) ||
+            (ends.length == 2 && toNumber(wanted.min) > toNumber(wanted.max))
+        ) {
+            throw new UsageError(
+                `${where} must be a value, a list of values, or { min, max } with number ends.`
+            );
+        }
+    }
+}
+
+// The expected values each kind compares, which can be ranges or lists.
+const VALUE_FIELDS = {
+    layout: ['leftGap', 'rightGap', 'topGap', 'width', 'height'],
+    table: ['rows', 'columns'],
+    dom: ['count'],
+    image: ['count', 'width', 'height', 'naturalWidth', 'naturalHeight'],
+    model: ['count'],
+};
+
+function validateExpectValues(check, where) {
+    const expect = check.expect;
+
+    if (!expect || typeof expect != 'object') {
+        return;
+    } else if (check.kind == 'css') {
+        Object.keys(expect).forEach(key => validateWanted(expect[key], `${where}: ${key}`));
+    } else if (check.kind == 'list') {
+        (Array.isArray(expect) ? expect : expect.items || []).forEach((item, index) =>
+            Object.keys(item || {}).forEach(key =>
+                validateWanted(item[key], `${where}: item ${index + 1} ${key}`)
+            )
+        );
+    } else {
+        (VALUE_FIELDS[check.kind] || []).forEach(key =>
+            validateWanted(expect[key], `${where}: ${key}`)
+        );
+    }
+}
+
 function clip(text, length = 60) {
     const value = String(text);
     return value.length > length ? value.slice(0, length - 1) + '…' : value;
+}
+
+function round1(value) {
+    return Math.round(value * 10) / 10;
+}
+
+// What a layout check measured: the values it was asked about, or both side gaps by default.
+function describeLayout(check, probe) {
+    const expect = check.expect || {};
+    const of = check.within ? ` of its ${check.within}` : '';
+    const sides = `sits ${probe.leftGap}px from the left and ${probe.rightGap}px from the right${of}`;
+    const parts = [];
+
+    if (
+        expect.leftGap !== undefined ||
+        expect.rightGap !== undefined ||
+        expect.centered !== undefined
+    ) {
+        parts.push(sides);
+    }
+    if (expect.topGap !== undefined) {
+        parts.push(`sits ${probe.topGap}px from the top${of}`);
+    }
+    if (expect.width !== undefined) {
+        parts.push(`is ${probe.width}px wide`);
+    }
+    if (expect.height !== undefined) {
+        parts.push(`is ${probe.height}px tall`);
+    }
+
+    return parts.length ? parts.join(', ') : sides;
+}
+
+// For markersInside: the smallest gap between any marker's ink and its ancestor's inner edges.
+function markerGapNote(expect, probe) {
+    const measured = (probe.ink || []).filter(ink => ink.hasAncestor && ink.inkPixels);
+
+    if (!expect.markersInside || !measured.length) {
+        return '';
+    }
+
+    const gap = Math.min(
+        ...measured.map(ink => Math.min(ink.inkLeft - ink.innerLeft, ink.innerRight - ink.inkRight))
+    );
+
+    return gap >= 0
+        ? `; ${measured.length} markers' ink stays at least ${round1(gap)}px inside their ${
+              expect.markersInside
+          }`
+        : '';
 }
 
 module.exports = {

@@ -153,4 +153,22 @@ function htmlToText(html) {
         .trim();
 }
 
-module.exports = { loadSample, findSamples, htmlToText };
+/**
+ * A sample's entry in the index.json next to it ({ id, app, pasteSource, ... }), or null.
+ */
+function indexEntryFor(file) {
+    const indexFile = path.join(path.dirname(path.resolve(file)), 'index.json');
+    const metadata = new Map();
+
+    if (!fs.existsSync(indexFile) || !readIndex(indexFile, metadata)) {
+        return null;
+    }
+
+    return (
+        metadata.get(
+            path.join(path.dirname(indexFile), path.basename(file).replace(/\.[^.]+$/, ''))
+        ) || null
+    );
+}
+
+module.exports = { loadSample, findSamples, indexEntryFor, htmlToText };
