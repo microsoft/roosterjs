@@ -66,7 +66,7 @@ Samples: [`tools/rooster/samples/paste/`](../../../../tools/rooster/samples/past
 Useful checks for paste (every kind is in the [README](../../../../tools/rooster/README.md#checks)):
 
 -   `pasteSource`: the path the editor took: `wordDesktop`, `wacComponents`, `excel` (all three Excel sources look the same), `powerPointDesktop`, `oneNoteDesktop`, `googleSheets`, or `default`.
--   `list`: each item's nesting level, list type, text, and left margin. For the markers themselves, use `css` with `"pseudo": "::marker"`.
+-   `list`: each item's nesting level, list type, text, and left margin. For the markers themselves, use `css` with `"pseudo": "::marker"`, or `"markersMatchText": ["fontSize", "fontFamily"]` to require every bullet or number to look like its own item's text.
 -   `layout`: where a pasted table or list item sits in the editor, and whether it's centered.
 -   `css` for text color, alignment, and spacing; `dom`, `table`, `text`, `image`, and `model` for what the paste produced; then `undo` (with `"expect": { "empty": true }`, one Ctrl+Z must leave the editor empty) and `noPageErrors`.
 
@@ -96,6 +96,7 @@ All seven were proven on 2026-12-09 by `yarn rooster selftest` with harness comm
 -   On `3abd612`, from before the DevTools hook, `paste` with text, list, Undo, and page-error checks passed, and a Content Model check was blocked, as expected.
 
 Older commits, proven with harness `d7263cf`: `e09c2c5` predates both #3442 and the DevTools hook. With no setting, `up` installed its lockfile through this checkout's `.npmrc` registry, and `paste` passed list-item position, `::marker` color and size, text color and alignment, a table that isn't centered, an empty editor after one Ctrl+Z, and no page errors.
+
 To capture a new sample, or for anything rooster can't drive yet, use the manual route:
 
 1. Capture: paste the real content once with Ctrl+V. In the Paste pane, open **Advanced actions** and tick "Should mask the text content in clipboard". It replaces the plain text and the text between HTML tags with ■, but leaves attributes, links, and images alone. Click **Export Clipboard Data** to save `clipboardData.json`, keep it in `.personal/`, and check that it's public-safe before sharing it. The repo's Google Sheets fixture shows the same ■ runs.
@@ -107,6 +108,7 @@ What the RoosterJS team expects, as asserted by existing tests. Test files are i
 -   Word: body text around numbered headings, in bullets, and in or after tables keeps the body font (Aptos, 10pt, black, normal weight); bold lead-ins stay bold, and heading colors stay. `cmPasteFromWordTest.ts` "E2E isolate Word list fonts from following paragraphs and tables" (Chrome only). The normal weight is ✅ proven by rooster (`word-heading-bold-leak`, above).
 -   Word: numbered headings keep their labels (1, 2.1, 3.1) as inside list markers, start flush with the editor's left edge, and keep their top spacing; an ordinary bullet list keeps 40px left padding. `cmPasteFromWordTest.ts` "E2E preserve Word numbered heading labels and spacing" (Chrome only).
 -   Word: nested list levels get no top margin. `wordNestedListMarginTest.ts` (Chrome only). ✅ Proven by rooster (`word-desktop-nested-list`, above).
+-   Word: each bullet or number uses its own item's font and size, not a stale font from an earlier element. `packages/roosterjs-content-model-plugins/test/paste/word/processPastedContentFromWordDesktopTest.ts` "List item format holder should use its own font, not a stale font from a previous element, when there is no Word fake bullet markup" (#3471).
 -   Word Online: numbered headings keep labels such as 2.1.1 and their color, start flush left, and keep text on the marker line; plain body text after them stays black and normal weight. `cmPasteFromWacTest.ts` "Preserve Word Online outline labels, alignment, and heading marker fonts".
 -   Word Online: table cell padding, 8pt superscripts and subscripts, and bullet indents are kept. `cmPasteFromWacTest.ts` "Preserve Word Online table padding and explicitly sized superscripts and subscripts". The cell padding is ✅ proven by rooster (`word-online-table-padding`, above).
 -   Word Online: empty paragraphs after tables keep their height and lose the selection highlight, and no extra lines appear. `cmPasteFromWacTest.ts` "Preserve empty Word Online paragraphs after tables without adding lines to populated paragraphs".
@@ -138,6 +140,7 @@ Needs maintainer confirmation:
 -   The "(Ctrl)" button only appears after a paste with both text and `text/html`. Holding Ctrl while pressing a letter dismisses it (`createPasteOptionPlugin.ts`).
 -   `itChromeOnly` tests are skipped outside Chrome, Edge included. `yarn test:fast` runs Chrome.
 -   The `WordLikeStyles` experimental feature (#3482) changes list spacing and image alignment. Record whether it was on.
+-   A bullet or number is its `li`'s `::marker`, so it takes its font, size, and color from the `li`. The editor writes those onto the `li` from each ListItem's `formatHolder.format` in the Content Model (`dom/modelToDom/handlers/handleListItem.ts`), so a marker can differ from its text when that format is stale. Check markers with `css` and `"pseudo": "::marker"`, or `list` with `markersMatchText`.
 -   Google Sheets detection can't fire in the demo. The demo turns pasted HTML into a document with DOMPurify (`demo/scripts/utils/trustedHTMLHandler.ts`), which removes the unknown `<google-sheets-html-origin>` element before `isGoogleSheetDocument` looks for it, so a Google Sheets paste takes the `default` path, through Ctrl+V and the Paste pane alike. A host with its own `trustedHTMLHandler` may differ. Needs maintainer confirmation that this is intended.
 -   A Ctrl+V paste event doesn't carry web custom clipboard formats such as Excel's `web data/shadow-workbook`, even when they're on the clipboard, so `excelNonNativeEvent` isn't reachable with Ctrl+V. It's for apps that read the clipboard themselves; the ribbon's Paste button, which reads it with the async Clipboard API, may reach it (not checked).
 -   With `?preset=wipe` in the URL, clicking **Paste** in the Paste pane can leave the editor empty while the "(Ctrl)" button still appears; without the preset it works. A likely cause is `MainPane.renderEditor` applying the preset again on each render. Not confirmed, so treat it as a possible demo bug and clear the editor with Ctrl+A and Delete instead.
