@@ -31,8 +31,11 @@ Explore in a session (one build, one browser, driven step by step):
   paste <sample> [--checks <file>] [--out <dir>]      Paste a sample like a user and save what happened
   observe [--checks <file>] [--out <dir>]             Save what the editor shows now
   undo [--out <dir>]                                  Press Ctrl+Z and compare with before the paste
-  screenshot [<file>]                                 Save a screenshot
+  screenshot [<file>] [--selector <css>] [--scale <n>]
+                                                      Save a screenshot, or a crop around one element
+                                                      in the editor, n times sharper
   down [--session <name> | --all]                     Close the session
+  checks                                              List every kind of check and its fields
 
 Check and compare (one command, fresh browser):
   run <case> --sha <sha> [--patch <file>]             Run a case on one build
@@ -75,8 +78,13 @@ const COMMANDS = {
     paste: { positional: 'sample', values: ['session', 'mode', 'out', 'checks'] },
     observe: { values: ['session', 'out', 'checks'] },
     undo: { values: ['session', 'out'] },
-    screenshot: { positional: 'file', optionalPositional: true, values: ['session'] },
+    screenshot: {
+        positional: 'file',
+        optionalPositional: true,
+        values: ['session', 'selector', 'scale'],
+    },
     down: { values: ['session'], switches: ['all'] },
+    checks: {},
     run: {
         positional: 'case',
         values: ['sha', 'patch', 'out', 'browser', 'mode'],
@@ -207,6 +215,9 @@ async function main(argv) {
                 return await require('./lib/selftest').runSelftest(options, { runOrVerify });
             case 'build':
                 return await buildOne(options);
+            case 'checks':
+                console.log(require('./lib/checks').FIELDS);
+                return 0;
             case 'builds':
                 return listOrClearBuilds(options);
             default:
@@ -475,7 +486,11 @@ function getSetupProblem() {
             throw error;
         }
 
-        return `rooster needs playwright-core, which isn't installed. It's an optional dependency that yarn skips on Node versions before ${MIN_NODE_MAJOR}. Run yarn with Node ${MIN_NODE_MAJOR} or later, then try again.`;
+        const nodeModules = require('path').join(__dirname, '..', '..', 'node_modules');
+
+        return require('fs').existsSync(nodeModules)
+            ? "rooster needs playwright-core, which isn't installed. It's an optional dependency, so an install that failed partway can skip it. Run yarn install --frozen-lockfile --ignore-scripts, then try again."
+            : 'node_modules is missing, so nothing is installed in this checkout yet. Run yarn install --frozen-lockfile --ignore-scripts (or plain yarn), then try again.';
     }
 
     return null;

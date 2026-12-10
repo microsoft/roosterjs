@@ -368,7 +368,7 @@ async function handle(demo, session, request, count) {
         case 'screenshot': {
             const file =
                 request.file || path.join(session.evidenceDir, `${pad(count)}-screenshot.png`);
-            await demo.screenshot(file);
+            await demo.screenshot(file, { selector: request.selector, scale: request.scale });
             return { verdict: 'pass', exitCode: 0, reason: `Saved ${file}`, file };
         }
         case 'paste':
@@ -562,6 +562,14 @@ async function drive(options) {
         loadSample(request.sample, repoRoot);
     } else if (options.command == 'screenshot' && options.file) {
         request.file = path.resolve(options.file);
+    }
+    if (options.command == 'screenshot') {
+        request.selector = options.selector || null;
+        request.scale = options.scale ? Number(options.scale) : 1;
+
+        if (!(request.scale >= 1 && request.scale <= 8)) {
+            throw new UsageError('--scale must be a number from 1 to 8.');
+        }
     }
     if (options.out) {
         request.out = path.resolve(options.out);

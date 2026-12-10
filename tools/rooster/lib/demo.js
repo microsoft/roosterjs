@@ -440,13 +440,74 @@ class Demo {
         };
     }
 
-    async screenshot(file, { editorOnly = false } = {}) {
+    /**
+     * Save a screenshot: the page, the editor, or one element in it (selector, with a margin so a
+     * list marker outside the element is in the picture). scale renders the picture at that many
+     * times the pixel density, so a 1px difference is easy to see; the page's layout doesn't change.
+     */
+    async screenshot(file, { editorOnly = false, selector = null, scale = 1, margin = 24 } = {}) {
         fs.mkdirSync(path.dirname(file), { recursive: true });
+        const zoom = !!scale && scale != 1;
 
-        if (editorOnly) {
+        if (editorOnly && !selector && !zoom) {
             await this.page.locator(EDITOR_SELECTOR).screenshot({ path: file });
-        } else {
-            await this.page.screenshot({ path: file });
+            return file;
+        }
+
+        let clip = { x: 0, y: 0, width: VIEWPORT.width, height: VIEWPORT.height };
+
+        if (selector || editorOnly) {
+            const target = this.page
+                .locator(selector ? `${EDITOR_SELECTOR} ${selector}` : EDITOR_SELECTOR)
+                .first();
+            await target.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});
+            const box = await target.boundingBox({ timeout: 2000 }).catch(() => null);
+
+            if (!box) {
+                throw new Blocked(
+                    'target-missing',
+                    `Nothing in the editor matches ${selector || EDITOR_SELECTOR}.`
+                );
+            }
+
+            // Only what's on screen can be captured, so the crop stops at the viewport's edges.
+            const pad = selector ? margin : 0;
+            const x = Math.max(0, box.x - pad);
+            const y = Math.max(0, box.y - pad);
+            clip = {
+                x,
+                y,
+                width: Math.min(box.x + box.width + pad, VIEWPORT.width) - x,
+                height: Math.min(box.y + box.height + pad, VIEWPORT.height) - y,
+            };
+
+            if (clip.width <= 0 || clip.height <= 0) {
+                throw new Blocked(
+                    'target-hidden',
+                    `${selector || EDITOR_SELECTOR} isn't on screen, so there's nothing to capture.`
+                );
+            }
+        }
+
+        if (!zoom) {
+            await this.page.screenshot(selector ? { path: file, clip } : { path: file });
+            return file;
+        }
+
+        // Playwright always captures at the context's own pixel density, so ask the browser
+        // directly. Its clip is in page coordinates, which differ from the viewport's once the
+        // window has scrolled.
+        const scroll = await this.page.evaluate(() => ({ x: window.scrollX, y: window.scrollY }));
+        const cdp = await this.context.newCDPSession(this.page);
+
+        try {
+            const { data } = await cdp.send('Page.captureScreenshot', {
+                format: 'png',
+                clip: { ...clip, x: clip.x + scroll.x, y: clip.y + scroll.y, scale },
+            });
+            fs.writeFileSync(file, Buffer.from(data, 'base64'));
+        } finally {
+            await cdp.detach().catch(() => {});
         }
 
         return file;
