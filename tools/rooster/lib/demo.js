@@ -1,0 +1,581 @@
+'use strict';
+
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright-core');
+const scripts = require('./pageScripts');
+const { BUNDLE_FILE } = require('./builds');
+const { inferPasteSource } = require('./pasteSource');
+const { startServer } = require('./server');
+const { Blocked, firstLine, sha256, short, sleep } = require('./common');
+
+const EDITOR_SELECTOR = '#RoosterJsContentDiv';
+const REQUIRED_FILES = ['index.html', BUNDLE_FILE];
+const VIEWPORT = { width: 1280, height: 800 };
+const BROWSER_NAMES = { msedge: 'Microsoft Edge', chrome: 'Google Chrome' };
+const NO_HOOK_NOTE =
+    'This build has no DevTools hook (it was added in #3455), so the Content Model and the paste path are unavailable.';
+
+// Computed styles recorded for every element in the editor, for diffs and observations.
+const STYLE_PROPS = [
+    'display',
+    'font-family',
+    'font-size',
+    'font-weight',
+    'font-style',
+    'color',
+    'background-color',
+    'text-decoration-line',
+    'vertical-align',
+    'line-height',
+    'text-align',
+    'text-indent',
+    'white-space',
+    'direction',
+    'list-style-type',
+    'margin-top',
+    'margin-right',
+    'margin-bottom',
+    'margin-left',
+    'padding-top',
+    'padding-right',
+    'padding-bottom',
+    'padding-left',
+    'border-top-width',
+    'border-top-style',
+    'border-top-color',
+    'border-right-width',
+    'border-right-style',
+    'border-right-color',
+    'border-bottom-width',
+    'border-bottom-style',
+    'border-bottom-color',
+    'border-left-width',
+    'border-left-style',
+    'border-left-color',
+    'width',
+    'height',
+];
+
+/**
+ * One demo build served on 127.0.0.1 and open in a fresh browser profile, driven like a user.
+ */
+class Demo {
+    /**
+     * @param options.build The build that was asked for.
+     * @param options.servedBuild The build to actually serve (differs only in the wrong-build
+     * self-test).
+     * @param options.knownBuilds Builds this run knows, to name the one a wrong page came from.
+     * @param options.channel msedge or chrome.
+     * @param options.headed Show the browser window.
+     * @param options.videoDir Record a clip into this folder.
+     */
+    static async launch({ build, servedBuild, knownBuilds, channel, headed, videoDir }) {
+        const demo = new Demo();
+        demo.build = build;
+        demo.knownBuilds = knownBuilds || [build];
+        demo.channel = channel;
+        demo.headed = !!headed;
+        demo.nonce = crypto.randomBytes(8).toString('hex');
+        demo.pageErrors = [];
+        demo.consoleErrors = [];
+        demo.notes = [];
+
+        try {
+            demo.server = await startServer((servedBuild || build).dir, demo.nonce);
+            demo.origin = `http://127.0.0.1:${demo.server.port}`;
+
+            try {
+                demo.browser = await chromium.launch({ channel, headless: !headed });
+            } catch (error) {
+                throw new Blocked(
+                    'browser-unavailable',
+                    `Couldn't start ${channel}: ${firstLine(error)}`
+                );
+            }
+
+            const contextOptions = { viewport: VIEWPORT };
+
+            if (videoDir) {
+                try {
+                    demo.videoDir = videoDir;
+                    demo.context = await demo.browser.newContext({
+                        ...contextOptions,
+                        recordVideo: { dir: videoDir, size: VIEWPORT },
+                    });
+                } catch (error) {
+                    demo.videoDir = null;
+                    demo.notes.push(`No clip: video recording failed (${firstLine(error)}).`);
+                }
+            }
+
+            demo.context = demo.context || (await demo.browser.newContext(contextOptions));
+            await demo.context.grantPermissions(['clipboard-read', 'clipboard-write'], {
+                origin: demo.origin,
+            });
+            await demo.context.addInitScript(scripts.installObservers);
+            demo.page = await demo.context.newPage();
+            demo.page.on('pageerror', error =>
+                demo.pageErrors.push({ message: firstLine(error), at: new Date().toISOString() })
+            );
+            demo.page.on('console', message => {
+                if (message.type() == 'error') {
+                    demo.consoleErrors.push({
+                        text: message.text().slice(0, 500),
+                        url: (message.location() || {}).url || null,
+                    });
+                }
+            });
+            demo.page.on('response', response => {
+                if (demo.responses && response.url().startsWith(demo.origin + '/')) {
+                    demo.responses.push(readResponse(response));
+                }
+            });
+        } catch (error) {
+            await demo.close();
+            throw error;
+        }
+
+        return demo;
+    }
+
+    get browserInfo() {
+        return {
+            channel: this.channel,
+            name: BROWSER_NAMES[this.channel],
+            version: this.browser ? this.browser.version() : null,
+            headless: !this.headed,
+            freshProfile: true,
+        };
+    }
+
+    /**
+     * Load the demo fresh (a new page load, so a new editor and undo stack) and prove the page
+     * served the requested build. Returns the build check; a mismatch throws Blocked.
+     */
+    async open() {
+        const page = this.page;
+        this.responses = [];
+        this.pageErrors.length = 0;
+        this.consoleErrors.length = 0;
+        this.prePaste = null;
+        this.lastPaste = null;
+
+        try {
+            await page.goto(this.origin + '/', { waitUntil: 'load', timeout: 60000 });
+            await page.waitForSelector(`${EDITOR_SELECTOR}[contenteditable="true"]`, {
+                timeout: 30000,
+            });
+        } catch (error) {
+            throw new Blocked(
+                'demo-not-ready',
+                `The demo editor didn't load (it needs React and Fluent UI from cdnjs): ${firstLine(
+                    error
+                )}`
+            );
+        }
+
+        const responses = await Promise.all(this.responses);
+        this.responses = null;
+        this.buildCheck = checkBuild(
+            responses,
+            this.build,
+            this.knownBuilds,
+            this.nonce,
+            this.origin
+        );
+
+        if (!this.buildCheck.matchesRequested) {
+            throw new Blocked('wrong-build', this.buildCheck.reason);
+        }
+
+        // Errors while the demo loads aren't the paste's, so keep them apart.
+        this.loadErrors = this.pageErrors.splice(0);
+        this.loadConsoleErrors = this.consoleErrors.splice(0);
+
+        const state = await this.readState({ styles: false });
+        this.hasHook = state.hasHook;
+
+        if (state.text.trim()) {
+            throw new Blocked('editor-not-empty', 'The editor had content before the paste.');
+        }
+
+        return this.buildCheck;
+    }
+
+    /**
+     * Paste a sample like a user: focus the editor, put the sample on the clipboard, press Ctrl+V,
+     * and wait until the editor settles. mode 'synthetic-event' dispatches a paste event from
+     * script instead; only 'browser' proves the user path.
+     */
+    async paste(sample, { mode = 'browser' } = {}) {
+        const page = this.page;
+
+        await page.click(EDITOR_SELECTOR);
+        await sleep(300);
+        await page.evaluate(() => {
+            const record = window.__rooster;
+            record.pasteEvents.length = 0;
+            record.beforePaste.length = 0;
+            record.contentChanged.length = 0;
+        });
+        this.prePaste = await this.readState({ styles: false });
+
+        const input = {
+            selector: EDITOR_SELECTOR,
+            html: sample.html,
+            text: sample.text,
+            imageDataUri: sample.imageDataUri,
+            customTypes: sample.customTypes || [],
+        };
+        let clipboardWrite = null;
+
+        if (mode == 'browser') {
+            try {
+                clipboardWrite = await page.evaluate(scripts.writeClipboard, input);
+            } catch (error) {
+                throw new Blocked(
+                    'clipboard-unavailable',
+                    `Couldn't put the sample on the clipboard: ${firstLine(error)}`
+                );
+            }
+            await page.keyboard.press('ControlOrMeta+V');
+        } else if (mode == 'synthetic-event') {
+            await page.evaluate(scripts.dispatchSyntheticPaste, input);
+        } else {
+            throw new Error(`Unknown paste mode ${mode}`);
+        }
+
+        const hasPasteEvent = await waitUntil(
+            page,
+            () => window.__rooster.pasteEvents.length > 0,
+            5000
+        );
+
+        if (!hasPasteEvent) {
+            throw new Blocked(
+                'no-paste-event',
+                mode == 'browser' ? 'Ctrl+V did not fire a paste event.' : 'No paste event fired.'
+            );
+        }
+
+        if (this.hasHook) {
+            await waitUntil(
+                page,
+                () => window.__rooster.contentChanged.some(event => event.source == 'Paste'),
+                10000
+            );
+        } else {
+            await waitUntil(
+                page,
+                ({ selector, html }) => document.querySelector(selector).innerHTML !== html,
+                10000,
+                { selector: EDITOR_SELECTOR, html: this.prePaste.html }
+            );
+        }
+
+        const settled = await this.waitForSettle();
+        const record = await page.evaluate(() => window.__rooster);
+        const after = await this.readState({ styles: false });
+        const pasteEvent = record.pasteEvents[0];
+        const beforePaste = record.beforePaste[0] || null;
+        const result = {
+            mode,
+            sample: {
+                name: sample.name,
+                file: sample.file,
+                format: sample.format,
+                sha256: sample.sha256,
+            },
+            pasteEvent: {
+                isTrusted: pasteEvent.isTrusted,
+                types: pasteEvent.types,
+                htmlSha256: pasteEvent.html ? sha256(pasteEvent.html) : null,
+                textMatches: normalizeNewlines(pasteEvent.text) == normalizeNewlines(sample.text),
+            },
+            receivedHtml: pasteEvent.html,
+            customTypes: input.customTypes.length
+                ? {
+                      requested: input.customTypes.map(item => item.type),
+                      written: clipboardWrite ? clipboardWrite.customTypesWritten : null,
+                      received: input.customTypes
+                          .map(item => item.type)
+                          .filter(type => pasteEvent.types.includes(type)),
+                      error: clipboardWrite ? clipboardWrite.error || null : null,
+                  }
+                : null,
+            hasHook: this.hasHook,
+            beforePaste,
+            pasteChanged: !!record.contentChanged.find(event => event.source == 'Paste'),
+            pasteSource: this.hasHook
+                ? inferPasteSource(beforePaste)
+                : { source: null, inferred: false, evidence: NO_HOOK_NOTE },
+            editorChanged: after.html != this.prePaste.html,
+            settled,
+        };
+
+        result.handled = this.hasHook ? !!beforePaste && result.pasteChanged : result.editorChanged;
+
+        if (mode == 'browser' && !pasteEvent.isTrusted) {
+            throw new Blocked(
+                'untrusted-paste',
+                'The paste event was not trusted, so it did not come from a browser paste.'
+            );
+        } else if (mode == 'browser' && !result.pasteEvent.textMatches) {
+            throw new Blocked(
+                'clipboard-mismatch',
+                "The paste event's text/plain isn't the sample's, so something else was on the clipboard."
+            );
+        } else if (!result.handled) {
+            throw new Blocked(
+                'paste-not-handled',
+                this.hasHook
+                    ? 'A paste event fired, but the editor never finished a paste (no beforePaste and contentChanged events).'
+                    : "A paste event fired, but the editor's content didn't change."
+            );
+        }
+
+        this.lastPaste = result;
+        return result;
+    }
+
+    /**
+     * Wait until the editor's HTML stops changing and its images finish loading.
+     */
+    async waitForSettle({ timeout = 10000, quietMs = 500 } = {}) {
+        const started = Date.now();
+        let last = null;
+        let stableSince = Date.now();
+
+        while (Date.now() - started < timeout) {
+            const fingerprint = await this.page.evaluate(
+                scripts.editorFingerprint,
+                EDITOR_SELECTOR
+            );
+
+            if (fingerprint != last) {
+                last = fingerprint;
+                stableSince = Date.now();
+            } else if (Date.now() - stableSince >= quietMs && !/:[1-9]\d*$/.test(fingerprint)) {
+                await this.page.evaluate(
+                    () =>
+                        new Promise(resolve =>
+                            requestAnimationFrame(() => requestAnimationFrame(resolve))
+                        )
+                );
+                return true;
+            }
+
+            await sleep(100);
+        }
+
+        this.notes.push(`The editor was still changing after ${timeout / 1000}s.`);
+        return false;
+    }
+
+    /**
+     * What the editor shows now: HTML, text, the Content Model (null without the DevTools hook),
+     * and optionally the computed styles of every element.
+     */
+    readState({ styles = true } = {}) {
+        return this.page.evaluate(scripts.readEditorState, {
+            selector: EDITOR_SELECTOR,
+            styleProps: styles ? STYLE_PROPS : null,
+        });
+    }
+
+    probe(checks) {
+        return this.page.evaluate(scripts.probeChecks, { selector: EDITOR_SELECTOR, checks });
+    }
+
+    /**
+     * Press Ctrl+Z like a user and compare the editor with how it was right before the paste.
+     */
+    async undo() {
+        const page = this.page;
+        const isFocused = await page.evaluate(
+            selector => document.activeElement == document.querySelector(selector),
+            EDITOR_SELECTOR
+        );
+
+        if (!isFocused) {
+            await page.focus(EDITOR_SELECTOR);
+        }
+
+        await page.keyboard.press('ControlOrMeta+Z');
+        await this.waitForSettle();
+
+        const after = await this.readState({ styles: false });
+        const before = this.prePaste;
+
+        if (!before) {
+            return { compared: false, restored: null, after, reason: 'Nothing was pasted yet.' };
+        }
+
+        const htmlRestored = after.html == before.html;
+        const modelRestored =
+            before.model && after.model
+                ? JSON.stringify(before.model) == JSON.stringify(after.model)
+                : null;
+        const restored = htmlRestored && modelRestored !== false;
+
+        return {
+            compared: true,
+            restored,
+            htmlRestored,
+            modelRestored,
+            after,
+            before,
+            reason: restored
+                ? 'One Ctrl+Z put the editor back to how it was before the paste.'
+                : `After one Ctrl+Z the editor still differs from before the paste (${
+                      htmlRestored ? 'same HTML' : 'different HTML'
+                  }${modelRestored === false ? ', different Content Model' : ''}). It shows: "${(
+                      after.text || ''
+                  )
+                      .replace(/\s+/g, ' ')
+                      .trim()
+                      .slice(0, 80)}"`,
+        };
+    }
+
+    async screenshot(file, { editorOnly = false } = {}) {
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+
+        if (editorOnly) {
+            await this.page.locator(EDITOR_SELECTOR).screenshot({ path: file });
+        } else {
+            await this.page.screenshot({ path: file });
+        }
+
+        return file;
+    }
+
+    annotate(options) {
+        return this.page.evaluate(scripts.annotate, options);
+    }
+
+    removeAnnotations() {
+        return this.page.evaluate(scripts.removeAnnotations);
+    }
+
+    /**
+     * Close everything. With a clip, saves it as clipFile and returns true.
+     */
+    async close(clipFile) {
+        let savedClip = false;
+
+        try {
+            if (this.context) {
+                await this.context.close();
+            }
+            if (clipFile && this.videoDir && this.page && this.page.video()) {
+                await this.page.video().saveAs(clipFile);
+                savedClip = true;
+            }
+        } catch (error) {
+            this.notes.push(`No clip: ${firstLine(error)}`);
+        }
+
+        if (this.videoDir) {
+            fs.rmSync(this.videoDir, { recursive: true, force: true });
+        }
+        if (this.browser) {
+            await this.browser.close().catch(() => {});
+        }
+        if (this.server) {
+            await this.server.close();
+        }
+
+        return savedClip;
+    }
+}
+
+/**
+ * Compare what the browser actually loaded with the build of the requested commit.
+ */
+function checkBuild(responses, expectedBuild, knownBuilds, nonce, origin) {
+    const problems = [];
+    const loaded = responses.filter(response => response.status == 200);
+
+    responses.forEach(response => {
+        if (response.nonce !== nonce) {
+            problems.push(`${response.path} came from a server this run didn't start`);
+        }
+    });
+    loaded.forEach(file => {
+        const expected = expectedBuild.files[file.path];
+
+        if (!expected) {
+            problems.push(`${file.path} isn't part of the build of ${short(expectedBuild.sha)}`);
+        } else if (expected.sha256 !== file.sha256) {
+            problems.push(
+                `${file.path} has sha256 ${file.sha256.slice(0, 12)}, but the build of ${short(
+                    expectedBuild.sha
+                )} has ${expected.sha256.slice(0, 12)}`
+            );
+        }
+    });
+    REQUIRED_FILES.forEach(file => {
+        if (!loaded.some(response => response.path == file)) {
+            problems.push(`${file} was never loaded`);
+        }
+    });
+
+    const bundle = loaded.find(file => file.path == BUNDLE_FILE);
+    const builtFrom =
+        bundle &&
+        knownBuilds.find(build => build.ok && build.files[BUNDLE_FILE].sha256 == bundle.sha256);
+
+    if (problems.length && builtFrom && builtFrom.key != expectedBuild.key) {
+        problems.push(`the loaded bundle is the build of ${short(builtFrom.sha)}`);
+    }
+
+    return {
+        url: origin + '/',
+        nonce,
+        files: responses,
+        bundleSha256: bundle ? bundle.sha256 : null,
+        expectedBundleSha256: expectedBuild.files[BUNDLE_FILE].sha256,
+        bundleBuiltFrom: builtFrom ? builtFrom.sha : null,
+        matchesRequested: problems.length == 0,
+        reason: problems.length
+            ? `The page did not serve the build of ${short(expectedBuild.sha)}: ${problems.join(
+                  '; '
+              )}.`
+            : `The page served the build of ${short(expectedBuild.sha)}.`,
+    };
+}
+
+async function readResponse(response) {
+    const url = new URL(response.url());
+    let body = null;
+
+    try {
+        body = await response.body();
+    } catch {}
+
+    return {
+        path: url.pathname == '/' ? 'index.html' : url.pathname.slice(1),
+        status: response.status(),
+        nonce: response.headers()['x-rooster-run'] || null,
+        sha256: body ? sha256(body) : null,
+        bytes: body ? body.length : 0,
+    };
+}
+
+async function waitUntil(page, predicate, timeout, arg = null) {
+    try {
+        await page.waitForFunction(predicate, arg, { timeout });
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+function normalizeNewlines(text) {
+    return (text || '').replace(/\r\n/g, '\n');
+}
+
+module.exports = { Demo, EDITOR_SELECTOR, STYLE_PROPS, NO_HOOK_NOTE };
