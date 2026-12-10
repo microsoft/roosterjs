@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright-core');
 const scripts = require('./pageScripts');
-const { BUNDLE_FILE } = require('./builds');
+const { BUNDLE_FILE, describeBuild } = require('./builds');
 const { inferPasteSource, describePasteSource, WAC_IDENTIFY_SELECTOR } = require('./pasteSource');
 const { startServer } = require('./server');
 const { Blocked, firstLine, sha256, short, sleep } = require('./common');
@@ -624,11 +624,12 @@ class Demo {
     }
 
     /**
-     * Save a screenshot: the page, the editor, or one element in it (selector, with a margin so a
-     * list marker outside the element is in the picture). scale renders the picture at that many
-     * times the pixel density, so a 1px difference is easy to see; the page's layout doesn't change.
+     * Save a screenshot: the page, the editor, or one element in it (selector), cropped to the
+     * element plus padding px around it (a list's markers sit outside its items, so take the list,
+     * or add padding). scale renders the picture at that many times the pixel density, so a 1px
+     * difference is easy to see; the page's layout doesn't change.
      */
-    async screenshot(file, { editorOnly = false, selector = null, scale = 1, margin = 24 } = {}) {
+    async screenshot(file, { editorOnly = false, selector = null, scale = 1, padding = 0 } = {}) {
         fs.mkdirSync(path.dirname(file), { recursive: true });
         const zoom = !!scale && scale != 1;
 
@@ -656,7 +657,7 @@ class Demo {
             }
 
             // Only what's on screen can be captured, so the crop stops at the viewport's edges.
-            const pad = selector ? margin : 0;
+            const pad = selector ? padding : 0;
             const x = Math.max(0, box.x - pad);
             const y = Math.max(0, box.y - pad);
             clip = {
@@ -775,7 +776,7 @@ function checkBuild(responses, expectedBuild, knownBuilds, nonce, origin) {
         knownBuilds.find(build => build.ok && build.files[BUNDLE_FILE].sha256 == bundle.sha256);
 
     if (problems.length && builtFrom && builtFrom.key != expectedBuild.key) {
-        problems.push(`the loaded bundle is the build of ${short(builtFrom.sha)}`);
+        problems.push(`the loaded bundle is the build of ${describeBuild(builtFrom)}`);
     }
 
     return {
@@ -787,10 +788,10 @@ function checkBuild(responses, expectedBuild, knownBuilds, nonce, origin) {
         bundleBuiltFrom: builtFrom ? builtFrom.sha : null,
         matchesRequested: problems.length == 0,
         reason: problems.length
-            ? `The page did not serve the build of ${short(expectedBuild.sha)}: ${problems.join(
+            ? `The page did not serve the build of ${describeBuild(expectedBuild)}: ${problems.join(
                   '; '
               )}.`
-            : `The page served the build of ${short(expectedBuild.sha)}.`,
+            : `The page served the build of ${describeBuild(expectedBuild)}.`,
     };
 }
 

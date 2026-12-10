@@ -13,12 +13,20 @@ if (setupProblem) {
 const fs = require('fs');
 const path = require('path');
 const common = require('./lib/common');
-const { ensureBuild, listBuilds, clearBuilds } = require('./lib/builds');
+const {
+    BUNDLE_FILE,
+    ensureBuild,
+    describeBuild,
+    listBuilds,
+    clearBuilds,
+    waitForCleanups,
+} = require('./lib/builds');
 const { loadCase, adHocCase, runCase, EXIT_CODES, RESULT_SCHEMA } = require('./lib/runCase');
+const { basisLabel } = require('./lib/checks');
 
 const { repoRoot, UsageError, createLogger, seconds, short, writeJson } = common;
 const casesRoot = path.join(__dirname, 'cases');
-const OUTCOME_CODES = { verified: 0, 'not fixed': 1, inconclusive: 2 };
+const OUTCOME_CODES = { verified: 0, 'not fixed': 1, 'needs judgment': 2, inconclusive: 2 };
 
 const USAGE = `Usage: yarn rooster <command> [options]
 
@@ -36,9 +44,10 @@ Explore in a session (one build, one browser, driven step by step):
   click --text <text> | --title <title> | --selector <css> [--nth <n>] [--checks <file>]
                                                       Click one element on the page, then save what the
                                                       editor shows
-  screenshot [<file>] [--selector <css>] [--scale <n>]
-                                                      Save a screenshot, or a crop around one element
-                                                      in the editor, n times sharper
+  screenshot [<file>] [--selector <css> [--padding <px>]] [--scale <n>]
+                                                      Save a screenshot, or one element in the editor
+                                                      cropped to its box (plus padding), n times
+                                                      sharper
   down [--session <name> | --all]                     Close the session
   checks                                              List every kind of check and its fields
 
@@ -63,7 +72,8 @@ Options:
   --session <name>              Session to drive (default: the only one running)
   --out <dir>                   New or empty folder for results (default: a new folder in .personal/rooster/)
   --checks <file>               JSON list of checks to run (see tools/rooster/README.md), or
-                                { "about": "...", "checks": [...], "expectedBaseFailures": ["<id>"] }
+                                { "about": "...", "checks": [...], "expectedBaseFailures": ["<id>"] };
+                                each check can say its "basis": "report", "map", or "assumption"
   --samples <dir>               Folder of samples for diff (default: tools/rooster/samples)
   --patch, --base-patch, --candidate-patch <file>
                                 Apply a patch to the build's disposable copy (to plant a bug for a
@@ -78,8 +88,9 @@ Options:
   --inject-wrong-build          Self-test for verify: serve the candidate's build for the base run
 
 Exit codes: run, paste, and observe 0 pass, 1 fail, 2 blocked. verify 0 verified, 1 not fixed,
-2 inconclusive. diff 0 no differences, 1 differences or broken house rules, 2 blocked.
-Session commands and doctor 0 ok, 2 not.`;
+2 needs judgment (the candidate fails only checks whose basis is assumption) or inconclusive.
+diff 0 no differences, 1 differences or broken house rules, 2 blocked. Session commands and
+doctor 0 ok, 2 not.`;
 
 const COMMANDS = {
     up: {
@@ -95,7 +106,7 @@ const COMMANDS = {
     screenshot: {
         positional: 'file',
         optionalPositional: true,
-        values: ['session', 'selector', 'scale'],
+        values: ['session', 'selector', 'scale', 'padding'],
     },
     down: { values: ['session'], switches: ['all'] },
     checks: {},
@@ -301,6 +312,9 @@ async function main(argv) {
             return 2;
         }
         throw error;
+    } finally {
+        // Disposable copies are removed after their builds report ready; let that finish.
+        await waitForCleanups();
     }
 }
 
@@ -324,49 +338,71 @@ async function runOrVerify(options) {
     const builds = {};
     const results = {};
     const timings = {};
+    const warnings = [];
 
-    log(`rooster ${common.HARNESS_VERSION} ${options.command} ${caseDef.id}; results in ${out}`);
+    log(
+        `rooster ${common.HARNESS_VERSION} ${options.command} ${caseDef.id}; harness tree ${short(
+            harness.tree
+        )}; results in ${out}`
+    );
 
-    for (const [role, sha, patchFile] of roles) {
-        log(`${role}: preparing ${sha}${patchFile ? ` + ${path.basename(patchFile)}` : ''}`);
-        builds[role] = await ensureBuild({
-            repoRoot,
-            sha,
-            patchFile,
-            keepCopy: options.keepCopies,
-            logFile: path.join(out, `${role}-build.log`),
-            log: message => log(`${role}: ${message}`),
-        });
-        timings[`${role}Build`] = builds[role].timings;
-        log(
-            builds[role].ok
-                ? `${role}: ready in ${seconds(builds[role].timings.totalMs)}`
-                : `${role}: couldn't build: ${builds[role].error}`
-        );
-    }
+    try {
+        for (const [role, sha, patchFile] of roles) {
+            log(`${role}: preparing ${sha}${patchFile ? ` + ${path.basename(patchFile)}` : ''}`);
+            builds[role] = await ensureBuild({
+                repoRoot,
+                sha,
+                patchFile,
+                keepCopy: options.keepCopies,
+                logFile: path.join(out, `${role}-build.log`),
+                log: message => log(`${role}: ${message}`),
+            });
+            timings[`${role}Build`] = builds[role].timings;
+            log(
+                builds[role].ok
+                    ? `${role}: ${describeBuild(builds[role])} ready in ${seconds(
+                          builds[role].timings.totalMs
+                      )}`
+                    : `${role}: couldn't build: ${builds[role].error}`
+            );
+            warnings.push(...(builds[role].warnings || []).map(text => `${role}: ${text}`));
+        }
 
-    for (const [role] of roles) {
-        const isFaulty = options.injectWrongBuild && role == 'base';
-        const runDir = options.command == 'verify' ? path.join(out, role) : out;
+        if (options.command == 'verify' && builds.base.ok && builds.candidate.ok) {
+            const sameBundle = sameBundleWarning(builds.base, builds.candidate);
 
-        log(`${role}: running ${caseDef.id} (${options.mode} paste, ${options.browser})`);
-        await runCase({
-            role,
-            caseDef,
-            caseDir: options.caseDir,
-            build: builds[role],
-            servedBuild: isFaulty ? builds.candidate : builds[role],
-            knownBuilds: Object.values(builds),
-            injectedFault: isFaulty ? "wrong-build: served the candidate's build" : null,
-            outDir: runDir,
-            mode: options.mode,
-            channel: options.browser,
-            headed: options.headed,
-            harness,
-        });
-        results[role] = readResult(path.join(runDir, 'result.json'));
-        timings[`${role}RunMs`] = results[role].elapsedMs;
-        log(`${role}: ${results[role].verdict.toUpperCase()}: ${results[role].reason}`);
+            if (sameBundle) {
+                warnings.push(sameBundle);
+                log(`Warning: ${sameBundle}`);
+            }
+        }
+
+        for (const [role] of roles) {
+            const isFaulty = options.injectWrongBuild && role == 'base';
+            const runDir = options.command == 'verify' ? path.join(out, role) : out;
+
+            log(`${role}: running ${caseDef.id} (${options.mode} paste, ${options.browser})`);
+            await runCase({
+                role,
+                caseDef,
+                caseDir: options.caseDir,
+                build: builds[role],
+                servedBuild: isFaulty ? builds.candidate : builds[role],
+                knownBuilds: Object.values(builds),
+                injectedFault: isFaulty ? "wrong-build: served the candidate's build" : null,
+                outDir: runDir,
+                mode: options.mode,
+                channel: options.browser,
+                headed: options.headed,
+                harness,
+            });
+            results[role] = readResult(path.join(runDir, 'result.json'));
+            timings[`${role}RunMs`] = results[role].elapsedMs;
+            logRun(log, role, results[role], role == 'base' ? caseDef.expectedBaseFailures : null);
+        }
+    } finally {
+        // A new build reports ready before its disposable copy is gone; finish removing it.
+        await waitForCleanups();
     }
 
     timings.totalMs = Date.now() - started;
@@ -377,6 +413,23 @@ async function runOrVerify(options) {
     }
 
     const comparison = compareRuns(caseDef, results.base, results.candidate);
+    const baseBroken = brokenHouseRules(results.base);
+    const uncovered = brokenHouseRules(results.candidate).filter(
+        name =>
+            !baseBroken.includes(name) &&
+            !caseDef.checks.some(check => check.kind == RULE_CHECK_KINDS[name])
+    );
+
+    if (uncovered.length) {
+        const text = `The candidate breaks a house rule the base keeps, and no check covers it: ${uncovered
+            .map(name => HOUSE_RULE_NAMES[name])
+            .join(
+                ', '
+            )}. It doesn't change the outcome; add an undo or noPageErrors check to make it count.`;
+        warnings.push(text);
+        log(`Warning: ${text}`);
+    }
+
     const summary = {
         schemaVersion: RESULT_SCHEMA,
         harness,
@@ -384,7 +437,10 @@ async function runOrVerify(options) {
         calibrates: caseDef.calibrates || null,
         adHoc: caseDef.adHoc || null,
         outcome: comparison.outcome,
+        exitCode: OUTCOME_CODES[comparison.outcome],
         reason: comparison.reason,
+        needsJudgment: comparison.assumptions || [],
+        warnings,
         injectedFault: options.injectWrongBuild ? 'wrong-build' : null,
         base: summarize(results.base, options.base, 'base/result.json'),
         candidate: summarize(results.candidate, options.candidate, 'candidate/result.json'),
@@ -400,10 +456,89 @@ async function runOrVerify(options) {
 }
 
 /**
+ * One side's result: its verdict, every failing check with its basis (but only the ids of the
+ * base's expected failures, since the base is meant to fail them), and the house rules.
+ */
+function logRun(log, role, result, expectedFailures) {
+    const failed = result.checks.filter(check => check.passed === false);
+
+    if (result.verdict == 'blocked') {
+        log(`${role}: BLOCKED: ${result.reason}`);
+    } else if (result.verdict == 'pass') {
+        log(`${role}: PASS: all ${result.checks.length} checks passed.`);
+    } else {
+        const expected = expectedFailures || (role == 'base' ? failed.map(check => check.id) : []);
+        const asExpected = failed.filter(check => expected.includes(check.id));
+
+        log(`${role}: FAIL: ${failed.length} of ${result.checks.length} checks failed.`);
+        if (asExpected.length) {
+            log(`${role}:   as expected: ${asExpected.map(check => check.id).join(', ')}`);
+        }
+        failed
+            .filter(check => !expected.includes(check.id))
+            .forEach(check =>
+                log(`${role}:   ✗ ${check.id} [${basisLabel(check)}]: ${check.summary}`)
+            );
+    }
+
+    log(`${role}: house rules: ${describeHouseRules(result.houseRules)}`);
+}
+
+const HOUSE_RULE_NAMES = {
+    pasteHandled: 'the paste was handled',
+    noPageErrors: 'no page errors',
+    undoRestores: 'one Ctrl+Z puts the editor back',
+};
+
+// The kind of check that makes a house rule count toward the outcome.
+const RULE_CHECK_KINDS = { noPageErrors: 'noPageErrors', undoRestores: 'undo' };
+
+function describeHouseRules(rules) {
+    if (!rules) {
+        return "not checked (the run didn't get that far)";
+    }
+
+    return Object.keys(HOUSE_RULE_NAMES)
+        .filter(name => rules[name])
+        .map(name =>
+            rules[name].ok === true
+                ? `✓ ${HOUSE_RULE_NAMES[name]}`
+                : `${rules[name].ok === false ? '✗' : '?'} ${HOUSE_RULE_NAMES[name]} (${
+                      rules[name].detail
+                  })`
+        )
+        .join('; ');
+}
+
+function brokenHouseRules(result) {
+    const rules = (result && result.houseRules) || {};
+    return Object.keys(rules).filter(name => rules[name].ok === false);
+}
+
+/**
+ * Two builds with byte-identical bundles can't behave differently, so say so: a patch that leaves
+ * the bundle as it was changes nothing the demo runs.
+ */
+function sameBundleWarning(base, candidate) {
+    const digest = build => (build.files[BUNDLE_FILE] || {}).sha256;
+
+    return digest(base) && digest(base) == digest(candidate)
+        ? `The base and candidate bundles are byte-identical (${BUNDLE_FILE} sha256 ${digest(
+              base
+          ).slice(0, 12)}), so ${describeBuild(base)} and ${describeBuild(
+              candidate
+          )} can't behave differently.`
+        : null;
+}
+
+/**
  * verified: the base fails exactly the case's expectedBaseFailures (for an ad hoc case without
  * them, at least one check) and the candidate passes. With an empty expectedBaseFailures, the case
  * is a control: verified when both builds pass.
- * not fixed: the candidate fails. inconclusive: anything else, including any blocked run.
+ * not fixed: the candidate fails a check whose basis isn't assumption.
+ * needs judgment: it would be verified, but the candidate fails checks whose basis is assumption.
+ * Nobody asked for those, so they can't reject a fix on their own.
+ * inconclusive: anything else, including any blocked run.
  */
 function compareRuns(caseDef, base, candidate) {
     const blocked = [
@@ -412,6 +547,11 @@ function compareRuns(caseDef, base, candidate) {
     ].filter(([, result]) => result.verdict == 'blocked');
     const expected = caseDef.expectedBaseFailures;
     const isControl = Array.isArray(expected) && expected.length == 0;
+    const candidateFailures = (candidate.checks || []).filter(check => check.passed === false);
+    const assumptions = candidateFailures.filter(check => check.basis == 'assumption');
+    const rejecting = candidateFailures.filter(check => check.basis != 'assumption');
+    const named = checks => checks.map(check => `${check.id} [${basisLabel(check)}]`).join(', ');
+    const said = checks => checks.map(check => sentence(check.summary)).join('. ') + '.';
 
     if (blocked.length) {
         return {
@@ -425,14 +565,56 @@ function compareRuns(caseDef, base, candidate) {
             outcome: 'inconclusive',
             reason: 'The two runs used different paste modes or samples.',
         };
-    } else if (candidate.verdict == 'fail') {
-        return { outcome: 'not fixed', reason: `The candidate fails: ${candidate.reason}` };
-    } else if (isControl) {
+    } else if (rejecting.length) {
+        return {
+            outcome: 'not fixed',
+            reason: `The candidate fails ${named(rejecting)}: ${said(rejecting)}${
+                assumptions.length
+                    ? ` It also fails ${named(assumptions)}, which couldn't reject it on its own.`
+                    : ''
+            }`,
+        };
+    }
+
+    const baseResult = compareBase(caseDef, base, expected, isControl);
+
+    if (baseResult.outcome != 'verified') {
+        return assumptions.length
+            ? {
+                  ...baseResult,
+                  reason: `${baseResult.reason} The candidate also fails ${named(assumptions)}.`,
+              }
+            : baseResult;
+    } else if (!assumptions.length) {
+        return { outcome: 'verified', reason: `${baseResult.note}, and the candidate passes.` };
+    }
+
+    const one = assumptions.length == 1;
+
+    return {
+        outcome: 'needs judgment',
+        reason: `${baseResult.note}. The candidate passes every check except ${named(
+            assumptions
+        )}: ${said(assumptions)} Nobody asked for ${
+            one ? 'that check' : 'those checks'
+        } (basis assumption), so ${one ? 'it' : 'they'} can't reject the fix on ${
+            one ? 'its' : 'their'
+        } own. Decide whether users need it, or ask a maintainer; once a maintainer confirms it and the map has the expectation, it's a map check.`,
+        assumptions: assumptions.map(check => check.id),
+    };
+}
+
+/**
+ * For a candidate with no failure that counts: does the base fail the way the case says? Returns
+ * { outcome: 'verified', note } or { outcome: 'inconclusive', reason }.
+ */
+function compareBase(caseDef, base, expected, isControl) {
+    if (isControl) {
         return base.verdict == 'pass'
             ? {
                   outcome: 'verified',
-                  reason:
-                      'Both builds pass, as this control expects (its expectedBaseFailures is empty).',
+                  note:
+                      'The base passes, as this control expects (its expectedBaseFailures is empty)',
               }
             : {
                   outcome: 'inconclusive',
@@ -446,28 +628,45 @@ function compareRuns(caseDef, base, candidate) {
         };
     }
 
-    const failing = base.checks.filter(check => check.passed === false).map(check => check.id);
+    const failing = base.checks.filter(check => check.passed === false);
+    const failingIds = failing.map(check => check.id);
 
     if (!expected && caseDef.adHoc) {
         return {
             outcome: 'verified',
-            reason: `The base fails ${failing.join(', ')} (${
-                base.reason
-            }) and the candidate passes. No expectedBaseFailures were named, so any failing check counted.`,
-        };
-    } else if (failing.sort().join() != [...(expected || [])].sort().join()) {
-        return {
-            outcome: 'inconclusive',
-            reason: `The base failed ${failing.join(', ')}, but the case expects ${(
-                expected || []
-            ).join(', ')} to fail: ${base.reason}`,
+            note: `The base fails ${failingIds.join(
+                ', '
+            )} (no expectedBaseFailures were named, so any failing check counted)`,
         };
     }
 
-    return {
-        outcome: 'verified',
-        reason: `The base fails as expected (${base.reason}) and the candidate passes.`,
-    };
+    // Name only the difference: expected failures that passed, and failures nobody expected.
+    const missed = (expected || []).filter(id => !failingIds.includes(id));
+    const unexpected = failing.filter(check => !(expected || []).includes(check.id));
+
+    if (missed.length || unexpected.length) {
+        return {
+            outcome: 'inconclusive',
+            reason: `The base doesn't fail the way the case expects: ${[
+                missed.length
+                    ? `it passes ${missed.join(', ')}, which the case expects to fail`
+                    : '',
+                unexpected.length
+                    ? `it fails ${unexpected
+                          .map(check => `${check.id} (${sentence(check.summary)})`)
+                          .join('; ')}, which the case doesn't expect`
+                    : '',
+            ]
+                .filter(Boolean)
+                .join('; and ')}.`,
+        };
+    }
+
+    return { outcome: 'verified', note: `The base fails as expected (${failingIds.join(', ')})` };
+}
+
+function sentence(text) {
+    return String(text || '').replace(/[.\s]+$/, '');
 }
 
 /**
@@ -502,6 +701,7 @@ function readResult(file) {
 function summarize(result, input, file) {
     return {
         requested: input,
+        build: result.requestedBuild ? describeBuild(result.requestedBuild) : null,
         sha: result.requestedBuild ? result.requestedBuild.sha : null,
         patch: result.requestedBuild ? result.requestedBuild.patch : null,
         verdict: result.verdict,
@@ -510,9 +710,11 @@ function summarize(result, input, file) {
         checks: (result.checks || []).map(check => ({
             id: check.id,
             kind: check.kind,
+            basis: check.basis || null,
             passed: check.passed,
             summary: check.summary,
         })),
+        houseRules: result.houseRules || null,
         mode: result.mode || null,
         browser: result.browser || null,
         bundleSha256: result.observedBuild ? result.observedBuild.bundleSha256 : null,
@@ -538,7 +740,12 @@ async function buildOne(options) {
         log,
     });
 
-    log(build.ok ? `Ready: ${build.dir}` : `Couldn't build ${options.sha}: ${build.error}`);
+    log(
+        build.ok
+            ? `Ready: ${describeBuild(build)} in ${build.dir}`
+            : `Couldn't build ${options.sha}: ${build.error}`
+    );
+    await waitForCleanups();
     return build.ok ? 0 : 2;
 }
 
@@ -557,11 +764,9 @@ function listOrClearBuilds(options) {
     }
     builds.forEach(build =>
         console.log(
-            `${short(build.sha) || build.key}${
-                build.patchFile ? ` + ${path.basename(build.patchFile)}` : ''
-            }  ${(build.bytes / 1024 / 1024).toFixed(1)} MB  built ${build.builtAt || 'unknown'}  ${
-                build.dir
-            }`
+            `${build.sha ? describeBuild(build) : build.key}  ${(build.bytes / 1024 / 1024).toFixed(
+                1
+            )} MB  built ${build.builtAt || 'unknown'}  ${build.dir}`
         )
     );
     return 0;

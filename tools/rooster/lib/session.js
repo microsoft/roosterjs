@@ -6,7 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { spawn, spawnSync } = require('child_process');
 const common = require('./common');
-const { ensureBuild, isProcessAlive } = require('./builds');
+const { ensureBuild, isProcessAlive, describeBuild } = require('./builds');
 const { Demo } = require('./demo');
 const { loadSample, indexEntryFor } = require('./samples');
 const { INFERRED_SOURCE, UNREACHABLE_SOURCES } = require('./pasteSource');
@@ -16,6 +16,7 @@ const {
     startChecks,
     finishChecks,
     verdictOf,
+    basisLabel,
 } = require('./checks');
 
 const { repoRoot, personalRoot, Blocked, UsageError, firstLine, short, sleep, writeJson } = common;
@@ -375,7 +376,11 @@ async function handle(demo, session, request, count) {
         case 'screenshot': {
             const file =
                 request.file || path.join(session.evidenceDir, `${pad(count)}-screenshot.png`);
-            await demo.screenshot(file, { selector: request.selector, scale: request.scale });
+            await demo.screenshot(file, {
+                selector: request.selector,
+                scale: request.scale,
+                padding: request.padding || 0,
+            });
             return { verdict: 'pass', exitCode: 0, reason: `Saved ${file}`, file };
         }
         case 'paste':
@@ -541,7 +546,7 @@ async function doctorChecks(demo, session) {
             const expected = session.build.files[file].sha256;
             add(
                 response.headers.get('x-rooster-run') == demo.nonce && digest == expected,
-                `Server serves the build of ${short(session.sha)}: ${file}`,
+                `Server serves the build of ${describeBuild(session)}: ${file}`,
                 `sha256 ${digest.slice(0, 12)}, expected ${expected.slice(0, 12)}`
             );
         } catch (error) {
@@ -611,9 +616,14 @@ async function drive(options) {
     if (options.command == 'screenshot') {
         request.selector = options.selector || null;
         request.scale = options.scale ? Number(options.scale) : 1;
+        request.padding = options.padding !== undefined ? Number(options.padding) : 0;
 
         if (!(request.scale >= 1 && request.scale <= 8)) {
             throw new UsageError('--scale must be a number from 1 to 8.');
+        } else if (!(request.padding >= 0 && request.padding <= 400)) {
+            throw new UsageError('--padding must be a number of px from 0 to 400.');
+        } else if (options.padding !== undefined && !request.selector) {
+            throw new UsageError('--padding goes with --selector: room around that element.');
         }
     }
     if (options.out) {
@@ -638,9 +648,9 @@ function printReply(reply) {
         console.log(
             `Pasted ${reply.sample.name} (${
                 reply.mode == 'browser' ? 'browser paste, Ctrl+V' : reply.mode
-            }) into ${short(reply.build.sha)}${reply.build.patch ? ' + patch' : ''} in ${
-                reply.browser.name
-            } ${reply.browser.version}.`
+            }) into ${describeBuild(reply.build)} in ${reply.browser.name} ${
+                reply.browser.version
+            }.`
         );
         console.log(
             source.source
@@ -689,7 +699,11 @@ function printReply(reply) {
     }
     (reply.checks || []).forEach(check =>
         console.log(
-            `${check.passed ? '✓' : check.blocked ? '?' : '✗'} ${check.id}: ${check.summary}`
+            check.passed
+                ? `✓ ${check.id}: ${check.summary}`
+                : `${check.blocked ? '?' : '✗'} ${check.id} [${basisLabel(check)}]: ${
+                      check.summary
+                  }`
         )
     );
     if (reply.redo) {
