@@ -101,7 +101,7 @@ Older commits: `e09c2c5` predates both #3442 and the DevTools hook. With no sett
 
 To capture a new sample, or for anything rooster can't drive yet, use the manual route:
 
-1. Capture: paste the real content once with Ctrl+V. In the Paste pane, open **Advanced actions** and tick "Should mask the text content in clipboard". It replaces the plain text and the text between HTML tags with ■, but leaves attributes, links, and images alone. Click **Export Clipboard Data** to save `clipboardData.json`, keep it in `.personal/`, and check that it's public-safe before sharing it. The repo's Google Sheets fixture shows the same ■ runs.
+1. Capture: paste the real content once with Ctrl+V. In the Paste pane, open **Advanced actions** and tick "Should mask the text content in clipboard". It replaces the plain text and the text between HTML tags with ■, but leaves attributes, links, and images alone. Style rules count as text between tags: unless they sit inside an HTML comment, as Word writes them, a masked capture loses its style sheet. Click **Export Clipboard Data** to save `clipboardData.json`, keep it in `.personal/`, and check that it's public-safe before sharing it. The repo's Google Sheets fixture shows the same ■ runs, even in its `<style>`.
 2. Replay: **Import Clipboard Data**, choose a **Paste Type**, and click **Paste**. This calls `paste()` directly, so it skips the browser paste event and `CopyPastePlugin`. It replays a fixture; it doesn't prove Ctrl+V works.
 3. Read after the paste: the computed styles of the pasted elements (for example, `getComputedStyle(li).listStyleType`) and the Content Model pane.
 
