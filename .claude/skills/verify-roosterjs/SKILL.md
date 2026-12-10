@@ -27,11 +27,13 @@ Run `yarn rooster doctor` before every drive and again after anything surprising
 -   `yarn rooster observe [--checks <file>]` saves what the editor shows now. `yarn rooster screenshot [<file>]` saves a screenshot; `--selector <css> --scale 4` crops around one element in the editor at 4 times the pixel density, so a 1px difference is easy to see.
 -   Samples are `.html` files (pasted as `text/html`) or the JSON the demo's Paste pane exports. The library is [`tools/rooster/samples/paste/`](../../../tools/rooster/samples/paste/README.md); its `index.json` says where each sample came from and which paste source it should take.
 -   Checks are a JSON list of typed expectations: `css` (add `"pseudo": "::marker"` for list markers), `text`, `dom`, `list` (with `"markersMatchText": ["fontSize", "fontFamily"]`, every bullet or number must look like its own item's text), `table`, `layout` (where an element sits in the editor, and whether it's centered), `model`, `image`, `undo` (add `"expect": { "empty": true }` to require an empty editor), `noPageErrors`, and `pasteSource`. Text color and alignment are `css` checks. `yarn rooster checks` lists every field. Prefer relational expectations and selectors that don't depend on markup: a fixed build may write the same text with different elements. For example, `[{ "kind": "list", "expect": { "items": [{ "level": 1, "text": "One" }, { "level": 2, "text": "Two" }] } }, { "kind": "undo" }]`.
+-   `css` reads the matched element's own style, and RoosterJS writes bold, italic, and underline as `<b>`, `<i>`, and `<u>` inside a span. To check how text looks, add `"effective": true`, which reads what the text itself shows, or use a `model` check. Text is read as it shows: a `<br>` or block boundary counts as a space.
 
 ## Compare two builds
 
 -   `yarn rooster diff --base <sha> --candidate <sha>` pastes every sample into both builds and reports every difference in the Content Model, rendered HTML, computed styles, and text, with side-by-side screenshots of changed samples. On every sample it also checks the house rules: the paste was handled, no page errors, and one Ctrl+Z restores the editor. Exit 0: the same. 1: different, or a house rule broke. 2: couldn't run.
 -   `yarn rooster verify <case> --base <sha> --candidate <sha>` runs a kept case: it must fail on the base for the case's named reason and pass on the candidate.
+-   `yarn rooster verify --sample <file> --checks <file> --base <sha> --candidate <sha>` gives the same verdict for any sample and checks, with no kept case. Use it for a fix's before and after, instead of comparing session pastes by hand. With a plain list of checks, any check failing on the base counts; `{ "checks": [...], "expectedBaseFailures": ["<id>"] }` names the ones that must fail. `run --sample <file> --checks <file> --sha <sha>` checks one build.
 
 ## Evidence
 
@@ -59,14 +61,15 @@ Everything goes in `.personal/rooster/`, the repo's gitignored folder for local 
 ## Command surface
 
 -   Session: `up`, `doctor`, `paste`, `observe`, `undo`, `screenshot`, `down`.
--   One-shot: `run`, `verify`, `diff`, `selftest`.
+-   One-shot: `run`, `verify` (a kept case, or `--sample` with `--checks`), `diff`, `selftest`.
 -   Builds: `build`, `builds`. Reference: `checks`.
 -   Exit codes: 0 pass, verified, or the same; 1 fail, not fixed, or different; 2 blocked, inconclusive, or not healthy.
 
 ## Keeping the map true
 
-A feature map rots as soon as the editor changes, so the map and the tool get upkeep on three rhythms:
+A feature map rots as soon as the editor changes, so the map and the tool get upkeep on four rhythms:
 
 -   **Every PR that changes paste behavior** updates [`features/paste.md`](features/paste.md) and runs `yarn rooster diff --base <merge-base> --candidate <head>`. Each difference is either intended (say so in the PR) or a bug.
 -   **Every drive** starts with `yarn rooster doctor`.
+-   **Every real use ends with a tune-up.** If the tool or the map slowed you down, made you guess, or gave a false result, write down what happened and what would have helped. A small fix to this folder or `tools/rooster/` can land with the work. Anything bigger goes to the next maintain pass. If `diff` couldn't see a change you know about, that's a missing sample: add one.
 -   **A periodic maintain pass**, for example before a release: re-read each mapped feature's code for drift, run `selftest` and a `diff` of `master` against the last release, fix doc or harness drift, and report product regressions without papering over them. It ends with one outcome: **clean** (nothing to change), **changed** (one PR of proven corrections), or **blocked** (say exactly what blocked it). It edits only this folder and `tools/rooster/`, never product code.

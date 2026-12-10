@@ -15,13 +15,14 @@ yarn rooster down
 
 yarn rooster diff --base c785db6 --candidate 69bbe67
 yarn rooster verify word-online-table-padding --base c785db6 --candidate 69bbe67
+yarn rooster verify --sample my-sample.json --checks my-checks.json --base c785db6 --candidate 69bbe67
 yarn rooster selftest
 ```
 
 `yarn rooster` with no arguments prints every command and option, and `yarn rooster checks` prints every kind of check and its fields.
 
 -   **Sessions** explore one build step by step. `up` builds the commit's demo (or reuses the cached build), serves it on 127.0.0.1, and opens it in a fresh headless browser profile. It keeps running until `down`, Ctrl+C, or 30 idle minutes: agents start it as a background command and wait for the "ready" line, and in a terminal `--detach` starts it in the background. `paste`, `observe`, `undo`, and `screenshot` drive it; `--session <name>` picks one when several are running. `screenshot --selector <css> --scale <n>` crops around one element in the editor at n times the pixel density.
--   **`run` and `verify`** check a kept case on one build, or on a base and a candidate.
+-   **`run` and `verify`** check a kept case on one build, or on a base and a candidate. With `--sample <file> --checks <file>` instead of a case, they check any sample without keeping a case, for a one-off "does this fix work" answer. A plain list of checks lets `verify` count any failing check on the base; `{ "checks": [...], "expectedBaseFailures": ["<id>"] }` names the ones that must fail, like a case.
 -   **`diff`** pastes every sample into two builds and reports every difference.
 -   **`selftest`** re-proves every kept case, the wrong-build check, and a zero-difference diff.
 -   **`build`** and **`builds`** warm, list, or clear the build cache.
@@ -74,7 +75,7 @@ Builds older than the DevTools hook (#3455) still paste and record HTML, text, s
 
 | Kind           | What it checks                                                                                                                                                        | Example                                                                                                           |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `css`          | Computed styles of the first element matching `selector` (and `text`), or of a pseudo-element with `pseudo`                                                           | `{ "kind": "css", "selector": "li", "text": "One", "pseudo": "::marker", "expect": { "color": "rgb(0, 0, 0)" } }` |
+| `css`          | Computed styles of the first element matching `selector` (and `text`), of a pseudo-element with `pseudo`, or with `"effective": true`, of the text inside it          | `{ "kind": "css", "selector": "li", "text": "One", "pseudo": "::marker", "expect": { "color": "rgb(0, 0, 0)" } }` |
 | `text`         | The editor's (or an element's) text, whitespace collapsed                                                                                                             | `{ "kind": "text", "expect": { "contains": ["Owner", "Plain cell"] } }`                                           |
 | `dom`          | How many elements match, and the first one's tag and attributes                                                                                                       | `{ "kind": "dom", "selector": "h1", "expect": { "count": 1 } }`                                                   |
 | `list`         | Every `li` in order: `level`, `listType` (`OL` or `UL`), `text`, and `marginLeft`; with `markersMatchText`, every bullet or number must look like its own item's text | `{ "kind": "list", "expect": { "markersMatchText": ["fontSize", "fontFamily"] } }`                                |
@@ -86,14 +87,16 @@ Builds older than the DevTools hook (#3455) still paste and record HTML, text, s
 | `noPageErrors` | No uncaught page errors since the page loaded (add `"consoleErrors": true` for console errors)                                                                        | `{ "kind": "noPageErrors" }`                                                                                      |
 | `pasteSource`  | The paste path the editor took                                                                                                                                        | `{ "kind": "pasteSource", "expect": "wordDesktop" }`                                                              |
 
-Selectors are searched inside the editor. `text` matches an element's whole text, and `textContains` part of it, with whitespace collapsed. Text color and alignment are `css` checks, for example `{ "color": "rgb(0, 0, 0)", "textAlign": "center" }`. In a `model` `matches`, an object matches when every listed field matches, and `null` means the field must be absent. Undo checks run last, after the evidence is saved, and share one Ctrl+Z.
+Selectors are searched inside the editor. `text` matches an element's whole text, and `textContains` part of it, with whitespace collapsed. Text is read as it shows, so a `<br>` or block boundary counts as a space: `First item<br>Wrapped line` reads "First item Wrapped line". The joined-up `textContent` form ("First itemWrapped line") still matches too, in locators, list items, and table cells. Text color and alignment are `css` checks, for example `{ "color": "rgb(0, 0, 0)", "textAlign": "center" }`. In a `model` `matches`, an object matches when every listed field matches, and `null` means the field must be absent. Undo checks run last, after the evidence is saved, and share one Ctrl+Z.
+
+`css` reads the matched element's own style. RoosterJS writes bold, italic, and underline as `<b>`, `<i>`, and `<u>` inside a span, so a span can read `fontWeight` `400` while its text is bold. Add `"effective": true` to read what every piece of text inside the element shows, including underlines, highlights, and `<sup>`/`<sub>` from the elements around it; pieces that differ read `mixed: ...`. A `model` check on the segment's format works too.
 
 Every field, as `yarn rooster checks` prints it:
 
 ```text
 Every check is { "kind": ..., "id": optional name used in results }, plus:
 
-css           selector, text | textContains, nth, pseudo ("::marker")
+css           selector, text | textContains, nth, pseudo ("::marker") | effective (true)
               expect: { <camelCase CSS property>: "<computed value>" }
 text          selector (default: the editor), text | textContains, nth
               expect: { equals | contains: [...] | notContains: [...] | matches: "<regex>" }
@@ -116,8 +119,15 @@ noPageErrors  consoleErrors: true (optional)
 pasteSource   expect: "wordDesktop" | "wacComponents" | "excel" | "powerPointDesktop" |
                       "oneNoteDesktop" | "googleSheets" | "default"
 
-text matches an element's whole text and textContains part of it, both with whitespace collapsed.
-Selectors are searched inside the editor. In model matches, null means the field must be absent.
+css reads the element's own style. RoosterJS writes bold, italic, and underline as <b>, <i>, and
+<u> inside a span, so the span alone can read fontWeight "400" while its text is bold. effective:
+true reads what the text inside shows instead, including lines, highlights, and <sup>/<sub> from
+around it; if pieces of the text differ, it reads "mixed: ...". A model check works too.
+
+Text is read as it shows: a <br> or block boundary counts as a space, and whitespace is collapsed.
+text matches an element's whole text and textContains part of it (the joined-up textContent works
+too). Selectors are searched inside the editor. In model matches, null means the field must be
+absent.
 ```
 
 ## Results
@@ -128,11 +138,11 @@ Selectors are searched inside the editor. In model matches, null means the field
 | fail    | A check ran and a value was wrong or missing.                                                                                                                                         | 1                                   |
 | blocked | The run couldn't validly happen: the build, browser, or clipboard failed, the wrong build was served, the paste took the wrong path, or a check needs something the build can't give. | 2                                   |
 
-| `verify` outcome | Meaning                                                                             | Exit code |
-| ---------------- | ----------------------------------------------------------------------------------- | --------- |
-| verified         | The base fails exactly the case's `expectedBaseFailures`, and the candidate passes. | 0         |
-| not fixed        | The candidate fails.                                                                | 1         |
-| inconclusive     | Anything else, including a blocked run or a base that passes too.                   | 2         |
+| `verify` outcome | Meaning                                                                                                                       | Exit code |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------- |
+| verified         | The base fails exactly the case's `expectedBaseFailures` (ad hoc without them: at least one check), and the candidate passes. | 0         |
+| not fixed        | The candidate fails.                                                                                                          | 1         |
+| inconclusive     | Anything else, including a blocked run or a base that passes too.                                                             | 2         |
 
 | `diff` outcome | Meaning                                                                                                                                          | Exit code |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
@@ -140,7 +150,7 @@ Selectors are searched inside the editor. In model matches, null means the field
 | different      | At least one difference in the Content Model, HTML, computed styles, text, or paste path, or a broken house rule.                                | 1         |
 | blocked        | A build failed or a sample couldn't run.                                                                                                         | 2         |
 
-`run` writes `result.json`, screenshots before and after annotation, `paste.webm`, `content-model.json`, `editor.html`, and `received-clipboard.html`. `verify` adds `verify.json` and a folder per side. `diff` writes `diff.json`, `diff.md`, and a folder per sample with each side's evidence and a `side-by-side.png` for changed samples. It treats empty-string Content Model values as unset, and notes, without failing, a sample whose paste source differs from `index.json` when the demo can't reach that source. Missing or malformed output is never a pass.
+`run` writes `result.json`, screenshots before and after annotation, `paste.webm`, `content-model.json`, `editor.html`, and `received-clipboard.html`. `verify` adds `verify.json` and a folder per side. `diff` writes `diff.json`, `diff.md`, and a folder per sample with each side's evidence and a `side-by-side.png` for changed samples. It treats empty-string Content Model values as unset, folds a border color that only follows a changed text color into that color change, and notes, without failing, a sample whose paste source differs from `index.json` when the demo can't reach that source. Missing or malformed output is never a pass.
 
 ## Cases
 
@@ -148,14 +158,14 @@ A case is a kept check that proves rooster can see one kind of problem in a real
 
 Each case is `cases/<id>/case.js`: the sample, an optional required `pasteSource`, the checks, the `expectedBaseFailures`, and a `proof` (base, candidate, and any planted patch) that `selftest` re-runs.
 
-| Case                        | Calibrates                 | Known bad → known good                                                          |
-| --------------------------- | -------------------------- | ------------------------------------------------------------------------------- |
-| `word-online-table-padding` | `css`                      | `c785db6` → `69bbe67` (#3485)                                                   |
-| `word-desktop-nested-list`  | `list`, `model`, `layout`  | `7a998cc` → `c9e400c` (#3469)                                                   |
-| `word-heading-bold-leak`    | `dom`, `css` on `::marker` | `5da4980` → `c785db6` (#3484)                                                   |
-| `oversized-image`           | `image`                    | `80e65b7` → `84d11b0` (#3199), DOM only: these builds predate the DevTools hook |
-| `pasted-table-rows`         | `table`, `text`            | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
-| `undo-restores`             | `undo`, both ways          | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
-| `no-page-errors`            | `noPageErrors`             | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+| Case                        | Calibrates                                         | Known bad → known good                                                          |
+| --------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `word-online-table-padding` | `css`                                              | `c785db6` → `69bbe67` (#3485)                                                   |
+| `word-desktop-nested-list`  | `list`, `model`, `layout`                          | `7a998cc` → `c9e400c` (#3469)                                                   |
+| `word-heading-bold-leak`    | `dom`, `css` on `::marker`, `css` with `effective` | `5da4980` → `c785db6` (#3484)                                                   |
+| `oversized-image`           | `image`                                            | `80e65b7` → `84d11b0` (#3199), DOM only: these builds predate the DevTools hook |
+| `pasted-table-rows`         | `table`, `text`                                    | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+| `undo-restores`             | `undo`, both ways                                  | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+| `no-page-errors`            | `noPageErrors`                                     | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
 
 The three Word cases also require the paste to take the `wordDesktop` or `wacComponents` path, so a run that takes another path is blocked, not failed.
