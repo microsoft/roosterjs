@@ -28,11 +28,15 @@ export function setModelListStyle(model: ReadonlyContentModelDocument, style: Li
                 updateListMetadata(level, metadata => {
                     const result: ListMetadataFormat = Object.assign({}, metadata, style);
 
-                    // The latest chosen bullet style wins, so clear the other one
-                    if (style.customBullet !== undefined) {
+                    // The latest chosen style wins over the custom marker. A custom marker keeps
+                    // orderedStyleType so it can still be used after the marker is replaced
+                    if (style.customMarkerStyle !== undefined) {
                         delete result.unorderedStyleType;
-                    } else if (style.unorderedStyleType !== undefined) {
-                        delete result.customBullet;
+                    } else if (
+                        style.unorderedStyleType !== undefined ||
+                        style.orderedStyleType !== undefined
+                    ) {
+                        delete result.customMarkerStyle;
                     }
 
                     return result;

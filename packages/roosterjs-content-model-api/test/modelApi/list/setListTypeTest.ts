@@ -44,6 +44,43 @@ describe('indent', () => {
         expect(splitSelectedParagraphByBrSpy).toHaveBeenCalledWith(group);
     });
 
+    it('preserves existing list structure when toggling is disabled', () => {
+        const group = createContentModelDocument();
+        const item = createListItem([createListLevel('UL'), createListLevel('UL')]);
+        const para = createParagraph();
+        const text = createText('selected');
+        text.isSelected = true;
+        para.segments.push(text, createBr(), createText('second line'));
+        item.blocks.push(para);
+        group.blocks.push(item);
+        const expected = JSON.parse(JSON.stringify(group));
+
+        const result = setListType(group, 'UL', false, false);
+
+        expect(result).toBeFalse();
+        expect(group).toEqual(expected);
+        expect(splitSelectedParagraphByBrSpy).not.toHaveBeenCalled();
+        expect(normalizeContentModelSpy).not.toHaveBeenCalled();
+    });
+
+    it('creates a list at an empty caret when toggling is disabled', () => {
+        const group = createContentModelDocument();
+        const para = createParagraph();
+        para.segments.push(createSelectionMarker(), createBr());
+        group.blocks.push(para);
+
+        const result = setListType(group, 'UL', false, false);
+        const block = group.blocks[0];
+
+        expect(result).toBeTrue();
+        expect(block.blockType).toBe('BlockGroup');
+        if (block.blockType == 'BlockGroup' && block.blockGroupType == 'ListItem') {
+            expect(block.levels.length).toBe(1);
+            expect(block.levels[0].listType).toBe('UL');
+            expect(block.blocks[0]).toEqual(para);
+        }
+    });
+
     it('Group without selection', () => {
         const group = createContentModelDocument();
         const para = createParagraph();

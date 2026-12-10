@@ -27,12 +27,30 @@ import type {
  * @param model the model document
  * @param listType the list type OL | UL
  * @param removeMargins true to remove margins, false to keep margins @default false
+ * @param toggle Whether to outdent lists already in the requested type @default true
+ * @returns False when no blocks are selected or non-toggling mode leaves an existing list unchanged
  */
 export function setListType(
     model: ReadonlyContentModelDocument,
     listType: 'OL' | 'UL',
-    removeMargins: boolean = false
+    removeMargins: boolean = false,
+    toggle: boolean = true
 ) {
+    if (!toggle) {
+        const selectedBlocks = getOperationalBlocks<ReadonlyContentModelListItem>(
+            model,
+            ['ListItem'],
+            []
+        );
+
+        if (
+            selectedBlocks.some(({ block }) => isBlockGroupOfType(block, 'ListItem')) &&
+            selectedBlocks.every(({ block }) => isInExpectedType(block, listType))
+        ) {
+            return false;
+        }
+    }
+
     splitSelectedParagraphByBr(model);
 
     const paragraphOrListItems = getOperationalBlocks<ReadonlyContentModelListItem>(
@@ -41,9 +59,7 @@ export function setListType(
         [] // Set stop types to be empty so we can find list items even cross the boundary of table, then we can always operation on the list item if any
     );
     const alreadyInExpectedType = paragraphOrListItems.every(({ block }) =>
-        isBlockGroupOfType<ReadonlyContentModelListItem>(block, 'ListItem')
-            ? block.levels[block.levels.length - 1]?.listType == listType
-            : shouldIgnoreBlock(block)
+        isInExpectedType(block, listType)
     );
     let existingListItems: ReadonlyContentModelListItem[] = [];
 
@@ -163,6 +179,12 @@ export function setListType(
     normalizeContentModel(model);
 
     return paragraphOrListItems.length > 0;
+}
+
+function isInExpectedType(block: ReadonlyContentModelBlock, listType: 'OL' | 'UL') {
+    return isBlockGroupOfType<ReadonlyContentModelListItem>(block, 'ListItem')
+        ? block.levels[block.levels.length - 1]?.listType == listType
+        : shouldIgnoreBlock(block);
 }
 
 /**

@@ -1,22 +1,8 @@
+import { applyCustomMarker, CustomMarkerKey } from './customListMarker';
 import { BulletListType } from 'roosterjs-content-model-dom';
-import { showInputDialog } from 'roosterjs-react';
-import { toggleBullet } from 'roosterjs-content-model-api';
-import type { CancelButtonStringKey, OkButtonStringKey, RibbonButton } from 'roosterjs-react';
-
-declare global {
-    namespace Intl {
-        interface Segmenter {
-            segment(input: string): Iterable<unknown>;
-        }
-
-        // Intl.Segmenter is not part of the TypeScript lib used by this project
-        const Segmenter:
-            | (new (locale?: string, options?: { granularity: 'grapheme' }) => Segmenter)
-            | undefined;
-    }
-}
-
-const CustomBulletKey = 'ribbonButtonBulletedListStyleCustom';
+import { toggleListWithStyles } from 'roosterjs-content-model-api';
+import type { CustomMarkerStringKey } from './customListMarker';
+import type { RibbonButton } from 'roosterjs-react';
 
 const dropDownMenuItems = {
     [BulletListType.Disc]: 'Disc',
@@ -27,50 +13,21 @@ const dropDownMenuItems = {
     [BulletListType.UnfilledArrow]: 'UnfilledArrow',
     [BulletListType.Hyphen]: 'Hyphen',
     [BulletListType.Circle]: 'Circle',
-    [CustomBulletKey]: 'Set custom bullet',
+    [CustomMarkerKey]: 'Set custom marker',
 };
 
-function getCharacterCount(value: string): number {
-    return Intl.Segmenter
-        ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(value))
-              .length
-        : Array.from(value).length;
-}
-
 export const setBulletedListStyleButton: RibbonButton<
-    | 'ribbonButtonBulletedListStyle'
-    | typeof CustomBulletKey
-    | OkButtonStringKey
-    | CancelButtonStringKey
+    'ribbonButtonBulletedListStyle' | CustomMarkerStringKey
 > = {
     key: 'ribbonButtonBulletedListStyle',
     dropDownMenu: { items: dropDownMenuItems },
     unlocalizedText: 'Set unordered list style',
     iconName: 'BulletedList',
     onClick: (editor, key, strings, uiUtilities) => {
-        if (key == CustomBulletKey) {
-            showInputDialog(
-                uiUtilities,
-                CustomBulletKey,
-                'Set custom bullet',
-                {
-                    bullet: {
-                        labelKey: null,
-                        unlocalizedLabel: 'Bullet character',
-                        initValue: '',
-                        autoFocus: true,
-                    },
-                },
-                strings
-            ).then(values => {
-                const bullet = values?.bullet.trim();
-
-                if (bullet && getCharacterCount(bullet) == 1) {
-                    toggleBullet(editor, false, { customBullet: bullet });
-                }
-            });
+        if (key == CustomMarkerKey) {
+            applyCustomMarker(editor, 'UL', strings, uiUtilities);
         } else {
-            toggleBullet(editor, false, { unorderedStyleType: parseInt(key) });
+            toggleListWithStyles(editor, 'UL', { unorderedStyleType: parseInt(key) });
         }
     },
 };

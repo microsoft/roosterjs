@@ -13,10 +13,10 @@ export type ListMetadataFormat = {
     unorderedStyleType?: number;
 
     /**
-     * Custom marker for Unordered list, e.g. "★". When specified, it takes precedence over unorderedStyleType.
-     * It is ignored for Ordered list.
+     * Custom marker for list items, e.g. "★". It replaces the bullet of an unordered list or the number of an
+     * ordered list, and takes precedence over unorderedStyleType and orderedStyleType.
      */
-    customBullet?: string;
+    customMarkerStyle?: string;
 
     /**
      * When set to true, if there is no orderedStyleType (for OL) or unorderedStyleType (for UL) specified, use the list from its level

@@ -197,31 +197,39 @@ describe('setModelListStyle', () => {
             : undefined;
     }
 
-    it('set custom bullet clears unorderedStyleType', () => {
+    it('set custom marker clears unorderedStyleType', () => {
         const model = createSingleBulletListModel(
             '{"unorderedStyleType":3,"applyListStyleFromLevel":true}'
         );
 
-        runTest(model, { customBullet: '★' }, true);
+        runTest(model, { customMarkerStyle: '★' }, true);
 
         expect(getLevelEditingInfo(model)).toBe(
-            '{"applyListStyleFromLevel":true,"customBullet":"★"}'
+            '{"applyListStyleFromLevel":true,"customMarkerStyle":"★"}'
         );
     });
 
-    it('set unorderedStyleType clears custom bullet', () => {
-        const model = createSingleBulletListModel('{"customBullet":"★"}');
+    it('set unorderedStyleType clears custom marker', () => {
+        const model = createSingleBulletListModel('{"customMarkerStyle":"★"}');
 
         runTest(model, { unorderedStyleType: 3 }, true);
 
         expect(getLevelEditingInfo(model)).toBe('{"unorderedStyleType":3}');
     });
 
-    it('set orderedStyleType keeps custom bullet', () => {
-        const model = createSingleBulletListModel('{"customBullet":"★"}');
+    it('set orderedStyleType clears custom marker', () => {
+        const model = createSingleBulletListModel('{"customMarkerStyle":"★"}');
 
         runTest(model, { orderedStyleType: 2 }, true);
 
-        expect(getLevelEditingInfo(model)).toBe('{"customBullet":"★","orderedStyleType":2}');
+        expect(getLevelEditingInfo(model)).toBe('{"orderedStyleType":2}');
+    });
+
+    it('set custom marker keeps orderedStyleType', () => {
+        const model = createSingleBulletListModel('{"orderedStyleType":2}');
+
+        runTest(model, { customMarkerStyle: '★' }, true);
+
+        expect(getLevelEditingInfo(model)).toBe('{"orderedStyleType":2,"customMarkerStyle":"★"}');
     });
 });

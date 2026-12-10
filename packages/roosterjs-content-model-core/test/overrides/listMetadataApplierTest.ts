@@ -1024,7 +1024,7 @@ describe('listLevelMetadataApplier', () => {
     });
 });
 
-describe('listMetadataApplier with customBullet', () => {
+describe('listMetadataApplier with customMarkerStyle', () => {
     let context: ModelToDomContext;
 
     function setListType(listType: 'OL' | 'UL') {
@@ -1045,29 +1045,29 @@ describe('listMetadataApplier with customBullet', () => {
         context = createModelToDomContext();
     });
 
-    it('UL with custom bullet, list item', () => {
+    it('UL with custom marker, list item', () => {
         const format: ContentModelListItemFormat = {};
         setListType('UL');
 
-        listItemMetadataApplier.applierFunction({ customBullet: '★' }, format, context);
+        listItemMetadataApplier.applierFunction({ customMarkerStyle: '★' }, format, context);
 
         expect(format).toEqual({ listStyleType: '"★ "' });
     });
 
-    it('UL with custom bullet, list level', () => {
+    it('UL with custom marker, list level', () => {
         const format: ContentModelListItemLevelFormat = { listStyleType: 'disc' };
         setListType('UL');
 
-        listLevelMetadataApplier.applierFunction({ customBullet: '★' }, format, context);
+        listLevelMetadataApplier.applierFunction({ customMarkerStyle: '★' }, format, context);
 
         expect(format).toEqual({});
     });
 
-    it('UL with custom bullet takes precedence over unorderedStyleType', () => {
+    it('UL with custom marker takes precedence over unorderedStyleType', () => {
         const itemFormat: ContentModelListItemFormat = {};
         const levelFormat: ContentModelListItemLevelFormat = {};
         const metadata = {
-            customBullet: '★',
+            customMarkerStyle: '★',
             unorderedStyleType: BulletListType.Square,
             applyListStyleFromLevel: true,
         };
@@ -1080,23 +1080,27 @@ describe('listMetadataApplier with customBullet', () => {
         expect(levelFormat).toEqual({});
     });
 
-    it('UL with custom bullet that needs escaping', () => {
+    it('UL with custom marker that needs escaping', () => {
         const quoteFormat: ContentModelListItemFormat = {};
         const backslashFormat: ContentModelListItemFormat = {};
         setListType('UL');
 
-        listItemMetadataApplier.applierFunction({ customBullet: '"' }, quoteFormat, context);
-        listItemMetadataApplier.applierFunction({ customBullet: '\\' }, backslashFormat, context);
+        listItemMetadataApplier.applierFunction({ customMarkerStyle: '"' }, quoteFormat, context);
+        listItemMetadataApplier.applierFunction(
+            { customMarkerStyle: '\\' },
+            backslashFormat,
+            context
+        );
 
         expect(quoteFormat).toEqual({ listStyleType: '"\\" "' });
         expect(backslashFormat).toEqual({ listStyleType: '"\\\\ "' });
     });
 
-    it('OL ignores custom bullet', () => {
+    it('OL with custom marker replaces the number', () => {
         const itemFormat: ContentModelListItemFormat = {};
-        const levelFormat: ContentModelListItemLevelFormat = {};
+        const levelFormat: ContentModelListItemLevelFormat = { listStyleType: 'decimal' };
         const metadata = {
-            customBullet: '★',
+            customMarkerStyle: '★',
             orderedStyleType: NumberingListType.Decimal,
         };
         setListType('OL');
@@ -1104,7 +1108,7 @@ describe('listMetadataApplier with customBullet', () => {
         listItemMetadataApplier.applierFunction(metadata, itemFormat, context);
         listLevelMetadataApplier.applierFunction(metadata, levelFormat, context);
 
-        expect(itemFormat).toEqual({});
-        expect(levelFormat).toEqual({ listStyleType: 'decimal' });
+        expect(itemFormat).toEqual({ listStyleType: '"★ "' });
+        expect(levelFormat).toEqual({});
     });
 });

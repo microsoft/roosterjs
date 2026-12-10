@@ -43,9 +43,9 @@ describe('getListMetadata', () => {
         });
     });
 
-    it('Has custom bullet', () => {
+    it('Has custom marker', () => {
         const listFormat: ListMetadataFormat = {
-            customBullet: '★',
+            customMarkerStyle: '★',
         };
         const list: ContentModelWithDataset<ListMetadataFormat> = {
             dataset: {
@@ -55,14 +55,14 @@ describe('getListMetadata', () => {
         const result = getListMetadata(list);
 
         expect(result).toEqual({
-            customBullet: '★',
+            customMarkerStyle: '★',
         });
     });
 
-    it('Invalid custom bullet type', () => {
+    it('Invalid custom marker type', () => {
         const list: ContentModelWithDataset<ListMetadataFormat> = {
             dataset: {
-                editingInfo: '{"customBullet":1}',
+                editingInfo: '{"customMarkerStyle":1}',
             },
         };
         const result = getListMetadata(list);

@@ -33,7 +33,7 @@ export const ListMetadataDefinition: ObjectDefinition<ListMetadataFormat> = crea
             BulletListType.Min,
             BulletListType.Max
         ),
-        customBullet: createStringDefinition(true /** isOptional */),
+        customMarkerStyle: createStringDefinition(true /** isOptional */),
         applyListStyleFromLevel: createBooleanDefinition(true /*isOptional*/),
     },
     true /** isOptional */,
