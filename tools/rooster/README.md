@@ -18,9 +18,9 @@ yarn rooster verify word-online-table-padding --base c785db6 --candidate 69bbe67
 yarn rooster selftest
 ```
 
-`yarn rooster` with no arguments prints every command and option.
+`yarn rooster` with no arguments prints every command and option, and `yarn rooster checks` prints every kind of check and its fields.
 
--   **Sessions** explore one build step by step. `up` builds the commit's demo (or reuses the cached build), serves it on 127.0.0.1, and opens it in a fresh headless browser profile. It keeps running until `down`, Ctrl+C, or 30 idle minutes: agents start it as a background command and wait for the "ready" line, and in a terminal `--detach` starts it in the background. `paste`, `observe`, `undo`, and `screenshot` drive it; `--session <name>` picks one when several are running.
+-   **Sessions** explore one build step by step. `up` builds the commit's demo (or reuses the cached build), serves it on 127.0.0.1, and opens it in a fresh headless browser profile. It keeps running until `down`, Ctrl+C, or 30 idle minutes: agents start it as a background command and wait for the "ready" line, and in a terminal `--detach` starts it in the background. `paste`, `observe`, `undo`, and `screenshot` drive it; `--session <name>` picks one when several are running. `screenshot --selector <css> --scale <n>` crops around one element in the editor at n times the pixel density.
 -   **`run` and `verify`** check a kept case on one build, or on a base and a candidate.
 -   **`diff`** pastes every sample into two builds and reports every difference.
 -   **`selftest`** re-proves every kept case, the wrong-build check, and a zero-difference diff.
@@ -28,7 +28,7 @@ yarn rooster selftest
 
 Results go in `.personal/rooster/`, the repo's gitignored folder for local files and screenshots (see `.github/copilot-instructions.md`): session commands in `sessions/<name>/<NNN>-<command>/`, and the other commands in a new timestamped folder, or `--out` (a new or empty folder).
 
-You need Node 20+, Yarn 1, git, an installed Edge or Chrome, and network access: installs use the npm feed, and the demo loads React and Fluent UI from cdnjs. For clips, run `node node_modules/playwright-core/cli.js install ffmpeg` once; without it, runs still work but save no clip. `playwright-core` is an optional dependency because it needs Node 20: on older Node, such as CI's Node 18, `yarn` skips it, and `yarn rooster` stops with a message saying what to do.
+You need Node 20+, Yarn 1, git, an installed Edge or Chrome, and network access: installs use the npm feed, and the demo loads React and Fluent UI from cdnjs. For clips, run `node node_modules/playwright-core/cli.js install ffmpeg` once; without it, runs still work but save no clip. `playwright-core` is an optional dependency because it needs Node 20: on older Node, such as CI's Node 18, `yarn` skips it, and `yarn rooster` stops with a message saying what to do. In a fresh checkout, `yarn install --frozen-lockfile --ignore-scripts` installs everything rooster needs; plain `yarn` also runs postinstall scripts, and if one of them fails, `yarn rooster doctor` still decides whether rooster is ready.
 
 ## Builds
 
@@ -62,7 +62,7 @@ A sample is one clipboard:
 `paste` reloads the demo first, so every paste starts from an empty editor with a fresh undo stack. It waits until the editor reports a finished paste (`contentChanged` from `Paste`) and stops changing, and until its images load. Then it saves:
 
 -   `observation.json`: the build, browser, mode, sample, paste event, the editor's `beforePaste` processors and parsers, the paste source inferred from them, page errors, and check results.
--   `content-model.json`, `editor.html`, `text.txt`, `styles.json` (computed styles of every element in the editor, by tag path), `screenshot.png`, and `received-clipboard.html` (the HTML the paste event delivered).
+-   `content-model.json`, `editor.html`, `text.txt`, `styles.json` (computed styles of every element in the editor, by tag path, plus each list item's `::marker`), `screenshot.png`, and `received-clipboard.html` (the HTML the paste event delivered).
 
 The paste source is inferred from the processors and parsers each source installs (`lib/pasteSource.js`), because `PastePlugin` doesn't report it.
 
@@ -72,21 +72,53 @@ Builds older than the DevTools hook (#3455) still paste and record HTML, text, s
 
 `--checks <file>` takes a JSON list. A case uses the same list.
 
-| Kind           | What it checks                                                                                                                                             | Example                                                                                                           |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `css`          | Computed styles of the first element matching `selector` (and `text`), or of a pseudo-element with `pseudo`                                                | `{ "kind": "css", "selector": "li", "text": "One", "pseudo": "::marker", "expect": { "color": "rgb(0, 0, 0)" } }` |
-| `text`         | The editor's (or an element's) text, whitespace collapsed                                                                                                  | `{ "kind": "text", "expect": { "contains": ["Owner", "Plain cell"] } }`                                           |
-| `dom`          | How many elements match, and the first one's tag and attributes                                                                                            | `{ "kind": "dom", "selector": "h1", "expect": { "count": 1 } }`                                                   |
-| `list`         | Every `li` in order: nesting level, list type, text, and left margin                                                                                       | `{ "kind": "list", "expect": { "items": [{ "level": 1, "text": "One" }, { "level": 2, "text": "Two" }] } }`       |
-| `table`        | A table's rows, columns, and cell text                                                                                                                     | `{ "kind": "table", "expect": { "rows": 1, "columns": 2 } }`                                                      |
-| `layout`       | Where an element sits in the editor's content box: its left, right, and top gaps, its size, and whether it's centered (within `tolerance`, 1px by default) | `{ "kind": "layout", "selector": "table", "expect": { "centered": true } }`                                       |
-| `model`        | The Content Model: nodes like `where`, or the value at `path`                                                                                              | `{ "kind": "model", "where": { "blockType": "Table" }, "expect": { "count": 1 } }`                                |
-| `image`        | An image's count, attributes, load state, and rendered and natural size                                                                                    | `{ "kind": "image", "expect": { "loaded": true, "width": "200px" } }`                                             |
-| `undo`         | One Ctrl+Z puts the editor back to how it was before the paste, or with `"expect": { "empty": true }`, leaves no text                                      | `{ "kind": "undo", "expect": { "empty": true } }`                                                                 |
-| `noPageErrors` | No uncaught page errors since the page loaded (add `"consoleErrors": true` for console errors)                                                             | `{ "kind": "noPageErrors" }`                                                                                      |
-| `pasteSource`  | The paste path the editor took                                                                                                                             | `{ "kind": "pasteSource", "expect": "wordDesktop" }`                                                              |
+| Kind           | What it checks                                                                                                                                                        | Example                                                                                                           |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `css`          | Computed styles of the first element matching `selector` (and `text`), or of a pseudo-element with `pseudo`                                                           | `{ "kind": "css", "selector": "li", "text": "One", "pseudo": "::marker", "expect": { "color": "rgb(0, 0, 0)" } }` |
+| `text`         | The editor's (or an element's) text, whitespace collapsed                                                                                                             | `{ "kind": "text", "expect": { "contains": ["Owner", "Plain cell"] } }`                                           |
+| `dom`          | How many elements match, and the first one's tag and attributes                                                                                                       | `{ "kind": "dom", "selector": "h1", "expect": { "count": 1 } }`                                                   |
+| `list`         | Every `li` in order: `level`, `listType` (`OL` or `UL`), `text`, and `marginLeft`; with `markersMatchText`, every bullet or number must look like its own item's text | `{ "kind": "list", "expect": { "markersMatchText": ["fontSize", "fontFamily"] } }`                                |
+| `table`        | A table's rows, columns, and cell text                                                                                                                                | `{ "kind": "table", "expect": { "rows": 1, "columns": 2 } }`                                                      |
+| `layout`       | Where an element sits in the editor's content box: its left, right, and top gaps, its size, and whether it's centered (within `tolerance`, 1px by default)            | `{ "kind": "layout", "selector": "table", "expect": { "centered": true } }`                                       |
+| `model`        | The Content Model: nodes like `where`, or the value at `path`                                                                                                         | `{ "kind": "model", "where": { "blockType": "Table" }, "expect": { "count": 1 } }`                                |
+| `image`        | An image's count, attributes, load state, and rendered and natural size                                                                                               | `{ "kind": "image", "expect": { "loaded": true, "width": "200px" } }`                                             |
+| `undo`         | One Ctrl+Z puts the editor back to how it was before the paste, or with `"expect": { "empty": true }`, leaves no text                                                 | `{ "kind": "undo", "expect": { "empty": true } }`                                                                 |
+| `noPageErrors` | No uncaught page errors since the page loaded (add `"consoleErrors": true` for console errors)                                                                        | `{ "kind": "noPageErrors" }`                                                                                      |
+| `pasteSource`  | The paste path the editor took                                                                                                                                        | `{ "kind": "pasteSource", "expect": "wordDesktop" }`                                                              |
 
 Selectors are searched inside the editor. `text` matches an element's whole text, and `textContains` part of it, with whitespace collapsed. Text color and alignment are `css` checks, for example `{ "color": "rgb(0, 0, 0)", "textAlign": "center" }`. In a `model` `matches`, an object matches when every listed field matches, and `null` means the field must be absent. Undo checks run last, after the evidence is saved, and share one Ctrl+Z.
+
+Every field, as `yarn rooster checks` prints it:
+
+```text
+Every check is { "kind": ..., "id": optional name used in results }, plus:
+
+css           selector, text | textContains, nth, pseudo ("::marker")
+              expect: { <camelCase CSS property>: "<computed value>" }
+text          selector (default: the editor), text | textContains, nth
+              expect: { equals | contains: [...] | notContains: [...] | matches: "<regex>" }
+dom           selector, text | textContains, nth
+              expect: { count | min | max | tagName | attributes: { <name>: "<value>" | null } }
+list          selector (default: the editor)
+              expect: { items: [{ level, listType: "OL" | "UL", text, marginLeft }],
+                        markersMatchText: ["fontSize", "fontFamily", "fontWeight", "fontStyle", "color"] }
+table         nth
+              expect: { rows | columns | cells: [["a", "b"], ...] }
+layout        selector, text | textContains, nth, tolerance (px, default 1)
+              expect: { leftGap | rightGap | topGap | width | height (px) | centered: true | false }
+model         path ("blocks[0].format") | where ({ "blockType": "Table" })
+              expect: { equals | matches | count | exists }
+image         selector (default "img"), nth
+              expect: { count | loaded | src | alt | width | height | naturalWidth | naturalHeight |
+                        attributes }
+undo          expect: { empty: true } (optional; default: back to how it was before the paste)
+noPageErrors  consoleErrors: true (optional)
+pasteSource   expect: "wordDesktop" | "wacComponents" | "excel" | "powerPointDesktop" |
+                      "oneNoteDesktop" | "googleSheets" | "default"
+
+text matches an element's whole text and textContains part of it, both with whitespace collapsed.
+Selectors are searched inside the editor. In model matches, null means the field must be absent.
+```
 
 ## Results
 

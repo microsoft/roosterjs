@@ -11,9 +11,10 @@ description: Check RoosterJS editor behavior the way a user hits it, in a real b
 
 ## Launch
 
+0. In a fresh checkout, install first: `yarn install --frozen-lockfile --ignore-scripts` is enough for rooster. Plain `yarn` also runs postinstall scripts, and one of them (phantomjs-prebuilt's) can fail and make `yarn` exit 1 even though rooster is ready. Either way, `doctor` decides: if it's healthy, other install errors don't matter to rooster.
 1. `yarn rooster doctor` checks Node 20+, `playwright-core`, git, Edge and Chrome, cdnjs (the demo loads React and Fluent UI from it), and every running session.
 2. `yarn rooster up --sha <sha>` builds that commit's demo, or reuses its cached build in `.personal/rooster/builds/`. It serves the build on 127.0.0.1 and opens it in a fresh headless browser profile. A first build takes about 4 minutes; a cached one starts in seconds. Older commits work too: lockfiles from before #3442 install through the registry in this checkout's `.npmrc` (or `ROOSTER_NPM_REGISTRY`), and builds from before the DevTools hook (#3455) keep every DOM check.
-3. `up` keeps running until `down`. Start it as a background command and wait for the "ready" line. In a terminal, add `--detach`.
+3. `up` keeps running until `down`. Start it as a background command and wait for the "ready" line. In a terminal, add `--detach`. To compare two commits, start both `up`s at once: their installs take turns, so the second first-build is ready about 2 minutes after the first.
 
 ## Doctor
 
@@ -23,9 +24,9 @@ Run `yarn rooster doctor` before every drive and again after anything surprising
 
 -   `yarn rooster paste <sample> [--checks <file>]` reloads the demo (a fresh editor and undo stack), clicks into the editor, puts the sample on the clipboard, presses Ctrl+V, and waits for the editor to settle. It prints the paste path the editor took and saves what happened.
 -   `yarn rooster undo` presses Ctrl+Z and says whether the editor went back to how it was before the paste.
--   `yarn rooster observe [--checks <file>]` saves what the editor shows now. `yarn rooster screenshot [<file>]` saves a screenshot.
+-   `yarn rooster observe [--checks <file>]` saves what the editor shows now. `yarn rooster screenshot [<file>]` saves a screenshot; `--selector <css> --scale 4` crops around one element in the editor at 4 times the pixel density, so a 1px difference is easy to see.
 -   Samples are `.html` files (pasted as `text/html`) or the JSON the demo's Paste pane exports. The library is [`tools/rooster/samples/paste/`](../../../tools/rooster/samples/paste/README.md); its `index.json` says where each sample came from and which paste source it should take.
--   Checks are a JSON list of typed expectations: `css` (add `"pseudo": "::marker"` for list markers), `text`, `dom`, `list`, `table`, `layout` (where an element sits in the editor, and whether it's centered), `model`, `image`, `undo` (add `"expect": { "empty": true }` to require an empty editor), `noPageErrors`, and `pasteSource`. Text color and alignment are `css` checks. For example, `[{ "kind": "list", "expect": { "items": [{ "level": 1, "text": "One" }, { "level": 2, "text": "Two" }] } }, { "kind": "undo" }]`.
+-   Checks are a JSON list of typed expectations: `css` (add `"pseudo": "::marker"` for list markers), `text`, `dom`, `list` (with `"markersMatchText": ["fontSize", "fontFamily"]`, every bullet or number must look like its own item's text), `table`, `layout` (where an element sits in the editor, and whether it's centered), `model`, `image`, `undo` (add `"expect": { "empty": true }` to require an empty editor), `noPageErrors`, and `pasteSource`. Text color and alignment are `css` checks. `yarn rooster checks` lists every field. Prefer relational expectations and selectors that don't depend on markup: a fixed build may write the same text with different elements. For example, `[{ "kind": "list", "expect": { "items": [{ "level": 1, "text": "One" }, { "level": 2, "text": "Two" }] } }, { "kind": "undo" }]`.
 
 ## Compare two builds
 
@@ -59,7 +60,7 @@ Everything goes in `.personal/rooster/`, the repo's gitignored folder for local 
 
 -   Session: `up`, `doctor`, `paste`, `observe`, `undo`, `screenshot`, `down`.
 -   One-shot: `run`, `verify`, `diff`, `selftest`.
--   Builds: `build`, `builds`.
+-   Builds: `build`, `builds`. Reference: `checks`.
 -   Exit codes: 0 pass, verified, or the same; 1 fail, not fixed, or different; 2 blocked, inconclusive, or not healthy.
 
 ## Keeping the map true
