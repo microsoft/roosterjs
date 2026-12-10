@@ -38,7 +38,7 @@ Run `yarn rooster doctor` before every drive and again after anything surprising
 -   `yarn rooster diff --base <sha> --candidate <sha>` pastes every sample into both builds and reports every difference in the Content Model, rendered HTML, computed styles, the style each piece of text shows, and text, with side-by-side screenshots of changed samples. On every sample it also checks the house rules: the paste was handled, no page errors, and one Ctrl+Z restores the editor. Exit 0: the same. 1: different, or a house rule broke. 2: couldn't run.
 -   `yarn rooster verify <case> --base <sha> --candidate <sha>` runs a kept case: it must fail on the base for the case's named reason and pass on the candidate.
 -   `yarn rooster verify --sample <file> --checks <file> --base <sha> --candidate <sha>` gives the same verdict for any sample and checks, with no kept case. Use it for a fix's before and after, instead of comparing session pastes by hand. With a plain list of checks, any check failing on the base counts; `{ "checks": [...], "expectedBaseFailures": ["<id>"] }` names the ones that must fail, and `"expectedBaseFailures": []` makes a control that must pass on both builds (verified when it does). `run --sample <file> --checks <file> --sha <sha>` checks one build.
--   `run` and `verify` print every failing check with its basis, and the house rules for each build: the paste was handled, no page errors, and one Ctrl+Z puts the editor back. The house rules are reported on every run; a check of kind `undo` or `noPageErrors` makes them count. When a patch leaves the demo's bundle byte-identical to the build without it, rooster warns that the patch changes nothing the demo runs.
+-   `run` and `verify` print each build's house rules (the paste was handled, no page errors, and one Ctrl+Z puts the editor back), and when a run fails, every check's value, with each failure's basis. The house rules are reported on every run; a check of kind `undo` or `noPageErrors` makes them count. When a patch leaves the demo's bundle byte-identical to the build without it, rooster warns that the patch changes nothing the demo runs.
 
 ## Where correct comes from
 
@@ -77,7 +77,7 @@ Everything goes in `.personal/rooster/`, the repo's gitignored folder for local 
 
 ## Cleanup
 
-`yarn rooster down` closes the session, and `down --all` closes every session. Sessions also close after 30 idle minutes. Close only the sessions you started. Evidence stays in `.personal/`. `yarn rooster builds` lists cached builds; `builds --clear` removes them.
+`yarn rooster down` closes the session, and `down --all` closes every session. Sessions also close after 30 idle minutes. Close only the sessions you started. Evidence stays in `.personal/`. `yarn rooster builds` lists cached builds; `builds --clear` removes them. To share builds and installs between checkouts, set `ROOSTER_BUILD_CACHE` to the same folder in each.
 
 ## Stop rules
 
