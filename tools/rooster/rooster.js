@@ -42,20 +42,23 @@ Check and compare (one command, fresh browser):
   verify <case> --base <sha> --candidate <sha>        Prove a case fails on base and passes on candidate
   run|verify --sample <file> --checks <file> ...      The same for a sample and checks with no kept case
                                                       (verify: any check fails on base, unless the
-                                                      checks file names expectedBaseFailures)
+                                                      checks file names expectedBaseFailures; [] means
+                                                      every check passes on both)
   diff --base <sha> --candidate <sha> [--samples <dir>]
                                                       Paste every sample into both builds and report
                                                       every difference
-  selftest [--sha <sha>]                              Re-prove every case, the wrong-build check, and a
-                                                      zero-difference diff
+  selftest [--sha <sha>] [--quick]                    Re-prove every case, the wrong-build check, and a
+                                                      zero-difference diff, after a smoke test of the
+                                                      documented first drive (--quick: only that, about
+                                                      30 seconds with a cached build)
   build --sha <sha> [--patch <file>]                  Build (or check the cached build of) a commit
   builds [--clear]                                    List (or remove) cached demo builds
 
 Options:
   --session <name>              Session to drive (default: the only one running)
   --out <dir>                   New or empty folder for results (default: a new folder in .personal/rooster/)
-  --checks <file>               JSON list of checks to run (see tools/rooster/README.md), or for run and
-                                verify { "checks": [...], "expectedBaseFailures": ["<id>", ...] }
+  --checks <file>               JSON list of checks to run (see tools/rooster/README.md), or
+                                { "about": "...", "checks": [...], "expectedBaseFailures": ["<id>"] }
   --samples <dir>               Folder of samples for diff (default: tools/rooster/samples)
   --patch, --base-patch, --candidate-patch <file>
                                 Apply a patch to the build's disposable copy (to plant a bug for a
@@ -115,7 +118,7 @@ const COMMANDS = {
         values: ['base', 'candidate', 'base-patch', 'candidate-patch', 'samples', 'out', 'browser'],
         switches: ['headed', 'keep-copies'],
     },
-    selftest: { values: ['out', 'browser', 'sha'], switches: ['headed'] },
+    selftest: { values: ['out', 'browser', 'sha'], switches: ['headed', 'quick'] },
     build: { values: ['sha', 'patch'], switches: ['keep-copies'] },
     builds: { switches: ['clear'] },
     __daemon: { positional: 'sessionFile' },
@@ -198,8 +201,9 @@ function parseArgs(argv) {
         }
     }
 
-    if (options.sample) {
+    if (options.sample && ['run', 'verify'].includes(command)) {
         // An ad hoc case lives next to its sample, so runCase finds the sample the same way.
+        // paste's sample is a session input, not a case.
         options.sample = path.resolve(options.sample);
         options.caseDir = path.dirname(options.sample);
         options.adHocCase = adHocCase(options.sample, options.checks);
@@ -367,7 +371,8 @@ async function runOrVerify(options) {
 
 /**
  * verified: the base fails exactly the case's expectedBaseFailures (for an ad hoc case without
- * them, at least one check) and the candidate passes.
+ * them, at least one check) and the candidate passes. With an empty expectedBaseFailures, the case
+ * is a control: verified when both builds pass.
  * not fixed: the candidate fails. inconclusive: anything else, including any blocked run.
  */
 function compareRuns(caseDef, base, candidate) {
@@ -375,6 +380,8 @@ function compareRuns(caseDef, base, candidate) {
         ['base', base],
         ['candidate', candidate],
     ].filter(([, result]) => result.verdict == 'blocked');
+    const expected = caseDef.expectedBaseFailures;
+    const isControl = Array.isArray(expected) && expected.length == 0;
 
     if (blocked.length) {
         return {
@@ -390,15 +397,26 @@ function compareRuns(caseDef, base, candidate) {
         };
     } else if (candidate.verdict == 'fail') {
         return { outcome: 'not fixed', reason: `The candidate fails: ${candidate.reason}` };
+    } else if (isControl) {
+        return base.verdict == 'pass'
+            ? {
+                  outcome: 'verified',
+                  reason:
+                      'Both builds pass, as this control expects (its expectedBaseFailures is empty).',
+              }
+            : {
+                  outcome: 'inconclusive',
+                  reason: `This control expects both builds to pass, but the base fails: ${base.reason}`,
+              };
     } else if (base.verdict == 'pass') {
         return {
             outcome: 'inconclusive',
-            reason: 'The base passes too, so this check cannot tell the two builds apart.',
+            reason:
+                'The base passes too, so this check cannot tell the two builds apart. If it should pass on both, make it a control with "expectedBaseFailures": [].',
         };
     }
 
     const failing = base.checks.filter(check => check.passed === false).map(check => check.id);
-    const expected = caseDef.expectedBaseFailures;
 
     if (!expected && caseDef.adHoc) {
         return {

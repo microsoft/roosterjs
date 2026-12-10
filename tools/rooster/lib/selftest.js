@@ -9,6 +9,8 @@ const casesRoot = path.join(__dirname, '..', 'cases');
 
 /**
  * rooster selftest: prove the tool still sees what it claims to see.
+ * 0. The documented first drive works end to end, through the command line (lib/smoke.js). With
+ *    --quick, that's all it runs.
  * 1. Every case with a proof is verified: its check fails on the known-bad build for the named
  *    reason and passes on the known-good one.
  * 2. Serving the wrong build is caught (the first case with --inject-wrong-build is inconclusive,
@@ -26,10 +28,35 @@ async function runSelftest(options, { runOrVerify }) {
         .filter(name => fs.existsSync(path.join(casesRoot, name, 'case.js')))
         .map(name => ({ name, caseDef: require(path.join(casesRoot, name, 'case.js')) }))
         .filter(item => item.caseDef.proof);
+    const smokeSha = options.sha || (options.quick ? branchPoint() : headSha());
 
-    log(`rooster selftest: ${cases.length} cases, a wrong-build check, and a zero-difference diff`);
+    log(
+        options.quick
+            ? `rooster selftest --quick: the first drive on ${smokeSha.slice(0, 7)}`
+            : `rooster selftest: the first drive, ${cases.length} cases, a wrong-build check, and a zero-difference diff`
+    );
 
-    for (const { name, caseDef } of cases) {
+    const smokeOut = path.join(out, 'first-drive');
+    const smoke = await require('./smoke').runSmoke({
+        sha: smokeSha,
+        out: smokeOut,
+        log,
+        browser: options.browser,
+    });
+
+    items.push({
+        name: `first drive (${smokeSha.slice(
+            0,
+            7
+        )}): up, doctor, paste, observe, checks, undo, down, run, verify`,
+        expected: 'every step exits 0',
+        actual: smoke.ok ? 'every step exited 0' : smoke.failed,
+        ok: smoke.ok,
+        detail: smoke.failed,
+        out: path.relative(repoRoot, smokeOut),
+    });
+
+    for (const { name, caseDef } of options.quick ? [] : cases) {
         const caseOut = path.join(out, 'cases', name);
         const proof = caseDef.proof;
         const code = await runOrVerify({
@@ -59,7 +86,7 @@ async function runSelftest(options, { runOrVerify }) {
         });
     }
 
-    if (cases.length) {
+    if (cases.length && !options.quick) {
         // The wrong build has to differ from the right one, so prefer a case with two commits.
         const { name, caseDef } =
             cases.find(
@@ -103,25 +130,27 @@ async function runSelftest(options, { runOrVerify }) {
         });
     }
 
-    const sha = options.sha || common.git(repoRoot, ['rev-parse', 'HEAD']);
-    const diffOut = path.join(out, 'zero-difference');
-    const diffCode = await require('./diff').runDiff({
-        base: sha,
-        candidate: sha,
-        out: diffOut,
-        browser: options.browser,
-        headed: options.headed,
-    });
-    const diff = readJsonOrNull(path.join(diffOut, 'diff.json'));
+    if (!options.quick) {
+        const sha = options.sha || headSha();
+        const diffOut = path.join(out, 'zero-difference');
+        const diffCode = await require('./diff').runDiff({
+            base: sha,
+            candidate: sha,
+            out: diffOut,
+            browser: options.browser,
+            headed: options.headed,
+        });
+        const diff = readJsonOrNull(path.join(diffOut, 'diff.json'));
 
-    items.push({
-        name: `zero-difference diff (${sha.slice(0, 7)} vs itself)`,
-        expected: 'same',
-        actual: diff ? diff.outcome : 'missing diff.json',
-        ok: diffCode === 0 && !!diff && diff.outcome == 'same',
-        detail: diff ? diff.summary : null,
-        out: path.relative(repoRoot, diffOut),
-    });
+        items.push({
+            name: `zero-difference diff (${sha.slice(0, 7)} vs itself)`,
+            expected: 'same',
+            actual: diff ? diff.outcome : 'missing diff.json',
+            ok: diffCode === 0 && !!diff && diff.outcome == 'same',
+            detail: diff ? diff.summary : null,
+            out: path.relative(repoRoot, diffOut),
+        });
+    }
 
     const ok = items.every(item => item.ok);
     writeJson(path.join(out, 'selftest.json'), {
@@ -154,6 +183,22 @@ function readJsonOrNull(file) {
         return common.readJson(file);
     } catch {
         return null;
+    }
+}
+
+function headSha() {
+    return common.git(repoRoot, ['rev-parse', 'HEAD']);
+}
+
+/**
+ * Where this branch left origin/master: its build is the one most likely to be cached already, so
+ * --quick doesn't wait for a build of a new commit. HEAD when there's no origin/master.
+ */
+function branchPoint() {
+    try {
+        return common.git(repoRoot, ['merge-base', 'HEAD', 'origin/master']);
+    } catch {
+        return headSha();
     }
 }
 
