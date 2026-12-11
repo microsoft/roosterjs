@@ -101,7 +101,10 @@ export function getStyleMetadata(htmlString: string) {
 
             const data: WordMetadata = {
                 'mso-level-number-format': record['mso-level-number-format'],
-                'mso-level-start-at': record['mso-level-start-at'] || '1',
+                // LFO overrides are partial; only base definitions supply the default start.
+                'mso-level-start-at':
+                    record['mso-level-start-at'] ||
+                    (/\slfo\d+$/.test(metadataName) ? undefined : '1'),
                 'mso-level-text': record['mso-level-text'],
             };
             if (getObjectKeys(data).some(key => !!data[key])) {

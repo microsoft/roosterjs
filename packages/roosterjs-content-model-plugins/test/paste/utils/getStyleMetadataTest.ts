@@ -2,6 +2,41 @@ import { BeforePasteEvent } from 'roosterjs-content-model-types';
 import { getStyleMetadata } from '../../../lib/paste/WordDesktop/getStyleMetadata';
 
 describe('getStyleMetadata', () => {
+    it('keeps partial LFO overrides distinct from base defaults', () => {
+        const metadata = getStyleMetadata(`<style>
+            @list l0:level1 {mso-level-number-format:alpha-upper;mso-level-text:"%1)";}
+            @list l0:level1 lfo2 {mso-level-start-at:7;}
+            @list l0:level1 lfo3 {mso-level-number-format:roman-upper;}
+            </style>`);
+
+        expect(metadata.get('l0:level1')).toEqual({
+            'mso-level-number-format': 'alpha-upper',
+            'mso-level-start-at': '1',
+            'mso-level-text': '%1)',
+        });
+        expect(metadata.get('l0:level1 lfo2')).toEqual({
+            'mso-level-number-format': undefined,
+            'mso-level-start-at': '7',
+            'mso-level-text': undefined,
+        });
+        expect(metadata.get('l0:level1 lfo3')).toEqual({
+            'mso-level-number-format': 'roman-upper',
+            'mso-level-start-at': undefined,
+            'mso-level-text': undefined,
+        });
+    });
+
+    it('retains explicit zero and template overrides without synthesizing absent starts', () => {
+        const metadata = getStyleMetadata(`<style>
+            @list l0:level1 lfo2 {mso-level-start-at:0;}
+            @list l0:level1 lfo3 {mso-level-text:"%1)";}
+            </style>`);
+
+        expect(metadata.get('l0:level1 lfo2')?.['mso-level-start-at']).toBe('0');
+        expect(metadata.get('l0:level1 lfo3')?.['mso-level-text']).toBe('%1)');
+        expect(metadata.get('l0:level1 lfo3')?.['mso-level-start-at']).toBeUndefined();
+    });
+
     it('Extract metadata from style element', () => {
         const event = <BeforePasteEvent>(<any>{
             htmlBefore:
