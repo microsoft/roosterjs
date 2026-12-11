@@ -322,7 +322,7 @@ describe(ID, () => {
                                             ],
                                             blockType: 'Paragraph',
                                             format: {
-                                                lineHeight: '120%',
+                                                lineHeight: 'normal',
                                                 marginTop: '1em',
                                                 marginBottom: '0in',
                                             },
@@ -359,7 +359,7 @@ describe(ID, () => {
                                             ],
                                             blockType: 'Paragraph',
                                             format: {
-                                                lineHeight: '120%',
+                                                lineHeight: 'normal',
                                                 marginTop: '1em',
                                                 marginBottom: '0in',
                                             },
