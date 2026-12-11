@@ -47,6 +47,10 @@ export function setModelDirection(
         if (isBlockGroupOfType<ContentModelListItem>(block, 'ListItem')) {
             const items = findListItemsInSameThread(model, block);
 
+            if (direction === 'auto' && items.length > 0) {
+                calcDirection = determineTextDirection(items[0]);
+            }
+
             items.forEach(readonlyItem => {
                 const item = mutateBlock(readonlyItem);
 
