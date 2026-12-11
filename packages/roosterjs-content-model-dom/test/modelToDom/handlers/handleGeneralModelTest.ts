@@ -3,6 +3,7 @@ import * as stackFormat from '../../../lib/modelToDom/utils/stackFormat';
 import { createGeneralBlock } from '../../../lib/modelApi/creators/createGeneralBlock';
 import { createGeneralSegment } from '../../../lib/modelApi/creators/createGeneralSegment';
 import { createModelToDomContext } from '../../../lib/modelToDom/context/createModelToDomContext';
+import { handleBlockGroupChildren as originalHandleBlockGroupChildren } from '../../../lib/modelToDom/handlers/handleBlockGroupChildren';
 import {
     handleGeneralBlock,
     handleGeneralSegment,
@@ -36,6 +37,35 @@ describe('handleBlockGroup', () => {
             },
         });
         parent = document.createElement('div');
+    });
+
+    ['rt', 'rp'].forEach(tag => {
+        it('keeps styled ' + tag + ' directly inside ruby with decorators inside it', () => {
+            const ruby = document.createElement('ruby');
+            const group = createGeneralSegment(document.createElement(tag), {
+                textColor: 'red',
+                fontSize: '16px',
+                fontWeight: 'bold',
+            });
+            group.link = { format: { href: '/reading' }, dataset: {} };
+            group.blocks.push({
+                blockType: 'Paragraph',
+                isImplicit: true,
+                format: {},
+                segments: [{ segmentType: 'Text', text: 'reading', format: {} }],
+            });
+            handleBlockGroupChildren.and.callFake(originalHandleBlockGroupChildren);
+
+            handleGeneralSegment(document, ruby, group, context, []);
+
+            const annotation = ruby.querySelector<HTMLElement>(tag)!;
+            expect(ruby.firstElementChild).toBe(annotation);
+            expect(annotation.style.color).toBe('red');
+            expect(annotation.style.fontSize).toBe('16px');
+            expect(annotation.querySelector('a')?.getAttribute('href')).toBe('/reading');
+            expect(annotation.querySelector('b')?.textContent).toBe('reading');
+            expect(annotation.querySelector('div,p')).toBeNull();
+        });
     });
 
     it('General block', () => {
