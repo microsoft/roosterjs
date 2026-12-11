@@ -1,3 +1,4 @@
+import * as collectSelections from 'roosterjs-content-model-dom/lib/modelApi/selection/collectSelections';
 import { toggleListWithStyles } from '../../../lib/publicApi/list/toggleListWithStyles';
 import {
     BulletListType,
@@ -74,6 +75,63 @@ describe('toggleListWithStyles', () => {
         expect(editor.formatContentModel).toHaveBeenCalledTimes(1);
         return context;
     }
+
+    (['UL', 'OL'] as const).forEach(listType => {
+        it(`collects operational blocks once when restyling existing ${listType} items`, () => {
+            const model = createContentModelDocument();
+            const selected = listItem('selected', [listType]);
+            const unselected = listItem('unselected', [listType], false);
+            model.blocks = [selected, unselected];
+            const getOperationalBlocksSpy = spyOn(
+                collectSelections,
+                'getOperationalBlocks'
+            ).and.callThrough();
+
+            const context = apply(model, { customMarkerStyle: '*' }, false, true, listType);
+
+            expect(getOperationalBlocksSpy).toHaveBeenCalledTimes(1);
+            expect(context.newPendingFormat).toBeUndefined();
+            expect(model.blocks).toEqual([selected, unselected]);
+            expect(selected.levels[0].listType).toBe(listType);
+            expect(getListMetadata(selected.levels[0]).customMarkerStyle).toBe('*');
+            expect(getListMetadata(unselected.levels[0])).toBeNull();
+        });
+    });
+
+    it('collects operational blocks again after splitting and converting paragraphs', () => {
+        const model = createContentModelDocument();
+        const content = paragraph('first');
+        const br = createBr();
+        const second = createText('second');
+        br.isSelected = true;
+        second.isSelected = true;
+        content.segments.push(br, second);
+        model.blocks.push(content);
+        const getOperationalBlocksSpy = spyOn(
+            collectSelections,
+            'getOperationalBlocks'
+        ).and.callThrough();
+
+        const context = apply(model, { customMarkerStyle: '*' });
+
+        expect(getOperationalBlocksSpy).toHaveBeenCalledTimes(3);
+        expect(context.newPendingFormat).toBe('preserve');
+        expect(model.blocks.length).toBe(2);
+        model.blocks.forEach((block, index) => {
+            expect(isBlockGroupOfType(block, 'ListItem')).toBe(true);
+            if (isBlockGroupOfType<ContentModelListItem>(block, 'ListItem')) {
+                expect(block.levels[0].listType).toBe('UL');
+                expect(getListMetadata(block.levels[0]).customMarkerStyle).toBe('*');
+                expect(block.blocks).toEqual([
+                    {
+                        blockType: 'Paragraph',
+                        format: {},
+                        segments: [index == 0 ? content.segments[0] : second],
+                    },
+                ]);
+            }
+        });
+    });
 
     it('leaves unselected content unchanged', () => {
         const model = createContentModelDocument();
@@ -522,6 +580,69 @@ describe('toggleListWithStyles', () => {
                 expect(block.levels[0].listType).toBe('OL');
                 expect(getListMetadata(block.levels[0]).customMarkerStyle).toBe('★');
             }
+        });
+
+        it('numbers only plain text selected after a nested bullet, then restyles only the top level', () => {
+            const model = createContentModelDocument();
+            const parent = listItem('parent', ['UL'], false);
+            const nested = listItem('nested', ['UL', 'UL']);
+            const nestedLevels = JSON.parse(JSON.stringify(nested.levels));
+            model.blocks = [parent, nested, paragraph('plain')];
+
+            const context = apply(model, orderedStyle, false, true, 'OL');
+
+            expect(context.newPendingFormat).toBe('preserve');
+            expect(model.blocks.length).toBe(3);
+            expect(nested.levels).toEqual(nestedLevels);
+            expect(getListMetadata(parent.levels[0])).toBeNull();
+            const converted = model.blocks[2];
+            expectNumbered(converted);
+            if (isBlockGroupOfType<ContentModelListItem>(converted, 'ListItem')) {
+                expect(converted.levels[0].format.startNumberOverride).toBe(1);
+            }
+
+            const newStyle: ListMetadataFormat = {
+                orderedStyleType: NumberingListType.LowerAlpha,
+            };
+            const secondContext = apply(model, newStyle, false, true, 'OL');
+
+            expect(secondContext.newPendingFormat).toBeUndefined();
+            expect(nested.levels).toEqual(nestedLevels);
+            if (isBlockGroupOfType<ContentModelListItem>(converted, 'ListItem')) {
+                expect(converted.levels[0].listType).toBe('OL');
+                expect(getListMetadata(converted.levels[0])).toEqual(
+                    jasmine.objectContaining(newStyle)
+                );
+            }
+        });
+
+        it('keeps nested items in their selected parent list when numbering with plain text', () => {
+            const model = createContentModelDocument();
+            const parent = listItem('parent');
+            const nested = listItem('nested', ['UL', 'UL']);
+            model.blocks = [parent, nested, paragraph('plain')];
+
+            apply(model, orderedStyle, false, true, 'OL');
+
+            expectNumbered(parent);
+            expectNumbered(model.blocks[2]);
+            expect(nested.levels.map(level => level.listType)).toEqual(['OL', 'UL']);
+            expect(nested.levels[0].dataset).toEqual(parent.levels[0].dataset);
+            expect(getListMetadata(nested.levels[1])).toBeNull();
+        });
+
+        it('styles the nested level when only a nested item is selected', () => {
+            const model = createContentModelDocument();
+            const parent = listItem('parent', ['OL'], false);
+            const nested = listItem('nested', ['OL', 'OL']);
+            model.blocks = [parent, nested];
+
+            apply(model, orderedStyle, false, true, 'OL');
+
+            expect(getListMetadata(nested.levels[0])).toBeNull();
+            expect(getListMetadata(nested.levels[1])).toEqual(
+                jasmine.objectContaining(orderedStyle)
+            );
         });
     });
 });

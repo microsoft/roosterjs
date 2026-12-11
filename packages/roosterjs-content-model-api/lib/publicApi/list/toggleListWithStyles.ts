@@ -1,9 +1,10 @@
 import { getListNumber } from '../../modelApi/list/getListAnnounceData';
-import { isInExpectedType, setListType } from '../../modelApi/list/setListType';
+import { isInExpectedType, setListType, shouldIgnoreBlock } from '../../modelApi/list/setListType';
 import { setModelListStyle } from '../../modelApi/list/setModelListStyle';
 import {
     getSelectedListItems,
     setSelectedListItemsStyle,
+    setSelectedListItemsStyleFromBlocks,
 } from '../../modelApi/list/setSelectedListItemsStyle';
 import {
     getOperationalBlocks,
@@ -16,13 +17,11 @@ import type {
     ListMetadataFormat,
     ReadonlyContentModelDocument,
     ReadonlyContentModelListItem,
+    ReadonlyOperationalBlocks,
 } from 'roosterjs-content-model-types';
 
 /**
  * Ensure selected blocks are lists of the given type, then style them.
- * Existing lists of the given type are not toggled off. With a collapsed selection, the whole thread is styled.
- * Otherwise all selected list items are styled, across list threads. When a range selection is converted to
- * numbering, selected lists that restart numbering keep their own thread but continue the previous numbering.
  * @param editor The editor to operate on
  * @param listType The type of list to create: 'UL' for bullets, 'OL' for numbering
  * @param style The list style to apply
@@ -42,21 +41,29 @@ export function toggleListWithStyles(
             const isCollapsed =
                 selectedSegments.length == 1 &&
                 selectedSegments[0].segmentType == 'SelectionMarker';
+            const selectedBlocks = getOperationalBlocks<ReadonlyContentModelListItem>(
+                model,
+                ['ListItem'],
+                []
+            );
+            const levelCount = getTargetLevelCount(selectedBlocks);
             const listTypeChanged =
-                !isSelectionInListType(model, listType) &&
-                setListType(model, listType, removeMargins, false /*toggle*/);
+                !isSelectionInListType(selectedBlocks, listType, levelCount) &&
+                setListType(model, listType, removeMargins, false /*toggle*/, levelCount);
 
             if (listTypeChanged) {
                 context.newPendingFormat = 'preserve';
 
                 if (listType == 'OL' && !isCollapsed) {
-                    continueSelectedListNumbering(model);
+                    continueSelectedListNumbering(model, levelCount);
                 }
             }
 
             const styleApplied = isCollapsed
                 ? setModelListStyle(model, style)
-                : setSelectedListItemsStyle(model, style);
+                : listTypeChanged
+                ? setSelectedListItemsStyle(model, style, levelCount)
+                : setSelectedListItemsStyleFromBlocks(selectedBlocks, style, levelCount);
 
             return styleApplied || listTypeChanged;
         },
@@ -66,24 +73,40 @@ export function toggleListWithStyles(
     );
 }
 
-/**
- * Renumber selected numbered lists that restart after another selected item, so their numbering continues
- * from that item. They stay separate list threads.
- */
-function continueSelectedListNumbering(model: ReadonlyContentModelDocument) {
-    const listItems = getSelectedListItems(model);
-    const levelLength = listItems[0]?.levels.length ?? 0;
+function getTargetLevelCount(
+    selectedBlocks: readonly ReadonlyOperationalBlocks<ReadonlyContentModelListItem>[]
+) {
+    let result = 0;
+
+    selectedBlocks.forEach(({ block, parent }) => {
+        const levelCount = isBlockGroupOfType<ReadonlyContentModelListItem>(block, 'ListItem')
+            ? block.levels.length
+            : selectedBlocks.length == 1 ||
+              !shouldIgnoreBlock(block) ||
+              parent.blockGroupType == 'TableCell'
+            ? 1
+            : 0;
+
+        if (levelCount > 0 && (result == 0 || levelCount < result)) {
+            result = levelCount;
+        }
+    });
+
+    return result;
+}
+
+function continueSelectedListNumbering(model: ReadonlyContentModelDocument, levelCount: number) {
     let previousItem: ReadonlyContentModelListItem | undefined;
 
-    listItems.forEach(item => {
-        const level = item.levels[levelLength - 1];
+    getSelectedListItems(model).forEach(item => {
+        const level = item.levels[levelCount - 1];
 
-        if (item.levels.length != levelLength || !level || level.format.displayForDummyItem) {
+        if (item.levels.length != levelCount || !level || level.format.displayForDummyItem) {
             return;
         }
 
         if (previousItem && level.format.startNumberOverride !== undefined) {
-            mutateBlock(item).levels[levelLength - 1].format.startNumberOverride =
+            mutateBlock(item).levels[levelCount - 1].format.startNumberOverride =
                 getListNumber(model, previousItem) + 1;
         }
 
@@ -93,18 +116,23 @@ function continueSelectedListNumbering(model: ReadonlyContentModelDocument) {
 
 /**
  * Check whether the selection already contains a list of the given type and no other blocks need converting.
+ * Selected list items deeper than the given level count are ignored.
  * An empty paragraph inside a table cell still needs converting.
  */
-function isSelectionInListType(model: ReadonlyContentModelDocument, listType: 'UL' | 'OL') {
-    const selectedBlocks = getOperationalBlocks<ReadonlyContentModelListItem>(
-        model,
-        ['ListItem'],
-        []
+function isSelectionInListType(
+    selectedBlocks: readonly ReadonlyOperationalBlocks<ReadonlyContentModelListItem>[],
+    listType: 'UL' | 'OL',
+    levelCount: number
+) {
+    const targetBlocks = selectedBlocks.filter(
+        ({ block }) =>
+            !isBlockGroupOfType<ReadonlyContentModelListItem>(block, 'ListItem') ||
+            block.levels.length <= levelCount
     );
 
     return (
-        selectedBlocks.some(({ block }) => isBlockGroupOfType(block, 'ListItem')) &&
-        selectedBlocks.every(
+        targetBlocks.some(({ block }) => isBlockGroupOfType(block, 'ListItem')) &&
+        targetBlocks.every(
             ({ block, parent }) =>
                 (parent.blockGroupType != 'TableCell' || isBlockGroupOfType(block, 'ListItem')) &&
                 isInExpectedType(block, listType)

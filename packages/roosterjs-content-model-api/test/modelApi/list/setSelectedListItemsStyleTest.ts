@@ -7,6 +7,7 @@ import {
     createParagraph,
     createText,
     getListMetadata,
+    NumberingListType,
 } from 'roosterjs-content-model-dom';
 import type { ContentModelListItem } from 'roosterjs-content-model-types';
 
@@ -32,9 +33,13 @@ describe('setSelectedListItemsStyle', () => {
         const item = listItem('unselected', false);
         model.blocks.push(item);
 
-        const result = setSelectedListItemsStyle(model, {
-            unorderedStyleType: BulletListType.Square,
-        });
+        const result = setSelectedListItemsStyle(
+            model,
+            {
+                unorderedStyleType: BulletListType.Square,
+            },
+            1
+        );
 
         expect(result).toBeFalse();
         expect(getListMetadata(item.levels[0])).toBeNull();
@@ -54,9 +59,13 @@ describe('setSelectedListItemsStyle', () => {
         separator.segments.push(separatorText);
         model.blocks = [before, first, second, after, separator, otherThread];
 
-        const result = setSelectedListItemsStyle(model, {
-            unorderedStyleType: BulletListType.Square,
-        });
+        const result = setSelectedListItemsStyle(
+            model,
+            {
+                unorderedStyleType: BulletListType.Square,
+            },
+            1
+        );
 
         expect(result).toBeTrue();
         expect(styleOf(first)).toBe(BulletListType.Square);
@@ -66,16 +75,49 @@ describe('setSelectedListItemsStyle', () => {
         expect(getListMetadata(after.levels[0])).toBeNull();
     });
 
-    it('applies the level index of the first selected item to selected nested items', () => {
+    it('styles items at the given level count and syncs nested items under a selected parent', () => {
         const model = createContentModelDocument();
-        const first = listItem('first', true);
+        const first = listItem('first', true, ['OL']);
         const nested = listItem('nested', true, ['UL', 'UL']);
         model.blocks = [first, nested];
 
-        setSelectedListItemsStyle(model, { customMarkerStyle: '*' });
+        setSelectedListItemsStyle(model, { customMarkerStyle: '*' }, 1);
 
         expect(getListMetadata(first.levels[0]).customMarkerStyle).toBe('*');
-        expect(getListMetadata(nested.levels[0]).customMarkerStyle).toBe('*');
+        expect(nested.levels.map(level => level.listType)).toEqual(['OL', 'UL']);
+        expect(nested.levels[0].dataset).toEqual(first.levels[0].dataset);
         expect(getListMetadata(nested.levels[1])).toBeNull();
+    });
+
+    it('leaves nested items unchanged when their parent is not selected', () => {
+        const model = createContentModelDocument();
+        const parent = listItem('parent', false);
+        const nested = listItem('nested', true, ['UL', 'UL']);
+        const top = listItem('top', true, ['OL']);
+        const nestedLevels = JSON.parse(JSON.stringify(nested.levels));
+        model.blocks = [parent, nested, top];
+
+        const result = setSelectedListItemsStyle(
+            model,
+            { orderedStyleType: NumberingListType.UpperRoman },
+            1
+        );
+
+        expect(result).toBeTrue();
+        expect(nested.levels).toEqual(nestedLevels);
+        expect(getListMetadata(parent.levels[0])).toBeNull();
+        expect(getListMetadata(top.levels[0]).orderedStyleType).toBe(NumberingListType.UpperRoman);
+    });
+
+    it('styles the nested level when only nested items are selected', () => {
+        const model = createContentModelDocument();
+        const parent = listItem('parent', false);
+        const nested = listItem('nested', true, ['UL', 'UL']);
+        model.blocks = [parent, nested];
+
+        setSelectedListItemsStyle(model, { customMarkerStyle: '*' }, 2);
+
+        expect(getListMetadata(nested.levels[0])).toBeNull();
+        expect(getListMetadata(nested.levels[1]).customMarkerStyle).toBe('*');
     });
 });
