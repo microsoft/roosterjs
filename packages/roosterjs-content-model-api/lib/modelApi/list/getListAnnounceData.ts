@@ -27,7 +27,7 @@ export function getListAnnounceData(path: ReadonlyContentModelBlockGroup[]): Ann
         if (!level || level.format.displayForDummyItem) {
             return null;
         } else if (level.listType == 'OL') {
-            const listNumber = getListNumber(path, listItem);
+            const listNumber = getListNumber(path[path.length - 1], listItem);
             const metadata = getListMetadata(level);
             const listStyle = getAutoListStyleType(
                 'OL',
@@ -52,11 +52,17 @@ export function getListAnnounceData(path: ReadonlyContentModelBlockGroup[]): Ann
     }
 }
 
-function getListNumber(
-    path: ReadonlyContentModelBlockGroup[],
+/**
+ * @internal
+ * Get the displayed number of a numbered list item within its thread
+ * @param group The block group to search the list thread in
+ * @param listItem The list item to get the number of
+ */
+export function getListNumber(
+    group: ReadonlyContentModelBlockGroup,
     listItem: ReadonlyContentModelListItem
 ) {
-    const items = findListItemsInSameThread(path[path.length - 1], listItem);
+    const items = findListItemsInSameThread(group, listItem);
     let listNumber = 0;
 
     for (let i = 0; i < items.length; i++) {

@@ -42,6 +42,33 @@ describe('getListMetadata', () => {
             unorderedStyleType: 3,
         });
     });
+
+    it('Has custom marker', () => {
+        const listFormat: ListMetadataFormat = {
+            customMarkerStyle: '★',
+        };
+        const list: ContentModelWithDataset<ListMetadataFormat> = {
+            dataset: {
+                editingInfo: JSON.stringify(listFormat),
+            },
+        };
+        const result = getListMetadata(list);
+
+        expect(result).toEqual({
+            customMarkerStyle: '★',
+        });
+    });
+
+    it('Invalid custom marker type', () => {
+        const list: ContentModelWithDataset<ListMetadataFormat> = {
+            dataset: {
+                editingInfo: '{"customMarkerStyle":1}',
+            },
+        };
+        const result = getListMetadata(list);
+
+        expect(result).toBeNull();
+    });
 });
 
 describe('updateListMetadata', () => {

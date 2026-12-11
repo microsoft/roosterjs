@@ -38,6 +38,10 @@ function shouldApplyToItem(listStyleType: number, listType: 'OL' | 'UL') {
     return style?.indexOf('"') >= 0;
 }
 
+function getCustomMarkerStyleValue(customMarkerStyle: string): string {
+    return `"${customMarkerStyle.replace(/[\\"]/g, '\\$&')} "`;
+}
+
 /**
  * @internal
  */
@@ -51,6 +55,13 @@ export const listItemMetadataApplier: MetadataApplier<
 
         if (depth >= 0) {
             const listType = context.listFormat.nodeStack[depth + 1]?.listType ?? 'OL';
+            const customMarkerStyle = metadata?.customMarkerStyle;
+
+            if (customMarkerStyle) {
+                format.listStyleType = getCustomMarkerStyleValue(customMarkerStyle);
+                return;
+            }
+
             const listStyleType = getAutoListStyleType(listType, metadata ?? {}, depth);
 
             if (listStyleType !== undefined) {
@@ -81,6 +92,13 @@ export const listLevelMetadataApplier: MetadataApplier<
 
         if (depth >= 0) {
             const listType = context.listFormat.nodeStack[depth + 1]?.listType ?? 'OL';
+
+            if (metadata?.customMarkerStyle) {
+                // Custom marker is applied to list item, same as other quoted list styles
+                delete format.listStyleType;
+                return;
+            }
+
             const listStyleType = getAutoListStyleType(listType, metadata ?? {}, depth);
 
             if (listStyleType !== undefined) {
