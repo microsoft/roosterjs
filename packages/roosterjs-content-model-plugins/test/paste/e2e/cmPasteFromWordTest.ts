@@ -1738,6 +1738,7 @@ describe(ID, () => {
                     format: {
                         marginRight: '6.75pt',
                         marginLeft: '6.75pt',
+                        htmlAlign: 'start',
                         width: '580.5pt',
                         useBorderBox: true,
                         borderCollapse: true,
