@@ -1,3 +1,7 @@
+/**
+ * @internal
+ * CSS selector specificity as ID, class/attribute/pseudo-class, and type counts.
+ */
 type Specificity = [number, number, number];
 
 const IdentifierRegex = /^(?:\\[0-9a-f]{1,6}\s?|\\[^\r\n\f]|[-\w\u0080-\uFFFF])+/i;
