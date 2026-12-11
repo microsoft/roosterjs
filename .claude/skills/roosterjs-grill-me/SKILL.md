@@ -1,5 +1,5 @@
 ---
-name: grill-me
+name: roosterjs-grill-me
 description: Stress-test a RoosterJS design, feature proposal, refactor, or bug-fix plan through evidence-based questioning before implementation. Use when asked to "grill me", "grill this design", "challenge this approach", or pressure-test a RoosterJS architecture decision.
 ---
 
