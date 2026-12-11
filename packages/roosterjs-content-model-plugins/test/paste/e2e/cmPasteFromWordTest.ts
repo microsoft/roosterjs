@@ -1748,7 +1748,16 @@ describe(ID, () => {
     });
 
     itChromeOnly('E2E paragraphs that are handled as list and with unneeded styles', () => {
-        paste(editor, wordClipboardContent4);
+        // The masked fixture has no list definitions or readable markers. Supply its intended type.
+        paste(editor, {
+            ...wordClipboardContent4,
+            rawHtml: wordClipboardContent4.rawHtml?.replace(
+                '<head>',
+                '<head><style>@list l0:level1 { mso-level-number-format:decimal; }' +
+                    '@list l1:level1 { mso-level-number-format:decimal; }' +
+                    '@list l2:level1 { mso-level-number-format:decimal; }</style>'
+            ),
+        });
         const model = editor.getContentModelCopy('disconnected');
 
         expect(wordFile.processPastedContentFromWordDesktop).toHaveBeenCalled();
@@ -1929,7 +1938,11 @@ describe(ID, () => {
                     levels: [
                         {
                             listType: 'OL',
-                            format: { marginTop: '1em', listStyleType: 'decimal' },
+                            format: {
+                                marginTop: '1em',
+                                listStyleType: 'decimal',
+                                startNumberOverride: 1,
+                            },
                             dataset: { editingInfo: '{"orderedStyleType":1}' },
                         },
                     ],
@@ -2243,7 +2256,11 @@ describe(ID, () => {
                     levels: [
                         {
                             listType: 'OL',
-                            format: { marginTop: '1em', listStyleType: 'decimal' },
+                            format: {
+                                marginTop: '1em',
+                                listStyleType: 'decimal',
+                                startNumberOverride: 1,
+                            },
                             dataset: { editingInfo: '{"orderedStyleType":1}' },
                         },
                     ],

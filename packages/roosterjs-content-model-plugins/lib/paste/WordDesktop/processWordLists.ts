@@ -28,6 +28,8 @@ interface WordDesktopListFormat extends DomToModelListFormat {
     wordLevel?: number | '';
     wordList?: string;
     wordKnownLevels?: Map<string, ContentModelListLevel[]>;
+    wordPreservedMarkers?: WeakSet<HTMLElement>;
+    wordMarkerNumbers?: Map<string, number>;
 }
 
 interface WordListFormat extends ContentModelListItemFormat {
@@ -55,10 +57,8 @@ export function processWordList(
     }
     const wordListStyle = styles[MSO_LIST] || '';
 
-    // If the element contains Ignore style, do not process it,
-    // Usually this element contains the fake bullet used in Word Desktop.
     if (wordListStyle.toLowerCase() === MSO_LIST_IGNORE) {
-        return true;
+        return !listFormat.wordPreservedMarkers?.has(element);
     }
 
     const [lNumber, level] = wordListStyle.split(' ');
@@ -76,7 +76,39 @@ export function processWordList(
         const { wordLevel, wordList } = listFormat;
         const isHeading = /^H[1-6]$/.test(element.tagName);
         // Retrieve the Fake bullet on the element and also the list type
-        const listMetadata = metadata.get(`${lNumber}:${level}`);
+        let listMetadata = metadata.get(`${lNumber}:${level}`);
+        const bulletElement = getBulletElement(element);
+        const decimalMarker = !listMetadata
+            ? bulletElement?.textContent?.trim().match(/^([1-9]\d*)([.)])$/)
+            : undefined;
+        const markerNumber = decimalMarker ? Number(decimalMarker[1]) : undefined;
+
+        if (
+            !listMetadata &&
+            bulletElement &&
+            (element.closest('li') || !Number.isSafeInteger(markerNumber))
+        ) {
+            // Native lists already supply a replacement marker; incomplete pseudo-lists do not.
+            if (!element.closest('li')) {
+                if (!listFormat.wordPreservedMarkers) {
+                    listFormat.wordPreservedMarkers = new WeakSet<HTMLElement>();
+                }
+
+                const preservedMarkers = listFormat.wordPreservedMarkers;
+
+                [
+                    bulletElement,
+                    ...Array.from(bulletElement.querySelectorAll<HTMLElement>('*')),
+                ].forEach(marker => preservedMarkers.add(marker));
+            }
+
+            return false;
+        }
+
+        if (decimalMarker?.[2] == ')') {
+            listMetadata = { 'mso-level-text': '%1)' };
+        }
+
         const listType =
             listMetadata?.['mso-level-number-format']?.toLowerCase() != BULLET_METADATA
                 ? 'OL'
@@ -102,7 +134,6 @@ export function processWordList(
         }
 
         const bullet = getBulletFromMetadata(listMetadata, listType);
-        const bulletElement = getBulletElement(element);
         const listFormatMetadata = bullet
             ? {
                   unorderedStyleType: listType == 'UL' ? bullet : undefined,
@@ -138,6 +169,22 @@ export function processWordList(
 
                     if (listType == 'OL') {
                         setStartNumber(listItem, context, listMetadata, element);
+
+                        if (markerNumber !== undefined) {
+                            if (!listFormat.wordMarkerNumbers) {
+                                listFormat.wordMarkerNumbers = new Map<string, number>();
+                            }
+
+                            const previous = listFormat.wordMarkerNumbers.get(wordListStyle) || 0;
+
+                            if (markerNumber != previous + 1) {
+                                listItem.levels[
+                                    listItem.levels.length - 1
+                                ].format.startNumberOverride = markerNumber;
+                            }
+
+                            listFormat.wordMarkerNumbers.set(wordListStyle, markerNumber);
+                        }
                     }
                 }
             );
