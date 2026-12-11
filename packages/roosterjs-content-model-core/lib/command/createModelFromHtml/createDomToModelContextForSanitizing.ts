@@ -1,5 +1,6 @@
 import { containerSizeFormatParser } from '../../override/containerSizeFormatParser';
 import { createDomToModelContext } from 'roosterjs-content-model-dom';
+import { createPasteBrProcessor } from '../../override/pasteBrProcessor';
 import { createPasteEntityProcessor } from '../../override/pasteEntityProcessor';
 import { createPasteGeneralProcessor } from '../../override/pasteGeneralProcessor';
 import { getRootComputedStyleForContext } from '../../coreApi/createEditorContext/getRootComputedStyleForContext';
@@ -53,6 +54,7 @@ export function createDomToModelContextForSanitizing(
         defaultOption,
         {
             processorOverride: {
+                br: createPasteBrProcessor(sanitizingOption),
                 '#text': pasteTextProcessor,
                 entity: createPasteEntityProcessor(sanitizingOption),
                 '*': createPasteGeneralProcessor(sanitizingOption),
