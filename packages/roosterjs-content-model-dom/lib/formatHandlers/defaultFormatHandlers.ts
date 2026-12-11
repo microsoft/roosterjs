@@ -27,6 +27,7 @@ import { listItemThreadFormatHandler } from './list/listItemThreadFormatHandler'
 import { listLevelThreadFormatHandler } from './list/listLevelThreadFormatHandler';
 import { listStyleFormatHandler } from './list/listStyleFormatHandler';
 import { marginFormatHandler } from './block/marginFormatHandler';
+import { noShadeFormatHandler } from './common/noShadeFormatHandler';
 import { paddingFormatHandler } from './block/paddingFormatHandler';
 import { roleFormatHandler } from './common/roleFormatHandler';
 import { sizeFormatHandler } from './common/sizeFormatHandler';
@@ -87,6 +88,7 @@ const defaultFormatHandlerMap: FormatHandlers = {
     listLevelThread: listLevelThreadFormatHandler,
     listStyle: listStyleFormatHandler,
     margin: marginFormatHandler,
+    noShade: noShadeFormatHandler,
     padding: paddingFormatHandler,
     role: roleFormatHandler,
     size: sizeFormatHandler,
@@ -224,6 +226,7 @@ export const defaultFormatKeysPerCategory: {
     data: ['dataValue'],
     dataset: ['dataset'],
     divider: [
+        'noShade',
         ...sharedBlockFormats,
         ...sharedContainerFormats,
         'borderBox',
