@@ -119,13 +119,19 @@ export const handleListItem: ContentModelBlockHandler<ContentModelListItem> = (
 };
 
 // The LI shows its format holder's font, size, color, and weight through its own style, so its children
-// can skip them. Italic and underline would be written by wrapping text in I and U, but the LI has no text
-// of its own when it is formatted, so it can't show them, and its children must still write them.
+// can skip them. Turning italic or underline on is different: that wraps text in I or U, and the LI has no
+// text of its own when it is formatted, so its children must still write them. Turning them off is a style
+// the LI writes itself when needed (font-style: normal or text-decoration: none), so false values stay.
 function getFormatShownByListItem(listItem: ContentModelListItem): ContentModelSegmentFormat {
     const format = { ...listItem.formatHolder.format };
 
-    delete format.italic;
-    delete format.underline;
+    if (format.italic) {
+        delete format.italic;
+    }
+
+    if (format.underline) {
+        delete format.underline;
+    }
 
     return format;
 }
