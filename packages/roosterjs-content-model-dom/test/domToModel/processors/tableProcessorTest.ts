@@ -445,6 +445,7 @@ describe('tableProcessor with format', () => {
             tagName: 'TD',
             style: { getPropertyValue: () => '' },
             dataset: {},
+            hasAttribute: () => false,
             getAttribute: () => '',
         } as any) as HTMLTableCellElement;
         const mockedTr = {
@@ -511,6 +512,7 @@ describe('tableProcessor with format', () => {
                             tagName: 'TD',
                             style: { getPropertyValue: () => '' },
                             dataset: {},
+                            hasAttribute: () => false,
                             getAttribute: () => '',
                         },
                     ],
@@ -554,6 +556,7 @@ describe('tableProcessor with format', () => {
                             tagName: 'TD',
                             style: { getPropertyValue: () => '' },
                             dataset: {},
+                            hasAttribute: () => false,
                             getAttribute: () => '',
                         },
                     ],
@@ -630,6 +633,7 @@ describe('tableProcessor', () => {
                             tagName: 'TD',
                             style: { getPropertyValue: () => '' },
                             dataset: {},
+                            hasAttribute: () => false,
                             getAttribute: () => '',
                         },
                     ],
@@ -659,6 +663,7 @@ describe('tableProcessor', () => {
                 getPropertyValue: () => '',
             },
             dataset: {},
+            hasAttribute: () => false,
             getAttribute: () => '',
         } as any) as HTMLTableCellElement;
         const mockedTr = ({
