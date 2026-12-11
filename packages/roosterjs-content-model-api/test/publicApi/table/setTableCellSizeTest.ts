@@ -148,6 +148,46 @@ describe('setTableCellSize', () => {
         expect(cells[4].style.height).toBe('40px');
     });
 
+    it('replaces the explicit cell size of an unchanged dimension with the table size', () => {
+        table.rows[0].cells[0].isSelected = true;
+        table.rows.forEach(row =>
+            row.cells.forEach(cell => {
+                cell.format.width = '80px';
+                cell.format.height = '30px';
+            })
+        );
+
+        setTableCellSize(editor, 55);
+
+        table.rows.forEach(row =>
+            row.cells.forEach(cell => {
+                expect(cell.format.width).toBeUndefined();
+                expect(cell.format.height).toBeUndefined();
+            })
+        );
+
+        const div = document.createElement('div');
+        contentModelToDom(document, div, model, createModelToDomContext());
+        const cells = div.querySelectorAll('td');
+
+        expect(cells[0].style.width).toBe('100px');
+        expect(cells[0].style.height).toBe('55px');
+        expect(cells[5].style.width).toBe('140px');
+        expect(cells[5].style.height).toBe('40px');
+    });
+
+    it('keeps the explicit cell size of an unchanged dimension when the table size is unknown', () => {
+        table.rows[0].cells[0].isSelected = true;
+        table.widths = [0, 0, 0];
+        table.rows.forEach(row => row.cells.forEach(cell => (cell.format.width = '80px')));
+
+        setTableCellSize(editor, 55);
+
+        table.rows.forEach(row =>
+            row.cells.forEach(cell => expect(cell.format.width).toBe('80px'))
+        );
+    });
+
     it('resizes the underlying columns of a merged cell selected by a caret', () => {
         const paragraph = createParagraph();
         paragraph.segments.push(createSelectionMarker());

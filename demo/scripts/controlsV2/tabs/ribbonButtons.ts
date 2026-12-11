@@ -11,6 +11,12 @@ import { imageBorderStyleButton } from '../demoButtons/imageBorderStyleButton';
 import { imageBorderWidthButton } from '../demoButtons/imageBorderWidthButton';
 import { imageBoxShadowButton } from '../demoButtons/imageBoxShadowButton';
 import { imageSizeButton } from '../demoButtons/imageSizeButton';
+import {
+    imageTextWrapInlineButton,
+    imageTextWrapSquareLeftButton,
+    imageTextWrapSquareRightButton,
+    imageTextWrapTopAndBottomButton,
+} from '../demoButtons/imageTextWrapButtons';
 import { ImageEditor } from 'roosterjs-content-model-types';
 import { insertHorizontalLineButton } from '../demoButtons/insertHorizontalLineButton';
 import { listStartNumberButton } from '../demoButtons/listStartNumberButton';
@@ -26,6 +32,10 @@ import { tableBorderApplyButton } from '../demoButtons/tableBorderApplyButton';
 import { tableBorderColorButton } from '../demoButtons/tableBorderColorButton';
 import { tableBorderStyleButton } from '../demoButtons/tableBorderStyleButton';
 import { tableBorderWidthButton } from '../demoButtons/tableBorderWidthButton';
+import {
+    tableDistributeColumnsButton,
+    tableDistributeRowsButton,
+} from '../demoButtons/tableDistributeButtons';
 import { tableOptionsButton } from '../demoButtons/tableOptionsButton';
 import { tableTitleButton } from '../demoButtons/tableTitleButton';
 import { tabNames } from './getTabs';
@@ -101,6 +111,8 @@ const tableButtons: RibbonButton<any>[] = [
     tableBorderStyleButton,
     tableMergeButton,
     tableSplitButton,
+    tableDistributeColumnsButton,
+    tableDistributeRowsButton,
     tableAlignCellButton,
     tableAlignTableButton,
 ];
@@ -114,6 +126,10 @@ const imageButtons: RibbonButton<any>[] = [
     changeImageButton,
     imageBoxShadowButton,
     imageSizeButton,
+    imageTextWrapInlineButton,
+    imageTextWrapSquareLeftButton,
+    imageTextWrapSquareRightButton,
+    imageTextWrapTopAndBottomButton,
 ];
 
 const insertButtons: RibbonButton<any>[] = [
@@ -194,6 +210,8 @@ const allButtons: RibbonButton<any>[] = [
     tableDeleteButton,
     tableMergeButton,
     tableSplitButton,
+    tableDistributeColumnsButton,
+    tableDistributeRowsButton,
     tableTitleButton,
     tableAlignCellButton,
     tableAlignTableButton,
@@ -208,6 +226,10 @@ const allButtons: RibbonButton<any>[] = [
     changeImageButton,
     imageBoxShadowButton,
     imageSizeButton,
+    imageTextWrapInlineButton,
+    imageTextWrapSquareLeftButton,
+    imageTextWrapSquareRightButton,
+    imageTextWrapTopAndBottomButton,
     spacingButton,
     spaceBeforeButton,
     spaceAfterButton,
