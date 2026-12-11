@@ -459,7 +459,7 @@ describe('tableProcessor with format', () => {
             rows: [mockedTr],
             style: { getPropertyValue: () => '' },
             dataset: {},
-            getAttribute: () => '',
+            getAttribute: (): string | null => null,
         } as any) as HTMLTableElement;
 
         const doc = createContentModelDocument();
@@ -677,7 +677,7 @@ describe('tableProcessor', () => {
             rows: [mockedTr],
             style: {},
             dataset: {},
-            getAttribute: () => '',
+            getAttribute: (): string | null => null,
         } as any) as HTMLTableElement;
 
         context.segmentFormat = {
@@ -725,7 +725,7 @@ describe('tableProcessor', () => {
             rows: [],
             style: {},
             dataset: {},
-            getAttribute: () => '',
+            getAttribute: (): string | null => null,
         } as any) as HTMLTableElement;
 
         context.blockFormat.backgroundColor = 'red';
