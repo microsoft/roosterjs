@@ -2,7 +2,6 @@ import { applyListStyle } from './setModelListStyle';
 import { getOperationalBlocks, isBlockGroupOfType, mutateBlock } from 'roosterjs-content-model-dom';
 import type {
     ListMetadataFormat,
-    ReadonlyContentModelBlockGroup,
     ReadonlyContentModelDocument,
     ReadonlyContentModelListItem,
     ReadonlyOperationalBlocks,
@@ -11,9 +10,8 @@ import type {
 /**
  * @internal
  * Set style of selected list items, across list threads, that have exactly the given number of list levels.
- * Deeper selected list items keep their own levels. When their parent list item is also selected, their
- * ancestor level is synced with the parent so they stay in the parent's list.
- * Unselected list items are not changed.
+ * Deeper list items keep their own levels. When their parent list item is selected, their
+ * ancestor level is synced with the parent so they stay in the parent's list, even if unselected.
  * @param model The model document
  * @param style The style to set
  * @param levelCount Number of list levels of the list items to style
@@ -47,20 +45,25 @@ export function setSelectedListItemsStyleFromBlocks(
 ) {
     const targetItems: ReadonlyContentModelListItem[] = [];
     const nestedItems: [ReadonlyContentModelListItem, ReadonlyContentModelListItem][] = [];
-    let parentItem: ReadonlyContentModelListItem | undefined;
-    let parentGroup: ReadonlyContentModelBlockGroup | undefined;
-
     selectedBlocks.forEach(({ block, parent }) => {
-        if (!isBlockGroupOfType<ReadonlyContentModelListItem>(block, 'ListItem')) {
-            parentItem = undefined;
-        } else if (block.levels.length == levelCount) {
+        if (
+            isBlockGroupOfType<ReadonlyContentModelListItem>(block, 'ListItem') &&
+            block.levels.length == levelCount
+        ) {
             targetItems.push(block);
-            parentItem = block;
-            parentGroup = parent;
-        } else if (block.levels.length > levelCount && parentItem && parent == parentGroup) {
-            nestedItems.push([block, parentItem]);
-        } else if (block.levels.length < levelCount) {
-            parentItem = undefined;
+
+            for (let i = parent.blocks.indexOf(block) + 1; i < parent.blocks.length; i++) {
+                const descendant = parent.blocks[i];
+
+                if (
+                    !isBlockGroupOfType<ReadonlyContentModelListItem>(descendant, 'ListItem') ||
+                    descendant.levels.length <= levelCount
+                ) {
+                    break;
+                }
+
+                nestedItems.push([descendant, block]);
+            }
         }
     });
 

@@ -336,6 +336,50 @@ describe('toggleListWithStyles', () => {
         expect(getListMetadata(last.levels[0])).toBeNull();
     });
 
+    const descendantStyles: { listType: 'UL' | 'OL'; style: ListMetadataFormat }[] = [
+        { listType: 'UL', style: { unorderedStyleType: BulletListType.Square } },
+        { listType: 'UL', style: { customMarkerStyle: '*' } },
+        { listType: 'OL', style: { orderedStyleType: NumberingListType.UpperRoman } },
+        { listType: 'OL', style: { customMarkerStyle: '*' } },
+    ];
+    descendantStyles.forEach(({ listType, style }) => {
+        it(`keeps unselected descendants attached when applying ${listType} ${JSON.stringify(
+            style
+        )}`, () => {
+            const model = createContentModelDocument();
+            const parent = listItem('parent');
+            const nested = listItem('nested', ['UL', 'OL'], false);
+            const deeper = listItem('deeper', ['UL', 'OL', 'UL'], false);
+            const next = listItem('next', ['UL'], false);
+            updateListMetadata(nested.levels[1], () => ({
+                orderedStyleType: NumberingListType.LowerAlpha,
+            }));
+            updateListMetadata(deeper.levels[2], () => ({ customMarkerStyle: '+' }));
+            const nestedLevels = JSON.parse(JSON.stringify(nested.levels.slice(1)));
+            const deeperLevels = JSON.parse(JSON.stringify(deeper.levels.slice(1)));
+            const nextLevels = JSON.parse(JSON.stringify(next.levels));
+            model.blocks = [parent, nested, deeper, next];
+
+            apply(model, style, false, true, listType);
+
+            expect(nested.levels[0].listType).toBe(listType);
+            expect(nested.levels[0].dataset).toEqual(parent.levels[0].dataset);
+            expect(nested.levels[0].format.listStyleType).toBe(
+                parent.levels[0].format.listStyleType
+            );
+            expect(deeper.levels[0].dataset).toEqual(parent.levels[0].dataset);
+            expect(deeper.levels[0].listType).toBe(listType);
+            expect(nested.levels.slice(1)).toEqual(nestedLevels);
+            expect(deeper.levels.slice(1)).toEqual(deeperLevels);
+            expect(next.levels).toEqual(nextLevels);
+            expect(model.blocks).toEqual([parent, nested, deeper, next]);
+            [nested, deeper].forEach(item => {
+                const block = item.blocks[0];
+                expect(block.blockType == 'Paragraph' && block.segments[0].isSelected).toBeFalse();
+            });
+        });
+    });
+
     it('preserves nested list structure and line breaks when applying a style', () => {
         const model = createContentModelDocument();
         const item = listItem('selected', ['UL', 'UL']);

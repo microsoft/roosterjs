@@ -109,6 +109,44 @@ describe('setSelectedListItemsStyle', () => {
         expect(getListMetadata(top.levels[0]).orderedStyleType).toBe(NumberingListType.UpperRoman);
     });
 
+    it('syncs only contiguous descendants of the selected nested parent', () => {
+        const model = createContentModelDocument();
+        const outer = listItem('outer', false);
+        const parent = listItem('parent', true, ['UL', 'UL']);
+        const child = listItem('child', false, ['UL', 'UL', 'OL']);
+        const sibling = listItem('sibling', false, ['UL', 'UL']);
+        const siblingChild = listItem('sibling child', true, ['UL', 'UL', 'OL']);
+        const separator = createParagraph();
+        const separated = listItem('separated', false, ['UL', 'UL', 'OL']);
+        model.blocks = [outer, parent, child, sibling, siblingChild, separator, separated];
+        const unchanged = [outer, sibling, siblingChild, separated].map(item =>
+            JSON.parse(JSON.stringify(item.levels))
+        );
+
+        const result = setSelectedListItemsStyle(model, { customMarkerStyle: '*' }, 2);
+
+        expect(result).toBeTrue();
+        expect(child.levels[1].dataset).toEqual(parent.levels[1].dataset);
+        expect(getListMetadata(child.levels[1]).customMarkerStyle).toBe('*');
+        expect(getListMetadata(child.levels[0])).toBeNull();
+        expect(getListMetadata(child.levels[2])).toBeNull();
+        [outer, sibling, siblingChild, separated].forEach((item, index) =>
+            expect(item.levels).toEqual(unchanged[index])
+        );
+    });
+
+    it('does not sync descendants across an unselected non-list block', () => {
+        const model = createContentModelDocument();
+        const parent = listItem('parent', true);
+        const separated = listItem('separated', false, ['UL', 'UL']);
+        model.blocks = [parent, createParagraph(), separated];
+
+        setSelectedListItemsStyle(model, { customMarkerStyle: '*' }, 1);
+
+        expect(getListMetadata(parent.levels[0]).customMarkerStyle).toBe('*');
+        expect(getListMetadata(separated.levels[0])).toBeNull();
+    });
+
     it('styles the nested level when only nested items are selected', () => {
         const model = createContentModelDocument();
         const parent = listItem('parent', false);
