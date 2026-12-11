@@ -62,7 +62,7 @@ A sample is one clipboard:
 -   `.html` or `.htm`: pasted as `text/html`. `text/plain` comes from a `.txt` file with the same name, or else from the HTML's text.
 -   `.json`: what the demo's Paste pane exports (**Export Clipboard Data**), a `ClipboardData` object. `rawHtml` is pasted as `text/html`, `text` as `text/plain`, and `imageDataUri` as `image/png`. `web …` custom types go on empty, but a Ctrl+V paste event doesn't carry them.
 
-[`samples/paste/`](samples/paste/README.md) has 42: 28 from the paste e2e tests and 14 synthetic ones. Its `index.json` gives each sample's app, origin, and expected paste source. `diff --samples <dir>` reads any folder recursively and skips names starting with `_` or `.`.
+[`samples/paste/`](samples/paste/README.md) has 46: 28 from the paste e2e tests and 18 synthetic ones. Its `index.json` gives each sample's app, origin, and expected paste source. `diff --samples <dir>` reads any folder recursively and skips names starting with `_` or `.`.
 
 ## What a paste records
 

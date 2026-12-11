@@ -449,6 +449,42 @@
             "from": {
                 "synthetic": true
             }
+        },
+        {
+            "id": "word-desktop-list-italic-underline",
+            "app": "Word Desktop",
+            "description": "A made-up Word packing list whose items carry their own italic and underline, on and off: an italic item, an underlined item, an item that turns italic off with one italic word, an item that turns underline off with one underlined word, and a plain item.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "word-desktop-italic-style-list",
+            "app": "Word Desktop",
+            "description": "Made-up Word trail notes: a numbered list in an italic paragraph style with one item that turns italic off and has one italic word again, then a numbered Heading 4, which Word's style makes italic, and a plain Heading 4.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "web-italic-container-list",
+            "app": "Web page",
+            "description": "A made-up ranger note in an italic block, in the markup a browser copies, with a bullet list that keeps one italic item and has one item that turns italic off with one italic word again.",
+            "pasteSource": "default",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "web-italic-item-table-list",
+            "app": "Web page",
+            "description": "A made-up gear checklist in the markup a browser copies: an italic bullet holds a small table, and the bullet list in its cell has one item that turns italic off with one italic word again.",
+            "pasteSource": "default",
+            "from": {
+                "synthetic": true
+            }
         }
     ]
 }
