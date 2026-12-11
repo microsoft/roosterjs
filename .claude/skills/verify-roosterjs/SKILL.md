@@ -54,13 +54,32 @@ When you write checks for a bug:
 
 -   Measure what the report asks, not a stand-in. For "the numbers stay inside the cell", use `list` with `markersInside`, not an item's position with a range worked out from how wide the numbers were on the base: a fix that shrinks the numbers fails the position and still does what the report asks.
 -   Pin what the user sees in the control sample, too: its text color, weight, and size, with `css` and `"effective": true`. A bad fix that turned pasted text red passed every frozen check, and only `diff` caught it.
--   When the bug is about list or text formatting, make sure a sample has a bold item. A fix to list fonts can drop bold: one real fix did, on a bold Word list heading, until a later fix restored it.
+-   When the bug is about list or text formatting, make sure a sample has a bold item, and items that turn a format off as well as on. A fix to list fonts can drop bold: one real fix did, on a bold Word list heading, until a later fix restored it.
 
 ## Fixing a bug
 
 -   Try a fix as a patch on a throwaway copy, without committing anything: `yarn rooster verify --sample <file> --checks <file> --base <sha> --candidate <sha> --candidate-patch fix.patch`, or `yarn rooster build --sha <sha> --patch fix.patch` to build it first. Every variant is cached by its digest, and builds with the same `yarn.lock` share one install, so each new variant is ready in about a minute. Write the patch with `git diff --output=fix.patch`; rooster also reads one PowerShell wrote, with a byte order mark or as UTF-16.
 -   Run the unit tests near the change with `yarn test:fast --testPathPattern=<part of the test file's path>`. It runs Chrome, the only browser where `itChromeOnly` tests run.
 -   Lint only the files you changed. In `packages/`, where the lint config finds its `tsconfig.json`, run `node ../node_modules/eslint/bin/eslint.js -c ../.eslintrc.js <files>` (about a minute, mostly loading the project), then `node node_modules/prettier/bin-prettier.js --check <files>` from the root. `yarn eslint` lints every package.
+
+Before you call a fix done, sweep its edges:
+
+1. Read the code around each line you changed: its callers, and sibling code that does the same job. For a list item's italic, that's the bold, italic, underline, and strikethrough handlers.
+2. List every value that goes through each changed line: on, off, and unset, both inside something that already has the format and outside it.
+3. Test each one before and after the fix: with a sample and `verify` where a paste can reach it, and with a unit test where it can't.
+4. Say why the existing tests missed the bug.
+
+For example, a fix stopped a list item from passing `italic` to its text as already shown, since the `<li>` can't show `italic: true`. It dropped `italic: false` too, which the `<li>` does show, as `font-style: normal`. So where the surroundings already imply italic, an item that turns italic off, with one italic word, shows that word upright. No sample, frozen check, or unit test covered the off side, and with that fix in, no paste in the demo builds that context, so only a unit test can catch it.
+
+Every miss becomes a test. When a reviewer finds something a fix broke, add the sample that would have shown it, or a unit test when no paste can reach it.
+
+## Checking a fix
+
+Do your own sweep. Don't rely on the fixer's.
+
+-   Run `verify` with the reproducer's checks, and `diff` the base and the candidate across every sample.
+-   Read the patch. For each changed line, ask what else goes through it, not only whether it fixes the report: sweep its values and contexts as in [Fixing a bug](#fixing-a-bug), and test the ones no sample covers.
+-   Explain every behavior change beyond what the report asks for: intended and why, or a bug. A change nobody can explain sends the fix back.
 
 ## Evidence
 
