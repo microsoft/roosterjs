@@ -17,6 +17,7 @@ import { getObjectKeys } from '../domUtils/getObjectKeys';
 import { htmlAlignFormatHandler } from './block/htmlAlignFormatHandler';
 import { idFormatHandler } from './common/idFormatHandler';
 import { imageStateFormatHandler } from './segment/imageStateFormatHandler';
+import { imageVerticalAlignFormatHandler } from './segment/imageVerticalAlignFormatHandler';
 import { italicFormatHandler } from './segment/italicFormatHandler';
 import { legacyTableBorderFormatHandler } from './table/legacyTableBorderFormatHandler';
 import { letterSpacingFormatHandler } from './segment/letterSpacingFormatHandler';
@@ -79,6 +80,7 @@ const defaultFormatHandlerMap: FormatHandlers = {
     htmlAlign: htmlAlignFormatHandler,
     id: idFormatHandler,
     imageState: imageStateFormatHandler,
+    imageVerticalAlign: imageVerticalAlignFormatHandler,
     italic: italicFormatHandler,
     legacyTableBorder: legacyTableBorderFormatHandler,
     letterSpacing: letterSpacingFormatHandler,
@@ -208,7 +210,7 @@ export const defaultFormatKeysPerCategory: {
         'boxShadow',
         'display',
         'float',
-        'verticalAlign',
+        'imageVerticalAlign',
         'imageState',
     ],
     link: [

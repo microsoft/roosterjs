@@ -13,9 +13,11 @@ export const superOrSubScriptFormatHandler: FormatHandler<SuperOrSubScriptFormat
         const inheritFontSize =
             (element.tagName == 'SUP' || element.tagName == 'SUB') && fontSize == 'inherit';
 
+        // Images apply vertical-align directly, not through an additional SUP/SUB wrapper.
         if (
-            isSuperOrSubScript(fontSize, verticalAlign) ||
-            (inheritFontSize && (verticalAlign == 'super' || verticalAlign == 'sub'))
+            element.tagName != 'IMG' &&
+            (isSuperOrSubScript(fontSize, verticalAlign) ||
+                (inheritFontSize && (verticalAlign == 'super' || verticalAlign == 'sub')))
         ) {
             format.superOrSubScriptSequence = (format.superOrSubScriptSequence || '')
                 .split(' ')

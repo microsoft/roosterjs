@@ -7,7 +7,7 @@ import type { IdFormat } from './formatParts/IdFormat';
 import type { MarginFormat } from './formatParts/MarginFormat';
 import type { PaddingFormat } from './formatParts/PaddingFormat';
 import type { SizeFormat } from './formatParts/SizeFormat';
-import type { VerticalAlignFormat } from './formatParts/VerticalAlignFormat';
+import type { ImageVerticalAlignFormat } from './formatParts/ImageVerticalAlignFormat';
 import type { ImageStateFormat } from './formatParts/ImageStateFormat';
 
 /**
@@ -22,5 +22,5 @@ export type ContentModelImageFormat = ContentModelSegmentFormat &
     BoxShadowFormat &
     DisplayFormat &
     FloatFormat &
-    VerticalAlignFormat &
+    ImageVerticalAlignFormat &
     ImageStateFormat;

@@ -16,6 +16,7 @@ import type { HtmlAlignFormat } from './formatParts/HtmlAlignFormat';
 import type { IdFormat } from './formatParts/IdFormat';
 import type { ItalicFormat } from './formatParts/ItalicFormat';
 import type { ImageStateFormat } from './formatParts/ImageStateFormat';
+import type { ImageVerticalAlignFormat } from './formatParts/ImageVerticalAlignFormat';
 import type { LegacyTableBorderFormat } from './formatParts/LegacyTableBorderFormat';
 import type { LetterSpacingFormat } from './formatParts/LetterSpacingFormat';
 import type { LineHeightFormat } from './formatParts/LineHeightFormat';
@@ -45,6 +46,11 @@ import type { WordBreakFormat } from './formatParts/WordBreakFormat';
  * Represents a record of all format handlers
  */
 export interface FormatHandlerTypeMap {
+    /**
+     * Image-specific CSS and legacy vertical alignment
+     */
+    imageVerticalAlign: ImageVerticalAlignFormat;
+
     /**
      * Format for native horizontal-rule shading
      */
