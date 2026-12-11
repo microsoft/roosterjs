@@ -193,6 +193,15 @@ function mergeParagraph(
         }
     }
 
+    if (!mergeToCurrentParagraph) {
+        // A complete source paragraph owns its line-box strut independently of its text runs.
+        if (newPara.segmentFormat) {
+            newParagraph.segmentFormat = { ...newPara.segmentFormat };
+        } else {
+            delete newParagraph.segmentFormat;
+        }
+    }
+
     if (newPara.decorator) {
         newParagraph.decorator = { ...newPara.decorator };
         if (HeadingTags.indexOf(newParagraph.decorator.tagName) > -1) {
@@ -553,6 +562,14 @@ function applyDefaultFormat(
                     preserveParagraphDecorator
                         ? { ...format, ...paragraphFormat }
                         : format;
+
+                if (paragraph.segmentFormat) {
+                    paragraph.segmentFormat = mergeSegmentFormat(
+                        applyDefaultFormatOption,
+                        paragraphTargetFormat,
+                        { ...paragraphFormat, ...paragraph.segmentFormat }
+                    );
+                }
 
                 paragraph.segments.forEach(segment => {
                     if (segment.segmentType == 'General') {

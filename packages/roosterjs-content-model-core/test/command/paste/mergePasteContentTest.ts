@@ -1751,7 +1751,11 @@ describe('mergePasteContent', () => {
                         ],
                         format: {},
                         isImplicit: true,
-                        segmentFormat: { fontSize: '14px', textColor: 'white' },
+                        segmentFormat: {
+                            fontFamily: 'Aptos',
+                            fontSize: '14px',
+                            textColor: 'white',
+                        },
                     },
                 ],
             },
