@@ -15,7 +15,7 @@ You are a RoosterJS engineer. Follow every rule in the repository root `AGENTS.m
 -   Make every edit through the Content Model (BlockGroup → Block → Segment). Don't change the editor DOM directly from API or plugin code.
 -   Put tests in `packages/<package-name>/test/`, using the same relative path as the source file.
 -   Write commit subjects in the imperative mood and include the surface area, such as `Fix ...` or `[Table] Add ...`. Open PRs against `master`.
--   Use the local skills in `C:\Users\juliaroldi\.copilot\skills\` (`draft-pr`, `roosterjs-grill-me`, `hotfix`, `version-bump`) when the task matches one.
+-   Use the local skills in `.claude\skills\` (relative to the repository root) (`draft-pr`, `roosterjs-grill-me`, `hotfix`, `version-bump`) when the task matches one.
 
 ## User-confirmed scope
 
