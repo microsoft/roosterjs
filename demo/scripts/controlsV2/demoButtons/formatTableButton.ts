@@ -29,6 +29,8 @@ const TableLightColors: Record<string, string> = {
 const DEFAULT_TABLE_FORMAT: TableMetadataFormat = {
     hasHeaderRow: true,
     hasFirstColumn: true,
+    hasTotalRow: false,
+    hasLastColumn: false,
     hasBandedRows: true,
     hasBandedColumns: false,
     bgColorEven: null,
@@ -39,8 +41,19 @@ const DEFAULT_TABLE_FORMAT: TableMetadataFormat = {
 
 type TableStyleTemplate = Omit<
     TableMetadataFormat,
-    'hasHeaderRow' | 'hasFirstColumn' | 'hasBandedRows' | 'hasBandedColumns'
->;
+    | 'hasHeaderRow'
+    | 'hasFirstColumn'
+    | 'hasTotalRow'
+    | 'hasLastColumn'
+    | 'hasBandedRows'
+    | 'hasBandedColumns'
+> &
+    Required<
+        Pick<
+            TableMetadataFormat,
+            'totalRowColor' | 'totalRowCustomStyles' | 'lastColumnCustomStyles'
+        >
+    >;
 
 const createTableFormat = (template: TableStyleTemplate): TableMetadataFormat => ({
     ...DEFAULT_TABLE_FORMAT,
@@ -52,6 +65,9 @@ const createTableFormat = (template: TableStyleTemplate): TableMetadataFormat =>
 const StyleTemplates: Record<string, (color: string) => TableMetadataFormat> = {
     DEFAULT: color =>
         createTableFormat({
+            totalRowColor: null,
+            totalRowCustomStyles: { fontWeight: 'normal', italic: false },
+            lastColumnCustomStyles: { fontWeight: 'normal', italic: false },
             headerRowColor: null,
             topBorderColor: color,
             bottomBorderColor: color,
@@ -68,6 +84,13 @@ const StyleTemplates: Record<string, (color: string) => TableMetadataFormat> = {
         }),
     GRID: color =>
         createTableFormat({
+            totalRowColor: color,
+            totalRowCustomStyles: {
+                fontWeight: 'bold',
+                italic: false,
+                borderBottomColor: color,
+            },
+            lastColumnCustomStyles: { fontWeight: 'bold' },
             headerRowColor: color,
             topBorderColor: color,
             bottomBorderColor: color,
@@ -82,6 +105,19 @@ const StyleTemplates: Record<string, (color: string) => TableMetadataFormat> = {
         }),
     GRID_WITH_HEADER_ROW: color =>
         createTableFormat({
+            totalRowColor: color,
+            totalRowCustomStyles: {
+                fontWeight: 'bold',
+                italic: false,
+                borderBottomColor: color,
+            },
+            lastColumnCustomStyles: {
+                fontWeight: 'normal',
+                italic: true,
+                textAlign: 'end',
+                borderRightColor: color,
+                backgroundColor: TableColors.transparent,
+            },
             headerRowColor: color,
             topBorderColor: color,
             bottomBorderColor: color,
@@ -103,6 +139,13 @@ const StyleTemplates: Record<string, (color: string) => TableMetadataFormat> = {
         }),
     SPECIAL_GRID: color =>
         createTableFormat({
+            totalRowColor: color,
+            totalRowCustomStyles: {
+                fontWeight: 'bold',
+                italic: false,
+                borderBottomColor: color,
+            },
+            lastColumnCustomStyles: { fontWeight: 'bold' },
             headerRowColor: color,
             topBorderColor: color,
             bottomBorderColor: color,
@@ -118,6 +161,13 @@ const StyleTemplates: Record<string, (color: string) => TableMetadataFormat> = {
         }),
     LIST: color =>
         createTableFormat({
+            totalRowColor: color,
+            totalRowCustomStyles: {
+                fontWeight: 'bold',
+                italic: false,
+                borderBottomColor: color,
+            },
+            lastColumnCustomStyles: { fontWeight: 'bold' },
             headerRowColor: color,
             topBorderColor: TableColors.transparent,
             bottomBorderColor: TableColors.transparent,
@@ -133,6 +183,9 @@ const StyleTemplates: Record<string, (color: string) => TableMetadataFormat> = {
         }),
     LIST_WITH_HEADER: color =>
         createTableFormat({
+            totalRowColor: color,
+            totalRowCustomStyles: { fontWeight: 'bold', italic: false },
+            lastColumnCustomStyles: { fontWeight: 'bold' },
             headerRowColor: color,
             topBorderColor: color,
             bottomBorderColor: color,
@@ -144,6 +197,9 @@ const StyleTemplates: Record<string, (color: string) => TableMetadataFormat> = {
         }),
     LIST_SPECIAL: color =>
         createTableFormat({
+            totalRowColor: color,
+            totalRowCustomStyles: { fontWeight: 'bold', italic: false },
+            lastColumnCustomStyles: { fontWeight: 'bold' },
             topBorderColor: color,
             bottomBorderColor: color,
             verticalBorderColor: color,
@@ -154,6 +210,16 @@ const StyleTemplates: Record<string, (color: string) => TableMetadataFormat> = {
         }),
     PLAIN: color =>
         createTableFormat({
+            totalRowColor: color,
+            totalRowCustomStyles: {
+                fontWeight: 'bold',
+                italic: false,
+                borderBottomColor: color,
+            },
+            lastColumnCustomStyles: {
+                fontWeight: 'bold',
+                borderRightColor: color,
+            },
             headerRowColor: color,
             topBorderColor: TableColors.transparent,
             bottomBorderColor: TableColors.transparent,
@@ -172,6 +238,13 @@ const StyleTemplates: Record<string, (color: string) => TableMetadataFormat> = {
         }),
     PLAIN_LIST: color =>
         createTableFormat({
+            totalRowColor: color,
+            totalRowCustomStyles: {
+                fontWeight: 'bold',
+                italic: false,
+                borderBottomColor: color,
+            },
+            lastColumnCustomStyles: { fontWeight: 'bold' },
             headerRowColor: color,
             topBorderColor: color,
             bottomBorderColor: color,
@@ -186,6 +259,9 @@ const StyleTemplates: Record<string, (color: string) => TableMetadataFormat> = {
         }),
     PLAIN_WITHOUT_BORDERS: color =>
         createTableFormat({
+            totalRowColor: color,
+            totalRowCustomStyles: { fontWeight: 'bold', italic: false },
+            lastColumnCustomStyles: { fontWeight: 'bold' },
             headerRowColor: color,
             topBorderColor: TableColors.transparent,
             bottomBorderColor: TableColors.transparent,
@@ -197,6 +273,19 @@ const StyleTemplates: Record<string, (color: string) => TableMetadataFormat> = {
         }),
     PLAIN_WITH_FIRST_COLUMN: color =>
         createTableFormat({
+            totalRowColor: color,
+            totalRowCustomStyles: {
+                fontWeight: 'normal',
+                italic: true,
+                borderBottomColor: color,
+            },
+            lastColumnCustomStyles: {
+                fontWeight: 'normal',
+                italic: true,
+                textAlign: 'end',
+                borderRightColor: color,
+                backgroundColor: TableColors.transparent,
+            },
             headerRowColor: color,
             topBorderColor: TableColors.transparent,
             bottomBorderColor: TableColors.transparent,
