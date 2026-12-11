@@ -169,7 +169,7 @@ export function processWordList(
                 element,
                 group,
                 listFormatMetadata,
-                bulletElement,
+                bulletElement ? getBulletFormatElements(bulletElement, element) : undefined,
                 listItem => {
                     const markerWeight = listItem.formatHolder.format.fontWeight;
 
@@ -381,30 +381,43 @@ function wordListPaddingParser(
  * @returns
  */
 function getBulletElement(element: HTMLElement): HTMLElement | undefined {
-    const firstChild = element.firstElementChild;
-    let isBulletElement = false;
+    let node: Node | null = element.firstChild;
 
-    if (
-        isNodeOfType(firstChild, 'ELEMENT_NODE') &&
-        getStyles(firstChild)[MSO_LIST]?.toLowerCase() === MSO_LIST_IGNORE
-    ) {
-        return firstChild;
-    }
-
-    if (firstChild) {
-        for (let i = 0; i < firstChild.childNodes.length; i++) {
-            const child = firstChild.childNodes[i];
-            if (isNodeOfType(child, 'ELEMENT_NODE')) {
-                const styles = getStyles(child);
-                const wordListStyle = styles[MSO_LIST] || '';
-
-                if (wordListStyle.toLowerCase() === MSO_LIST_IGNORE) {
-                    isBulletElement = true;
-                    break;
-                }
+    while (node) {
+        if (
+            isNodeOfType(node, 'COMMENT_NODE') ||
+            (isNodeOfType(node, 'TEXT_NODE') && !node.textContent?.trim())
+        ) {
+            node = node.nextSibling;
+        } else if (isNodeOfType(node, 'ELEMENT_NODE')) {
+            if (getStyles(node)[MSO_LIST]?.toLowerCase() === MSO_LIST_IGNORE) {
+                return node;
             }
+
+            // Only descend the leading content path, never search past the body for Ignore.
+            node = node.firstChild;
+        } else {
+            break;
         }
     }
+}
 
-    return firstChild && isBulletElement ? (firstChild as HTMLElement) : undefined;
+function getBulletFormatElements(marker: HTMLElement, element: HTMLElement): HTMLElement[] {
+    const walker = marker.ownerDocument.createTreeWalker(marker, NodeFilter.SHOW_TEXT);
+    let text = walker.nextNode();
+
+    while (text && !text.textContent?.trim()) {
+        text = walker.nextNode();
+    }
+
+    // Follow the marker glyph, not a trailing font-sized gutter or a sibling body run.
+    let wrapper: HTMLElement | null = text?.parentElement || marker;
+    const elements: HTMLElement[] = [];
+
+    while (wrapper && wrapper != element) {
+        elements.unshift(wrapper);
+        wrapper = wrapper.parentElement;
+    }
+
+    return elements;
 }

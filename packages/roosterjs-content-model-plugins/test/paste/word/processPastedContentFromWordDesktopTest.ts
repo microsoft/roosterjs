@@ -1772,7 +1772,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                             formatHolder: {
                                 segmentType: 'SelectionMarker',
                                 isSelected: false,
-                                format: {},
+                                format: { textColor: 'rgb(70, 120, 134)' },
                             },
                             format: {
                                 marginBottom: '0in',
@@ -1816,7 +1816,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                             formatHolder: {
                                 segmentType: 'SelectionMarker',
                                 isSelected: false,
-                                format: {},
+                                format: { textColor: 'rgb(70, 120, 134)' },
                             },
                             format: {
                                 marginBottom: '0in',
@@ -1860,7 +1860,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                             formatHolder: {
                                 segmentType: 'SelectionMarker',
                                 isSelected: false,
-                                format: {},
+                                format: { textColor: 'rgb(70, 120, 134)' },
                             },
                             format: {
                                 marginBottom: '0in',
@@ -1940,7 +1940,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                             formatHolder: {
                                 segmentType: 'SelectionMarker',
                                 isSelected: false,
-                                format: {},
+                                format: { textColor: 'rgb(70, 120, 134)' },
                             },
                             format: {
                                 marginBottom: '0in',
@@ -1984,7 +1984,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                             formatHolder: {
                                 segmentType: 'SelectionMarker',
                                 isSelected: false,
-                                format: {},
+                                format: { textColor: 'rgb(70, 120, 134)' },
                             },
                             format: {
                                 marginBottom: '0in',
