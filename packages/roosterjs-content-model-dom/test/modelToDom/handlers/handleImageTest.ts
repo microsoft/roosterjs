@@ -49,6 +49,20 @@ describe('handleSegment', () => {
         expect(context.imageSelection).toBeUndefined();
     });
 
+    ['alt', 'title'].forEach(attribute => {
+        it(`renders explicitly empty ${attribute} without inventing other metadata`, () => {
+            const segment: ContentModelImage = {
+                segmentType: 'Image',
+                src: 'http://test.com/test',
+                format: {},
+                dataset: {},
+                [attribute]: '',
+            };
+
+            runTest(segment, [`<span><img src="http://test.com/test" ${attribute}=""></span>`], 0);
+        });
+    });
+
     it('image segment with image selection', () => {
         const segment: ContentModelImage = {
             segmentType: 'Image',

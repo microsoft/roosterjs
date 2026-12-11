@@ -41,6 +41,26 @@ describe('imageProcessor', () => {
         });
     });
 
+    ['alt', 'title'].forEach(attribute => {
+        it(`preserves explicitly empty ${attribute} without inventing other metadata`, () => {
+            const doc = createContentModelDocument();
+            const img = document.createElement('img');
+
+            img.setAttribute(attribute, '');
+            imageProcessor(doc, img, context);
+
+            expect((doc.blocks[0] as ContentModelParagraph).segments).toEqual([
+                {
+                    segmentType: 'Image',
+                    format: {},
+                    src: '',
+                    dataset: {},
+                    [attribute]: '',
+                },
+            ]);
+        });
+    });
+
     it('Image with src and alt', () => {
         const doc = createContentModelDocument();
         const img = document.createElement('img');

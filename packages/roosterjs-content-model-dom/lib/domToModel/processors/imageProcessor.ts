@@ -20,16 +20,16 @@ export const imageProcessor: ElementProcessor<HTMLImageElement> = (group, elemen
         parseFormat(element, context.formatParsers.block, context.blockFormat, context);
 
         const image = createImage(src, imageFormat);
-        const alt = element.alt;
-        const title = element.title;
+        const alt = element.getAttribute('alt');
+        const title = element.getAttribute('title');
 
         parseFormat(element, context.formatParsers.dataset, image.dataset, context);
         addDecorators(image, context);
 
-        if (alt) {
+        if (alt !== null) {
             image.alt = alt;
         }
-        if (title) {
+        if (title !== null) {
             image.title = title;
         }
         if (context.isInSelection) {
