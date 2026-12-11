@@ -44,32 +44,74 @@ describe('indent', () => {
         expect(splitSelectedParagraphByBrSpy).toHaveBeenCalledWith(group);
     });
 
-    it('preserves existing list structure when toggling is disabled', () => {
+    it('keeps existing list when a split blank line is selected and toggle is false', () => {
         const group = createContentModelDocument();
-        const item = createListItem([createListLevel('UL'), createListLevel('UL')]);
+        const item = createListItem([createListLevel('UL')]);
+        const bulletPara = createParagraph();
+        const bullet = createText('bullet');
         const para = createParagraph();
-        const text = createText('selected');
-        text.isSelected = true;
-        para.segments.push(text, createBr(), createText('second line'));
-        item.blocks.push(para);
-        group.blocks.push(item);
-        const expected = JSON.parse(JSON.stringify(group));
+        const br = createBr();
+        const tail = createText('tail');
 
-        const result = setListType(group, 'UL', false, false);
+        bullet.isSelected = true;
+        br.isSelected = true;
+        bulletPara.segments.push(bullet);
+        item.blocks.push(bulletPara);
+        para.segments.push(br, tail);
+        group.blocks.push(item, para);
 
-        expect(result).toBeFalse();
-        expect(group).toEqual(expected);
-        expect(splitSelectedParagraphByBrSpy).not.toHaveBeenCalled();
-        expect(normalizeContentModelSpy).not.toHaveBeenCalled();
+        const result = setListType(group, 'UL', false, false /*toggle*/);
+
+        expect(result).toBeTrue();
+        expect(group.blocks).toEqual([
+            {
+                blockType: 'BlockGroup',
+                blockGroupType: 'ListItem',
+                blocks: [bulletPara],
+                levels: [
+                    {
+                        listType: 'UL',
+                        format: {},
+                        dataset: { editingInfo: '{"applyListStyleFromLevel":true}' },
+                    },
+                ],
+                formatHolder: { segmentType: 'SelectionMarker', isSelected: false, format: {} },
+                format: {},
+            },
+            { blockType: 'Paragraph', segments: [br], format: {} },
+            { blockType: 'Paragraph', segments: [tail], format: {} },
+        ]);
     });
 
-    it('creates a list at an empty caret when toggling is disabled', () => {
+    it('removes existing list when a split blank line is selected and toggle is true', () => {
+        const group = createContentModelDocument();
+        const item = createListItem([createListLevel('UL')]);
+        const bulletPara = createParagraph();
+        const bullet = createText('bullet');
+        const para = createParagraph();
+        const br = createBr();
+        const tail = createText('tail');
+
+        bullet.isSelected = true;
+        br.isSelected = true;
+        bulletPara.segments.push(bullet);
+        item.blocks.push(bulletPara);
+        para.segments.push(br, tail);
+        group.blocks.push(item, para);
+
+        const result = setListType(group, 'UL');
+
+        expect(result).toBeTrue();
+        expect(item.levels).toEqual([]);
+    });
+
+    it('creates a list at an empty caret when toggle is false', () => {
         const group = createContentModelDocument();
         const para = createParagraph();
         para.segments.push(createSelectionMarker(), createBr());
         group.blocks.push(para);
 
-        const result = setListType(group, 'UL', false, false);
+        const result = setListType(group, 'UL', false, false /*toggle*/);
         const block = group.blocks[0];
 
         expect(result).toBeTrue();
@@ -79,6 +121,78 @@ describe('indent', () => {
             expect(block.levels[0].listType).toBe('UL');
             expect(block.blocks[0]).toEqual(para);
         }
+    });
+
+    it('converts an empty table-cell paragraph next to an existing list when toggle is false', () => {
+        const group = createContentModelDocument();
+        const table = createTable(1);
+        const cell1 = createTableCell();
+        const cell2 = createTableCell();
+        const cell3 = createTableCell();
+        const item = createListItem([createListLevel('UL')]);
+        const para1 = createParagraph();
+        const para2 = createParagraph();
+        const para3 = createParagraph();
+        const text = createText('test');
+        const br = createBr();
+
+        text.isSelected = true;
+        br.isSelected = true;
+        para1.segments.push(text);
+        para2.segments.push(br);
+        item.blocks.push(para1);
+        cell1.blocks.push(item);
+        cell2.blocks.push(para2);
+        cell3.blocks.push(para3);
+        table.rows[0].cells.push(cell1, cell2, cell3);
+        group.blocks.push(table);
+
+        const result = setListType(group, 'UL', false, false /*toggle*/);
+
+        expect(result).toBeTrue();
+        expect(cell1.blocks).toEqual([
+            {
+                blockType: 'BlockGroup',
+                blockGroupType: 'ListItem',
+                blocks: [para1],
+                levels: [
+                    {
+                        listType: 'UL',
+                        format: {},
+                        dataset: { editingInfo: '{"applyListStyleFromLevel":true}' },
+                    },
+                ],
+                formatHolder: { segmentType: 'SelectionMarker', isSelected: false, format: {} },
+                format: {},
+            },
+        ]);
+        expect(cell2.blocks).toEqual([
+            {
+                blockType: 'BlockGroup',
+                blockGroupType: 'ListItem',
+                blocks: [para2],
+                levels: [
+                    {
+                        listType: 'UL',
+                        format: {
+                            startNumberOverride: undefined,
+                            direction: undefined,
+                            textAlign: undefined,
+                            marginBottom: undefined,
+                            marginTop: undefined,
+                        },
+                        dataset: { editingInfo: '{"applyListStyleFromLevel":true}' },
+                    },
+                ],
+                formatHolder: {
+                    segmentType: 'SelectionMarker',
+                    isSelected: false,
+                    format: { fontFamily: undefined, fontSize: undefined, textColor: undefined },
+                },
+                format: {},
+            },
+        ]);
+        expect(cell3.blocks).toEqual([para3]);
     });
 
     it('Group without selection', () => {

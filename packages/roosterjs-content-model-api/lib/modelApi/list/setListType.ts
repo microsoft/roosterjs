@@ -27,8 +27,8 @@ import type {
  * @param model the model document
  * @param listType the list type OL | UL
  * @param removeMargins true to remove margins, false to keep margins @default false
- * @param toggle Whether to outdent lists already in the requested type @default true
- * @returns False when no blocks are selected or non-toggling mode leaves an existing list unchanged
+ * @param toggle true to remove list levels when all selected blocks already match, false to keep them @default true
+ * @returns False when no blocks are selected
  */
 export function setListType(
     model: ReadonlyContentModelDocument,
@@ -36,21 +36,6 @@ export function setListType(
     removeMargins: boolean = false,
     toggle: boolean = true
 ) {
-    if (!toggle) {
-        const selectedBlocks = getOperationalBlocks<ReadonlyContentModelListItem>(
-            model,
-            ['ListItem'],
-            []
-        );
-
-        if (
-            selectedBlocks.some(({ block }) => isBlockGroupOfType(block, 'ListItem')) &&
-            selectedBlocks.every(({ block }) => isInExpectedType(block, listType))
-        ) {
-            return false;
-        }
-    }
-
     splitSelectedParagraphByBr(model);
 
     const paragraphOrListItems = getOperationalBlocks<ReadonlyContentModelListItem>(
@@ -58,9 +43,8 @@ export function setListType(
         ['ListItem'],
         [] // Set stop types to be empty so we can find list items even cross the boundary of table, then we can always operation on the list item if any
     );
-    const alreadyInExpectedType = paragraphOrListItems.every(({ block }) =>
-        isInExpectedType(block, listType)
-    );
+    const shouldRemoveListLevel =
+        toggle && paragraphOrListItems.every(({ block }) => isInExpectedType(block, listType));
     let existingListItems: ReadonlyContentModelListItem[] = [];
 
     paragraphOrListItems.forEach(({ block, parent }, itemIndex) => {
@@ -68,7 +52,7 @@ export function setListType(
             const mutableBlock = mutateBlock(block);
             const level = mutableBlock.levels.pop();
 
-            if (!alreadyInExpectedType && level) {
+            if (!shouldRemoveListLevel && level) {
                 level.listType = listType;
 
                 updateListMetadata(level, metadata =>
@@ -82,7 +66,7 @@ export function setListType(
                 setParagraphNotImplicit(block.blocks[0]);
             }
 
-            if (alreadyInExpectedType) {
+            if (shouldRemoveListLevel) {
                 // if the list item has margins or textAlign, we need to apply them to the block to preserve the indention and alignment
                 block.blocks.forEach(x => {
                     copyFormat<ContentModelBlockFormat>(x.format, block.format, ListFormats);
@@ -181,7 +165,11 @@ export function setListType(
     return paragraphOrListItems.length > 0;
 }
 
-function isInExpectedType(block: ReadonlyContentModelBlock, listType: 'OL' | 'UL') {
+/**
+ * @internal
+ * Check whether a block matches the requested list type or should be ignored.
+ */
+export function isInExpectedType(block: ReadonlyContentModelBlock, listType: 'OL' | 'UL') {
     return isBlockGroupOfType<ReadonlyContentModelListItem>(block, 'ListItem')
         ? block.levels[block.levels.length - 1]?.listType == listType
         : shouldIgnoreBlock(block);

@@ -161,7 +161,7 @@ describe('toggleListWithStyles', () => {
         });
     });
 
-    it('preserves partial selection and styles the existing list thread', () => {
+    it('preserves partial selection and leaves unselected items in the thread unchanged', () => {
         const model = createContentModelDocument();
         const text = paragraph('selected text');
         const prefix = createText('unselected prefix ');
@@ -174,13 +174,14 @@ describe('toggleListWithStyles', () => {
         }
         item.levels[0].format.startNumberOverride = 1;
         const last = listItem('unselected bullet', ['UL'], false);
+        const lastLevel = JSON.parse(JSON.stringify(last.levels[0]));
         model.blocks = [text, item, last];
 
         apply(model, { unorderedStyleType: BulletListType.Square });
 
         expect(prefix.isSelected).toBeUndefined();
         expect(suffix.isSelected).toBeUndefined();
-        model.blocks.forEach(block => {
+        model.blocks.slice(0, 2).forEach(block => {
             expect(isBlockGroupOfType(block, 'ListItem')).toBe(true);
             if (isBlockGroupOfType<ContentModelListItem>(block, 'ListItem')) {
                 expect(getListMetadata(block.levels[0]).unorderedStyleType).toBe(
@@ -188,6 +189,8 @@ describe('toggleListWithStyles', () => {
                 );
             }
         });
+        expect(model.blocks[2]).toBe(last);
+        expect(last.levels).toEqual([lastLevel]);
         expect(text.segments.map(segment => segment.isSelected)).toEqual([undefined, true]);
         expect(content.blockType == 'Paragraph' && content.segments).toEqual([
             jasmine.objectContaining({ text: 'selected bullet text', isSelected: true }),
@@ -197,7 +200,7 @@ describe('toggleListWithStyles', () => {
 
     [{ unorderedStyleType: BulletListType.Square }, { customMarkerStyle: '*' }].forEach(
         (style: ListMetadataFormat) => {
-            it(`styles only the first selected thread with ${JSON.stringify(style)}`, () => {
+            it(`styles selected items in every thread with ${JSON.stringify(style)}`, () => {
                 const model = createContentModelDocument();
                 const first = listItem('first');
                 const second = listItem('second');
@@ -218,27 +221,21 @@ describe('toggleListWithStyles', () => {
 
                 apply(model, style);
 
-                model.blocks.slice(0, 2).forEach(block => {
-                    if (isBlockGroupOfType<ContentModelListItem>(block, 'ListItem')) {
-                        expect(getListMetadata(block.levels[0])).toEqual(
-                            jasmine.objectContaining(style)
-                        );
-                        const metadata = getListMetadata(block.levels[0]);
-                        expect(
-                            style.customMarkerStyle
-                                ? metadata.unorderedStyleType
-                                : metadata.customMarkerStyle
-                        ).toBeUndefined();
-                    }
+                [first, second].forEach(item => {
+                    const metadata = getListMetadata(item.levels[0]);
+                    expect(metadata).toEqual(jasmine.objectContaining(style));
+                    expect(
+                        style.customMarkerStyle
+                            ? metadata.unorderedStyleType
+                            : metadata.customMarkerStyle
+                    ).toBeUndefined();
                 });
                 expect(model.blocks[2]).toEqual(empty);
-                [second, last].forEach(item =>
-                    expect(getListMetadata(item.levels[0])).toEqual(
-                        jasmine.objectContaining({
-                            customMarkerStyle: '+',
-                            unorderedStyleType: BulletListType.Disc,
-                        })
-                    )
+                expect(getListMetadata(last.levels[0])).toEqual(
+                    jasmine.objectContaining({
+                        customMarkerStyle: '+',
+                        unorderedStyleType: BulletListType.Disc,
+                    })
                 );
             });
         }
@@ -261,7 +258,7 @@ describe('toggleListWithStyles', () => {
         });
     });
 
-    it('keeps bullets and styles only the first selected level on repeated calls', () => {
+    it('keeps bullets and styles only the first selected level of selected items on repeated calls', () => {
         const model = createContentModelDocument();
         const first = listItem('first');
         const nested = listItem('nested', ['UL', 'UL']);
@@ -278,7 +275,35 @@ describe('toggleListWithStyles', () => {
         expect(getListMetadata(first.levels[0]).customMarkerStyle).toBe('*');
         expect(getListMetadata(nested.levels[0]).customMarkerStyle).toBe('*');
         expect(getListMetadata(nested.levels[1])).toBeNull();
-        expect(getListMetadata(last.levels[0]).customMarkerStyle).toBe('*');
+        expect(getListMetadata(last.levels[0])).toBeNull();
+    });
+
+    it('preserves nested list structure and line breaks when applying a style', () => {
+        const model = createContentModelDocument();
+        const item = listItem('selected', ['UL', 'UL']);
+        const content = item.blocks[0];
+        const br = createBr();
+        const secondLine = createText('second line');
+        if (content.blockType == 'Paragraph') {
+            content.segments.push(br, secondLine);
+        }
+        model.blocks.push(item);
+
+        const context = apply(model, { customMarkerStyle: '*' });
+
+        expect(context.newPendingFormat).toBeUndefined();
+        expect(model.blocks).toEqual([item]);
+        expect(item.levels.map(level => level.listType)).toEqual(['UL', 'UL']);
+        expect(item.blocks).toEqual([content]);
+        expect(content.blockType).toBe('Paragraph');
+        if (content.blockType == 'Paragraph') {
+            expect(content.segments).toEqual([
+                jasmine.objectContaining({ text: 'selected', isSelected: true }),
+                br,
+                secondLine,
+            ]);
+        }
+        expect(getListMetadata(item.levels[1]).customMarkerStyle).toBe('*');
     });
 
     it('creates bullets for plain text and leaves unselected plain text alone', () => {
@@ -307,6 +332,59 @@ describe('toggleListWithStyles', () => {
         expect(model.blocks).toEqual([item, empty]);
         expect(item.levels.length).toBe(1);
         expect(getListMetadata(item.levels[0]).customMarkerStyle).toBe('*');
+    });
+
+    [{ unorderedStyleType: BulletListType.Square }, { customMarkerStyle: '*' }].forEach(
+        (style: ListMetadataFormat) => {
+            it(`keeps existing bullets after splitting a selected blank line with ${JSON.stringify(
+                style
+            )}`, () => {
+                const model = createContentModelDocument();
+                const item = listItem('bullet');
+                const content = createParagraph();
+                const br = createBr();
+                const marker = createSelectionMarker();
+                const tail = createText('tail');
+                br.isSelected = true;
+                content.segments.push(br, marker, tail);
+                model.blocks = [item, content];
+
+                const context = apply(model, style);
+
+                expect(context.newPendingFormat).toBe('preserve');
+                expect(model.blocks.length).toBe(3);
+                expect(model.blocks[0]).toBe(item);
+                expect(item.levels.length).toBe(1);
+                expect(item.levels[0].listType).toBe('UL');
+                expect(getListMetadata(item.levels[0])).toEqual(jasmine.objectContaining(style));
+                expect(model.blocks.slice(1)).toEqual([
+                    { blockType: 'Paragraph', segments: [br], format: {} },
+                    { blockType: 'Paragraph', segments: [marker, tail], format: {} },
+                ]);
+                expect(br.isSelected).toBe(true);
+                expect(marker.isSelected).toBe(true);
+                expect(tail.isSelected).toBeUndefined();
+            });
+        }
+    );
+
+    it('styles the whole thread at a collapsed caret in an existing list', () => {
+        const model = createContentModelDocument();
+        const first = listItem('first', ['UL'], false);
+        const current = createListItem([createListLevel('UL')]);
+        const content = createParagraph();
+        content.segments.push(createText('current'), createSelectionMarker());
+        current.blocks.push(content);
+        const last = listItem('last', ['UL'], false);
+        model.blocks = [first, current, last];
+
+        const context = apply(model, { unorderedStyleType: BulletListType.Square });
+
+        expect(context.newPendingFormat).toBeUndefined();
+        expect(model.blocks).toEqual([first, current, last]);
+        [first, current, last].forEach(item =>
+            expect(getListMetadata(item.levels[0]).unorderedStyleType).toBe(BulletListType.Square)
+        );
     });
 
     it('creates a bullet at a collapsed caret in an empty paragraph', () => {
@@ -389,13 +467,47 @@ describe('toggleListWithStyles', () => {
 
             expect(context.newPendingFormat).toBeUndefined();
             expect(model.blocks).toEqual([first, second]);
-            [first, second].forEach(item => {
-                expect(item.levels[0].listType).toBe('OL');
-                expect(getListMetadata(item.levels[0])).toEqual({
-                    orderedStyleType: NumberingListType.UpperRomanParenthesis,
-                    customMarkerStyle: '★',
-                });
+            [first, second].forEach(item => expect(item.levels[0].listType).toBe('OL'));
+            expect(getListMetadata(first.levels[0])).toEqual({
+                orderedStyleType: NumberingListType.UpperRomanParenthesis,
+                customMarkerStyle: '★',
             });
+            expect(getListMetadata(second.levels[0])).toEqual(orderedStyle);
+        });
+
+        it('styles selected numbered items and continues numbering without joining lists', () => {
+            const model = createContentModelDocument();
+            const first = listItem('first', ['OL']);
+            const unselected = listItem('unselected', ['OL'], false);
+            first.levels[0].format.startNumberOverride = 1;
+            model.blocks = [paragraph('plain'), first, unselected];
+
+            apply(model, orderedStyle, false, true, 'OL');
+
+            expect(model.blocks.length).toBe(3);
+            expectNumbered(model.blocks[0]);
+            expectNumbered(first);
+            const converted = model.blocks[0];
+            if (isBlockGroupOfType<ContentModelListItem>(converted, 'ListItem')) {
+                expect(converted.levels[0].format.startNumberOverride).toBe(1);
+            }
+            expect(first.levels[0].format.startNumberOverride).toBe(2);
+            expect(unselected.levels[0].format.startNumberOverride).toBeUndefined();
+            expect(getListMetadata(unselected.levels[0])).toBeNull();
+        });
+
+        it('keeps the restart of a selected numbered list when no block is converted', () => {
+            const model = createContentModelDocument();
+            const first = listItem('first', ['OL']);
+            const restarted = listItem('restarted', ['OL']);
+            first.levels[0].format.startNumberOverride = 1;
+            restarted.levels[0].format.startNumberOverride = 5;
+            model.blocks = [first, restarted];
+
+            apply(model, orderedStyle, false, true, 'OL');
+
+            [first, restarted].forEach(expectNumbered);
+            expect(restarted.levels[0].format.startNumberOverride).toBe(5);
         });
 
         it('creates a numbered list with a custom marker from plain text', () => {
