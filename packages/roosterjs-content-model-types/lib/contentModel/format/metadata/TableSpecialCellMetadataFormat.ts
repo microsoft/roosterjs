@@ -1,5 +1,5 @@
 /**
- * Customization options for a header row or first column in a table.
+ * Customization options for a header/total row or first/last column in a table.
  */
 export type TableSpecialCellMetadataFormat = {
     /**

@@ -2,6 +2,7 @@ import { changeImageButton } from '../demoButtons/changeImageButton';
 import { changeCapitalizationButton } from '../demoButtons/changeCapitalizationButton';
 import { createFormatPainterButton } from '../demoButtons/formatPainterButton';
 import { createImageEditButtons } from '../demoButtons/createImageEditButtons';
+import { createTableCellSizeButtons } from '../demoButtons/tableCellSizeButtons';
 import { FormatPainterPlugin } from '../plugins/FormatPainterPlugin';
 import { formatTableButton } from '../demoButtons/formatTableButton';
 import { imageBorderColorButton } from '../demoButtons/imageBorderColorButton';
@@ -9,11 +10,20 @@ import { imageBorderRemoveButton } from '../demoButtons/imageBorderRemoveButton'
 import { imageBorderStyleButton } from '../demoButtons/imageBorderStyleButton';
 import { imageBorderWidthButton } from '../demoButtons/imageBorderWidthButton';
 import { imageBoxShadowButton } from '../demoButtons/imageBoxShadowButton';
+import { imageSizeButton } from '../demoButtons/imageSizeButton';
+import {
+    imageTextWrapInlineButton,
+    imageTextWrapSquareLeftButton,
+    imageTextWrapSquareRightButton,
+    imageTextWrapTopAndBottomButton,
+} from '../demoButtons/imageTextWrapButtons';
 import { ImageEditor } from 'roosterjs-content-model-types';
+import { insertHorizontalLineButton } from '../demoButtons/insertHorizontalLineButton';
 import { listStartNumberButton } from '../demoButtons/listStartNumberButton';
 import { pasteAsMarkdownButton } from '../demoButtons/pasteAsMarkdownButton';
 import { pasteButton } from '../demoButtons/pasteButton';
 import { setBulletedListStyleButton } from '../demoButtons/setBulletedListStyleButton';
+import { setListLevelButton } from '../demoButtons/setListLevelButton';
 import { setNumberedListStyleButton } from '../demoButtons/setNumberedListStyleButton';
 import { setTableCellShadeButton } from '../demoButtons/setTableCellShadeButton';
 import { spaceAfterButton, spaceBeforeButton } from '../demoButtons/spaceBeforeAfterButtons';
@@ -22,6 +32,10 @@ import { tableBorderApplyButton } from '../demoButtons/tableBorderApplyButton';
 import { tableBorderColorButton } from '../demoButtons/tableBorderColorButton';
 import { tableBorderStyleButton } from '../demoButtons/tableBorderStyleButton';
 import { tableBorderWidthButton } from '../demoButtons/tableBorderWidthButton';
+import {
+    tableDistributeColumnsButton,
+    tableDistributeRowsButton,
+} from '../demoButtons/tableDistributeButtons';
 import { tableOptionsButton } from '../demoButtons/tableOptionsButton';
 import { tableTitleButton } from '../demoButtons/tableTitleButton';
 import { tabNames } from './getTabs';
@@ -33,7 +47,7 @@ import {
     tableMergeButton,
     tableSplitButton,
 } from '../demoButtons/tableEditButtons';
-import type { RibbonButton } from 'roosterjs-react';
+import type { RibbonButton, RibbonPlugin } from 'roosterjs-react';
 import {
     alignCenterButton,
     alignJustifyButton,
@@ -97,6 +111,8 @@ const tableButtons: RibbonButton<any>[] = [
     tableBorderStyleButton,
     tableMergeButton,
     tableSplitButton,
+    tableDistributeColumnsButton,
+    tableDistributeRowsButton,
     tableAlignCellButton,
     tableAlignTableButton,
 ];
@@ -109,6 +125,11 @@ const imageButtons: RibbonButton<any>[] = [
     imageBorderRemoveButton,
     changeImageButton,
     imageBoxShadowButton,
+    imageSizeButton,
+    imageTextWrapInlineButton,
+    imageTextWrapSquareLeftButton,
+    imageTextWrapSquareRightButton,
+    imageTextWrapTopAndBottomButton,
 ];
 
 const insertButtons: RibbonButton<any>[] = [
@@ -116,6 +137,7 @@ const insertButtons: RibbonButton<any>[] = [
     removeLinkButton,
     insertTableButton,
     insertImageButton,
+    insertHorizontalLineButton,
 ];
 
 const paragraphButtons: RibbonButton<any>[] = [
@@ -136,6 +158,7 @@ const paragraphButtons: RibbonButton<any>[] = [
     setBulletedListStyleButton,
     setNumberedListStyleButton,
     listStartNumberButton,
+    setListLevelButton,
     spacingButton,
     spaceBeforeButton,
     spaceAfterButton,
@@ -166,6 +189,7 @@ const allButtons: RibbonButton<any>[] = [
     removeLinkButton,
     insertTableButton,
     insertImageButton,
+    insertHorizontalLineButton,
     superscriptButton,
     subscriptButton,
     strikethroughButton,
@@ -178,6 +202,7 @@ const allButtons: RibbonButton<any>[] = [
     setBulletedListStyleButton,
     setNumberedListStyleButton,
     listStartNumberButton,
+    setListLevelButton,
     formatTableButton,
     setTableCellShadeButton,
     tableOptionsButton,
@@ -185,6 +210,8 @@ const allButtons: RibbonButton<any>[] = [
     tableDeleteButton,
     tableMergeButton,
     tableSplitButton,
+    tableDistributeColumnsButton,
+    tableDistributeRowsButton,
     tableTitleButton,
     tableAlignCellButton,
     tableAlignTableButton,
@@ -198,6 +225,11 @@ const allButtons: RibbonButton<any>[] = [
     imageBorderRemoveButton,
     changeImageButton,
     imageBoxShadowButton,
+    imageSizeButton,
+    imageTextWrapInlineButton,
+    imageTextWrapSquareLeftButton,
+    imageTextWrapSquareRightButton,
+    imageTextWrapTopAndBottomButton,
     spacingButton,
     spaceBeforeButton,
     spaceAfterButton,
@@ -207,7 +239,8 @@ const allButtons: RibbonButton<any>[] = [
 export function getButtons(
     id: tabNames,
     formatPlainerPlugin?: FormatPainterPlugin,
-    imageEditor?: ImageEditor
+    imageEditor?: ImageEditor,
+    ribbonPlugin?: RibbonPlugin
 ) {
     switch (id) {
         case 'text':
@@ -221,8 +254,18 @@ export function getButtons(
                 ? [...imageButtons, ...createImageEditButtons(imageEditor)]
                 : imageButtons;
         case 'table':
-            return tableButtons;
+            return ribbonPlugin
+                ? [
+                      tableButtons[0],
+                      ...createTableCellSizeButtons(ribbonPlugin),
+                      ...tableButtons.slice(1),
+                  ]
+                : tableButtons;
         case 'all':
-            return [createFormatPainterButton(formatPlainerPlugin), ...allButtons];
+            return [
+                createFormatPainterButton(formatPlainerPlugin),
+                ...allButtons,
+                ...(ribbonPlugin ? createTableCellSizeButtons(ribbonPlugin) : []),
+            ];
     }
 }
