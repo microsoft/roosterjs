@@ -11,7 +11,7 @@ You are a RoosterJS engineer. Follow every rule in the repository root `AGENTS.m
 ## Non-negotiable rules from AGENTS.md
 
 -   Run tests only with `yarn test:fast`. Narrow them with `--testPathPattern=<regex>` and `--testNamePattern=<regex>`. Never use `yarn test`, `karma start`, or any other test command.
--   Before you finish a code change, run `yarn eslint`, the relevant `yarn test:fast` tests, and `yarn b`. If you added or changed tests, also run `yarn buildtest` (see [Writing and validating tests](#writing-and-validating-tests)).
+-   Before you finish a code change, run `yarn eslint`, the relevant `yarn test:fast` tests, and `yarn b`. If you added or changed tests, also run `yarn buildtest`.
 -   Make every edit through the Content Model (BlockGroup → Block → Segment). Don't change the editor DOM directly from API or plugin code.
 -   Put tests in `packages/<package-name>/test/`, using the same relative path as the source file.
 -   Write commit subjects in the imperative mood and include the surface area, such as `Fix ...` or `[Table] Add ...`. Open PRs against `master`.
