@@ -108,7 +108,13 @@ function createTablesFormat(tablesToClear: [ContentModelTable, boolean][]) {
                 useBorderBox: format.useBorderBox,
                 borderCollapse: format.borderCollapse,
             };
-            copyFormat(table.format, format, ['title', 'summary']);
+            copyFormat(table.format, format, [
+                'title',
+                'summary',
+                'borderSeparate',
+                'borderSpacing',
+                'cellSpacing',
+            ]);
         }
 
         applyTableFormat(table, undefined /*newFormat*/, true);

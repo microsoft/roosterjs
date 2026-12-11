@@ -37,10 +37,16 @@ export function normalizeTable(
     const table = mutateBlock(readonlyTable);
 
     // Collapse border and use border box for table in roosterjs to make layout simpler
-    // But if this is a legacy style table (table with deprecated border attributes), we should not change its border model
+    // Preserve an explicitly separated border model, spacing, or legacy border attributes.
     const format = table.format;
 
-    if (!format.cellSpacing && !format.cellPadding && !format.legacyTableBorder) {
+    if (
+        !format.borderSeparate &&
+        !format.borderSpacing &&
+        !format.cellSpacing &&
+        !format.cellPadding &&
+        !format.legacyTableBorder
+    ) {
         format.borderCollapse = true;
         format.useBorderBox = true;
     }

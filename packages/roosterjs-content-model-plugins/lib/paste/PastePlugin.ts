@@ -1,6 +1,7 @@
 import { addParser } from './utils/addParser';
 import { blockElementParser } from './parsers/blockElementParser';
 import { chainSanitizerCallback } from './utils/chainSanitizerCallback';
+import { createTableSpacingParser } from './parsers/tableSpacingParser';
 import { DefaultSanitizers } from '../pluginUtils/Sanitizers/DefaultSanitizers';
 import { deprecatedBorderColorParser } from './parsers/deprecatedColorParser';
 import { getDocumentSource } from './pasteSourceValidations/getDocumentSource';
@@ -150,6 +151,11 @@ export class PastePlugin implements EditorPlugin {
         addParser(event.domToModelOption, 'tableCell', deprecatedBorderColorParser);
         addParser(event.domToModelOption, 'tableCell', tableBorderParser);
         addParser(event.domToModelOption, 'table', deprecatedBorderColorParser);
+        addParser(
+            event.domToModelOption,
+            'tableBorder',
+            createTableSpacingParser(event.domToModelOption, pasteSource == 'wordDesktop')
+        );
         addParser(event.domToModelOption, 'image', imageSizeParser);
         setProcessor(event.domToModelOption, 'button', pasteButtonProcessor);
 
