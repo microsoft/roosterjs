@@ -183,6 +183,14 @@ export function processWordList(
                         context.segmentFormat.fontWeight = 'normal';
                     }
 
+                    if (
+                        context.segmentFormat.italic === undefined &&
+                        listItem.formatHolder.format.italic
+                    ) {
+                        // Keep the source body's normal style when the marker makes the LI italic.
+                        context.segmentFormat.italic = false;
+                    }
+
                     if (isHeading && listType == 'OL') {
                         listItem.format.marginLeft = '0px';
                         listItem.format.marginRight = '0px';
