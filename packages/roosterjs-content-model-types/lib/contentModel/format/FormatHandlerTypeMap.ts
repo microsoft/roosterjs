@@ -47,6 +47,11 @@ import type { WordBreakFormat } from './formatParts/WordBreakFormat';
  */
 export interface FormatHandlerTypeMap {
     /**
+     * Authored table row height, not a measured cell or table size
+     */
+    tableRowHeight: Pick<SizeFormat, 'height'>;
+
+    /**
      * Image-specific CSS and legacy vertical alignment
      */
     imageVerticalAlign: ImageVerticalAlignFormat;

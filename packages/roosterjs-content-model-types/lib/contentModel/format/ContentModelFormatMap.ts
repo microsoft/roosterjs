@@ -11,6 +11,7 @@ import type { ContentModelListItemLevelFormat } from './ContentModelListItemLeve
 import type { ContentModelSegmentFormat } from './ContentModelSegmentFormat';
 import type { ContentModelTableCellFormat } from './ContentModelTableCellFormat';
 import type { ContentModelTableFormat } from './ContentModelTableFormat';
+import type { ContentModelTableRowFormat } from './ContentModelTableRowFormat';
 import type { DatasetFormat } from './metadata/DatasetFormat';
 import type { FontFamilyFormat } from './formatParts/FontFamilyFormat';
 
@@ -73,7 +74,7 @@ export interface ContentModelFormatMap {
     /**
      * Format type for tableRow
      */
-    tableRow: ContentModelBlockFormat;
+    tableRow: ContentModelTableRowFormat;
 
     /**
      * Format type for tableColumn

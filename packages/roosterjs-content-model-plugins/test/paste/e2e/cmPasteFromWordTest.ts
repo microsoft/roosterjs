@@ -1376,7 +1376,7 @@ describe(ID, () => {
                     widths: [],
                     rows: [
                         {
-                            height: 0,
+                            height: 258.733,
                             cells: [
                                 {
                                     spanAbove: false,
@@ -1733,7 +1733,7 @@ describe(ID, () => {
                                     dataset: {},
                                 },
                             ],
-                            format: {},
+                            format: { height: '194.05pt' },
                         },
                     ],
                     blockType: 'Table',

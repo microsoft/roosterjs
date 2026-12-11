@@ -11,6 +11,7 @@ export {
 } from './contentModel/format/ContentModelWithDataset';
 export { ContentModelBlockFormat } from './contentModel/format/ContentModelBlockFormat';
 export { ContentModelTableCellFormat } from './contentModel/format/ContentModelTableCellFormat';
+export { ContentModelTableRowFormat } from './contentModel/format/ContentModelTableRowFormat';
 export { ContentModelListItemFormat } from './contentModel/format/ContentModelListItemFormat';
 export { ContentModelListItemLevelFormat } from './contentModel/format/ContentModelListItemLevelFormat';
 export { ContentModelHyperLinkFormat } from './contentModel/format/ContentModelHyperLinkFormat';

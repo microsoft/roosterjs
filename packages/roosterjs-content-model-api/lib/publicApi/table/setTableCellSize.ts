@@ -11,7 +11,8 @@ import type { IEditor } from 'roosterjs-content-model-types';
 /**
  * Set the row height and column width of selected table cells in pixels.
  * Other cells in the same rows and columns are resized too, and the table can grow or shrink.
- * Merged cells use the sum of their underlying row heights and column widths.
+ * Merged cells use their underlying row heights and column widths; separated rows also
+ * retain the inter-row border spacing within a rowspan.
  * @param editor The editor instance
  * @param height The row height in pixels, clamped to the table resizer minimum of 22.
  * Omit to keep existing heights.

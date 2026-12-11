@@ -217,6 +217,13 @@ export function onDragging(
         // Writeback CM Table size changes to DOM Table
         for (let row = 0; row < table.rows.length; row++) {
             const tableRow = table.rows[row];
+            const modelRow = mutableTable.rows[row];
+
+            if (shouldResizeY && modelRow.format.height) {
+                modelRow.height = Math.max(modelRow.height, MIN_ALLOWED_TABLE_CELL_HEIGHT);
+                modelRow.format.height = modelRow.height + 'px';
+                tableRow.style.height = modelRow.format.height;
+            }
 
             if (tableRow.cells.length == 0) {
                 // Skip empty row
@@ -232,8 +239,12 @@ export function onDragging(
                 // Normalize the new width value
                 const newWidth = Math.max(cmTable.widths[col], MIN_ALLOWED_TABLE_CELL_HEIGHT);
 
-                td.style.width = newWidth + 'px';
-                td.style.height = newHeight + 'px';
+                if (shouldResizeX) {
+                    td.style.width = newWidth + 'px';
+                }
+                if (shouldResizeY) {
+                    td.style.height = newHeight + 'px';
+                }
                 td.style.boxSizing = 'border-box';
             }
         }

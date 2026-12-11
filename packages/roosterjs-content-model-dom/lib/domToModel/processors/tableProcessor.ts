@@ -70,6 +70,7 @@ export const tableProcessor: ElementProcessor<HTMLTableElement> = (
             const columnPositions: (number | undefined)[] = [0];
             const hasColGroup = processColGroup(tableElement, context, columnPositions);
             const rowPositions: number[] = [0];
+            const measuredHeights: (number | undefined)[] = [];
             const zoomScale = context.zoomScale || 1;
             let maxColumns = 0;
 
@@ -120,7 +121,17 @@ export const tableProcessor: ElementProcessor<HTMLTableElement> = (
                         context
                     );
 
-                    tableRow.height = parseInt(tr.style.height) || 0;
+                    tableRow.height = parseValueWithUnit(tableRow.format.height);
+
+                    if (recalculateTableSize) {
+                        const rect = getBoundingClientRect(tr);
+
+                        // A spanning cell does not expose its internal row boundaries.
+                        // Row rectangles also exclude inter-row border spacing.
+                        if (rect.width > 0 || rect.height > 0) {
+                            measuredHeights[row] = rect.height / zoomScale;
+                        }
+                    }
 
                     for (
                         let sourceCol = 0, targetCol = 0;
@@ -303,7 +314,9 @@ export const tableProcessor: ElementProcessor<HTMLTableElement> = (
                     }
                 }
 
-                if (heights[i] > 0) {
+                if (measuredHeights[i] !== undefined) {
+                    row.height = measuredHeights[i]!;
+                } else if (heights[i] > 0) {
                     row.height = heights[i];
                 }
             }

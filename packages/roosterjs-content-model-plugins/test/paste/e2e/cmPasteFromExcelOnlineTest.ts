@@ -63,7 +63,7 @@ describe(ID, () => {
                     widths: [],
                     rows: [
                         {
-                            height: 0,
+                            height: 38,
                             cells: [
                                 {
                                     spanAbove: false,
@@ -151,7 +151,6 @@ describe(ID, () => {
                                         paddingLeft: '1px',
                                         verticalAlign: 'middle',
                                         width: '52pt',
-                                        height: '28px',
                                     },
                                     dataset: {},
                                 },
@@ -195,15 +194,14 @@ describe(ID, () => {
                                         paddingLeft: '1px',
                                         verticalAlign: 'middle',
                                         width: '57pt',
-                                        height: '28px',
                                     },
                                     dataset: {},
                                 },
                             ],
-                            format: {},
+                            format: { height: '28.5pt' },
                         },
                         {
-                            height: 0,
+                            height: 40,
                             cells: [
                                 {
                                     spanAbove: false,
@@ -297,7 +295,6 @@ describe(ID, () => {
                                         paddingLeft: '1px',
                                         verticalAlign: 'middle',
                                         width: '69.333px',
-                                        height: '30px',
                                     },
                                     dataset: {},
                                 },
@@ -341,15 +338,14 @@ describe(ID, () => {
                                         paddingLeft: '1px',
                                         verticalAlign: 'middle',
                                         width: '76px',
-                                        height: '30px',
                                     },
                                     dataset: {},
                                 },
                             ],
-                            format: {},
+                            format: { height: '30pt' },
                         },
                         {
-                            height: 0,
+                            height: 40,
                             cells: [
                                 {
                                     spanAbove: false,
@@ -443,7 +439,6 @@ describe(ID, () => {
                                         paddingLeft: '1px',
                                         verticalAlign: 'middle',
                                         width: '69.333px',
-                                        height: '30px',
                                     },
                                     dataset: {},
                                 },
@@ -487,15 +482,14 @@ describe(ID, () => {
                                         paddingLeft: '1px',
                                         verticalAlign: 'middle',
                                         width: '76px',
-                                        height: '30px',
                                     },
                                     dataset: {},
                                 },
                             ],
-                            format: {},
+                            format: { height: '30pt' },
                         },
                         {
-                            height: 0,
+                            height: 40,
                             cells: [
                                 {
                                     spanAbove: false,
@@ -589,7 +583,6 @@ describe(ID, () => {
                                         paddingLeft: '1px',
                                         verticalAlign: 'middle',
                                         width: '69.333px',
-                                        height: '30px',
                                     },
                                     dataset: {},
                                 },
@@ -633,15 +626,14 @@ describe(ID, () => {
                                         paddingLeft: '1px',
                                         verticalAlign: 'middle',
                                         width: '76px',
-                                        height: '30px',
                                     },
                                     dataset: {},
                                 },
                             ],
-                            format: {},
+                            format: { height: '30pt' },
                         },
                         {
-                            height: 0,
+                            height: 40,
                             cells: [
                                 {
                                     spanAbove: false,
@@ -735,7 +727,6 @@ describe(ID, () => {
                                         paddingLeft: '1px',
                                         verticalAlign: 'middle',
                                         width: '69.333px',
-                                        height: '30px',
                                     },
                                     dataset: {},
                                 },
@@ -779,15 +770,14 @@ describe(ID, () => {
                                         paddingLeft: '1px',
                                         verticalAlign: 'middle',
                                         width: '76px',
-                                        height: '30px',
                                     },
                                     dataset: {},
                                 },
                             ],
-                            format: {},
+                            format: { height: '30pt' },
                         },
                         {
-                            height: 0,
+                            height: 40,
                             cells: [
                                 {
                                     spanAbove: false,
@@ -881,7 +871,6 @@ describe(ID, () => {
                                         paddingLeft: '1px',
                                         verticalAlign: 'middle',
                                         width: '69.333px',
-                                        height: '30px',
                                     },
                                     dataset: {},
                                 },
@@ -925,15 +914,14 @@ describe(ID, () => {
                                         paddingLeft: '1px',
                                         verticalAlign: 'middle',
                                         width: '76px',
-                                        height: '30px',
                                     },
                                     dataset: {},
                                 },
                             ],
-                            format: {},
+                            format: { height: '30pt' },
                         },
                         {
-                            height: 0,
+                            height: 40,
                             cells: [
                                 {
                                     spanAbove: false,
@@ -1027,7 +1015,6 @@ describe(ID, () => {
                                         paddingLeft: '1px',
                                         verticalAlign: 'middle',
                                         width: '69.333px',
-                                        height: '30px',
                                     },
                                     dataset: {},
                                 },
@@ -1071,15 +1058,14 @@ describe(ID, () => {
                                         paddingLeft: '1px',
                                         verticalAlign: 'middle',
                                         width: '76px',
-                                        height: '30px',
                                     },
                                     dataset: {},
                                 },
                             ],
-                            format: {},
+                            format: { height: '30pt' },
                         },
                         {
-                            height: 0,
+                            height: 40,
                             cells: [
                                 {
                                     spanAbove: false,
@@ -1173,7 +1159,6 @@ describe(ID, () => {
                                         paddingLeft: '1px',
                                         verticalAlign: 'middle',
                                         width: '69.333px',
-                                        height: '30px',
                                     },
                                     dataset: {},
                                 },
@@ -1217,12 +1202,11 @@ describe(ID, () => {
                                         paddingLeft: '1px',
                                         verticalAlign: 'middle',
                                         width: '76px',
-                                        height: '30px',
                                     },
                                     dataset: {},
                                 },
                             ],
-                            format: {},
+                            format: { height: '30pt' },
                         },
                     ],
                     blockType: 'Table',
