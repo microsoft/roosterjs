@@ -114,6 +114,9 @@ export function getStyleMetadata(htmlString: string) {
                     record['mso-level-start-at'] ||
                     (/\slfo\d+$/.test(metadataName) ? undefined : '1'),
                 'mso-level-text': record['mso-level-text'],
+                ...(record['mso-level-legal-format']
+                    ? { 'mso-level-legal-format': record['mso-level-legal-format'] }
+                    : {}),
             };
             if (getObjectKeys(data).some(key => !!data[key])) {
                 metadataMap.set(metadataName, data);
