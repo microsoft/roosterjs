@@ -53,9 +53,11 @@ export function clearModelFormat(
                     delete format.nativeNumberForm;
                     delete format.nativeNumberSpacing;
                     delete format.nativeContextualAlternates;
+                    delete format.nativeStylisticSets;
                     delete format.fontFeatureSettings;
                     delete format.fontVariantLigatures;
                     delete format.fontVariantNumeric;
+                    delete format.fontVariantAlternates;
                     delete format.fontVariationSettings;
                 }
             });

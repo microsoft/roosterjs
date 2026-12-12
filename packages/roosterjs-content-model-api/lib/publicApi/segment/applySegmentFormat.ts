@@ -41,11 +41,13 @@ export function applySegmentFormat(
                 'fontFeatureSettings',
                 'fontVariantLigatures',
                 'fontVariantNumeric',
+                'fontVariantAlternates',
                 'fontVariationSettings',
                 'nativeLigatures',
                 'nativeNumberForm',
                 'nativeNumberSpacing',
                 'nativeContextualAlternates',
+                'nativeStylisticSets',
                 'underline',
             ];
             keys.forEach(key => {

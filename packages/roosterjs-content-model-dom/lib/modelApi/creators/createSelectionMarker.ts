@@ -21,11 +21,13 @@ export function createSelectionMarker(
             'fontFeatureSettings',
             'fontVariantLigatures',
             'fontVariantNumeric',
+            'fontVariantAlternates',
             'fontVariationSettings',
             'nativeLigatures',
             'nativeNumberForm',
             'nativeNumberSpacing',
             'nativeContextualAlternates',
+            'nativeStylisticSets',
         ];
         keys.forEach(key => {
             if (key in format) {
