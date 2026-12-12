@@ -16,6 +16,7 @@ import { processPastedContentFromOneNote } from './oneNote/processPastedContentF
 import { processPastedContentFromPowerPoint } from './PowerPoint/processPastedContentFromPowerPoint';
 import { processPastedContentFromWordDesktop } from './WordDesktop/processPastedContentFromWordDesktop';
 import { processPastedContentWacComponents } from './WacComponents/processPastedContentWacComponents';
+import { preserveWordPictureAlt } from './WordDesktop/preserveWordPictureAlt';
 import { setProcessor } from './utils/setProcessor';
 import { tableBorderParser } from './parsers/tableBorderParser';
 import type {
@@ -112,6 +113,7 @@ export class PastePlugin implements EditorPlugin {
 
         switch (pasteSource) {
             case 'wordDesktop':
+                preserveWordPictureAlt(event, this.editor.getDOMCreator());
                 processPastedContentFromWordDesktop(
                     event.domToModelOption,
                     event.htmlBefore || event.clipboardData.rawHtml || '',
