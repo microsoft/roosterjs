@@ -1,3 +1,4 @@
+import { isBlockElement } from '../../domToModel/utils/isBlockElement';
 import { wrapAllChildNodes } from '../../domUtils/moveChildNodes';
 import type { FormatHandler } from '../FormatHandler';
 import type { ItalicFormat } from 'roosterjs-content-model-types';
@@ -23,10 +24,10 @@ export const italicFormatHandler: FormatHandler<ItalicFormat> = {
         const implicitItalic = context.implicitFormat.italic;
 
         if (!!implicitItalic != !!format.italic) {
-            if (format.italic) {
+            if (format.italic && !isBlockElement(element)) {
                 wrapAllChildNodes(element, 'i');
             } else {
-                element.style.fontStyle = 'normal';
+                element.style.fontStyle = format.italic ? 'italic' : 'normal';
             }
         }
     },

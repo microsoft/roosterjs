@@ -349,6 +349,89 @@ describe('handleListItem without format handler', () => {
         });
     });
 
+    it('UL with italic and underline on list and segment', () => {
+        const format = { fontWeight: 'bold', italic: true, underline: true };
+        const listItem = createListItem([createListLevel('UL')], format);
+        const para = createParagraph();
+
+        para.segments.push(createText('test', format));
+        listItem.blocks.push(para);
+
+        handleBlockGroupChildrenSpy.and.callThrough();
+
+        const parent = document.createElement('div');
+
+        handleListItem(document, parent, listItem, context, null);
+
+        // The LI shows bold and italic as its own styles, so its text doesn't repeat them. Underline stays on the text
+        expect(parent.outerHTML).toBe(
+            '<div><ul><li style="font-style: italic; font-weight: bold;"><div role="presentation"><u>test</u></div></li></ul></div>'
+        );
+    });
+
+    it('UL with underline on list but not on one segment', () => {
+        const listItem = createListItem([createListLevel('UL')], { underline: true });
+        const para = createParagraph();
+
+        para.segments.push(
+            createText('under', { underline: true }),
+            createText('lined', { underline: false })
+        );
+        listItem.blocks.push(para);
+
+        handleBlockGroupChildrenSpy.and.callThrough();
+
+        const parent = document.createElement('div');
+
+        handleListItem(document, parent, listItem, context, null);
+
+        // An underline on the LI would draw under all its text, so the text that turned it off must stay plain
+        expect(parent.outerHTML).toBe(
+            '<div><ul><li><div role="presentation"><u>under</u>lined</div></li></ul></div>'
+        );
+        expect(parent.querySelector('li')!.style.textDecoration).toBe('');
+    });
+
+    it('UL with italic turned off on list but on for segment, inside italic content', () => {
+        const listItem = createListItem([createListLevel('UL')], { italic: false });
+        const para = createParagraph();
+
+        para.segments.push(createText('test', { italic: true }));
+        listItem.blocks.push(para);
+        context.implicitFormat.italic = true;
+
+        handleBlockGroupChildrenSpy.and.callThrough();
+
+        const parent = document.createElement('div');
+
+        handleListItem(document, parent, listItem, context, null);
+
+        // The LI shows italic: false as font-style: normal, so the text must write its own <i>
+        expect(parent.outerHTML).toBe(
+            '<div><ul><li style="font-style: normal;"><div role="presentation"><i>test</i></div></li></ul></div>'
+        );
+    });
+
+    it('UL with underline turned off on list but on for segment, inside underlined content', () => {
+        const listItem = createListItem([createListLevel('UL')], { underline: false });
+        const para = createParagraph();
+
+        para.segments.push(createText('test', { underline: true }));
+        listItem.blocks.push(para);
+        context.implicitFormat.underline = true;
+
+        handleBlockGroupChildrenSpy.and.callThrough();
+
+        const parent = document.createElement('div');
+
+        handleListItem(document, parent, listItem, context, null);
+
+        // The LI shows underline: false as text-decoration: none, so the text must write its own <u>
+        expect(parent.outerHTML).toBe(
+            '<div><ul><li style="text-decoration: none;"><div role="presentation"><u>test</u></div></li></ul></div>'
+        );
+    });
+
     it('With onNodeCreated', () => {
         const listLevel0 = createListLevel('OL');
         const listItem: ContentModelListItem = {
