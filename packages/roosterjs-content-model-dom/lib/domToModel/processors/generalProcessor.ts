@@ -6,7 +6,11 @@ import { createGeneralSegment } from '../../modelApi/creators/createGeneralSegme
 import { isBlockElement } from '../utils/isBlockElement';
 import { parseFormat } from '../utils/parseFormat';
 import { stackFormat } from '../utils/stackFormat';
-import type { ContentModelSegmentFormat, ElementProcessor } from 'roosterjs-content-model-types';
+import type {
+    ContentModelSegmentFormat,
+    DomToModelContext,
+    ElementProcessor,
+} from 'roosterjs-content-model-types';
 
 function moveOpenTypeToContents(
     format: ContentModelSegmentFormat,
@@ -23,6 +27,8 @@ function moveOpenTypeToContents(
         'nativeNumberSpacing',
         'nativeContextualAlternates',
         'nativeStylisticSets',
+        'nativeKerningThresholdPt',
+        'fontKerning',
     ] as const) {
         if (format[key] !== undefined) {
             Object.assign(contents, { [key]: format[key] });
@@ -31,6 +37,20 @@ function moveOpenTypeToContents(
     }
     if (format.letterSpacing !== undefined) {
         contents.letterSpacing = format.letterSpacing;
+    }
+}
+
+function withGeneralSize(
+    context: DomToModelContext,
+    size: string | undefined,
+    callback: () => void
+) {
+    const previous = context.inheritedFontSize;
+    context.inheritedFontSize = size || previous;
+    try {
+        callback();
+    } finally {
+        context.inheritedFontSize = previous;
     }
 }
 
@@ -56,7 +76,9 @@ const generalBlockProcessor: ElementProcessor<HTMLElement> = (group, element, co
                 context.segmentFormat.lang = lang;
             }
 
-            context.elementProcessors.child(block, element, context);
+            withGeneralSize(context, block.format.fontSize, () =>
+                context.elementProcessors.child(block, element, context)
+            );
         }
     );
 
@@ -103,7 +125,9 @@ const generalSegmentProcessor: ElementProcessor<HTMLElement> = (group, element, 
                 context.segmentFormat.textOffset = textOffset;
             }
 
-            context.elementProcessors.child(segment, element, context);
+            withGeneralSize(context, segment.format.fontSize, () =>
+                context.elementProcessors.child(segment, element, context)
+            );
         }
     );
 

@@ -21,7 +21,7 @@ export const fontSizeFormatHandler: FormatHandler<FontSizeFormat> = {
             if (element.style.fontSize) {
                 format.fontSize = normalizeFontSize(
                     fontSize,
-                    context.segmentFormat.fontSize,
+                    context.segmentFormat.fontSize || context.inheritedFontSize,
                     context
                 );
             } else if (defaultStyle.fontSize) {
@@ -37,7 +37,7 @@ export const fontSizeFormatHandler: FormatHandler<FontSizeFormat> = {
 };
 
 // https://developer.mozilla.org/en-US/docs/Web/CSS/font-size
-const KnownFontSizes: Record<string, string> = {
+export const KnownFontSizes: Record<string, string> = {
     'xx-small': '6.75pt',
     'x-small': '7.5pt',
     small: '9.75pt',

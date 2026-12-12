@@ -37,6 +37,7 @@ export const setContentModel: SetContentModel = (
           );
 
     modelToDomContext.onNodeCreated = onNodeCreated;
+    modelToDomContext.containerFontSize = core.domHelper.getContainerFormat().fontSize;
 
     core.onFixUpModel?.(model);
 

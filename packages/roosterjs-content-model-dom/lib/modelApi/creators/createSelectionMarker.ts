@@ -28,6 +28,8 @@ export function createSelectionMarker(
             'nativeNumberSpacing',
             'nativeContextualAlternates',
             'nativeStylisticSets',
+            'nativeKerningThresholdPt',
+            'fontKerning',
         ];
         keys.forEach(key => {
             if (key in format) {

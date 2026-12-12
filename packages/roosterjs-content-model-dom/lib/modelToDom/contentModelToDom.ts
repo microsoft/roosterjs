@@ -1,5 +1,6 @@
 import { isNodeOfType } from '../domUtils/isNodeOfType';
 import { toArray } from '../domUtils/toArray';
+import { prepareKerning } from './utils/prepareKerning';
 import type {
     ContentModelDocument,
     DOMSelection,
@@ -23,6 +24,7 @@ export function contentModelToDom(
     model: ContentModelDocument,
     context: ModelToDomContext
 ): DOMSelection | null {
+    prepareKerning(model, context);
     context.modelHandlers.blockGroupChildren(doc, root, model, context);
 
     const range = extractSelectionRange(doc, context);

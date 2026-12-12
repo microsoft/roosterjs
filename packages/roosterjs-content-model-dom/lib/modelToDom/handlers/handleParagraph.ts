@@ -4,6 +4,7 @@ import { optimize } from '../optimizers/optimize';
 import { reuseCachedElement } from '../../domUtils/reuseCachedElement';
 import { stackFormat } from '../utils/stackFormat';
 import { unwrap } from '../../domUtils/unwrap';
+import { withKerning } from '../utils/prepareKerning';
 import type {
     ContentModelBlockHandler,
     ContentModelParagraph,
@@ -25,7 +26,10 @@ export const handleParagraph: ContentModelBlockHandler<ContentModelParagraph> = 
     context: ModelToDomContext,
     refNode: Node | null
 ) => {
-    let container = context.allowCacheElement ? paragraph.cachedElement : undefined;
+    let container =
+        context.allowCacheElement && !context.kerningParagraphs?.has(paragraph)
+            ? paragraph.cachedElement
+            : undefined;
 
     if (container && paragraph.segments.every(x => x.segmentType != 'General' && !x.isSelected)) {
         refNode = reuseCachedElement(parent, container, refNode, context.rewriteFromModel);
@@ -69,16 +73,18 @@ export const handleParagraph: ContentModelBlockHandler<ContentModelParagraph> = 
                         // Make sure there is a segment created before selection marker.
                         // If selection marker is the first selected segment in a paragraph, create a dummy text node,
                         // so after rewrite, the regularSelection object can have a valid segment object set to the text node.
-                        context.modelHandlers.text(
-                            doc,
-                            parent,
-                            {
-                                ...firstSegment,
-                                segmentType: 'Text',
-                                text: '',
-                            },
-                            segmentContext,
-                            []
+                        withKerning(firstSegment, context, () =>
+                            context.modelHandlers.text(
+                                doc,
+                                parent,
+                                {
+                                    ...firstSegment,
+                                    segmentType: 'Text',
+                                    text: '',
+                                },
+                                segmentContext,
+                                []
+                            )
                         );
                     }
 

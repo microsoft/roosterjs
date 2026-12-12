@@ -1,5 +1,6 @@
 import type { AriaFormat } from './formatParts/AriaFormat';
 import type { OpenTypeFormat } from './formatParts/OpenTypeFormat';
+import type { KerningFormat } from './formatParts/KerningFormat';
 import type { BackgroundColorFormat } from './formatParts/BackgroundColorFormat';
 import type { BoldFormat } from './formatParts/BoldFormat';
 import type { BorderBoxFormat } from './formatParts/BorderBoxFormat';
@@ -57,6 +58,10 @@ import type { RubyAlignFormat } from './formatParts/RubyAlignFormat';
  * Represents a record of all format handlers
  */
 export interface FormatHandlerTypeMap {
+    /**
+     * Canonical kerning authority and persistent native size threshold
+     */
+    kerning: KerningFormat;
     /**
      * Canonical font feature groups and a spacing-sensitive native ligature request
      */

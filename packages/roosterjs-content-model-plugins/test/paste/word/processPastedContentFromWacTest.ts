@@ -23,7 +23,9 @@ let fragment: DocumentFragment;
 function expectSuppliedLigatureControls(group: ContentModelBlockGroup, list = false) {
     group.blocks.forEach(block => {
         if (block.blockType == 'Paragraph') {
+            block.segmentFormat = { ...block.segmentFormat, fontKerning: 'none' };
             block.segments.forEach(segment => {
+                segment.format.fontKerning = 'none';
                 // These two WAC fixtures explicitly disable ligatures on their
                 // content runs, and reset them on trailing whitespace/BR spans.
                 if (!list || (segment.segmentType == 'Text' && segment.text == '_')) {

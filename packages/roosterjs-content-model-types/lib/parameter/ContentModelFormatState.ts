@@ -142,6 +142,14 @@ export interface ContentModelFormatState
      */
     textOffset?: string;
     /**
+     * Persistent native kerning request; absent for mixed selections.
+     */
+    nativeKerningThresholdPt?: number;
+    /**
+     * Authored standard kerning authority.
+     */
+    fontKerning?: 'auto' | 'normal' | 'none';
+    /**
      * Selected character frame scopes, outermost first.
      */
     textFrames?: readonly TextFrame[];

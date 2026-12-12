@@ -35,10 +35,19 @@ export function clearModelFormat(
     tablesToClear: [ContentModelTable, boolean][]
 ): boolean {
     let pendingStructureChange = false;
+    const kerningResets = new Set<ShallowMutableContentModelSegment>();
 
     iterateSelections(
         model,
         (path, tableContext, block, segments) => {
+            const inheritedKerning = path.some(
+                group =>
+                    'format' in group &&
+                    group.format &&
+                    (('nativeKerningThresholdPt' in group.format &&
+                        group.format.nativeKerningThresholdPt !== undefined) ||
+                        ('fontKerning' in group.format && group.format.fontKerning !== undefined))
+            );
             path.forEach(group => {
                 if (
                     group.blockGroupType == 'General' &&
@@ -54,6 +63,8 @@ export function clearModelFormat(
                     delete format.nativeNumberSpacing;
                     delete format.nativeContextualAlternates;
                     delete format.nativeStylisticSets;
+                    delete format.nativeKerningThresholdPt;
+                    delete format.fontKerning;
                     delete format.fontFeatureSettings;
                     delete format.fontVariantLigatures;
                     delete format.fontVariantNumeric;
@@ -65,6 +76,15 @@ export function clearModelFormat(
                 if (block?.blockType == 'Paragraph') {
                     const [, mutableSegments] = mutateSegments(block, segments);
 
+                    mutableSegments.forEach(segment => {
+                        if (
+                            inheritedKerning ||
+                            segment.format.nativeKerningThresholdPt !== undefined ||
+                            segment.format.fontKerning !== undefined
+                        ) {
+                            kerningResets.add(segment);
+                        }
+                    });
                     segmentsToClear.push(...mutableSegments);
                 } else if (
                     path[0].blockGroupType == 'ListItem' &&
@@ -112,7 +132,7 @@ export function clearModelFormat(
     }
 
     // 3. Finally clear format for segments
-    clearSegmentsFormat(segmentsToClear, model.format);
+    clearSegmentsFormat(segmentsToClear, model.format, kerningResets);
 
     // 4. Clear format for table if any
     createTablesFormat(tablesToClear);
@@ -146,12 +166,20 @@ function createTablesFormat(tablesToClear: [ContentModelTable, boolean][]) {
 
 function clearSegmentsFormat(
     segmentsToClear: ShallowMutableContentModelSegment[],
-    defaultSegmentFormat: Readonly<ContentModelSegmentFormat> | undefined
+    defaultSegmentFormat: Readonly<ContentModelSegmentFormat> | undefined,
+    kerningResets: Set<ShallowMutableContentModelSegment>
 ) {
     segmentsToClear.forEach(x => {
         const spellCheck = x.format.spellCheck;
         const lang = defaultSegmentFormat?.lang ?? (x.format.lang !== undefined ? '' : undefined);
         x.format = { ...(defaultSegmentFormat || {}) };
+        if (
+            kerningResets.has(x) &&
+            x.format.nativeKerningThresholdPt === undefined &&
+            x.format.fontKerning === undefined
+        ) {
+            x.format.fontKerning = 'auto';
+        }
 
         if (lang !== undefined) {
             x.format.lang = lang;
