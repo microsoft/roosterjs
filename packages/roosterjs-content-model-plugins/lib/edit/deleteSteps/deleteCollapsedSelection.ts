@@ -1,10 +1,12 @@
 import { getLeafSiblingBlock } from '../utils/getLeafSiblingBlock';
+import { mergeParagraphAtInlineScope } from '../utils/mergeParagraphAtInlineScope';
 import { preserveParagraphFormat } from '../utils/preserveParagraphFormat';
 import { setModelIndentation } from 'roosterjs-content-model-api';
 import {
     deleteBlock,
     deleteSegment,
     getClosestAncestorBlockGroupIndex,
+    isGeneralSegment,
     mutateBlock,
     setParagraphNotImplicit,
 } from 'roosterjs-content-model-dom';
@@ -51,7 +53,9 @@ export function getDeleteCollapsedSelection(
 
                 // It is possible that we have deleted everything from this paragraph, so we need to mark it as not implicit
                 // to avoid losing its format. See https://github.com/microsoft/roosterjs/issues/1953
-                setParagraphNotImplicit(paragraph);
+                if (!isGeneralSegment(path[0])) {
+                    setParagraphNotImplicit(paragraph);
+                }
             }
         } else if (
             shouldOutdentParagraph(isForward, segments, paragraph, path) &&
@@ -71,6 +75,17 @@ export function getDeleteCollapsedSelection(
                         context.deleteResult = 'range';
                     }
                 } else {
+                    if (
+                        mergeParagraphAtInlineScope(
+                            context,
+                            blockToDelete,
+                            isForward,
+                            options.formatsToPreserveOnMerge
+                        )
+                    ) {
+                        return;
+                    }
+
                     if (isForward) {
                         context.lastParagraph = block;
                     } else {
