@@ -8,6 +8,7 @@ import {
     mutateBlock,
     MIN_ALLOWED_TABLE_CELL_HEIGHT,
     parseValueWithUnit,
+    isElementOfType,
 } from 'roosterjs-content-model-dom';
 import type {
     DragAndDropEvent,
@@ -344,13 +345,42 @@ export function onDraggingVertical(
 
 function setHorizontalPosition(context: CellResizerContext, trigger: HTMLElement) {
     const { td } = context;
-    const rect = normalizeRect(td.getBoundingClientRect());
-    if (rect) {
+    const rect = td.getBoundingClientRect();
+    if (normalizeRect(rect)) {
+        const row = td.parentElement;
+        const section = row?.parentElement;
+        const rows =
+            section &&
+            (isElementOfType(section, 'tbody') ||
+                isElementOfType(section, 'thead') ||
+                isElementOfType(section, 'tfoot'))
+                ? section.rows
+                : undefined;
+        const terminalRow =
+            rows && row && isElementOfType(row, 'tr')
+                ? rows[
+                      Math.min(
+                          row.sectionRowIndex + (td.rowSpan || rows.length) - 1,
+                          rows.length - 1
+                      )
+                  ]
+                : undefined;
+        const height = Math.min(
+            rect.height,
+            terminalRow?.getBoundingClientRect().height ?? rect.height
+        );
+        // Hit testing can include the next CSS pixel. Leave that clearance above the
+        // terminal row's bottom quarter, not the much taller spanning cell's quarter.
+        const thickness =
+            height > 0
+                ? Math.min(CELL_RESIZER_WIDTH, height / 5, Math.max(height / 8, height / 4 - 1))
+                : CELL_RESIZER_WIDTH;
+
         trigger.id = HORIZONTAL_RESIZER_ID;
-        trigger.style.top = rect.bottom - CELL_RESIZER_WIDTH + 'px';
+        trigger.style.top = rect.bottom - thickness + 'px';
         trigger.style.left = rect.left + 'px';
         trigger.style.width = rect.right - rect.left + 'px';
-        trigger.style.height = CELL_RESIZER_WIDTH + 'px';
+        trigger.style.height = thickness + 'px';
     }
 }
 
