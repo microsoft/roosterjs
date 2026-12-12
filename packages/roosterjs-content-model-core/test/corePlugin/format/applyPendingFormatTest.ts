@@ -1,6 +1,7 @@
 import * as iterateSelections from 'roosterjs-content-model-dom/lib/modelApi/selection/iterateSelections';
 import * as normalizeContentModel from 'roosterjs-content-model-dom/lib/modelApi/common/normalizeContentModel';
 import { applyPendingFormat } from '../../../lib/corePlugin/format/applyPendingFormat';
+import { Editor } from '../../../lib/editor/Editor';
 import {
     ContentModelDocument,
     ContentModelParagraph,
@@ -12,12 +13,40 @@ import {
 } from 'roosterjs-content-model-types';
 import {
     createContentModelDocument,
+    createDomToModelContext,
     createParagraph,
     createSelectionMarker,
     createText,
+    domToContentModel,
 } from 'roosterjs-content-model-dom';
 
 describe('applyPendingFormat', () => {
+    it('applies pending run formatting without making inline revision children blocks', () => {
+        const root = document.createElement('div');
+        root.innerHTML = '<p>Before <ins cite="mailto:a@example.invalid">abc</ins> After</p>';
+        document.body.appendChild(root);
+        const editor = new Editor(root, {
+            initialModel: domToContentModel(root, createDomToModelContext()),
+        });
+
+        try {
+            const range = document.createRange();
+            range.setStart(root.querySelector('ins')!.firstChild!, 3);
+            range.collapse(true);
+            editor.setDOMSelection({ type: 'range', range, isReverted: false });
+            applyPendingFormat(editor, 'c', { textColor: 'blue' });
+            expect(root.querySelector('ins div,ins p')).toBeNull();
+            expect(root.querySelector('ins')!.textContent).toBe('abc');
+            expect(root.querySelector('ins')!.getAttribute('cite')).toBe(
+                'mailto:a@example.invalid'
+            );
+            expect(root.querySelector('ins [style*="color"]')?.textContent).toBe('c');
+        } finally {
+            editor.dispose();
+            root.remove();
+        }
+    });
+
     it('Has pending format', () => {
         const text: ContentModelText = {
             segmentType: 'Text',

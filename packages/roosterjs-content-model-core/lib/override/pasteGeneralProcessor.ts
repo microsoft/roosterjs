@@ -36,7 +36,9 @@ export function createPasteGeneralProcessor(
     return (group, element, context) => {
         const tag = element.tagName.toLowerCase();
         const processor: ElementProcessor<HTMLElement> | undefined =
-            allowedTags.indexOf(tag) >= 0
+            disallowedTags.indexOf(tag) >= 0
+                ? undefined // Explicit exclusions also apply to otherwise allowed tags.
+                : allowedTags.indexOf(tag) >= 0
                 ? (group, element, context) => {
                       const sanitizedElement = createSanitizedElement(
                           element.ownerDocument,
@@ -49,8 +51,6 @@ export function createPasteGeneralProcessor(
                       moveChildNodes(sanitizedElement, element);
                       context.defaultElementProcessors['*']?.(group, sanitizedElement, context);
                   }
-                : disallowedTags.indexOf(tag) >= 0
-                ? undefined // Ignore those disallowed tags
                 : context.defaultElementProcessors.span; // For other unknown tags, treat them as SPAN
 
         processor?.(group, element, context);

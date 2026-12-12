@@ -2,6 +2,7 @@ import {
     createText,
     getObjectKeys,
     iterateSelections,
+    isGeneralSegment,
     mutateBlock,
     mutateSegment,
     normalizeContentModel,
@@ -33,7 +34,7 @@ export function applyPendingFormat(
 
     editor.formatContentModel(
         (model, context) => {
-            iterateSelections(model, (_, __, block, segments) => {
+            iterateSelections(model, (path, _, block, segments) => {
                 if (
                     block?.blockType == 'Paragraph' &&
                     segments?.length == 1 &&
@@ -72,7 +73,9 @@ export function applyPendingFormat(
                                     );
 
                                     block.segments.splice(index, 0, newText);
-                                    setParagraphNotImplicit(block);
+                                    if (!isGeneralSegment(path[0])) {
+                                        setParagraphNotImplicit(block);
+                                    }
                                 });
 
                                 isChanged = true;
