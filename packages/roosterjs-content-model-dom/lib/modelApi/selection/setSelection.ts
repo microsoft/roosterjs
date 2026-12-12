@@ -33,10 +33,7 @@ function setSelectionToBlockGroup(
     end: ReadonlySelectable | null
 ): boolean {
     return handleSelection(isInSelection, group, start, end, isInSelection => {
-        if (isGeneralSegment(group) && needToSetSelection(group, isInSelection)) {
-            setIsSelected(mutateBlock(group), isInSelection);
-        }
-
+        const wasInSelection = isInSelection;
         const blocksToDelete: number[] = [];
 
         group.blocks.forEach((block, i) => {
@@ -46,6 +43,15 @@ function setSelectionToBlockGroup(
                 blocksToDelete.push(i);
             }
         });
+
+        // A range ending inside an inline scope selects its children, not the whole scope.
+        if (isGeneralSegment(group)) {
+            const isSelected = wasInSelection && isInSelection;
+
+            if (needToSetSelection(group, isSelected)) {
+                setIsSelected(mutateBlock(group), isSelected);
+            }
+        }
 
         let index: number | undefined;
 

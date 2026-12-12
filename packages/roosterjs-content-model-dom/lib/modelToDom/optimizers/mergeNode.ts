@@ -1,3 +1,4 @@
+import { hasInlineBidiScope } from '../../domUtils/hasInlineBidiScope';
 import { isNodeOfType } from '../../domUtils/isNodeOfType';
 
 const OptimizeTags = [
@@ -28,6 +29,7 @@ export function mergeNode(root: Node) {
             isNodeOfType(next, 'ELEMENT_NODE') &&
             child.tagName == next.tagName &&
             OptimizeTags.indexOf(child.tagName) >= 0 &&
+            !hasInlineBidiScope(child) &&
             hasSameAttributes(child, next)
         ) {
             while (next.firstChild) {

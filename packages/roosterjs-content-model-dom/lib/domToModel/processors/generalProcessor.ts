@@ -54,6 +54,9 @@ const generalSegmentProcessor: ElementProcessor<HTMLElement> = (group, element, 
                 'empty' /*clearFormat, General segment will include all properties and styles when generate back to HTML, so no need to carry over existing segment format*/,
             // The outer paragraph owns these styles; repeating them creates blocks inside inline content.
             paragraph: 'empty',
+            // These decorators already enclose the entire scope, not each child.
+            link: 'empty',
+            code: 'empty',
         },
         () => {
             parseFormat(element, context.formatParsers.general, segment.format, context);

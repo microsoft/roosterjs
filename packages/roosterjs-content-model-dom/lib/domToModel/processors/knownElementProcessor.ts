@@ -2,6 +2,7 @@ import { addBlock } from '../../modelApi/common/addBlock';
 import { blockProcessor } from './blockProcessor';
 import { createParagraph } from '../../modelApi/creators/createParagraph';
 import { getDefaultStyle } from '../utils/getDefaultStyle';
+import { hasInlineBidiScope } from '../../domUtils/hasInlineBidiScope';
 import { isBlockElement } from '../utils/isBlockElement';
 import { isBlockEntityContainer } from '../../domUtils/entityUtils';
 import { parseFormat } from '../utils/parseFormat';
@@ -78,6 +79,16 @@ export const knownElementProcessor: ElementProcessor<HTMLElement> = (group, elem
                 )
             );
         }
+    } else if (hasInlineBidiScope(element)) {
+        // A bidi scope must enclose all its runs; isolating each formatted leaf changes visual order.
+        stackFormat(
+            context,
+            {
+                link: element.tagName == 'A' ? 'empty' : undefined,
+                code: element.tagName == 'CODE' ? 'empty' : undefined,
+            },
+            () => context.elementProcessors['*'](group, element, context)
+        );
     } else {
         stackFormat(
             context,
