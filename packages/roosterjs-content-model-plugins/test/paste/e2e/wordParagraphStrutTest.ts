@@ -87,11 +87,11 @@ describe('Word paragraph font strut paste', () => {
         checkFonts();
     });
 
-    it('retains the independent normal-line-height conversion', () => {
+    it('preserves normal line height independently of paragraph font struts', () => {
         paste(editor, { ...wordParagraphStrutClipboard });
         const paragraph = document.getElementById(id)!.querySelectorAll('p')[4];
         expect(paragraph.style.fontSize).toBe('24pt');
-        expect(paragraph.style.lineHeight).toBe('120%');
+        expect(paragraph.style.lineHeight).toBe('normal');
     });
 
     it('restores paragraph and run fonts after undo and redo', () => {

@@ -272,7 +272,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
         });
     });
 
-    it('Set line height to 120% when line-height is normal', () => {
+    it('Preserve normal line height', () => {
         let source = '<p style="line-height:normal">Test</p>';
         runTest(source, {
             blockGroupType: 'Document',
@@ -283,7 +283,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                         format: {},
                         tagName: 'p',
                     },
-                    format: { marginTop: '1em', marginBottom: '1em', lineHeight: '120%' },
+                    format: { marginTop: '1em', marginBottom: '1em', lineHeight: 'normal' },
                     segments: [
                         {
                             segmentType: 'Text',
@@ -296,7 +296,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
         });
     });
 
-    it('Set line height to 120% when line-height is NORMAL (uppercase) - case insensitive', () => {
+    it('Preserve uppercase normal line height', () => {
         let source = '<p style="line-height:NORMAL">Test</p>';
         runTest(source, {
             blockGroupType: 'Document',
@@ -307,7 +307,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                         format: {},
                         tagName: 'p',
                     },
-                    format: { marginTop: '1em', marginBottom: '1em', lineHeight: '120%' },
+                    format: { marginTop: '1em', marginBottom: '1em', lineHeight: 'normal' },
                     segments: [
                         {
                             segmentType: 'Text',

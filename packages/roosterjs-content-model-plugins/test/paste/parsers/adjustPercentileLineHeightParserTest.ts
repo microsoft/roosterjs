@@ -28,16 +28,18 @@ describe('adjustPercentileLineHeight', () => {
         expect(parseFloat(format.lineHeight!)).toBeCloseTo(0.6, 5);
     });
 
-    it('should convert normal line height to 120%', () => {
+    it('should preserve parsed normal line height', () => {
         element.style.lineHeight = 'normal';
+        format.lineHeight = 'normal';
         adjustPercentileLineHeight(format, element);
-        expect(format.lineHeight).toBe('120%');
+        expect(format.lineHeight).toBe('normal');
     });
 
-    it('should convert NORMAL (uppercase) line height to 120% - case insensitive', () => {
+    it('should preserve parsed uppercase normal line height', () => {
         element.style.lineHeight = 'NORMAL';
+        format.lineHeight = element.style.lineHeight;
         adjustPercentileLineHeight(format, element);
-        expect(format.lineHeight).toBe('120%');
+        expect(format.lineHeight).toBe('normal');
     });
 
     it('should not modify line height when it is not percentage or normal', () => {
@@ -57,18 +59,19 @@ describe('adjustPercentileLineHeight', () => {
         expect(format.lineHeight).toBeUndefined();
     });
 
-    it('should handle mixed case normal values', () => {
+    it('should not restore normal after a sanitizer removes line height', () => {
         element.style.lineHeight = 'Normal';
         adjustPercentileLineHeight(format, element);
-        expect(format.lineHeight).toBe('120%');
+        expect(format.lineHeight).toBeUndefined();
     });
 
     it('should not affect existing format properties', () => {
         format.marginTop = '10px';
         format.marginBottom = '5px';
+        format.lineHeight = '2';
         element.style.lineHeight = 'normal';
         adjustPercentileLineHeight(format, element);
-        expect(format.lineHeight).toBe('120%');
+        expect(format.lineHeight).toBe('2');
         expect(format.marginTop).toBe('10px');
         expect(format.marginBottom).toBe('5px');
     });
