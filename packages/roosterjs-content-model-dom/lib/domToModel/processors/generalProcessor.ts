@@ -29,6 +29,7 @@ function moveOpenTypeToContents(
         'nativeStylisticSets',
         'nativeKerningThresholdPt',
         'fontKerning',
+        'textAutospace',
     ] as const) {
         if (format[key] !== undefined) {
             Object.assign(contents, { [key]: format[key] });
@@ -58,6 +59,7 @@ const generalBlockProcessor: ElementProcessor<HTMLElement> = (group, element, co
     const block = createGeneralBlock(element);
     const isSelectedBefore = context.isInSelection;
     const lang = element.getAttribute('lang') ?? context.segmentFormat.lang;
+    const textAutospace = context.segmentFormat.textAutospace;
 
     stackFormat(
         context,
@@ -69,6 +71,9 @@ const generalBlockProcessor: ElementProcessor<HTMLElement> = (group, element, co
         () => {
             addBlock(group, block);
 
+            if (textAutospace !== undefined) {
+                context.segmentFormat.textAutospace = textAutospace;
+            }
             parseFormat(element, context.formatParsers.general, block.format, context);
             moveOpenTypeToContents(block.format, context.segmentFormat);
 

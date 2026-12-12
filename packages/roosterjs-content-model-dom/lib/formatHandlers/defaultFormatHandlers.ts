@@ -1,6 +1,7 @@
 import { ariaFormatHandler } from './common/ariaFormatHandler';
 import { openTypeFormatHandler } from './segment/openTypeFormatHandler';
 import { kerningFormatHandler } from './segment/kerningFormatHandler';
+import { textAutospaceFormatHandler } from './segment/textAutospaceFormatHandler';
 import { backgroundColorFormatHandler } from './common/backgroundColorFormatHandler';
 import { boldFormatHandler } from './segment/boldFormatHandler';
 import { borderBoxFormatHandler } from './common/borderBoxFormatHandler';
@@ -77,6 +78,7 @@ type FormatHandlers = {
 };
 
 const defaultFormatHandlerMap: FormatHandlers = {
+    textAutospace: textAutospaceFormatHandler,
     kerning: kerningFormatHandler,
     openType: openTypeFormatHandler,
     rubyAlign: rubyAlignFormatHandler,
@@ -142,6 +144,7 @@ const defaultFormatHandlerMap: FormatHandlers = {
 };
 
 const styleBasedSegmentFormats: (keyof FormatHandlerTypeMap)[] = [
+    'textAutospace',
     'rubyAlign',
     'language',
     'fontVariantCaps',
@@ -307,6 +310,7 @@ export const defaultFormatKeysPerCategory: {
     container: [...sharedContainerFormats, 'htmlAlign', 'size', 'display', 'id', 'role', 'aria'],
     entity: ['entity'],
     general: [
+        'textAutospace',
         'textColor',
         'backgroundColor',
         'writingMode',

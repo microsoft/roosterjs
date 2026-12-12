@@ -79,6 +79,7 @@ function getSegmentFormat(editor: IEditor): ContentModelSegmentFormat {
         fontWeight: formatState.isBold ? 'bold' : 'normal',
         italic: formatState.isItalic,
         letterSpacing: formatState.letterSpacing,
+        textAutospace: formatState.textAutospace || 'no-autospace',
         nativeKerningThresholdPt: formatState.nativeKerningThresholdPt,
         fontKerning:
             formatState.nativeKerningThresholdPt === undefined

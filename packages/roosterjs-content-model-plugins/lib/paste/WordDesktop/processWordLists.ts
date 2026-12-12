@@ -1,6 +1,7 @@
 import { getStyles } from '../utils/getStyles';
 import { sanitizeWordValue } from './createWordStyleLookup';
 import { processAsListItem, setupListFormat } from '../utils/customListUtils';
+import { sanitizeWordAutospaceOutput } from './createWordAutospaceParser';
 import {
     getListStyleTypeFromString,
     isElementOfType,
@@ -288,6 +289,21 @@ export function processWordList(
                         delete listItem.formatHolder.format.spellCheck;
                     } else {
                         listItem.formatHolder.format.spellCheck = context.segmentFormat.spellCheck;
+                    }
+
+                    const markerAutospace = listItem.formatHolder.format.textAutospace;
+                    if (markerAutospace) {
+                        const accepted = sanitizeWordAutospaceOutput(
+                            element,
+                            markerAutospace,
+                            options,
+                            ['li']
+                        );
+                        if (accepted) {
+                            listItem.formatHolder.format.textAutospace = accepted;
+                        } else {
+                            delete listItem.formatHolder.format.textAutospace;
+                        }
                     }
 
                     const markerWeight = listItem.formatHolder.format.fontWeight;

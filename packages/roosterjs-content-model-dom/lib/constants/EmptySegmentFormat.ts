@@ -11,12 +11,20 @@ export const EmptySegmentFormat: Readonly<
     Required<
         Omit<
             ContentModelSegmentFormat,
-            'textFrames' | 'rubyAlign' | keyof OpenTypeFormat | keyof KerningFormat
+            | 'textFrames'
+            | 'rubyAlign'
+            | 'textAutospace'
+            | keyof OpenTypeFormat
+            | keyof KerningFormat
         >
     > &
         Pick<
             ContentModelSegmentFormat,
-            'textFrames' | 'rubyAlign' | keyof OpenTypeFormat | keyof KerningFormat
+            | 'textFrames'
+            | 'rubyAlign'
+            | 'textAutospace'
+            | keyof OpenTypeFormat
+            | keyof KerningFormat
         >
 > = {
     backgroundColor: '',

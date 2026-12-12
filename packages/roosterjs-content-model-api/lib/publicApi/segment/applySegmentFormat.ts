@@ -53,6 +53,7 @@ export function applySegmentFormat(
                 'nativeStylisticSets',
                 'nativeKerningThresholdPt',
                 'fontKerning',
+                'textAutospace',
                 'underline',
             ];
             keys.forEach(key => {

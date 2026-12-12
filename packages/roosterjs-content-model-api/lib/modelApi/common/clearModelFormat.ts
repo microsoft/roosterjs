@@ -171,8 +171,12 @@ function clearSegmentsFormat(
 ) {
     segmentsToClear.forEach(x => {
         const spellCheck = x.format.spellCheck;
+        const textAutospace = x.format.textAutospace;
         const lang = defaultSegmentFormat?.lang ?? (x.format.lang !== undefined ? '' : undefined);
         x.format = { ...(defaultSegmentFormat || {}) };
+        if (textAutospace && !x.format.textAutospace) {
+            x.format.textAutospace = 'no-autospace';
+        }
         if (
             kerningResets.has(x) &&
             x.format.nativeKerningThresholdPt === undefined &&
@@ -300,6 +304,10 @@ function clearBlockFormat(
         );
         // Clearing a paragraph does not unwrap its cell; reset wrapping retained by that cell.
         block.format = inheritedWrapping ? { overflowWrap: 'normal' } : {};
+        if (block.segmentFormat?.textAutospace) {
+            block.segmentFormat = { ...block.segmentFormat };
+            delete block.segmentFormat.textAutospace;
+        }
         delete block.decorator;
     }
 }

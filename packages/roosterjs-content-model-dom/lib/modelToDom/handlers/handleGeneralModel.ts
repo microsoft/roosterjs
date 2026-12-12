@@ -24,7 +24,12 @@ export const handleGeneralBlock: ContentModelBlockHandler<ContentModelGeneralBlo
 ) => {
     let node: HTMLElement = group.element;
 
-    if (refNode && node.parentNode == parent && !context.kerningScopes?.has(group)) {
+    if (
+        refNode &&
+        node.parentNode == parent &&
+        !context.kerningScopes?.has(group) &&
+        !node.style.getPropertyValue('text-autospace')
+    ) {
         refNode = reuseCachedElement(parent, node, refNode, context.rewriteFromModel);
     } else {
         node = node.cloneNode() as HTMLElement;
