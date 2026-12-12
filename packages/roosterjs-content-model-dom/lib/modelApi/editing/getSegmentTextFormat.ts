@@ -17,6 +17,7 @@ export function getSegmentTextFormat(
     const underline = format.underline ?? segment.link?.format.underline;
     const textFormat: ContentModelSegmentFormat = {
         lineBreak: format.lineBreak,
+        hyphens: format.hyphens,
         textAutospace: format.textAutospace,
         fontFeatureSettings: format.fontFeatureSettings,
         fontVariantLigatures: format.fontVariantLigatures,

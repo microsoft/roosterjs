@@ -6,6 +6,7 @@ import type { UnderlineFormat } from '../contentModel/format/formatParts/Underli
 import type { OverflowWrapFormat } from '../contentModel/format/formatParts/OverflowWrapFormat';
 import type { TextAutospaceFormat } from '../contentModel/format/formatParts/TextAutospaceFormat';
 import type { LineBreakValue } from '../contentModel/format/formatParts/LineBreakFormat';
+import type { HyphensValue } from '../contentModel/format/formatParts/HyphensFormat';
 
 /**
  * The format object state in Content Model
@@ -19,6 +20,12 @@ export interface ContentModelFormatState
      * Supplied policy of a uniform selection.
      */
     lineBreak?: LineBreakValue;
+
+    /** Uniform supplied hyphenation policy; absence is distinct from mixed. */
+    hyphens?: HyphensValue;
+
+    /** Includes selections mixing absent and supplied hyphenation policy. */
+    isHyphensMixed?: boolean;
     /**
      * Mixed supplied policy, including when the first selected run has no policy.
      */

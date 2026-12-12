@@ -227,16 +227,21 @@ function retrieveSegmentFormat(
     );
     mergeValue(result, 'fontKerning', mergedFormat.fontKerning, isFirst, conflictSolution);
     mergeValue(result, 'textAutospace', mergedFormat.textAutospace, isFirst, conflictSolution);
-    if (isFirst) {
-        if (mergedFormat.lineBreak !== undefined) {
-            result.lineBreak = mergedFormat.lineBreak;
-        } else {
-            delete result.lineBreak;
+    for (const [key, mixed] of [
+        ['lineBreak', 'isLineBreakMixed'],
+        ['hyphens', 'isHyphensMixed'],
+    ] as const) {
+        if (isFirst) {
+            if (mergedFormat[key] !== undefined) {
+                Object.assign(result, { [key]: mergedFormat[key] });
+            } else {
+                delete result[key];
+            }
+            delete result[mixed];
+        } else if (result[mixed] || result[key] !== mergedFormat[key]) {
+            delete result[key];
+            result[mixed] = true;
         }
-        delete result.isLineBreakMixed;
-    } else if (result.isLineBreakMixed || result.lineBreak !== mergedFormat.lineBreak) {
-        delete result.lineBreak;
-        result.isLineBreakMixed = true;
     }
     mergeValue(result, 'textFrames', mergedFormat.textFrames, isFirst, conflictSolution);
     mergeValue(result, 'fontVariantCaps', mergedFormat.fontVariantCaps, isFirst, conflictSolution);

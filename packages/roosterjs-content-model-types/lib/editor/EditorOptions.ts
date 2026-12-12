@@ -1,5 +1,6 @@
 import type { PasteTypeOrGetter } from '../parameter/PasteTypeOrGetter';
 import type { LineBreakValue } from '../contentModel/format/formatParts/LineBreakFormat';
+import type { HyphensValue } from '../contentModel/format/formatParts/HyphensFormat';
 import type { ExperimentalFeature } from './ExperimentalFeature';
 import type { KnownAnnounceStrings } from '../parameter/AnnounceData';
 import type { Colors, ColorTransformFunction } from '../context/DarkColorHandler';
@@ -55,6 +56,15 @@ export interface ColorOptions {
  * Options for Content Model
  */
 export interface ContentModelOptions {
+    /**
+     * Fresh unformatted generated-owner hyphenation baseline. Like lineBreakDefault,
+     * must account for selected scopes and output policy; undefined refuses reset.
+     * Without a provider, only connected physical host-inherited scope is supported.
+     */
+    hyphensDefault?: (
+        physicalRoot: HTMLElement,
+        logicalRoot: HTMLElement
+    ) => HyphensValue | undefined;
     /**
      * Resolve an unformatted generated-owner baseline for a reset operation.
      * Needed for nested logical roots, shadow roots, or owner-specific author CSS.

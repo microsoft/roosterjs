@@ -3,6 +3,7 @@ import { createWordLigatureParser } from './createWordLigatureParser';
 import { createWordKerningParser } from './createWordKerningParser';
 import { createWordAutospaceParser } from './createWordAutospaceParser';
 import { createWordLineBreakInitializer } from './createWordLineBreakInitializer';
+import { createWordHyphensParser } from './createWordHyphensParser';
 import { adjustPercentileLineHeight } from '../parsers/adjustPercentileLineHeightParser';
 import { createWordBodyLinkColorProcessor } from './createWordBodyLinkColorProcessor';
 import { createWordImageSpacingParser } from './createWordImageSpacingParser';
@@ -76,6 +77,12 @@ export function processPastedContentFromWordDesktop(
         domCreator,
         defaultOptions
     );
+    const initializeHyphens = createWordHyphensParser(
+        htmlString,
+        domToModelOption,
+        domCreator,
+        defaultOptions
+    );
     const markerKerning = createWordKerningParser(
         htmlString,
         domToModelOption,
@@ -115,6 +122,7 @@ export function processPastedContentFromWordDesktop(
                     kerning,
                     autospace,
                     createWordLineBreakInitializer(htmlString, globalCssRules, domCreator),
+                    initializeHyphens,
                     markerParser,
                     domToModelOption
                 )
@@ -168,11 +176,13 @@ const wordDesktopElementProcessor = (
     processKerning: ReturnType<typeof createWordKerningParser>,
     processAutospace: ReturnType<typeof createWordAutospaceParser>,
     initializeLineBreak: ReturnType<typeof createWordLineBreakInitializer>,
+    initializeHyphens: ReturnType<typeof createWordHyphensParser>,
     markerParser: FormatParser<ContentModelSegmentFormat>,
     options: DomToModelOption &
         Partial<Pick<DomToModelOptionForSanitizing, 'attributeSanitizers' | 'styleSanitizers'>>
 ): ElementProcessor<HTMLElement> => {
     return (group, element, context) => {
+        initializeHyphens(element);
         processKerning.initializeBody(context);
         processAutospace.initializeBody(context, element);
         initializeLineBreak(context, element);

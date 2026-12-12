@@ -1,5 +1,6 @@
 import { createEditorCore } from './core/createEditorCore';
 import { getLineBreakReset } from './core/getLineBreakReset';
+import { getInheritedFormatReset } from './core/getInheritedFormatReset';
 import { notifyDevToolsEditorCreated, notifyDevToolsEditorDisposed } from '../utils/devtoolsHook';
 import {
     createEmptyModel,
@@ -8,6 +9,7 @@ import {
     transformColor,
     createDomToModelContextWithConfig,
     domToContentModel,
+    normalizeHyphens,
 } from 'roosterjs-content-model-dom';
 import type {
     ContentModelDocument,
@@ -43,6 +45,7 @@ import type {
 export class Editor implements IEditor {
     private core: EditorCore | null = null;
     private lineBreakDefault?: EditorOptions['lineBreakDefault'];
+    private hyphensDefault?: EditorOptions['hyphensDefault'];
 
     /**
      * Creates an instance of Editor
@@ -51,6 +54,7 @@ export class Editor implements IEditor {
      */
     constructor(contentDiv: HTMLDivElement, options: EditorOptions = {}) {
         this.lineBreakDefault = options.lineBreakDefault;
+        this.hyphensDefault = options.hyphensDefault;
         this.core = createEditorCore(contentDiv, options);
 
         const initialModel =
@@ -91,6 +95,7 @@ export class Editor implements IEditor {
 
         this.core = null;
         this.lineBreakDefault = undefined;
+        this.hyphensDefault = undefined;
     }
 
     /**
@@ -98,6 +103,20 @@ export class Editor implements IEditor {
      */
     getLineBreakReset() {
         return getLineBreakReset(this.getCore(), this.lineBreakDefault);
+    }
+
+    /**
+     * Resolve fresh hyphenation evidence through the shared reset scope contract.
+     */
+    getHyphensReset() {
+        return getInheritedFormatReset(
+            this.getCore(),
+            'hyphens',
+            style => style.hyphens,
+            (style, value) => (style.hyphens = value || ''),
+            normalizeHyphens,
+            this.hyphensDefault
+        );
     }
 
     /**

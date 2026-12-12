@@ -197,6 +197,33 @@ describe('Supplied line-breaking policy', () => {
         );
         expect(format().lineBreak).toBe('normal');
     });
+    for (const [style, expected] of [
+        ['line-break:strict!important;-webkit-line-break:after-white-space', 'strict'],
+        ['-webkit-line-break:after-white-space;line-break:strict', 'strict'],
+        ['line-break:strict;-webkit-line-break:after-white-space', undefined],
+        ['-webkit-line-break:after-white-space!important;line-break:strict', undefined],
+    ]) {
+        it('applies alias denial only to the winning source declaration: ' + style, () => {
+            configure({ '-webkit-line-break': false });
+            run('<p style="' + style + '">あああぁああ</p>');
+            expect(format().lineBreak).toBe(expected);
+            expect(policy()).toBe(expected || 'after-white-space');
+        });
+    }
+    it('does not let a losing generated-owner alias deny the standard winner', () => {
+        configure(
+            { '-webkit-line-break': false },
+            {
+                style: (value, tag) =>
+                    tag == 'span' && value.includes('line-break:')
+                        ? 'line-break:strict!important;-webkit-line-break:after-white-space'
+                        : value,
+            }
+        );
+        run('<p style="line-break:strict">あああぁああ</p>');
+        expect(format().lineBreak).toBe('strict');
+        expect(policy()).toBe('strict');
+    });
     it('inherits through table row and General content without stale clone CSS', () => {
         run(
             '<table style="line-break:strict"><tbody><tr><td><p><abbr style="-webkit-line-break:normal">あああぁああ</abbr></p><p>Sibling</p></td></tr></tbody></table>'

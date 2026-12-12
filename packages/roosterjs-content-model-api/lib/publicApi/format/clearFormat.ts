@@ -24,10 +24,12 @@ export function clearFormat(editor: IEditor) {
     editor.formatContentModel(
         model => {
             const reset = editor.getLineBreakReset?.();
+            const hyphensReset = editor.getHyphensReset?.();
             if (
-                !reset?.isCurrent() &&
                 getSelectedSegmentsAndParagraphs(model, true).some(
-                    ([segment]) => segment.format.lineBreak !== undefined
+                    ([segment]) =>
+                        (!reset?.isCurrent() && segment.format.lineBreak !== undefined) ||
+                        (!hyphensReset?.isCurrent() && segment.format.hyphens !== undefined)
                 )
             ) {
                 accepted = false;
@@ -47,7 +49,8 @@ export function clearFormat(editor: IEditor) {
                     blocksToClear,
                     segmentsToClear,
                     tablesToClear,
-                    reset?.value
+                    reset?.value,
+                    hyphensReset?.value
                 );
 
                 normalizeContentModel(model);

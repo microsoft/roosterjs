@@ -31,6 +31,7 @@ function moveOpenTypeToContents(
         'fontKerning',
         'textAutospace',
         'lineBreak',
+        'hyphens',
     ] as const) {
         if (format[key] !== undefined) {
             Object.assign(contents, { [key]: format[key] });
@@ -62,6 +63,7 @@ const generalBlockProcessor: ElementProcessor<HTMLElement> = (group, element, co
     const lang = element.getAttribute('lang') ?? context.segmentFormat.lang;
     const textAutospace = context.segmentFormat.textAutospace;
     const lineBreak = context.segmentFormat.lineBreak;
+    const hyphens = context.segmentFormat.hyphens;
 
     stackFormat(
         context,
@@ -78,6 +80,9 @@ const generalBlockProcessor: ElementProcessor<HTMLElement> = (group, element, co
             }
             if (lineBreak !== undefined) {
                 context.segmentFormat.lineBreak = lineBreak;
+            }
+            if (hyphens !== undefined) {
+                context.segmentFormat.hyphens = hyphens;
             }
             parseFormat(element, context.formatParsers.general, block.format, context);
             moveOpenTypeToContents(block.format, context.segmentFormat);

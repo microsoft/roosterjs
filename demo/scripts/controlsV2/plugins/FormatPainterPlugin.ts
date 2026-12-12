@@ -29,6 +29,7 @@ export class FormatPainterPlugin implements EditorPlugin, FormatPainterHandler {
     private editor: IEditor | null = null;
     private painterFormat: ContentModelSegmentFormat | null = null;
     private resetLineBreak = false;
+    private resetHyphens = false;
 
     getName() {
         return 'FormatPainter';
@@ -47,6 +48,7 @@ export class FormatPainterPlugin implements EditorPlugin, FormatPainterHandler {
             if (this.painterFormat) {
                 applySegmentFormat(this.editor, this.painterFormat, {
                     resetLineBreak: this.resetLineBreak,
+                    resetHyphens: this.resetHyphens,
                 });
 
                 this.setFormatPainterCursor(null);
@@ -68,6 +70,7 @@ export class FormatPainterPlugin implements EditorPlugin, FormatPainterHandler {
             const state = getFormatState(this.editor);
             // Mixed source policy is not uniform absence and must not request reset.
             this.resetLineBreak = state.lineBreak === undefined && !state.isLineBreakMixed;
+            this.resetHyphens = state.hyphens === undefined && !state.isHyphensMixed;
             const format = getSegmentFormat(this.editor);
 
             this.setFormatPainterCursor(format);
@@ -87,6 +90,7 @@ function getSegmentFormat(editor: IEditor): ContentModelSegmentFormat {
         letterSpacing: formatState.letterSpacing,
         textAutospace: formatState.textAutospace || 'no-autospace',
         ...(formatState.lineBreak ? { lineBreak: formatState.lineBreak } : {}),
+        ...(formatState.hyphens ? { hyphens: formatState.hyphens } : {}),
         nativeKerningThresholdPt: formatState.nativeKerningThresholdPt,
         fontKerning:
             formatState.nativeKerningThresholdPt === undefined

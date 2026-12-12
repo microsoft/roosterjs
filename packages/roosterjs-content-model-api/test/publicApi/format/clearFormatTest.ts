@@ -34,6 +34,7 @@ describe('clearFormat', () => {
             [],
             [],
             [],
+            undefined,
             undefined
         );
         expect(normalizeContentModel.normalizeContentModel).toHaveBeenCalledTimes(1);
