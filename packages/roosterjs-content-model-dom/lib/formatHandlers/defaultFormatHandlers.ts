@@ -14,6 +14,7 @@ import { floatFormatHandler } from './common/floatFormatHandler';
 import { fontFamilyFormatHandler } from './segment/fontFamilyFormatHandler';
 import { fontSizeFormatHandler } from './segment/fontSizeFormatHandler';
 import { getObjectKeys } from '../domUtils/getObjectKeys';
+import { hiddenFormatHandler } from './segment/hiddenFormatHandler';
 import { htmlAlignFormatHandler } from './block/htmlAlignFormatHandler';
 import { idFormatHandler } from './common/idFormatHandler';
 import { imageStateFormatHandler } from './segment/imageStateFormatHandler';
@@ -77,6 +78,7 @@ const defaultFormatHandlerMap: FormatHandlers = {
     float: floatFormatHandler,
     fontFamily: fontFamilyFormatHandler,
     fontSize: fontSizeFormatHandler,
+    hidden: hiddenFormatHandler,
     entity: entityFormatHandler,
     htmlAlign: htmlAlignFormatHandler,
     id: idFormatHandler,
@@ -155,7 +157,13 @@ export const defaultFormatKeysPerCategory: {
     listLevelThread: ['listLevelThread'],
     listItemElement: [...sharedBlockFormats, 'listItemAlign', 'margin', 'listStyle'],
     listLevel: ['direction', 'textAlign', 'margin', 'padding', 'listStyle', 'backgroundColor'],
-    styleBasedSegment: [...styleBasedSegmentFormats, 'textColor', 'backgroundColor', 'lineHeight'],
+    styleBasedSegment: [
+        ...styleBasedSegmentFormats,
+        'textColor',
+        'backgroundColor',
+        'lineHeight',
+        'hidden',
+    ],
     elementBasedSegment: sizeNeutralElementBasedSegmentFormats,
     superOrSubScript: ['superOrSubScript'],
     segment: [
@@ -164,6 +172,7 @@ export const defaultFormatKeysPerCategory: {
         'textColor',
         'backgroundColor',
         'lineHeight',
+        'hidden',
     ],
     segmentOnBlock: [...styleBasedSegmentFormats, ...elementBasedSegmentFormats, 'textColor'],
     segmentOnTableCell: [
@@ -183,7 +192,7 @@ export const defaultFormatKeysPerCategory: {
         'htmlAlign',
         'size',
     ],
-    tableRow: ['backgroundColor', 'tableRowHeight'],
+    tableRow: ['backgroundColor', 'tableRowHeight', 'display'],
     tableColumn: ['size'],
     table: [
         'aria',

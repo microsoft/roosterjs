@@ -339,7 +339,7 @@ describe('mergePasteContent', () => {
         );
     });
 
-    it('Set pending format after merge', () => {
+    it('Set pending format after merge without inheriting hidden content', () => {
         const pasteModel: ContentModelDocument = {
             blockGroupType: 'Document',
             blocks: [],
@@ -371,6 +371,7 @@ describe('mergePasteContent', () => {
         };
         const insertPointFormat: ContentModelSegmentFormat = {
             fontFamily: 'Arial',
+            isHidden: true,
         };
         const insertPoint: InsertPoint = {
             marker: {

@@ -6,7 +6,6 @@ import { createDefaultDomToModelContext } from '../../testUtils';
 import { createDomToModelContextForSanitizing } from '../../../lib/command/createModelFromHtml/createDomToModelContextForSanitizing';
 import { DomToModelOptionForSanitizing } from 'roosterjs-content-model-types';
 import { pasteBlockEntityParser } from '../../../lib/override/pasteCopyBlockEntityParser';
-import { pasteDisplayFormatParser } from '../../../lib/override/pasteDisplayFormatParser';
 import { pasteTextProcessor } from '../../../lib/override/pasteTextProcessor';
 import { pasteWhiteSpaceFormatParser } from '../../../lib/override/pasteWhiteSpaceFormatParser';
 
@@ -56,7 +55,8 @@ describe('createDomToModelContextForSanitizing', () => {
                     '*': mockedPasteGeneralProcessor,
                 },
                 formatParserOverride: {
-                    display: pasteDisplayFormatParser,
+                    display: jasmine.any(Function),
+                    hidden: jasmine.any(Function),
                     whiteSpace: pasteWhiteSpaceFormatParser,
                     tableRowHeight: jasmine.any(Function),
                 },
@@ -108,7 +108,8 @@ describe('createDomToModelContextForSanitizing', () => {
                     '*': mockedPasteGeneralProcessor,
                 },
                 formatParserOverride: {
-                    display: pasteDisplayFormatParser,
+                    display: jasmine.any(Function),
+                    hidden: jasmine.any(Function),
                     whiteSpace: pasteWhiteSpaceFormatParser,
                     tableRowHeight: jasmine.any(Function),
                 },
@@ -152,7 +153,8 @@ describe('createDomToModelContextForSanitizing', () => {
                     '*': mockedPasteGeneralProcessor,
                 },
                 formatParserOverride: {
-                    display: pasteDisplayFormatParser,
+                    display: jasmine.any(Function),
+                    hidden: jasmine.any(Function),
                     whiteSpace: pasteWhiteSpaceFormatParser,
                     tableRowHeight: jasmine.any(Function),
                 },

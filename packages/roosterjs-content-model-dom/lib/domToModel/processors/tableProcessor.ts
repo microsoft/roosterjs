@@ -128,7 +128,11 @@ export const tableProcessor: ElementProcessor<HTMLTableElement> = (
 
                         // A spanning cell does not expose its internal row boundaries.
                         // Row rectangles also exclude inter-row border spacing.
-                        if (rect.width > 0 || rect.height > 0) {
+                        if (
+                            rect.width > 0 ||
+                            rect.height > 0 ||
+                            tableRow.format.display == 'none'
+                        ) {
                             measuredHeights[row] = rect.height / zoomScale;
                         }
                     }

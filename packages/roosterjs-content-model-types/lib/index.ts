@@ -52,6 +52,7 @@ export { TextAlignFormat } from './contentModel/format/formatParts/TextAlignForm
 export { TextIndentFormat } from './contentModel/format/formatParts/TextIndentFormat';
 export { WhiteSpaceFormat } from './contentModel/format/formatParts/WhiteSpaceFormat';
 export { DisplayFormat } from './contentModel/format/formatParts/DisplayFormat';
+export { HiddenFormat } from './contentModel/format/formatParts/HiddenFormat';
 export { IdFormat } from './contentModel/format/formatParts/IdFormat';
 export { SpacingFormat } from './contentModel/format/formatParts/SpacingFormat';
 export { TableLayoutFormat } from './contentModel/format/formatParts/TableLayoutFormat';
