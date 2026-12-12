@@ -375,7 +375,7 @@ function processStyles(
             if (
                 !!sanitizedValue &&
                 sanitizedValue != 'inherit' &&
-                sanitizedValue != 'initial' &&
+                (sanitizedValue != 'initial' || name == 'ruby-align') &&
                 sanitizedValue.indexOf('expression') < 0 &&
                 !name.startsWith('-') &&
                 getOwnValue(DefaultStyleValue, name) != sanitizedValue

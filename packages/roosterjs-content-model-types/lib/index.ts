@@ -530,3 +530,4 @@ export { PointerDownEvent, PointerUpEvent } from './event/PointerEvent';
 export { FindResultChangedEvent } from './event/FindResultChangedEvent';
 
 export { RoosterJsDevToolsHook } from './editor/RoosterJsDevToolsHook';
+export { RubyAlignFormat } from './contentModel/format/formatParts/RubyAlignFormat';

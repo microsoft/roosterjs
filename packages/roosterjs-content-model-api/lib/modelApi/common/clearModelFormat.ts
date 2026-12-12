@@ -39,6 +39,15 @@ export function clearModelFormat(
     iterateSelections(
         model,
         (path, tableContext, block, segments) => {
+            path.forEach(group => {
+                if (
+                    group.blockGroupType == 'General' &&
+                    group.isSelected &&
+                    group.format.rubyAlign
+                ) {
+                    delete mutateBlock(group).format.rubyAlign;
+                }
+            });
             if (segments) {
                 if (block?.blockType == 'Paragraph') {
                     const [, mutableSegments] = mutateSegments(block, segments);

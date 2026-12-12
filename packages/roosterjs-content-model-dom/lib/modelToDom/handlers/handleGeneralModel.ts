@@ -66,6 +66,10 @@ export const handleGeneralSegment: ContentModelSegmentHandler<ContentModelGenera
         const element = isRubyAnnotation ? node : wrap(doc, node, 'span');
 
         handleSegmentCommon(doc, node, element, group, context, segmentNodes);
+        if (element != node) {
+            // Alignment belongs to the editable General scope, not an unselected outer wrapper.
+            element.style.removeProperty('ruby-align');
+        }
         applyFormat(node, context.formatAppliers.general, group.format, context);
 
         context.onNodeCreated?.(group, node);

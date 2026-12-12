@@ -58,6 +58,7 @@ import { whiteSpaceFormatHandler } from './block/whiteSpaceFormatHandler';
 import { wordBreakFormatHandler } from './common/wordBreakFormatHandler';
 import { overflowWrapFormatHandler } from './common/overflowWrapFormatHandler';
 import { writingModeFormatHandler } from './block/writingModeFormatHandler';
+import { rubyAlignFormatHandler } from './segment/rubyAlignFormatHandler';
 import type { FormatHandler } from './FormatHandler';
 import type {
     ContentModelFormatMap,
@@ -74,6 +75,7 @@ type FormatHandlers = {
 };
 
 const defaultFormatHandlerMap: FormatHandlers = {
+    rubyAlign: rubyAlignFormatHandler,
     writingMode: writingModeFormatHandler,
     dividerBorderColor: dividerBorderColorFormatHandler,
     aria: ariaFormatHandler,
@@ -136,6 +138,7 @@ const defaultFormatHandlerMap: FormatHandlers = {
 };
 
 const styleBasedSegmentFormats: (keyof FormatHandlerTypeMap)[] = [
+    'rubyAlign',
     'language',
     'fontVariantCaps',
     'textTransform',
@@ -297,7 +300,7 @@ export const defaultFormatKeysPerCategory: {
     // Element semantics belong to the container, not the inherited block context or list item.
     container: [...sharedContainerFormats, 'htmlAlign', 'size', 'display', 'id', 'role', 'aria'],
     entity: ['entity'],
-    general: ['textColor', 'backgroundColor', 'writingMode'], // General model still need to do color transformation in dark mode
+    general: ['textColor', 'backgroundColor', 'writingMode', 'rubyAlign'], // General model still need to do color transformation in dark mode
 };
 
 /**
