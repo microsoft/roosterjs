@@ -30,6 +30,17 @@ describe('tableSpacingFormatHandler.parse', () => {
         tableSpacingFormatHandler.parse(format, div, context, {});
         expect(format).toEqual({ borderSeparate: true });
     });
+
+    ['4.4px', '6px 8px', '0px'].forEach(value => {
+        it('roundtrips explicit spacing ' + value, () => {
+            div.style.borderSpacing = value;
+            tableSpacingFormatHandler.parse(format, div, context, {});
+            expect(format.borderSpacing).toBe(value);
+            const result = document.createElement('table');
+            tableSpacingFormatHandler.apply(format, result, createModelToDomContext());
+            expect(result.style.borderSpacing).toBe(value);
+        });
+    });
 });
 
 describe('tableSpacingFormatHandler.apply', () => {
@@ -62,5 +73,22 @@ describe('tableSpacingFormatHandler.apply', () => {
         expect(div.outerHTML).toEqual(
             '<div style="border-collapse: separate; border-spacing: 0px; box-sizing: border-box;"></div>'
         );
+    });
+
+    it('does not replace legacy spacing with zero when separated', () => {
+        const table = document.createElement('table');
+        tableSpacingFormatHandler.apply({ borderSeparate: true, cellSpacing: '4' }, table, context);
+        expect(table.style.borderSpacing).toBe('');
+        expect(table.style.borderCollapse).toBe('separate');
+    });
+
+    it('ignores stored spacing when collapsed', () => {
+        tableSpacingFormatHandler.apply(
+            { borderCollapse: true, borderSpacing: '6px 8px' },
+            div,
+            context
+        );
+        expect(div.style.borderSpacing).toBe('0px');
+        expect(div.style.borderCollapse).toBe('collapse');
     });
 });

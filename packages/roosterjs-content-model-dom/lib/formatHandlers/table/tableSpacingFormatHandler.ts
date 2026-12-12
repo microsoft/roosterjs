@@ -1,5 +1,5 @@
 import type { FormatHandler } from '../FormatHandler';
-import type { SpacingFormat } from 'roosterjs-content-model-types';
+import type { LegacyTableBorderFormat, SpacingFormat } from 'roosterjs-content-model-types';
 
 const BorderCollapsed = 'collapse';
 const BorderSeparate = 'separate';
@@ -7,7 +7,7 @@ const BorderSeparate = 'separate';
 /**
  * @internal
  */
-export const tableSpacingFormatHandler: FormatHandler<SpacingFormat> = {
+export const tableSpacingFormatHandler: FormatHandler<SpacingFormat & LegacyTableBorderFormat> = {
     parse: (format, element) => {
         if (element.style.borderCollapse == BorderCollapsed) {
             format.borderCollapse = true;
@@ -15,6 +15,10 @@ export const tableSpacingFormatHandler: FormatHandler<SpacingFormat> = {
 
         if (element.style.borderCollapse == BorderSeparate) {
             format.borderSeparate = true;
+        }
+
+        if (element.style.borderCollapse != BorderCollapsed && element.style.borderSpacing) {
+            format.borderSpacing = element.style.borderSpacing;
         }
     },
     apply: (format, element) => {
@@ -24,8 +28,14 @@ export const tableSpacingFormatHandler: FormatHandler<SpacingFormat> = {
             element.style.boxSizing = 'border-box';
         } else if (format.borderSeparate) {
             element.style.borderCollapse = BorderSeparate;
-            element.style.borderSpacing = '0';
+            if (!format.cellSpacing) {
+                element.style.borderSpacing = '0';
+            }
             element.style.boxSizing = 'border-box';
+        }
+
+        if (!format.borderCollapse && format.borderSpacing) {
+            element.style.borderSpacing = format.borderSpacing;
         }
     },
 };

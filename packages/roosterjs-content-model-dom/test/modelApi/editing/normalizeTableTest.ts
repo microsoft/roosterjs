@@ -45,6 +45,18 @@ function createTableCell(
 }
 
 describe('normalizeTable', () => {
+    [{ borderSeparate: true }, { borderSpacing: '0px' }, { borderSpacing: '6px 8px' }].forEach(
+        format => {
+            it('preserves explicit spacing ' + JSON.stringify(format), () => {
+                const table = createTable(1, format);
+                table.rows[0].cells.push(createTableCell());
+                normalizeTable(table);
+                expect(table.format).toEqual(format);
+                expect(table.rows[0].cells[0].format.useBorderBox).toBeTrue();
+            });
+        }
+    );
+
     it('Normalize an empty table', () => {
         const table = createTable(0);
 
