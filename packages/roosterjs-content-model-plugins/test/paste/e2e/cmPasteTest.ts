@@ -59,6 +59,7 @@ describe(ID, () => {
                                                     text: 'No.',
                                                     segmentType: 'Text',
                                                     format: {
+                                                        textTransform: 'none',
                                                         textColor: 'black',
                                                         fontFamily: 'Calibri, sans-serif',
                                                         fontSize: '11pt',
@@ -111,6 +112,7 @@ describe(ID, () => {
                                                     text: 'ID',
                                                     segmentType: 'Text',
                                                     format: {
+                                                        textTransform: 'none',
                                                         textColor: 'black',
                                                         fontFamily: 'Calibri, sans-serif',
                                                         fontSize: '11pt',
@@ -161,6 +163,7 @@ describe(ID, () => {
                                                     text: 'Work Item Type',
                                                     segmentType: 'Text',
                                                     format: {
+                                                        textTransform: 'none',
                                                         textColor: 'black',
                                                         fontFamily: 'Calibri, sans-serif',
                                                         fontSize: '11pt',
@@ -224,6 +227,7 @@ describe(ID, () => {
                                 fontWeight: '',
                                 italic: false,
                                 letterSpacing: '',
+                                textTransform: '',
                                 lineHeight: '',
                                 strikethrough: false,
                                 spellCheck: '',

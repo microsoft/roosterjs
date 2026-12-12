@@ -10,12 +10,14 @@ import type { StrikeFormat } from './formatParts/StrikeFormat';
 import type { SpellCheckFormat } from './formatParts/SpellCheckFormat';
 import type { SuperOrSubScriptFormat } from './formatParts/SuperOrSubScriptFormat';
 import type { TextColorFormat } from './formatParts/TextColorFormat';
+import type { TextTransformFormat } from './formatParts/TextTransformFormat';
 import type { UnderlineFormat } from './formatParts/UnderlineFormat';
 
 /**
  * The format object for a segment in Content Model
  */
 export type ContentModelSegmentFormat = TextColorFormat &
+    TextTransformFormat &
     BackgroundColorFormat &
     LetterSpacingFormat &
     FontSizeFormat &

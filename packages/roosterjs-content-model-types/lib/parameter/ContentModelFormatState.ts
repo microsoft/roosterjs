@@ -122,6 +122,11 @@ export interface ContentModelFormatState {
     textColor?: string;
 
     /**
+     * CSS case presentation of the selected text
+     */
+    textTransform?: string;
+
+    /**
      * Line height
      */
     lineHeight?: string;

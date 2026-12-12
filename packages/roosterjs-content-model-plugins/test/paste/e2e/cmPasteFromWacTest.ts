@@ -264,6 +264,8 @@ describe(ID, () => {
                                                                             text: 'Test TableÂ ',
                                                                             segmentType: 'Text',
                                                                             format: {
+                                                                                textTransform:
+                                                                                    'none',
                                                                                 textColor:
                                                                                     'rgb(0, 0, 0)',
                                                                                 fontFamily:
@@ -339,6 +341,8 @@ describe(ID, () => {
                                                                             text: 'Test TableÂ ',
                                                                             segmentType: 'Text',
                                                                             format: {
+                                                                                textTransform:
+                                                                                    'none',
                                                                                 textColor:
                                                                                     'rgb(0, 0, 0)',
                                                                                 fontFamily:
@@ -431,6 +435,7 @@ describe(ID, () => {
                                     text: 'Â ',
                                     segmentType: 'Text',
                                     format: {
+                                        textTransform: 'none',
                                         textColor: 'rgb(0, 0, 0)',
                                         fontFamily:
                                             'Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, sans-serif',
@@ -469,6 +474,7 @@ describe(ID, () => {
                                 fontWeight: '',
                                 italic: false,
                                 letterSpacing: '',
+                                textTransform: '',
                                 lineHeight: '',
                                 strikethrough: false,
                                 spellCheck: '',
