@@ -50,6 +50,7 @@ export function clearModelFormat(
                 if (group.blockGroupType == 'General' && group.isSelected) {
                     const format = mutateBlock(group).format;
                     delete format.nativeLigatures;
+                    delete format.nativeNumberForm;
                     delete format.fontFeatureSettings;
                     delete format.fontVariantLigatures;
                     delete format.fontVariantNumeric;

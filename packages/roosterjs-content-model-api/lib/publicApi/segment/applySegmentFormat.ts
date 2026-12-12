@@ -43,6 +43,7 @@ export function applySegmentFormat(
                 'fontVariantNumeric',
                 'fontVariationSettings',
                 'nativeLigatures',
+                'nativeNumberForm',
                 'underline',
             ];
             keys.forEach(key => {

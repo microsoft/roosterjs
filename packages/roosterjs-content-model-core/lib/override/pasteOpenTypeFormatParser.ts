@@ -14,6 +14,7 @@ export function createPasteOpenTypeFormatParser(
     return (format, element, context, defaultStyle) => {
         if (parser === null) {
             delete format.nativeLigatures;
+            delete format.nativeNumberForm;
             delete format.fontFeatureSettings;
             delete format.fontVariantLigatures;
             delete format.fontVariantNumeric;

@@ -1,5 +1,5 @@
 /**
- * Canonical supplied font features, with an optional Word ligature request.
+ * Canonical supplied font features, with independent Word OpenType requests.
  * CSS feature lists replace their own inherited list, not other feature groups.
  */
 export type OpenTypeFormat = {
@@ -7,7 +7,7 @@ export type OpenTypeFormat = {
     fontFeatureSettings?: string;
     /** Supplied CSS font-variant-ligatures; contextual here means calt, not clig */
     fontVariantLigatures?: string;
-    /** Supplied CSS only; native number form and spacing are not translated */
+    /** Supplied CSS numeric groups, independently of native number form */
     fontVariantNumeric?: string;
     /** Supplied independent variable-font axes */
     fontVariationSettings?: string;
@@ -17,4 +17,10 @@ export type OpenTypeFormat = {
      * This request is editing metadata, not recoverable from a generic CSS export.
      */
     nativeLigatures?: number;
+    /**
+     * Requested number form: default disables both lnum/onum, lining enables
+     * only lnum, and oldstyle enables only onum. Never resets numeric spacing.
+     * Supplied canonical CSS takes priority over this native request.
+     */
+    nativeNumberForm?: 'default' | 'lining' | 'oldstyle';
 };
