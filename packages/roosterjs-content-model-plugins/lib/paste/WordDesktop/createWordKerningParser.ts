@@ -37,6 +37,7 @@ export function createWordKerningParser(
         }
         const tag = element.tagName.toLowerCase();
         const inheritedStandard = format.fontKerning;
+        const inheritedThreshold = format.nativeKerningThresholdPt;
         const source = element.tagName == 'BODY' ? bodyStyle : lookup(element);
         const raw = sanitizeWordValue(source, options.attributeSanitizers, 'style', tag) || '';
         const input = getWordStyle(element, raw, 'mso-font-kerning');
@@ -73,6 +74,9 @@ export function createWordKerningParser(
                         canonical == 'normal' || canonical == 'none' ? canonical : 'auto';
                 } else {
                     format.fontKerning = inheritedStandard;
+                    if (inheritedStandard === undefined && inheritedThreshold !== undefined) {
+                        format.nativeKerningThresholdPt = inheritedThreshold;
+                    }
                 }
             }
         }

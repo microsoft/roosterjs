@@ -190,6 +190,60 @@ describe('Word native kerning threshold', () => {
         expect(projected('inherited')).toBe('normal');
         expect(request().nativeKerningThresholdPt).toBe(24);
     });
+    for (const keyword of ['inherit', 'unset']) {
+        for (const threshold of [0, 30]) {
+            for (const competing of [false, true]) {
+                it(
+                    'retains native parent ' +
+                        threshold +
+                        ' through ' +
+                        keyword +
+                        ' with competing child ' +
+                        competing,
+                    () => {
+                        run(
+                            '<p>' +
+                                span(
+                                    'font-size:24pt;mso-font-kerning:' + threshold + 'pt',
+                                    span(
+                                        (competing
+                                            ? 'mso-font-kerning:' + (threshold ? 0 : 24) + 'pt;'
+                                            : '') +
+                                            'font-kerning:' +
+                                            keyword
+                                    )
+                                ) +
+                                '</p>'
+                        );
+                        expect(request().nativeKerningThresholdPt).toBe(threshold);
+                        expect(request().fontKerning).toBeUndefined();
+                        expect(projected()).toBe('none');
+                        select();
+                        setFontSize(editor, '36pt');
+                        expect(request().nativeKerningThresholdPt).toBe(threshold);
+                        expect(projected()).toBe(threshold ? 'normal' : 'none');
+                        setFontSize(editor, '24pt');
+                        expect(projected()).toBe('none');
+                    }
+                );
+            }
+        }
+        it('restores canonical parent authority through ' + keyword, () => {
+            run(
+                '<p>' +
+                    span(
+                        'font-size:24pt;font-kerning:none',
+                        span('mso-font-kerning:1pt;font-kerning:' + keyword)
+                    ) +
+                    '</p>'
+            );
+            expect(request().nativeKerningThresholdPt).toBeUndefined();
+            expect(request().fontKerning).toBe('none');
+            select();
+            setFontSize(editor, '36pt');
+            expect(projected()).toBe('none');
+        });
+    }
     it('recovers stylesheet and BODY requests', () => {
         run(
             span('', 'AVATAR', 'class="native"') + span('', 'body'),
