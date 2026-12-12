@@ -64,12 +64,15 @@ When you write checks for a bug:
 
 Before you call a fix done, sweep its edges:
 
-1. Read the code around each line you changed: its callers, and sibling code that does the same job. For a list item's italic, that's the bold, italic, underline, and strikethrough handlers.
+1. Read the code around each line you changed: its callers, and sibling code that does the same job. For a list item's italic, that's the bold, italic, underline, and strikethrough handlers. If sibling code already solved the same problem, start from its fix instead of special-casing the caller. Then sweep it anyway, because a precedent can fail on a sibling:
+    - #3484 fixed bold on list items by setting `font-weight` on the `<li>` itself, in `boldFormatHandler`. The same move works for italic, since a child can still turn it off with `font-style: normal`.
+    - It doesn't work for underline. An underline is a decoration the element draws across everything inside it, and [CSS doesn't let a child remove it](https://developer.mozilla.org/en-US/docs/Web/CSS/text-decoration).
+    - So with the underline on the `<li>`, Ctrl+U on part of the item's text couldn't take it off, and the fix for list items' own underline keeps it on the text.
 2. List every value that goes through each changed line: on, off, and unset, both inside something that already has the format and outside it.
 3. Test each one before and after the fix: with a sample and `verify` where a paste can reach it, and with a unit test where it can't.
 4. Say why the existing tests missed the bug.
 
-For example, a fix stopped a list item from passing `italic` to its text as already shown, since the `<li>` can't show `italic: true`. It dropped `italic: false` too, which the `<li>` does show, as `font-style: normal`. So where the surroundings already imply italic, an item that turns italic off, with one italic word, shows that word upright. No sample, frozen check, or unit test covered the off side, and with that fix in, no paste in the demo builds that context, so only a unit test can catch it.
+For example, a fix stopped a list item from passing `italic` to its text as already shown, since the `<li>` couldn't show `italic: true`. It dropped `italic: false` too, which the `<li>` does show, as `font-style: normal`. So where the surroundings already imply italic, an item that turns italic off, with one italic word, shows that word upright. No sample, frozen check, or unit test covered the off side, and with that fix in, no paste in the demo builds that context, so only a unit test can catch it.
 
 Every miss becomes a test. When a reviewer finds something a fix broke, add the sample that would have shown it, or a unit test when no paste can reach it.
 
