@@ -695,6 +695,10 @@ function getSemanticFormat(segmentFormat: ContentModelSegmentFormat): ContentMod
         result.spellCheck = segmentFormat.spellCheck;
     }
 
+    if (segmentFormat.textTransform) {
+        result.textTransform = segmentFormat.textTransform;
+    }
+
     const { fontWeight, italic, underline, strikethrough } = segmentFormat;
 
     if (fontWeight && fontWeight != 'normal') {

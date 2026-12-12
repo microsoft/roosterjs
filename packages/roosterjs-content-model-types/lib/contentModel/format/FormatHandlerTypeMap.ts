@@ -38,6 +38,7 @@ import type { TableSummaryFormat } from './formatParts/TableSummaryFormat';
 import type { TextAlignFormat } from './formatParts/TextAlignFormat';
 import type { TextColorFormat } from './formatParts/TextColorFormat';
 import type { TextIndentFormat } from './formatParts/TextIndentFormat';
+import type { TextTransformFormat } from './formatParts/TextTransformFormat';
 import type { UndeletableFormat } from './formatParts/UndeletableFormat';
 import type { UnderlineFormat } from './formatParts/UnderlineFormat';
 import type { VerticalAlignFormat } from './formatParts/VerticalAlignFormat';
@@ -48,6 +49,11 @@ import type { WordBreakFormat } from './formatParts/WordBreakFormat';
  * Represents a record of all format handlers
  */
 export interface FormatHandlerTypeMap {
+    /**
+     * Case presentation, independent of stored text and language metadata
+     */
+    textTransform: TextTransformFormat;
+
     /**
      * Semantic proofing metadata for editable text
      */

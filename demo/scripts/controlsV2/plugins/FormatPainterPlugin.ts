@@ -86,6 +86,7 @@ function getSegmentFormat(editor: IEditor): ContentModelSegmentFormat {
             ? 'super'
             : '',
         textColor: formatState.textColor,
+        textTransform: formatState.textTransform || 'none',
         underline: formatState.isUnderline,
     };
 }

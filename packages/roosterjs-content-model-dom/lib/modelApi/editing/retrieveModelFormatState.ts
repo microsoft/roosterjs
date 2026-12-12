@@ -198,6 +198,7 @@ function retrieveSegmentFormat(
     mergeValue(result, 'isSuperscript', superOrSubscript == 'super', isFirst, conflictSolution);
     mergeValue(result, 'isSubscript', superOrSubscript == 'sub', isFirst, conflictSolution);
     mergeValue(result, 'letterSpacing', mergedFormat.letterSpacing, isFirst, conflictSolution);
+    mergeValue(result, 'textTransform', mergedFormat.textTransform, isFirst, conflictSolution);
 
     mergeValue(result, 'fontName', mergedFormat.fontFamily, isFirst, conflictSolution);
     mergeValue(

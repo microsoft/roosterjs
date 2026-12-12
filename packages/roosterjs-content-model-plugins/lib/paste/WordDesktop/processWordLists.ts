@@ -199,6 +199,14 @@ export function processWordList(
                         context.segmentFormat.italic = false;
                     }
 
+                    if (
+                        context.segmentFormat.textTransform === undefined &&
+                        listItem.formatHolder.format.textTransform
+                    ) {
+                        // A marker's case presentation must not become the ordinary body's.
+                        context.segmentFormat.textTransform = 'none';
+                    }
+
                     if (isHeading && listType == 'OL') {
                         listItem.format.marginLeft = '0px';
                         listItem.format.marginRight = '0px';
