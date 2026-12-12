@@ -1,4 +1,5 @@
 import { containerSizeFormatParser } from '../../override/containerSizeFormatParser';
+import { createPasteFragmentation } from '../../override/pasteFragmentation';
 import { createPasteOpenTypeFormatParser } from '../../override/pasteOpenTypeFormatParser';
 import { createPasteKerningFormatParser } from '../../override/pasteKerningFormatParser';
 import { createPasteTextAutospaceFormatParser } from '../../override/pasteTextAutospaceFormatParser';
@@ -40,6 +41,7 @@ import type {
     DomToModelOptionForSanitizing,
     ExperimentalFeature,
     LineBreakReset,
+    ReadonlyContentModelParagraph,
 } from 'roosterjs-content-model-types';
 
 const DefaultSanitizingOption: DomToModelOptionForSanitizing = {
@@ -63,11 +65,30 @@ export function createDomToModelContextForSanitizing(
     additionalSanitizingOption?: Partial<DomToModelOptionForSanitizing>,
     domHelper?: DOMHelper,
     experimentalFeatures?: ExperimentalFeature[],
-    lineBreakReset?: LineBreakReset
+    lineBreakReset?: LineBreakReset,
+    sourceBody?: HTMLElement,
+    getInsertParagraph?: () => ReadonlyContentModelParagraph | undefined
 ): DomToModelContext {
     const sanitizingOption: DomToModelOptionForSanitizing = {
         ...DefaultSanitizingOption,
         ...additionalSanitizingOption,
+    };
+    const fragmentation = createPasteFragmentation(
+        sanitizingOption,
+        sanitizingOption.formatParserOverride.fragmentation === undefined
+            ? defaultOption?.formatParserOverride?.fragmentation
+            : sanitizingOption.formatParserOverride.fragmentation,
+        sanitizingOption.processorOverride.child || defaultOption?.processorOverride?.child,
+        sourceBody,
+        getInsertParagraph
+    );
+    sanitizingOption.formatParserOverride = {
+        ...sanitizingOption.formatParserOverride,
+        fragmentation: fragmentation.parse,
+    };
+    sanitizingOption.processorOverride = {
+        ...sanitizingOption.processorOverride,
+        child: fragmentation.processChildren,
     };
 
     return createDomToModelContext(
@@ -86,7 +107,7 @@ export function createDomToModelContextForSanitizing(
                 table: createPasteTableProcessor(sanitizingOption),
                 '#text': pasteTextProcessor,
                 entity: createPasteEntityProcessor(sanitizingOption),
-                '*': createPasteGeneralProcessor(sanitizingOption),
+                '*': createPasteGeneralProcessor(sanitizingOption, fragmentation.mapSource),
             },
             formatParserOverride: {
                 hyphens: createPasteHyphensFormatParser(

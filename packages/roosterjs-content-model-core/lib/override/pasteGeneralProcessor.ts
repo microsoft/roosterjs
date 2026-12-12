@@ -26,7 +26,8 @@ const DefaultStyleSanitizers: Readonly<Record<string, ValueSanitizer>> = {
  * @internal
  */
 export function createPasteGeneralProcessor(
-    options: DomToModelOptionForSanitizing
+    options: DomToModelOptionForSanitizing,
+    mapSource?: (source: HTMLElement, target: HTMLElement) => void
 ): ElementProcessor<HTMLElement> {
     const allowedTags = AllowedTags.concat(options.additionalAllowedTags);
     const disallowedTags = DisallowedTags.concat(options.additionalDisallowedTags);
@@ -48,9 +49,20 @@ export function createPasteGeneralProcessor(
                           attrSanitizers,
                           // The canonical handler resolves both entries together, then
                           // applies source/output policy once, including CSS-wide values.
-                          ['line-break', '-webkit-line-break', 'hyphens']
+                          [
+                              'line-break',
+                              '-webkit-line-break',
+                              'hyphens',
+                              'break-before',
+                              'page-break-before',
+                              'break-after',
+                              'page-break-after',
+                              'break-inside',
+                              'page-break-inside',
+                          ]
                       );
 
+                      mapSource?.(element, sanitizedElement);
                       moveChildNodes(sanitizedElement, element);
                       context.defaultElementProcessors['*']?.(group, sanitizedElement, context);
                   }

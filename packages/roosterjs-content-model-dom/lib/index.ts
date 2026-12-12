@@ -1,4 +1,10 @@
 export { domToContentModel } from './domToModel/domToContentModel';
+export { transferFragmentationBoundaries } from './modelApi/block/transferFragmentationBoundaries';
+export {
+    getFragmentationKeys,
+    normalizeFragmentation,
+} from './formatHandlers/block/fragmentationFormatHandler';
+export { applyFormat } from './modelToDom/utils/applyFormat';
 export { normalizeHyphens } from './formatHandlers/segment/hyphensFormatHandler';
 export { createSuppliedFormatParser } from './domToModel/utils/createSuppliedFormatParser';
 export {

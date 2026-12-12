@@ -11,12 +11,14 @@ import {
     getSelectedSegments,
     mergeModel,
     cloneModelForPaste,
+    deleteSelection,
 } from 'roosterjs-content-model-dom';
 import type {
     BeforePasteEvent,
     ContentModelDocument,
     ContentModelSegmentFormat,
     IEditor,
+    InsertPoint,
     MergeModelOption,
     PasteType,
     ShallowMutableContentModelDocument,
@@ -52,6 +54,7 @@ export function mergePasteContent(
                 model.blocks = clonedModel.blocks;
             }
 
+            let insertPosition: InsertPoint | null | undefined;
             const domToModelContext = createDomToModelContextForSanitizing(
                 editor.getDocument(),
                 undefined /*defaultFormat*/,
@@ -59,7 +62,9 @@ export function mergePasteContent(
                 domToModelOption,
                 editor.getDOMHelper(),
                 editor.getExperimentalFeatures(),
-                editor.getLineBreakReset?.()
+                editor.getLineBreakReset?.(),
+                sourceBody,
+                () => insertPosition?.paragraph
             );
 
             domToModelContext.segmentFormat = getSegmentFormatForPaste(
@@ -105,12 +110,18 @@ export function mergePasteContent(
                 overflowParser?.(domToModelContext.blockFormat, sourceBody, domToModelContext, {});
             }
 
+            // Resolve the real default-merge owner before output policy. In particular,
+            // an undecorated source paragraph can retain the destination P/heading tag.
+            if (!customizedMerge) {
+                insertPosition = deleteSelection(model, [], context).insertPoint;
+            }
             const pasteModel = domToContentModel(fragment, domToModelContext);
             reconcilePasteBookmarks(editor.getDocument(), model, pasteModel, !!customizedMerge);
             const mergeOption: MergeModelOption = {
                 mergeFormat: pasteType == 'mergeFormat' ? 'keepSourceEmphasisFormat' : 'none',
                 mergeTable: shouldMergeTable(pasteModel),
                 addParagraphAfterMergedContent: containsBlockElements,
+                insertPosition: insertPosition || undefined,
             };
 
             const insertPoint = customizedMerge

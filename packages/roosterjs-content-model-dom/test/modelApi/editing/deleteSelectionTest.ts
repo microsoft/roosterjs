@@ -14,6 +14,34 @@ import { createText } from '../../../lib/modelApi/creators/createText';
 import { deleteSelection } from '../../../lib/modelApi/editing/deleteSelection';
 
 describe('deleteSelection - selectionOnly', () => {
+    ([undefined, 'auto', 'avoid'] as const).forEach(after => {
+        it('joins only retained outer fragmentation boundaries: ' + after, () => {
+            const model = createContentModelDocument();
+            const first = createParagraph(false, { textAlign: 'center' });
+            const last = createParagraph(false);
+            Object.assign(first.format, { breakBefore: 'page', breakAfter: 'avoid' });
+            Object.assign(last.format, { breakBefore: 'page' }, after ? { breakAfter: after } : {});
+            const leftDeleted = createText('deleted-left');
+            const rightDeleted = createText('deleted-right');
+            leftDeleted.isSelected = true;
+            rightDeleted.isSelected = true;
+            first.segments.push(createText('Left'), leftDeleted);
+            last.segments.push(rightDeleted, createText('Right'));
+            model.blocks.push(first, last);
+            const result = deleteSelection(model);
+            expect(result.deleteResult).toBe('range');
+            expect(first.format).toEqual(
+                Object.assign(
+                    { textAlign: 'center', breakBefore: 'page' } as const,
+                    after ? { breakAfter: after } : {}
+                )
+            );
+            expect(first.segments.filter(segment => segment.segmentType == 'Text')).toEqual([
+                createText('Left'),
+                createText('Right'),
+            ]);
+        });
+    });
     it('empty selection', () => {
         const model = createContentModelDocument();
         const para = createParagraph();

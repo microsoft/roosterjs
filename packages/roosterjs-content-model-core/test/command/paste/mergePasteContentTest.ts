@@ -199,6 +199,7 @@ describe('mergePasteContent', () => {
             mergeFormat: 'none',
             mergeTable: true,
             addParagraphAfterMergedContent: undefined,
+            insertPosition: jasmine.any(Object) as any,
         });
         expect(context).toEqual({
             newEntities: [],
@@ -341,6 +342,7 @@ describe('mergePasteContent', () => {
                 mergeFormat: 'keepSourceEmphasisFormat',
                 mergeTable: false,
                 addParagraphAfterMergedContent: undefined,
+                insertPosition: undefined,
             }
         );
     });
@@ -453,15 +455,24 @@ describe('mergePasteContent', () => {
             mergeFormat: 'none',
             mergeTable: false,
             addParagraphAfterMergedContent: undefined,
+            insertPosition: jasmine.any(Object) as any,
         });
-        expect(createDomToModelContextSpy).toHaveBeenCalledWith(
+        expect(createDomToModelContextSpy.calls.mostRecent().args.slice()).toEqual([
             document,
             undefined,
             mockedDomToModelOptions,
             mockedDefaultDomToModelOptions,
             mockedDOMHelper,
             [],
-            undefined
+            undefined,
+            undefined,
+            jasmine.any(Function),
+        ]);
+        const getInsertParagraph = createDomToModelContextSpy.calls.mostRecent().args.slice()[8] as
+            | (() => unknown)
+            | undefined;
+        expect(getInsertParagraph?.()).toBe(
+            mergeModelSpy.calls.mostRecent().args[3]!.insertPosition!.paragraph
         );
         expect(mockedDomToModelContext.segmentFormat).toEqual({ lineHeight: '1pt' });
     });
@@ -788,6 +799,7 @@ describe('mergePasteContent', () => {
                 mergeFormat: 'none',
                 mergeTable: false,
                 addParagraphAfterMergedContent: true,
+                insertPosition: jasmine.any(Object) as any,
             }
         );
 
@@ -1169,6 +1181,7 @@ describe('mergePasteContent', () => {
                 mergeFormat: 'keepSourceEmphasisFormat',
                 mergeTable: false,
                 addParagraphAfterMergedContent: undefined,
+                insertPosition: jasmine.any(Object) as any,
             }
         );
 
@@ -1486,6 +1499,7 @@ describe('mergePasteContent', () => {
                 mergeFormat: 'none',
                 mergeTable: false,
                 addParagraphAfterMergedContent: undefined,
+                insertPosition: jasmine.any(Object) as any,
             }
         );
 
@@ -1679,6 +1693,7 @@ describe('mergePasteContent', () => {
                 mergeFormat: 'none',
                 mergeTable: false,
                 addParagraphAfterMergedContent: false,
+                insertPosition: jasmine.any(Object) as any,
             }
         );
 
@@ -1832,6 +1847,7 @@ describe('mergePasteContent', () => {
                 mergeFormat: 'keepSourceEmphasisFormat',
                 mergeTable: false,
                 addParagraphAfterMergedContent: false,
+                insertPosition: jasmine.any(Object) as any,
             }
         );
 
@@ -1963,7 +1979,12 @@ describe('mergePasteContent', () => {
                     underline: false,
                 },
             },
-            { mergeFormat: 'none', mergeTable: false, addParagraphAfterMergedContent: false }
+            {
+                mergeFormat: 'none',
+                mergeTable: false,
+                addParagraphAfterMergedContent: false,
+                insertPosition: jasmine.any(Object) as any,
+            }
         );
 
         expect(sourceModel).toEqual({

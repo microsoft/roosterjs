@@ -1,4 +1,5 @@
 import { ariaFormatHandler } from './common/ariaFormatHandler';
+import { fragmentationFormatHandler } from './block/fragmentationFormatHandler';
 import { openTypeFormatHandler } from './segment/openTypeFormatHandler';
 import { kerningFormatHandler } from './segment/kerningFormatHandler';
 import { textAutospaceFormatHandler } from './segment/textAutospaceFormatHandler';
@@ -80,6 +81,7 @@ type FormatHandlers = {
 };
 
 const defaultFormatHandlerMap: FormatHandlers = {
+    fragmentation: fragmentationFormatHandler,
     lineBreak: lineBreakFormatHandler,
     hyphens: hyphensFormatHandler,
     textAutospace: textAutospaceFormatHandler,
@@ -201,7 +203,13 @@ export const defaultFormatKeysPerCategory: {
     block: sharedBlockFormats,
     listItemThread: ['listItemThread'],
     listLevelThread: ['listLevelThread'],
-    listItemElement: [...sharedBlockFormats, 'listItemAlign', 'margin', 'listStyle'],
+    listItemElement: [
+        ...sharedBlockFormats,
+        'listItemAlign',
+        'margin',
+        'listStyle',
+        'fragmentation',
+    ],
     listLevel: [
         'direction',
         'textAlign',
@@ -251,7 +259,7 @@ export const defaultFormatKeysPerCategory: {
         'htmlAlign',
         'size',
     ],
-    tableRow: ['backgroundColor', 'tableRowHeight', 'display'],
+    tableRow: ['backgroundColor', 'tableRowHeight', 'display', 'fragmentation'],
     tableColumn: ['size'],
     table: [
         'writingMode',
@@ -313,7 +321,16 @@ export const defaultFormatKeysPerCategory: {
         'htmlAlign',
     ],
     // Element semantics belong to the container, not the inherited block context or list item.
-    container: [...sharedContainerFormats, 'htmlAlign', 'size', 'display', 'id', 'role', 'aria'],
+    container: [
+        ...sharedContainerFormats,
+        'htmlAlign',
+        'size',
+        'display',
+        'id',
+        'role',
+        'aria',
+        'fragmentation',
+    ],
     entity: ['entity'],
     general: [
         'hyphens',

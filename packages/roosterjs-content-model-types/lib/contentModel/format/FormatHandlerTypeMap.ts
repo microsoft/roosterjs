@@ -1,4 +1,5 @@
 import type { AriaFormat } from './formatParts/AriaFormat';
+import type { FragmentationFormat } from './formatParts/FragmentationFormat';
 import type { OpenTypeFormat } from './formatParts/OpenTypeFormat';
 import type { KerningFormat } from './formatParts/KerningFormat';
 import type { TextAutospaceFormat } from './formatParts/TextAutospaceFormat';
@@ -61,6 +62,10 @@ import type { RubyAlignFormat } from './formatParts/RubyAlignFormat';
  * Represents a record of all format handlers
  */
 export interface FormatHandlerTypeMap {
+    /**
+     * Non-inherited block boundaries and table row fragmentation.
+     */
+    fragmentation: FragmentationFormat;
     /**
      * Canonical authority for standard and bounded legacy line-breaking policy
      */

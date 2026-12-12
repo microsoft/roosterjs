@@ -13,6 +13,7 @@ import { getObjectKeys } from '../..//domUtils/getObjectKeys';
 import { mutateBlock } from '../common/mutate';
 import { normalizeContentModel } from '../common/normalizeContentModel';
 import { normalizeTable } from './normalizeTable';
+import { transferFragmentationBoundaries } from '../block/transferFragmentationBoundaries';
 import type {
     ContentModelBlock,
     ContentModelBlockFormat,
@@ -73,6 +74,19 @@ export function mergeModel(
     }
 
     if (insertPosition) {
+        const initialParagraph = insertPosition.paragraph;
+        const initialFormat = { ...initialParagraph.format };
+        const markerIndex = initialParagraph.segments.indexOf(insertPosition.marker);
+        const hasPrefix = initialParagraph.segments
+            .slice(0, markerIndex)
+            .some(
+                segment => segment.segmentType != 'SelectionMarker' && segment.segmentType != 'Br'
+            );
+        const hasSuffix = initialParagraph.segments
+            .slice(markerIndex + 1)
+            .some(
+                segment => segment.segmentType != 'SelectionMarker' && segment.segmentType != 'Br'
+            );
         if (mergeFormat && mergeFormat != 'none') {
             const newFormat: ContentModelSegmentFormat = {
                 ...(target.format || {}),
@@ -88,6 +102,8 @@ export function mergeModel(
             applyDefaultFormat(source, newFormat, mergeFormat, options?.preserveParagraphDecorator);
         }
 
+        let previousSourceParagraph: ShallowMutableContentModelParagraph | undefined;
+        let previousSourceAfter: ContentModelBlockFormat['breakAfter'];
         for (let i = 0; i < source.blocks.length; i++) {
             const block = source.blocks[i];
 
@@ -125,6 +141,25 @@ export function mergeModel(
                     }
                     break;
             }
+            if (previousSourceParagraph && previousSourceParagraph != insertPosition.paragraph) {
+                delete previousSourceParagraph.format.breakAfter;
+                if (previousSourceAfter !== undefined) {
+                    previousSourceParagraph.format.breakAfter = previousSourceAfter;
+                }
+            }
+            previousSourceParagraph =
+                block.blockType == 'Paragraph' ? insertPosition.paragraph : undefined;
+            previousSourceAfter =
+                block.blockType == 'Paragraph' ? block.format.breakAfter : undefined;
+        }
+        if (hasPrefix) {
+            delete initialParagraph.format.breakBefore;
+            if (initialFormat.breakBefore !== undefined) {
+                initialParagraph.format.breakBefore = initialFormat.breakBefore;
+            }
+        }
+        if (hasSuffix || (hasPrefix && sourceBlockCount == 1)) {
+            transferFragmentationBoundaries(insertPosition.paragraph.format, initialFormat, 'join');
         }
     }
 
@@ -443,6 +478,7 @@ function splitParagraph(markerPosition: InsertPoint, newParaFormat: ContentModel
         { ...paragraph.format, ...newParaFormat },
         paragraph.segmentFormat
     );
+    transferFragmentationBoundaries(paragraph.format, newParagraph.format, 'split');
 
     if (segmentIndex >= 0) {
         newParagraph.segments = paragraph.segments.splice(segmentIndex);

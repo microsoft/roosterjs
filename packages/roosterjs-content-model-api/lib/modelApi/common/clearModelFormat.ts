@@ -7,6 +7,7 @@ import {
     iterateSelections,
     mutateBlock,
     mutateSegments,
+    transferFragmentationBoundaries,
 } from 'roosterjs-content-model-dom';
 import type {
     ContentModelSegmentFormat,
@@ -153,6 +154,11 @@ export function clearModelFormat(
 function createTablesFormat(tablesToClear: [ContentModelTable, boolean][]) {
     tablesToClear.forEach(x => {
         const [table, isWholeTableSelected] = x;
+        table.rows.forEach(row => {
+            if (isWholeTableSelected || row.cells.every(cell => cell.isSelected)) {
+                delete row.format.breakInside;
+            }
+        });
         if (isWholeTableSelected) {
             const format = table.format;
 
@@ -277,6 +283,7 @@ function clearContainerFormat(
                 container.tagName,
                 container.format
             );
+            transferFragmentationBoundaries(container.format, newContainer.format, 'split');
 
             container.blocks.splice(blockIndex, 1);
             newContainer.blocks = container.blocks.splice(blockIndex);

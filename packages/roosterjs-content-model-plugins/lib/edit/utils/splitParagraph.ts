@@ -6,6 +6,7 @@ import {
     normalizeParagraph,
     ParagraphFormats,
     setParagraphNotImplicit,
+    transferFragmentationBoundaries,
 } from 'roosterjs-content-model-dom';
 import type {
     InsertPoint,
@@ -36,6 +37,7 @@ export function splitParagraph(
 
     copyFormat(newParagraph.format, paragraph.format, [...ParagraphFormats, 'role', 'ariaLevel']);
     preserveParagraphFormat(formatsToPreserveOnMerge, paragraph, newParagraph);
+    transferFragmentationBoundaries(paragraph.format, newParagraph.format, 'split');
 
     const markerIndex = paragraph.segments.indexOf(marker);
     const segments = paragraph.segments.splice(

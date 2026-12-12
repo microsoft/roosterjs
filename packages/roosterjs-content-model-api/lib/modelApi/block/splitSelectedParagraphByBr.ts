@@ -2,6 +2,7 @@ import {
     createParagraph,
     getSelectedSegmentsAndParagraphs,
     mutateBlock,
+    transferFragmentationBoundaries,
 } from 'roosterjs-content-model-dom';
 import type {
     ReadonlyContentModelDocument,
@@ -55,6 +56,15 @@ export function splitSelectedParagraphByBr(model: ReadonlyContentModelDocument) 
                     newParagraphs.push(currentParagraph);
                 }
 
+                newParagraphs.forEach((paragraph, index) => {
+                    if (index > 0) {
+                        transferFragmentationBoundaries(
+                            newParagraphs[index - 1].format,
+                            paragraph.format,
+                            'split'
+                        );
+                    }
+                });
                 parent.blocks.splice(index, 1, ...newParagraphs);
             }
         }

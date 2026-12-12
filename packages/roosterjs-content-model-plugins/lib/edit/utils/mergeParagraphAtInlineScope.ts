@@ -3,6 +3,7 @@ import {
     isGeneralSegment,
     iterateSelections,
     mutateBlock,
+    transferFragmentationBoundaries,
 } from 'roosterjs-content-model-dom';
 import { preserveParagraphFormat } from './preserveParagraphFormat';
 import type { ReadonlyBlockAndPath } from './getLeafSiblingBlock';
@@ -100,6 +101,7 @@ function joinParagraphs(
     }
 
     left.segments.push(...right.segments);
+    transferFragmentationBoundaries(left.format, right.format, 'join');
     right.segments = [];
 }
 

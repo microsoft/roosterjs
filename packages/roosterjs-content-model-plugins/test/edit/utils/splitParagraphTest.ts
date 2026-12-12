@@ -9,6 +9,22 @@ import {
 } from 'roosterjs-content-model-dom';
 
 describe('splitParagraph', () => {
+    [0, 1, 2].forEach(position => {
+        it('keeps only outer fragmentation boundaries when splitting at ' + position, () => {
+            const doc = createContentModelDocument();
+            const marker = createSelectionMarker();
+            const paragraph = createParagraph(false, { textAlign: 'center' });
+            Object.assign(paragraph.format, { breakBefore: 'page', breakAfter: 'avoid' });
+            paragraph.segments.push(createText('A'), createText('B'));
+            paragraph.segments.splice(position, 0, marker);
+            doc.blocks.push(paragraph);
+            const result = splitParagraph({ paragraph, marker, path: [doc] }, false);
+            const expectedFirst = { textAlign: 'center', breakBefore: 'page' } as const;
+            const expectedLast = { textAlign: 'center', breakAfter: 'avoid' } as const;
+            expect(paragraph.format).toEqual(expectedFirst);
+            expect(result.format).toEqual(expectedLast);
+        });
+    });
     ['break-all', 'keep-all', 'normal'].forEach(wordBreak => {
         it('carries paragraph word-break ' + wordBreak + ' through Enter splitting', () => {
             const doc = createContentModelDocument();

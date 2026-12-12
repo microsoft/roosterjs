@@ -132,7 +132,11 @@ export function normalizeTable(
             }
         });
 
-        if (!row.format.height && row.cells.every(cell => cell.spanAbove)) {
+        if (
+            !row.format.height &&
+            row.format.breakInside === undefined &&
+            row.cells.every(cell => cell.spanAbove)
+        ) {
             table.rows[rowIndex - 1].height += row.height;
             table.rows.splice(rowIndex, 1);
         }

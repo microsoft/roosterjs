@@ -1,6 +1,7 @@
 import { deleteExpandedSelection } from './deleteExpandedSelection';
 import { mutateBlock } from '../common/mutate';
 import { runEditSteps } from './runEditSteps';
+import { transferFragmentationBoundaries } from '../block/transferFragmentationBoundaries';
 import type {
     DeleteSelectionContext,
     DeleteSelectionResult,
@@ -58,6 +59,11 @@ function mergeParagraphAfterDelete(context: DeleteSelectionContext) {
         }
 
         mutableInsertingParagraph.segments.push(...mutableLastParagraph.segments);
+        transferFragmentationBoundaries(
+            mutableInsertingParagraph.format,
+            mutableLastParagraph.format,
+            'join'
+        );
         mutableLastParagraph.segments = [];
     }
 }
