@@ -139,6 +139,10 @@ export interface ContentModelFormatState
      * Selected relative vertical paint displacement in CSS pixels.
      */
     textOffset?: string;
+    /**
+     * Selected character frame scopes, outermost first.
+     */
+    textFrames?: readonly TextFrame[];
 
     /**
      * Selected font caps presentation, independent of textTransform.
@@ -205,3 +209,4 @@ export interface ContentModelFormatState
      */
     isDarkMode?: boolean;
 }
+import type { TextFrame } from '../contentModel/format/formatParts/TextFrameFormat';

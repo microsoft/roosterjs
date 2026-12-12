@@ -391,7 +391,7 @@ describe('wordOnlineHandler', () => {
     function runTest(
         source?: string,
         expected?: string,
-        expectedModel?: ContentModelDocument,
+        expectedModel?: jasmine.Expected<ContentModelDocument>,
         removeUndefined?: boolean
     ): [string, ContentModelDocument] {
         //Act
@@ -3403,7 +3403,7 @@ describe('wordOnlineHandler', () => {
     });
 
     itChromeOnly('Table with merged cells.', () => {
-        const result: ContentModelDocument = {
+        const result: jasmine.Expected<ContentModelDocument> = {
             blockGroupType: 'Document',
             blocks: [
                 {
@@ -4134,6 +4134,27 @@ describe('wordOnlineHandler', () => {
                                                                             text: 'devs',
                                                                             format: {
                                                                                 lang: 'EN-US',
+                                                                                textFrames: [
+                                                                                    {
+                                                                                        id: jasmine.any(
+                                                                                            String
+                                                                                        ),
+                                                                                        format: {
+                                                                                            borderBottom:
+                                                                                                '1px solid transparent',
+                                                                                            fontFamily:
+                                                                                                '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
+                                                                                            fontSize:
+                                                                                                '12pt',
+                                                                                            fontWeight:
+                                                                                                'normal',
+                                                                                            italic: false,
+                                                                                            textColor:
+                                                                                                'rgb(0, 0, 0)',
+                                                                                            backgroundColor: undefined,
+                                                                                        },
+                                                                                    },
+                                                                                ],
                                                                                 textTransform:
                                                                                     'none',
                                                                                 fontVariantCaps:

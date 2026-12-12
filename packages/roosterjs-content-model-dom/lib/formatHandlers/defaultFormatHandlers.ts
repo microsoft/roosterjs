@@ -48,6 +48,7 @@ import { textColorFormatHandler } from './segment/textColorFormatHandler';
 import { textColorOnTableCellFormatHandler } from './table/textColorOnTableCellFormatHandler';
 import { textIndentFormatHandler } from './block/textIndentFormatHandler';
 import { textOffsetFormatHandler } from './segment/textOffsetFormatHandler';
+import { textFrameFormatHandler } from './segment/textFrameFormatHandler';
 import { textTransformFormatHandler } from './segment/textTransformFormatHandler';
 import { undeletableLinkFormatHandler } from './segment/undeletableLinkFormatHandler';
 import { underlineFormatHandler } from './segment/underlineFormatHandler';
@@ -119,6 +120,7 @@ const defaultFormatHandlerMap: FormatHandlers = {
     textColorOnTableCell: textColorOnTableCellFormatHandler,
     textIndent: textIndentFormatHandler,
     textOffset: textOffsetFormatHandler,
+    textFrame: textFrameFormatHandler,
     textTransform: textTransformFormatHandler,
     undeletableLink: undeletableLinkFormatHandler,
     underline: underlineFormatHandler,
@@ -169,6 +171,7 @@ const sharedContainerFormats: (keyof FormatHandlerTypeMap)[] = [
 export const defaultFormatKeysPerCategory: {
     [key in keyof ContentModelFormatMap]: (keyof FormatHandlerTypeMap)[];
 } = {
+    textFrame: ['textFrame'],
     block: sharedBlockFormats,
     listItemThread: ['listItemThread'],
     listLevelThread: ['listLevelThread'],
@@ -192,6 +195,7 @@ export const defaultFormatKeysPerCategory: {
         'backgroundColor',
         'lineHeight',
         'hidden',
+        'textFrame',
     ],
     segmentOnBlock: [...styleBasedSegmentFormats, ...elementBasedSegmentFormats, 'textColor'],
     segmentOnTableCell: [

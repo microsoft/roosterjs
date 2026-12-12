@@ -8,6 +8,7 @@ import type {
     ContentModelBlockHandler,
     ContentModelParagraph,
     ContentModelSegment,
+    ContentModelSegmentFormat,
     ModelToDomContext,
     ModelToDomSegmentContext,
 } from 'roosterjs-content-model-types';
@@ -58,6 +59,11 @@ export const handleParagraph: ContentModelBlockHandler<ContentModelParagraph> = 
                     const firstSegment = paragraph.segments[0];
 
                     const segmentContext: ModelToDomSegmentContext = context;
+                    const scopes: {
+                        id: string;
+                        element: HTMLElement;
+                        format: ContentModelSegmentFormat;
+                    }[] = [];
 
                     if (firstSegment?.segmentType == 'SelectionMarker') {
                         // Make sure there is a segment created before selection marker.
@@ -84,12 +90,44 @@ export const handleParagraph: ContentModelBlockHandler<ContentModelParagraph> = 
                             !hasTextSegmentAfter(paragraph.segments, i);
 
                         const newSegments: Node[] = [];
-                        context.modelHandlers.segment(
-                            doc,
-                            parent,
-                            segment,
-                            segmentContext,
-                            newSegments
+                        const frames = segment.format.textFrames;
+                        let common = 0;
+                        while (
+                            common < scopes.length &&
+                            scopes[common].id == frames?.[common]?.id
+                        ) {
+                            common++;
+                        }
+                        scopes.length = common;
+                        let frameParent: HTMLElement = scopes[common - 1]?.element || parent;
+                        for (let j = common; frames && j < frames.length; j++) {
+                            const frame = frames[j];
+                            const element = doc.createElement('span');
+                            element.dataset.roosterCharacterFrame = frame.id;
+                            stackFormat(context, scopes[j - 1]?.format || null, () =>
+                                applyFormat(
+                                    element,
+                                    context.formatAppliers.textFrame,
+                                    { textFrames: [frame] },
+                                    context
+                                )
+                            );
+                            frameParent.appendChild(element);
+                            scopes.push({
+                                id: frame.id,
+                                element,
+                                format: { ...scopes[j - 1]?.format, ...frame.format },
+                            });
+                            frameParent = element;
+                        }
+                        stackFormat(context, scopes[scopes.length - 1]?.format || null, () =>
+                            context.modelHandlers.segment(
+                                doc,
+                                frameParent,
+                                segment,
+                                segmentContext,
+                                newSegments
+                            )
                         );
 
                         for (const node of newSegments) {

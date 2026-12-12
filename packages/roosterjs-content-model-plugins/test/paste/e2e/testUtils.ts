@@ -27,7 +27,10 @@ export function initEditor(id: string): IEditor {
     return editor;
 }
 
-export function expectEqual(model1: ContentModelDocument, model2: ContentModelDocument) {
+export function expectEqual(
+    model1: ContentModelDocument,
+    model2: jasmine.Expected<ContentModelDocument>
+) {
     /// Remove Cached elements and undefined properties
     const newModel = JSON.parse(
         JSON.stringify(
