@@ -168,9 +168,9 @@ describe('Word OpenType number spacing', () => {
         }
         expect(features()).toEqual({});
     });
-    it('does not translate unqualified alternates or stylistic sets', () => {
+    it('composes independent alternates without translating stylistic sets', () => {
         run(span('mso-contextual-alternates:no;mso-stylistic-set:8;mso-number-spacing:default'));
-        expect(features()).toEqual(pair('default'));
+        expect(features()).toEqual({ ...pair('default'), calt: 0 });
     });
     for (const numeric of ['proportional-nums', 'tabular-nums', 'normal']) {
         it('honors explicit canonical numeric ' + numeric, () => {

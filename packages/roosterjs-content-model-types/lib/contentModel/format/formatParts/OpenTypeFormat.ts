@@ -29,4 +29,10 @@ export type OpenTypeFormat = {
      * and number form. Supplied canonical CSS takes priority.
      */
     nativeNumberSpacing?: 'default' | 'proportional' | 'tabular';
+    /**
+     * Requested contextual alternates (calt), independently of contextual
+     * ligatures (clig). False explicitly disables alternates. Character spacing
+     * does not gate this request; supplied canonical CSS takes priority.
+     */
+    nativeContextualAlternates?: boolean;
 };

@@ -45,6 +45,7 @@ export function applySegmentFormat(
                 'nativeLigatures',
                 'nativeNumberForm',
                 'nativeNumberSpacing',
+                'nativeContextualAlternates',
                 'underline',
             ];
             keys.forEach(key => {

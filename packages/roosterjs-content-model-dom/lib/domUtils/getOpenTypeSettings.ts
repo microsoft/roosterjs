@@ -31,6 +31,14 @@ export function getOpenTypeSettings(format: OpenTypeFormat & LetterSpacingFormat
             settings[tag] = enabled && mask & (1 << index) ? 1 : 0;
         }
     });
+    if (
+        typeof format.nativeContextualAlternates == 'boolean' &&
+        variant != 'none' &&
+        variant != 'normal' &&
+        !variant.includes('contextual')
+    ) {
+        settings.calt = format.nativeContextualAlternates ? 1 : 0;
+    }
     const form = format.nativeNumberForm;
     const numeric = format.fontVariantNumeric || '';
     if (

@@ -45,7 +45,8 @@ export const listItemProcessor: ElementProcessor<HTMLLIElement> = (group, elemen
                 if (
                     context.segmentFormat.nativeLigatures !== undefined ||
                     context.segmentFormat.nativeNumberForm !== undefined ||
-                    context.segmentFormat.nativeNumberSpacing !== undefined
+                    context.segmentFormat.nativeNumberSpacing !== undefined ||
+                    context.segmentFormat.nativeContextualAlternates !== undefined
                 ) {
                     // LI editing requests belong to the marker. Children inherit
                     // presented CSS, while their own metadata restores run requests.
@@ -55,6 +56,7 @@ export const listItemProcessor: ElementProcessor<HTMLLIElement> = (group, elemen
                         nativeLigatures: undefined,
                         nativeNumberForm: undefined,
                         nativeNumberSpacing: undefined,
+                        nativeContextualAlternates: undefined,
                     };
                 }
                 parseFormat(
