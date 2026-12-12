@@ -18,7 +18,7 @@ export const linkTitleFormatHandler: FormatHandler<LinkFormat> = {
     apply: (format, element) => {
         if (
             isElementOfType(element, 'a') &&
-            (format.href || format.name) &&
+            (format.href || format.name || format.anchorId) &&
             format.anchorTitle !== undefined
         ) {
             element.title = format.anchorTitle;

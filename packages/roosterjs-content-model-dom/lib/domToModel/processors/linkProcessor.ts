@@ -12,9 +12,10 @@ import type { ElementProcessor } from 'roosterjs-content-model-types';
 export const linkProcessor: ElementProcessor<HTMLElement> = (group, element, context) => {
     const name = element.getAttribute('name');
     const href = element.getAttribute('href');
+    const id = element.id;
 
-    if (name || href) {
-        const isAnchor = !!name && !href;
+    if (name || href || id) {
+        const isAnchor = !!(name || id) && !href;
         const option: StackFormatOptions = {
             // For anchor (name without ref), no need to add other styles
             // For link (href exists), add default link styles
@@ -42,7 +43,7 @@ export const linkProcessor: ElementProcessor<HTMLElement> = (group, element, con
             }
         });
     } else {
-        // A tag without name or href, can be treated as normal SPAN tag
+        // A tag without a destination or href can be treated as a normal SPAN.
         knownElementProcessor(group, element, context);
     }
 };

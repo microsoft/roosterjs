@@ -1,5 +1,6 @@
 import { createDomToModelContextForSanitizing } from '../createModelFromHtml/createDomToModelContextForSanitizing';
 import { createPasteLanguageFormatParser } from '../../override/pasteLanguageFormatParser';
+import { reconcilePasteBookmarks } from './reconcilePasteBookmarks';
 import {
     ChangeSource,
     EmptySegmentFormat,
@@ -77,6 +78,7 @@ export function mergePasteContent(
             }
 
             const pasteModel = domToContentModel(fragment, domToModelContext);
+            reconcilePasteBookmarks(editor.getDocument(), model, pasteModel, !!customizedMerge);
             const mergeOption: MergeModelOption = {
                 mergeFormat: pasteType == 'mergeFormat' ? 'keepSourceEmphasisFormat' : 'none',
                 mergeTable: shouldMergeTable(pasteModel),
