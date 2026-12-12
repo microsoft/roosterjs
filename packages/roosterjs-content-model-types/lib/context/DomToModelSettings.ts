@@ -166,7 +166,11 @@ export interface DomToModelSettings {
      * @internal Authorize the complete parsed container at its generated owner.
      * Runs before terminal retention and after all caller parsers.
      */
-    authorizeContainerFormat?: (format: ContentModelFormatContainerFormat, tagName: string) => void;
+    authorizeContainerFormat?: (
+        format: ContentModelFormatContainerFormat,
+        tagName: string,
+        requiresAuthorization?: boolean
+    ) => void;
 
     /**
      * @internal Apply terminal paste constraints after every configured container parser.

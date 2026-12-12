@@ -77,6 +77,111 @@ describe('Qualified Word paragraph frame', () => {
     const canonical =
         '<div style="display:flow-root;float:left;box-sizing:border-box;min-width:min-content;width:144px"><p>Canonical frame</p></div>';
 
+    for (const removeGateFields of [false, true]) {
+        it('authorizes projected padding after deleting layout gates: ' + removeGateFields, () => {
+            let generatedParses = 0;
+            configure(
+                {
+                    styleSanitizers: {
+                        'padding-left': (value, tag) =>
+                            tag == 'td' ? '4px' : tag == 'div' ? null : value,
+                    },
+                },
+                {
+                    defaultDomToModelOptions: {
+                        additionalFormatParsers: {
+                            container: [
+                                (format, element) => {
+                                    if (element.style.display == 'flow-root') {
+                                        generatedParses++;
+                                        if (removeGateFields) {
+                                            const layout: {
+                                                float?: string;
+                                                display?: string;
+                                                minWidth?: string;
+                                                useBorderBox?: boolean;
+                                            } = format;
+                                            delete layout.float;
+                                            delete layout.display;
+                                            delete layout.minWidth;
+                                            delete layout.useBorderBox;
+                                        }
+                                    }
+                                },
+                            ],
+                        },
+                    },
+                }
+            );
+            run();
+            const output = root.querySelector<HTMLElement>('div');
+            expect(generatedParses).toBe(1);
+            const actual = container();
+            if (!removeGateFields) {
+                expect(actual).toBeDefined();
+            }
+            expect(actual?.format.paddingLeft).toBeUndefined();
+            expect(output?.style.paddingLeft).toBe('');
+            expect(root.querySelectorAll('table').length).toBe(1);
+            expect(root.textContent).toContain('Native frame text');
+        });
+    }
+
+    for (const removeGateFields of [false, true]) {
+        it(
+            'authorizes canonical whole style after deleting layout gates: ' + removeGateFields,
+            () => {
+                configure(
+                    {
+                        attributeSanitizers: {
+                            style: (value, tag) =>
+                                tag == 'div' && !value.includes('flow-root') ? null : value,
+                        },
+                    },
+                    {
+                        defaultDomToModelOptions: {
+                            additionalFormatParsers: {
+                                container: [
+                                    (format, element) => {
+                                        if (
+                                            removeGateFields &&
+                                            element.style.display == 'flow-root'
+                                        ) {
+                                            const layout: {
+                                                float?: string;
+                                                display?: string;
+                                                minWidth?: string;
+                                                useBorderBox?: boolean;
+                                            } = format;
+                                            delete layout.float;
+                                            delete layout.display;
+                                            delete layout.minWidth;
+                                            delete layout.useBorderBox;
+                                        }
+                                    },
+                                ],
+                            },
+                        },
+                    }
+                );
+                run(
+                    canonical.replace(
+                        'width:144px',
+                        'width:144px;padding-left:4px;text-align:right'
+                    )
+                );
+                const output = root.querySelector<HTMLElement>('div');
+                const actual = container();
+                if (!removeGateFields) {
+                    expect(actual).toBeDefined();
+                }
+                expect(actual?.format.paddingLeft).toBe(removeGateFields ? undefined : '4px');
+                expect(output?.style.paddingLeft).toBe(removeGateFields ? '' : '4px');
+                expect(root.textContent).toBe('Canonical frame');
+            }
+        );
+    }
+
     it('replaces only the qualified synthetic table with an editable container', () => {
         paste(editor, { ...wordFrameClipboard });
         const model = editor.getContentModelCopy('clean');

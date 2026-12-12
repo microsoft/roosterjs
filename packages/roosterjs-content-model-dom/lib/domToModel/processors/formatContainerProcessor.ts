@@ -59,6 +59,7 @@ const formatContainerProcessorInternal = (
     context: DomToModelContext,
     forceFormatContainer: boolean
 ) => {
+    const requiresAuthorization = requiresContainerFormatAuthorization(element);
     stackFormat(context, { segment: 'shallowCloneForBlock', paragraph: 'shallowClone' }, () => {
         if (context.containerProjection?.target !== element) {
             parseFormat(element, context.formatParsers.block, context.blockFormat, context);
@@ -78,7 +79,7 @@ const formatContainerProcessorInternal = (
 
         const tagName =
             getDefaultStyle(element).display == 'block' ? element.tagName.toLowerCase() : 'div';
-        context.authorizeContainerFormat?.(format, tagName);
+        context.authorizeContainerFormat?.(format, tagName, requiresAuthorization);
         context.finalizeContainerFormat?.(format, tagName);
         const formatContainer = createFormatContainer(tagName, format);
 
@@ -120,6 +121,21 @@ const formatContainerProcessorInternal = (
 
     addBlock(group, createParagraph(true /*isImplicit*/, context.blockFormat));
 };
+
+/**
+ * @internal Capture the output policy obligation before parsers can remove layout fields.
+ */
+export function requiresContainerFormatAuthorization(element: HTMLElement): boolean {
+    return (
+        element.tagName == 'DIV' &&
+        !!(
+            element.style.float ||
+            element.style.display == 'flow-root' ||
+            element.style.minWidth == 'min-content' ||
+            element.style.boxSizing == 'border-box'
+        )
+    );
+}
 
 function shouldFallbackToParagraph(formatContainer: ContentModelFormatContainer) {
     const firstChild = formatContainer.blocks[0];

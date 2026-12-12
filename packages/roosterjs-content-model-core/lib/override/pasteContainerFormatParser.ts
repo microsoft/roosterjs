@@ -178,11 +178,16 @@ export function createContainerFormatAuthorizer(
         fields.border,
         fields.textAlign
     );
-    return (format: ContentModelFormatContainerFormat, tagName: string) => {
+    return (
+        format: ContentModelFormatContainerFormat,
+        tagName: string,
+        requiresAuthorization = false
+    ) => {
         const tag = tagName.toLowerCase();
         if (
             tag != 'div' ||
             !(
+                requiresAuthorization ||
                 format.float ||
                 format.display == 'flow-root' ||
                 format.minWidth == 'min-content' ||
