@@ -45,13 +45,19 @@ const SegmentDecoratorTags = ['A', 'CODE'];
 export const knownElementProcessor: ElementProcessor<HTMLElement> = (group, element, context) => {
     const isBlock = isBlockElement(element);
     const isBlockContainer = isBlock || element.style.display == 'inline-block';
+    const isWritingModeScope = !isBlock && !!element.style.writingMode;
 
     if (
         isBlockContainer && // For inline-block here, we will also check if it should be represented as Format Container
+        !isWritingModeScope &&
         shouldForceUseFormatContainer(element, context)
     ) {
         forceFormatContainerProcessor(group, element, context);
-    } else if (isBlockContainer && shouldUseFormatContainer(element, context)) {
+    } else if (
+        isBlockContainer &&
+        !isWritingModeScope &&
+        shouldUseFormatContainer(element, context)
+    ) {
         formatContainerProcessor(group, element, context);
     } else if (isBlockEntityContainer(element)) {
         context.elementProcessors.child(group, element, context);
@@ -79,8 +85,8 @@ export const knownElementProcessor: ElementProcessor<HTMLElement> = (group, elem
                 )
             );
         }
-    } else if (hasInlineBidiScope(element)) {
-        // A bidi scope must enclose all its runs; isolating each formatted leaf changes visual order.
+    } else if (isWritingModeScope || hasInlineBidiScope(element)) {
+        // Flow and bidi scopes must enclose all their runs, not each formatted leaf separately.
         stackFormat(
             context,
             {

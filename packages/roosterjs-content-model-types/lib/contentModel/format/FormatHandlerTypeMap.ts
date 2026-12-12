@@ -49,11 +49,17 @@ import type { VerticalAlignFormat } from './formatParts/VerticalAlignFormat';
 import type { WhiteSpaceFormat } from './formatParts/WhiteSpaceFormat';
 import type { WordBreakFormat } from './formatParts/WordBreakFormat';
 import type { OverflowWrapFormat } from './formatParts/OverflowWrapFormat';
+import type { WritingModeFormat } from './formatParts/WritingModeFormat';
 
 /**
  * Represents a record of all format handlers
  */
 export interface FormatHandlerTypeMap {
+    /**
+     * Supplied standard block flow, including explicit horizontal resets
+     */
+    writingMode: WritingModeFormat;
+
     /**
      * Divider border color without resetting native width or style
      */
