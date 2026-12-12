@@ -3,6 +3,24 @@ import type { ContentModelListLevel } from '../contentModel/decorator/ContentMod
 import type { ContentModelSegmentFormat } from '../contentModel/format/ContentModelSegmentFormat';
 
 /**
+ * Ephemeral model-driven kerning projection. Unresolved is not an on/off answer.
+ */
+export interface KerningProjection {
+    /**
+     * Effective inherited browser size, in points, when deterministically known.
+     */
+    sizePt?: number;
+    /**
+     * Effective canonical request.
+     */
+    format: ContentModelSegmentFormat;
+    /**
+     * Native result or authored CSS; unresolved presents auto without claiming equivalence.
+     */
+    value?: 'auto' | 'normal' | 'none' | 'unresolved';
+}
+
+/**
  * Represents a list stack item used by Content Model to DOM conversion
  */
 export interface ModelToDomListStackItem extends Partial<ContentModelListLevel> {
@@ -43,6 +61,26 @@ export interface ModelToDomListContext {
  * Represents format context used by Content Model to DOM conversion
  */
 export interface ModelToDomFormatContext {
+    /**
+     * Host size supplied by the editor boundary; detached conversions omit it.
+     */
+    containerFontSize?: string;
+    /**
+     * Per-node render plan, never keyed by potentially shared format objects.
+     */
+    kerningPlan?: WeakMap<object, KerningProjection>;
+    /**
+     * Paragraphs whose native projection must not reuse cached presentation.
+     */
+    kerningParagraphs?: Set<object>;
+    /**
+     * Ancestor scopes containing native requests; their own styles must refresh too.
+     */
+    kerningScopes?: Set<object>;
+    /**
+     * Projection for the currently rendered model node.
+     */
+    kerningProjection?: KerningProjection;
     /**
      * Context for list handling
      */

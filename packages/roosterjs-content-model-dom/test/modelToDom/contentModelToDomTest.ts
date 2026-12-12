@@ -94,7 +94,7 @@ describe('contentModelToDom', () => {
             segment: br,
         };
 
-        const range = contentModelToDom(document, root, {} as any, context);
+        const range = contentModelToDom(document, root, createContentModelDocument(), context);
 
         expect(range!.type).toBe('range');
         expect((range as RangeSelection).range.startContainer).toBe(div);
@@ -130,7 +130,7 @@ describe('contentModelToDom', () => {
             offset: 3,
         };
 
-        const range = contentModelToDom(document, root, {} as any, context);
+        const range = contentModelToDom(document, root, createContentModelDocument(), context);
 
         expect(range!.type).toBe('range');
         expect((range as RangeSelection).range.startContainer).toBe(text);
@@ -164,7 +164,7 @@ describe('contentModelToDom', () => {
             segment: text,
         };
 
-        const range = contentModelToDom(document, root, {} as any, context);
+        const range = contentModelToDom(document, root, createContentModelDocument(), context);
 
         expect(range!.type).toBe('range');
         expect((range as RangeSelection).range.startContainer).toBe(div);
@@ -200,7 +200,7 @@ describe('contentModelToDom', () => {
             segment: txt,
         };
 
-        const range = contentModelToDom(document, root, {} as any, context);
+        const range = contentModelToDom(document, root, createContentModelDocument(), context);
 
         expect(range!.type).toBe('range');
         expect((range as RangeSelection).range.startContainer).toBe(div);
@@ -236,7 +236,7 @@ describe('contentModelToDom', () => {
             segment: txt1,
         };
 
-        const range = contentModelToDom(document, root, {} as any, context);
+        const range = contentModelToDom(document, root, createContentModelDocument(), context);
 
         expect(range!.type).toBe('range');
         expect((range as RangeSelection).range.startContainer).toBe(txt1);
@@ -271,7 +271,7 @@ describe('contentModelToDom', () => {
             segment: txt1,
         };
 
-        const range = contentModelToDom(document, root, {} as any, context);
+        const range = contentModelToDom(document, root, createContentModelDocument(), context);
 
         expect(range).toBeNull();
     });
@@ -300,7 +300,7 @@ describe('contentModelToDom', () => {
             segment: null,
         };
 
-        const range = contentModelToDom(document, root, {} as any, context);
+        const range = contentModelToDom(document, root, createContentModelDocument(), context);
 
         expect(range!.type).toBe('range');
         expect((range as RangeSelection).range.startContainer).toBe(div);
@@ -330,7 +330,7 @@ describe('contentModelToDom', () => {
             segment: txt1,
         };
 
-        const range = contentModelToDom(document, root, {} as any, context);
+        const range = contentModelToDom(document, root, createContentModelDocument(), context);
 
         expect(range).toBeNull();
     });
@@ -357,7 +357,7 @@ describe('contentModelToDom', () => {
             segment: txt1,
         };
 
-        const range = contentModelToDom(document, root, {} as any, context);
+        const range = contentModelToDom(document, root, createContentModelDocument(), context);
 
         expect(range!.type).toBe('range');
         expect((range as RangeSelection).range.startContainer).toBe(txt1);
@@ -391,7 +391,7 @@ describe('contentModelToDom', () => {
             segment: span,
         };
 
-        const range = contentModelToDom(document, root, {} as any, context);
+        const range = contentModelToDom(document, root, createContentModelDocument(), context);
 
         expect(range!.type).toBe('range');
         expect((range as RangeSelection).range.startContainer).toBe(span);
@@ -429,7 +429,7 @@ describe('contentModelToDom', () => {
             segment: txt2,
         };
 
-        const range = contentModelToDom(document, root, {} as any, context);
+        const range = contentModelToDom(document, root, createContentModelDocument(), context);
 
         expect(range!.type).toBe('range');
         expect((range as RangeSelection).range.startContainer).toBe(txt1);
@@ -471,7 +471,7 @@ describe('contentModelToDom', () => {
         const range = contentModelToDom(
             document,
             root,
-            { hasRevertedRangeSelection: true } as any,
+            { ...createContentModelDocument(), hasRevertedRangeSelection: true },
             context
         );
 
@@ -500,7 +500,7 @@ describe('contentModelToDom', () => {
             image: image,
         };
 
-        const range = contentModelToDom(document, root, {} as any, context);
+        const range = contentModelToDom(document, root, createContentModelDocument(), context);
 
         expect(range!.type).toBe('image');
         expect((range as ImageSelection).image).toBe(image);
@@ -519,7 +519,7 @@ describe('contentModelToDom', () => {
 
         context.tableSelection = mockedSelection;
 
-        const range = contentModelToDom(document, root, {} as any, context);
+        const range = contentModelToDom(document, root, createContentModelDocument(), context);
 
         expect(range).toBe(mockedSelection);
     });

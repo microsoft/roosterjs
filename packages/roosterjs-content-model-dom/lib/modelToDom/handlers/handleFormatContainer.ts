@@ -25,7 +25,10 @@ export const handleFormatContainer: ContentModelBlockHandler<ContentModelFormatC
     context: ModelToDomContext,
     refNode: Node | null
 ) => {
-    let element = context.allowCacheElement ? container.cachedElement : undefined;
+    let element =
+        context.allowCacheElement && !context.kerningScopes?.has(container)
+            ? container.cachedElement
+            : undefined;
 
     if (element) {
         refNode = reuseCachedElement(parent, element, refNode, context.rewriteFromModel);

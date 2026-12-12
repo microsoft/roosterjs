@@ -1,5 +1,6 @@
 import type { BackgroundColorFormat } from './formatParts/BackgroundColorFormat';
 import type { OpenTypeFormat } from './formatParts/OpenTypeFormat';
+import type { KerningFormat } from './formatParts/KerningFormat';
 import type { RubyAlignFormat } from './formatParts/RubyAlignFormat';
 import type { BoldFormat } from './formatParts/BoldFormat';
 import type { FontFamilyFormat } from './formatParts/FontFamilyFormat';
@@ -23,6 +24,7 @@ import type { UnderlineFormat } from './formatParts/UnderlineFormat';
  * The format object for a segment in Content Model
  */
 export type ContentModelSegmentFormat = TextColorFormat &
+    KerningFormat &
     OpenTypeFormat &
     RubyAlignFormat &
     TextFrameFormat &

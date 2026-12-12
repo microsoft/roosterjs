@@ -42,6 +42,15 @@ export const listItemProcessor: ElementProcessor<HTMLLIElement> = (group, elemen
                 );
 
                 const listItem = createListItem(listFormat.levels, context.segmentFormat);
+                if (context.segmentFormat.nativeKerningThresholdPt !== undefined) {
+                    delete context.segmentFormat.nativeKerningThresholdPt;
+                    context.segmentFormat.fontKerning =
+                        element.style.fontKerning == 'none'
+                            ? 'none'
+                            : element.style.fontKerning == 'normal'
+                            ? 'normal'
+                            : 'auto';
+                }
                 if (
                     context.segmentFormat.nativeLigatures !== undefined ||
                     context.segmentFormat.nativeNumberForm !== undefined ||

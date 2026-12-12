@@ -38,6 +38,11 @@ export interface DomToModelListFormat {
  */
 export interface DomToModelFormatContext {
     /**
+     * Known size retained by a General scope, for resolving explicit relative
+     * child sizes without materializing its inherited size on every child.
+     */
+    inheritedFontSize?: string;
+    /**
      * Format of current block
      */
     blockFormat: ContentModelBlockFormat;

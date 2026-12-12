@@ -12,6 +12,9 @@ import type { ContentModelSegmentFormat, IEditor } from 'roosterjs-content-model
  * Supply textFrames: [] to remove character frames; omission preserves their scopes.
  * Supplied OpenType CSS fields reset only their own group. Character spacing
  * changes recompute native ligature presentation without discarding the request.
+ * Font-size edits also preserve a native kerning threshold. Supplying fontKerning
+ * replaces that request; supplying nativeKerningThresholdPt replaces authored CSS.
+ * A painter can supply fontKerning: 'auto' to explicitly reset an absent source.
  * @param editor The editor to operate on
  * @param newFormat The segment format to apply
  */
@@ -48,6 +51,8 @@ export function applySegmentFormat(
                 'nativeNumberSpacing',
                 'nativeContextualAlternates',
                 'nativeStylisticSets',
+                'nativeKerningThresholdPt',
+                'fontKerning',
                 'underline',
             ];
             keys.forEach(key => {
@@ -55,6 +60,11 @@ export function applySegmentFormat(
                     Object.assign(format, { [key]: newFormat[key] });
                 }
             });
+            if ('fontKerning' in newFormat && newFormat.fontKerning !== undefined) {
+                delete format.nativeKerningThresholdPt;
+            } else if ('nativeKerningThresholdPt' in newFormat) {
+                delete format.fontKerning;
+            }
             if ('textFrames' in newFormat) {
                 format.textFrames = textFrames;
             }

@@ -1,5 +1,6 @@
 import { ariaFormatHandler } from './common/ariaFormatHandler';
 import { openTypeFormatHandler } from './segment/openTypeFormatHandler';
+import { kerningFormatHandler } from './segment/kerningFormatHandler';
 import { backgroundColorFormatHandler } from './common/backgroundColorFormatHandler';
 import { boldFormatHandler } from './segment/boldFormatHandler';
 import { borderBoxFormatHandler } from './common/borderBoxFormatHandler';
@@ -76,6 +77,7 @@ type FormatHandlers = {
 };
 
 const defaultFormatHandlerMap: FormatHandlers = {
+    kerning: kerningFormatHandler,
     openType: openTypeFormatHandler,
     rubyAlign: rubyAlignFormatHandler,
     writingMode: writingModeFormatHandler,
@@ -148,6 +150,7 @@ const styleBasedSegmentFormats: (keyof FormatHandlerTypeMap)[] = [
     'openType',
     'fontFamily',
     'fontSize',
+    'kerning',
 ];
 
 const sizeNeutralElementBasedSegmentFormats: (keyof FormatHandlerTypeMap)[] = [
@@ -303,7 +306,15 @@ export const defaultFormatKeysPerCategory: {
     // Element semantics belong to the container, not the inherited block context or list item.
     container: [...sharedContainerFormats, 'htmlAlign', 'size', 'display', 'id', 'role', 'aria'],
     entity: ['entity'],
-    general: ['textColor', 'backgroundColor', 'writingMode', 'rubyAlign', 'openType'], // General model still need to do color transformation in dark mode
+    general: [
+        'textColor',
+        'backgroundColor',
+        'writingMode',
+        'rubyAlign',
+        'openType',
+        'fontSize',
+        'kerning',
+    ], // General model still need to do color transformation in dark mode
 };
 
 /**

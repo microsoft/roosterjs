@@ -42,6 +42,7 @@ describe('setContentModel', () => {
         triggerEventSpy = jasmine.createSpy('triggerEvent');
 
         core = {
+            domHelper: { getContainerFormat: () => ({ fontSize: '16px' }) },
             physicalRoot: mockedDiv,
             logicalRoot: mockedDiv,
             api: {

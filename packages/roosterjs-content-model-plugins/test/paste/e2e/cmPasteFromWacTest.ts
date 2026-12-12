@@ -266,6 +266,7 @@ describe(ID, () => {
                                                                             format: {
                                                                                 fontVariantLigatures:
                                                                                     'none',
+                                                                                fontKerning: 'none',
                                                                                 lang: 'EN-US',
                                                                                 textTransform:
                                                                                     'none',
@@ -287,6 +288,7 @@ describe(ID, () => {
                                                                                 lang: 'EN-US',
                                                                                 fontVariantLigatures:
                                                                                     'normal',
+                                                                                fontKerning: 'none',
                                                                                 textTransform:
                                                                                     'none',
                                                                                 fontVariantCaps:
@@ -302,6 +304,7 @@ describe(ID, () => {
                                                                         },
                                                                     ],
                                                                     segmentFormat: {
+                                                                        fontKerning: 'none',
                                                                         lang: 'EN-US',
                                                                         textColor: 'rgb(0, 0, 0)',
                                                                     },
@@ -370,6 +373,7 @@ describe(ID, () => {
                                                                             format: {
                                                                                 fontVariantLigatures:
                                                                                     'none',
+                                                                                fontKerning: 'none',
                                                                                 lang: 'EN-US',
                                                                                 textTransform:
                                                                                     'none',
@@ -391,6 +395,7 @@ describe(ID, () => {
                                                                                 lang: 'EN-US',
                                                                                 fontVariantLigatures:
                                                                                     'normal',
+                                                                                fontKerning: 'none',
                                                                                 textTransform:
                                                                                     'none',
                                                                                 fontVariantCaps:
@@ -406,6 +411,7 @@ describe(ID, () => {
                                                                         },
                                                                     ],
                                                                     segmentFormat: {
+                                                                        fontKerning: 'none',
                                                                         lang: 'EN-US',
                                                                         textColor: 'rgb(0, 0, 0)',
                                                                     },
@@ -493,6 +499,7 @@ describe(ID, () => {
                                         textTransform: 'none',
                                         fontVariantCaps: 'normal',
                                         fontVariantLigatures: 'normal',
+                                        fontKerning: 'none',
                                         textColor: 'rgb(0, 0, 0)',
                                         fontFamily:
                                             'Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, sans-serif',
@@ -501,7 +508,11 @@ describe(ID, () => {
                                     },
                                 },
                             ],
-                            segmentFormat: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
+                            segmentFormat: {
+                                lang: 'EN-US',
+                                textColor: 'rgb(0, 0, 0)',
+                                fontKerning: 'none',
+                            },
                             blockType: 'Paragraph',
                             format: {
                                 overflowWrap: 'break-word',

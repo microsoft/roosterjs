@@ -1,5 +1,6 @@
 import { addParser } from '../utils/addParser';
 import { createWordLigatureParser } from './createWordLigatureParser';
+import { createWordKerningParser } from './createWordKerningParser';
 import { adjustPercentileLineHeight } from '../parsers/adjustPercentileLineHeightParser';
 import { createWordBodyLinkColorProcessor } from './createWordBodyLinkColorProcessor';
 import { createWordImageSpacingParser } from './createWordImageSpacingParser';
@@ -61,6 +62,35 @@ export function processPastedContentFromWordDesktop(
         domCreator,
         defaultOptions
     );
+    const kerning = createWordKerningParser(
+        htmlString,
+        domToModelOption,
+        domCreator,
+        defaultOptions
+    );
+    const markerKerning = createWordKerningParser(
+        htmlString,
+        domToModelOption,
+        domCreator,
+        defaultOptions,
+        true
+    );
+    const markerParser: FormatParser<ContentModelSegmentFormat> = (
+        format,
+        element,
+        context,
+        style
+    ) => {
+        ligatures(format, element, context, style);
+        markerKerning(format, element, context, style);
+    };
+    for (const category of ['segment', 'segmentOnBlock', 'segmentOnTableCell'] as const) {
+        addParser(domToModelOption, category, (format, element, context, style) => {
+            if (element.tagName == 'BODY' || element.tagName == 'TD' || element.tagName == 'TH') {
+                kerning(format, element, context, style);
+            }
+        });
+    }
 
     setProcessor(
         domToModelOption,
@@ -72,6 +102,8 @@ export function processPastedContentFromWordDesktop(
                     createWordBodyLinkColorProcessor(htmlString, domToModelOption, domCreator),
                     createWordRubyAlignmentProcessor(htmlString, domToModelOption, domCreator),
                     ligatures,
+                    kerning,
+                    markerParser,
                     domToModelOption
                 )
             )
@@ -121,16 +153,20 @@ const wordDesktopElementProcessor = (
     processBodyLinkColor: (element: HTMLElement) => void,
     processRubyAlignment: (element: HTMLElement) => void,
     processLigatures: FormatParser<ContentModelSegmentFormat>,
+    processKerning: ReturnType<typeof createWordKerningParser>,
+    markerParser: FormatParser<ContentModelSegmentFormat>,
     options: DomToModelOption &
         Partial<Pick<DomToModelOptionForSanitizing, 'attributeSanitizers' | 'styleSanitizers'>>
 ): ElementProcessor<HTMLElement> => {
     return (group, element, context) => {
+        processKerning.initializeBody(context);
         processBodyLinkColor(element);
         processRubyAlignment(element);
         const styles = getStyles(element);
         const inheritedFormat = context.segmentFormat;
         context.segmentFormat = { ...inheritedFormat };
         processLigatures(context.segmentFormat, element, context, {});
+        processKerning(context.segmentFormat, element, context, {});
         // Process Word Lists or Word Commands, otherwise use the default processor on this element.
         try {
             if (
@@ -142,7 +178,7 @@ const wordDesktopElementProcessor = (
                         context,
                         metadataKey,
                         options,
-                        processLigatures
+                        markerParser
                     ) || processWordComments(styles, element)
                 )
             ) {

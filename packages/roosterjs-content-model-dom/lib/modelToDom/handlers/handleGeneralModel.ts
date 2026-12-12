@@ -24,7 +24,7 @@ export const handleGeneralBlock: ContentModelBlockHandler<ContentModelGeneralBlo
 ) => {
     let node: HTMLElement = group.element;
 
-    if (refNode && node.parentNode == parent) {
+    if (refNode && node.parentNode == parent && !context.kerningScopes?.has(group)) {
         refNode = reuseCachedElement(parent, node, refNode, context.rewriteFromModel);
     } else {
         node = node.cloneNode() as HTMLElement;

@@ -26,6 +26,8 @@ export function getSegmentTextFormat(
         nativeNumberSpacing: format.nativeNumberSpacing,
         nativeContextualAlternates: format.nativeContextualAlternates,
         nativeStylisticSets: format.nativeStylisticSets,
+        nativeKerningThresholdPt: format.nativeKerningThresholdPt,
+        fontKerning: format.fontKerning,
         fontFamily: format.fontFamily,
         fontSize: format.fontSize,
         textColor: format.textColor,
