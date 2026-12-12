@@ -8,10 +8,19 @@ import type { StrikeFormat } from 'roosterjs-content-model-types';
  */
 export const strikeFormatHandler: FormatHandler<StrikeFormat> = {
     parse: (format, element, context, defaultStyle) => {
-        const textDecoration = element.style.textDecoration || defaultStyle.textDecoration;
+        const textDecoration =
+            element.style.textDecorationLine ||
+            element.style.textDecoration ||
+            defaultStyle.textDecoration;
 
         if (textDecoration?.indexOf('line-through')! >= 0) {
             format.strikethrough = true;
+            const style = element.style.textDecorationStyle || 'solid';
+            if (/^(solid|double|dotted|dashed|wavy)$/.test(style)) {
+                if (style != 'solid' || format.strikethroughStyle) {
+                    format.strikethroughStyle = style as StrikeFormat['strikethroughStyle'];
+                }
+            }
             const color = element.style.textDecorationColor || defaultStyle.textDecorationColor;
             if ((color && color != 'initial') || format.strikethroughColor) {
                 format.strikethroughColor =
@@ -33,6 +42,9 @@ export const strikeFormatHandler: FormatHandler<StrikeFormat> = {
     apply: (format, element, context) => {
         if (format.strikethrough) {
             const strike = wrapAllChildNodes(element, 's');
+            if (format.strikethroughStyle && format.strikethroughStyle != 'solid') {
+                strike.style.textDecorationStyle = format.strikethroughStyle;
+            }
             if (format.strikethroughColor) {
                 strike.style.textDecorationColor =
                     adaptColor(

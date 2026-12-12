@@ -80,6 +80,8 @@ function getSegmentFormat(editor: IEditor): ContentModelSegmentFormat {
         italic: formatState.isItalic,
         letterSpacing: formatState.letterSpacing,
         strikethrough: formatState.isStrikeThrough,
+        strikethroughStyle: formatState.strikethroughStyle,
+        strikethroughColor: formatState.strikethroughColor,
         superOrSubScriptSequence: formatState.isSubscript
             ? 'sub'
             : formatState.isSuperscript
@@ -90,5 +92,7 @@ function getSegmentFormat(editor: IEditor): ContentModelSegmentFormat {
         fontVariantCaps: formatState.fontVariantCaps || 'normal',
         lang: formatState.lang ?? '',
         underline: formatState.isUnderline,
+        underlineStyle: formatState.underlineStyle,
+        underlineColor: formatState.underlineColor,
     };
 }

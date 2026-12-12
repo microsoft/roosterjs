@@ -195,6 +195,24 @@ function retrieveSegmentFormat(
     mergeValue(result, 'isItalic', mergedFormat.italic, isFirst, conflictSolution);
     mergeValue(result, 'isUnderline', mergedFormat.underline, isFirst, conflictSolution);
     mergeValue(result, 'isStrikeThrough', mergedFormat.strikethrough, isFirst, conflictSolution);
+    for (const key of ['strikethroughStyle', 'strikethroughColor'] as const) {
+        mergeValue(
+            result,
+            key,
+            mergedFormat.strikethrough ? mergedFormat[key] : undefined,
+            isFirst,
+            conflictSolution
+        );
+    }
+    for (const key of ['underlineStyle', 'underlineColor'] as const) {
+        mergeValue(
+            result,
+            key,
+            mergedFormat.underline ? mergedFormat[key] : undefined,
+            isFirst,
+            conflictSolution
+        );
+    }
     mergeValue(result, 'isSuperscript', superOrSubscript == 'super', isFirst, conflictSolution);
     mergeValue(result, 'isSubscript', superOrSubscript == 'sub', isFirst, conflictSolution);
     mergeValue(result, 'letterSpacing', mergedFormat.letterSpacing, isFirst, conflictSolution);

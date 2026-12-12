@@ -1,11 +1,15 @@
 import type { ImageMetadataFormat } from '../contentModel/format/metadata/ImageMetadataFormat';
 import type { TableMetadataFormat } from '../contentModel/format/metadata/TableMetadataFormat';
 import type { ImageFormatState } from './ImageFormatState';
+import type { StrikeFormat } from '../contentModel/format/formatParts/StrikeFormat';
+import type { UnderlineFormat } from '../contentModel/format/formatParts/UnderlineFormat';
 
 /**
  * The format object state in Content Model
  */
-export interface ContentModelFormatState {
+export interface ContentModelFormatState
+    extends Pick<StrikeFormat, 'strikethroughStyle' | 'strikethroughColor'>,
+        Pick<UnderlineFormat, 'underlineStyle' | 'underlineColor'> {
     /**
      * Selected HTML language, including an explicit empty (unknown) language.
      */

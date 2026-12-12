@@ -111,6 +111,12 @@ export function mergePasteContent(
                 }
                 if (
                     !context.newPendingFormat.strikethrough ||
+                    !context.newPendingFormat.strikethroughStyle
+                ) {
+                    delete context.newPendingFormat.strikethroughStyle;
+                }
+                if (
+                    !context.newPendingFormat.strikethrough ||
                     !context.newPendingFormat.strikethroughColor
                 ) {
                     delete context.newPendingFormat.strikethroughColor;

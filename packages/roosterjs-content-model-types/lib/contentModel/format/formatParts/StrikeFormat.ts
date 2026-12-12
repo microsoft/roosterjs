@@ -3,7 +3,12 @@
  */
 export type StrikeFormat = {
     /**
-     * Color of the ordinary single strikethrough owner.
+     * Pattern of the strikethrough owner, independent of underline.
+     */
+    strikethroughStyle?: 'solid' | 'double' | 'dotted' | 'dashed' | 'wavy' | '';
+
+    /**
+     * Color of the strikethrough owner.
      */
     strikethroughColor?: string;
 

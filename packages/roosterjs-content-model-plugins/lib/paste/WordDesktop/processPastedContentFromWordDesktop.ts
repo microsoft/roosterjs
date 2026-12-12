@@ -3,7 +3,7 @@ import { adjustPercentileLineHeight } from '../parsers/adjustPercentileLineHeigh
 import { createWordBodyLinkColorProcessor } from './createWordBodyLinkColorProcessor';
 import { createWordImageSpacingParser } from './createWordImageSpacingParser';
 import { createWordProofingParser } from './createWordProofingParser';
-import { createWordUnderlineProcessor } from './createWordUnderlineProcessor';
+import { createWordDecorationProcessor } from './createWordDecorationProcessor';
 import { getStyleMetadata } from './getStyleMetadata';
 import { getStyles } from '../utils/getStyles';
 import { listLevelParser } from '../parsers/listLevelParser';
@@ -43,7 +43,8 @@ export function processPastedContentFromWordDesktop(
     removeListParagraphMargins(globalCssRules);
 
     const metadataMap: Map<string, WordMetadata> = getStyleMetadata(htmlString);
-    const underline = createWordUnderlineProcessor(htmlString, domToModelOption, domCreator);
+    const underline = createWordDecorationProcessor(htmlString, domToModelOption, domCreator);
+    const strike = createWordDecorationProcessor(htmlString, domToModelOption, domCreator, true);
 
     setProcessor(
         domToModelOption,
@@ -72,6 +73,10 @@ export function processPastedContentFromWordDesktop(
     addParser(domToModelOption, 'segmentOnTableCell', underline.parse);
     addParser(domToModelOption, 'link', underline.parse);
     addParser(domToModelOption, 'segmentUnderLink', underline.parse);
+    addParser(domToModelOption, 'segment', strike.parse);
+    addParser(domToModelOption, 'segmentOnBlock', strike.parseOnBlock);
+    addParser(domToModelOption, 'segmentOnTableCell', strike.parse);
+    addParser(domToModelOption, 'segmentUnderLink', strike.parse);
 }
 
 const wordDesktopElementProcessor = (

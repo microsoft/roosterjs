@@ -3,7 +3,7 @@ import type { ContentModelSegmentFormat, IEditor } from 'roosterjs-content-model
 
 /**
  * Bulk apply supplied segment attributes to all selected content, preserving omitted attributes.
- * Supplying underline also resets omitted underline pattern/color, as needed by format painter.
+ * Supplying underline or strikethrough resets its omitted pattern/color for format painter.
  * Supply textTransform: 'none' to reset case presentation without changing stored characters.
  * Supply fontVariantCaps: 'normal' to reset caps glyph presentation independently.
  * Supply lang: '' to reset inherited language to unknown; omission preserves language.
@@ -53,9 +53,14 @@ export function applySegmentFormat(
                     }
                 }
             }
-            if ('strikethroughColor' in newFormat || 'strikethrough' in newFormat) {
-                format.strikethroughColor =
-                    newFormat.strikethrough === false ? undefined : newFormat.strikethroughColor;
+            for (const key of ['strikethroughStyle', 'strikethroughColor'] as const) {
+                if (key in newFormat || 'strikethrough' in newFormat) {
+                    if (newFormat.strikethrough !== false && newFormat[key]) {
+                        Object.assign(format, { [key]: newFormat[key] });
+                    } else {
+                        delete format[key];
+                    }
+                }
             }
         },
         undefined /* segmentHasStyleCallback*/,
