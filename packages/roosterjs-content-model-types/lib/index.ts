@@ -63,6 +63,7 @@ export { FloatFormat } from './contentModel/format/formatParts/FloatFormat';
 export { EntityInfoFormat } from './contentModel/format/formatParts/EntityInfoFormat';
 export { UndeletableFormat } from './contentModel/format/formatParts/UndeletableFormat';
 export { ImageStateFormat } from './contentModel/format/formatParts/ImageStateFormat';
+export { ImageVerticalAlignFormat } from './contentModel/format/formatParts/ImageVerticalAlignFormat';
 export { RoleFormat } from './contentModel/format/formatParts/RoleFormat';
 export { LegacyTableBorderFormat } from './contentModel/format/formatParts/LegacyTableBorderFormat';
 

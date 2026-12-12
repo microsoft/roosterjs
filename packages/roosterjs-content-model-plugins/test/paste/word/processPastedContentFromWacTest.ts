@@ -2969,7 +2969,7 @@ describe('wordOnlineHandler', () => {
                                             marginRight: '0px',
                                             marginBottom: '0px',
                                             marginLeft: '0px',
-                                            verticalAlign: 'top',
+                                            verticalAlign: 'baseline',
                                         },
                                         dataset: {},
                                         alt:
