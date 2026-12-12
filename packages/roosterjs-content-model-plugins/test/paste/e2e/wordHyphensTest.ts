@@ -352,6 +352,15 @@ describe('Supplied hyphenation policy', () => {
         run('<p style="hyphens:none;mso-hyphenate:none">' + text + '</p>');
         expect(format().hyphens).toBe('auto');
     });
+    for (const transformed of ['MANUAL', ' manual ']) {
+        it('normalizes accepted transformed CSS spelling: ' + transformed, () => {
+            configure({ hyphens: () => transformed });
+            run('<p style="mso-hyphenate:none">' + text + '</p>');
+            expect(format().hyphens).toBe('manual');
+            expect(policy()).toBe('manual');
+            expect(node().data).toBe(text);
+        });
+    }
     it('does not chain non-idempotent output transforms between generated owners', () => {
         configure({
             hyphens: value => (value == 'none' ? 'manual' : value == 'manual' ? 'auto' : 'none'),

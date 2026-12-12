@@ -35,6 +35,34 @@ describe('createDomToModelContextForSanitizing', () => {
         ).and.returnValue(mockedResult);
     });
 
+    for (const transformed of ['inherit', 'INHERIT', ' inherit ', 'UNSET', ' unset ']) {
+        it(
+            'normalizes transformed source inheritance before policy reapplication: ' + transformed,
+            () => {
+                createDomToModelContextSpy.and.callThrough();
+                const context = createDomToModelContextForSanitizing(
+                    document,
+                    undefined,
+                    undefined,
+                    {
+                        styleSanitizers: {
+                            hyphens: (value, tag) => (tag == 'p' ? transformed : value),
+                        },
+                    }
+                );
+                const element = document.createElement('p');
+                element.style.hyphens = 'none';
+                const format = { hyphens: 'manual' as const };
+
+                context.formatParsers.segment.forEach(parser =>
+                    parser?.(format, element, context, {})
+                );
+
+                expect(format.hyphens).toBe('manual');
+            }
+        );
+    }
+
     it('no options', () => {
         const context = createDomToModelContextForSanitizing(document);
 

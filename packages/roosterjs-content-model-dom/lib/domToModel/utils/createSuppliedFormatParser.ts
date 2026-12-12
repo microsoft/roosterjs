@@ -23,7 +23,11 @@ export function createSuppliedFormatParser(
         style: (element: HTMLElement) => string;
         fallback: (element: HTMLElement, acceptedStyle: string) => string | undefined;
     },
-    alias?: string
+    alias?: {
+        property: string;
+        source: (style: CSSStyleDeclaration) => boolean;
+        output: (style: CSSStyleDeclaration) => boolean;
+    }
 ): FormatParser<ContentModelSegmentFormat> {
     return (format, element, context, defaultStyle) => {
         if (parser === null) {
@@ -41,12 +45,17 @@ export function createSuppliedFormatParser(
         let value = supplied || fallback;
         if (value) {
             value = sanitize(value, options.styleSanitizers[property], tag);
-            if (alias && probe.style.getPropertyValue(alias)) {
-                value = sanitize(value, options.styleSanitizers[alias], tag);
+            if (alias?.source(probe.style)) {
+                value = sanitize(value, options.styleSanitizers[alias.property], tag);
             }
             write(probe.style, value);
         }
-        if (key == 'hyphens' && !parser && (!value || value == 'inherit' || value == 'unset')) {
+        const keyword = read(probe.style)?.trim().toLowerCase();
+        if (
+            key == 'hyphens' &&
+            !parser &&
+            (!keyword || keyword == 'inherit' || keyword == 'unset')
+        ) {
             // Inheritance carries the accepted scalar, not a new source declaration
             // to feed through non-idempotent source/output transformations again.
             return;
@@ -64,8 +73,8 @@ export function createSuppliedFormatParser(
                     options.styleSanitizers[property],
                     owner
                 );
-                if (alias && probe.style.getPropertyValue(alias)) {
-                    output = sanitize(output, options.styleSanitizers[alias], owner);
+                if (alias?.output(probe.style)) {
+                    output = sanitize(output, options.styleSanitizers[alias.property], owner);
                 }
                 const normalized = normalize(output);
                 if (!normalized || (accepted && normalized !== accepted)) {

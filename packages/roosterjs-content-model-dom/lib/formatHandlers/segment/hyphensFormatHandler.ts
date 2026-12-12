@@ -5,7 +5,10 @@ import type { HyphensFormat, HyphensValue } from 'roosterjs-content-model-types'
  * @internal
  */
 export function normalizeHyphens(value: string | undefined): HyphensValue | undefined {
-    return value == 'none' || value == 'manual' || value == 'auto' ? value : undefined;
+    const normalized = value?.trim().toLowerCase();
+    return normalized == 'none' || normalized == 'manual' || normalized == 'auto'
+        ? normalized
+        : undefined;
 }
 
 /**

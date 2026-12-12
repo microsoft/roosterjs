@@ -1,5 +1,6 @@
 import {
     createSuppliedFormatParser,
+    getLineBreakProperty,
     normalizeLineBreak,
     readLineBreak,
     writeLineBreak,
@@ -36,6 +37,10 @@ export function createPasteLineBreakFormatParser(
         normalizeLineBreak,
         parser,
         undefined,
-        '-webkit-line-break'
+        {
+            property: '-webkit-line-break',
+            source: style => getLineBreakProperty(style) == '-webkit-line-break',
+            output: style => readLineBreak(style) == 'after-white-space',
+        }
     );
 }
