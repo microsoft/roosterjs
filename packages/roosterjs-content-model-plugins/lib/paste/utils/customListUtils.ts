@@ -62,7 +62,7 @@ export function processAsListItem(
     element: HTMLElement,
     group: ContentModelBlockGroup,
     listFormatMetadata: ListMetadataFormat | undefined,
-    bulletElement: HTMLElement | undefined,
+    bulletElement: HTMLElement | HTMLElement[] | undefined,
     beforeProcessingChildren?: (listItem: ContentModelListItem) => void
 ) {
     const listFormat = context.listFormat;
@@ -88,7 +88,19 @@ export function processAsListItem(
     );
     if (bulletElement) {
         const format: ContentModelSegmentFormat = { ...context.segmentFormat };
-        parseFormat(bulletElement, context.formatParsers.segmentOnBlock, format, context);
+        const elements = Array.isArray(bulletElement) ? bulletElement : [bulletElement];
+        const originalSegmentFormat = context.segmentFormat;
+
+        try {
+            // Relative formats on each wrapper inherit from the preceding marker wrapper.
+            context.segmentFormat = format;
+            elements.forEach(marker =>
+                parseFormat(marker, context.formatParsers.segmentOnBlock, format, context)
+            );
+        } finally {
+            context.segmentFormat = originalSegmentFormat;
+        }
+
         listItem.formatHolder.format = format;
     }
 
