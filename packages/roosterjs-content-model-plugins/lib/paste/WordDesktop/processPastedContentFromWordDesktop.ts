@@ -1,4 +1,5 @@
 import { addParser } from '../utils/addParser';
+import { createWordLigatureParser } from './createWordLigatureParser';
 import { adjustPercentileLineHeight } from '../parsers/adjustPercentileLineHeightParser';
 import { createWordBodyLinkColorProcessor } from './createWordBodyLinkColorProcessor';
 import { createWordImageSpacingParser } from './createWordImageSpacingParser';
@@ -27,6 +28,8 @@ import type {
     DomToModelOption,
     DomToModelOptionForSanitizing,
     ElementProcessor,
+    FormatParser,
+    ContentModelSegmentFormat,
 } from 'roosterjs-content-model-types';
 
 /**
@@ -52,6 +55,12 @@ export function processPastedContentFromWordDesktop(
     const underline = createWordDecorationProcessor(htmlString, domToModelOption, domCreator);
     const strike = createWordDecorationProcessor(htmlString, domToModelOption, domCreator, true);
     const ruleColor = createWordRuleColorProcessor(domToModelOption, defaultOptions);
+    const ligatures = createWordLigatureParser(
+        htmlString,
+        domToModelOption,
+        domCreator,
+        defaultOptions
+    );
 
     setProcessor(
         domToModelOption,
@@ -62,6 +71,7 @@ export function processPastedContentFromWordDesktop(
                     metadataMap,
                     createWordBodyLinkColorProcessor(htmlString, domToModelOption, domCreator),
                     createWordRubyAlignmentProcessor(htmlString, domToModelOption, domCreator),
+                    ligatures,
                     domToModelOption
                 )
             )
@@ -110,6 +120,7 @@ const wordDesktopElementProcessor = (
     metadataKey: Map<string, WordMetadata>,
     processBodyLinkColor: (element: HTMLElement) => void,
     processRubyAlignment: (element: HTMLElement) => void,
+    processLigatures: FormatParser<ContentModelSegmentFormat>,
     options: DomToModelOption &
         Partial<Pick<DomToModelOptionForSanitizing, 'attributeSanitizers' | 'styleSanitizers'>>
 ): ElementProcessor<HTMLElement> => {
@@ -117,14 +128,21 @@ const wordDesktopElementProcessor = (
         processBodyLinkColor(element);
         processRubyAlignment(element);
         const styles = getStyles(element);
+        const inheritedFormat = context.segmentFormat;
+        context.segmentFormat = { ...inheritedFormat };
+        processLigatures(context.segmentFormat, element, context, {});
         // Process Word Lists or Word Commands, otherwise use the default processor on this element.
-        if (
-            !(
-                processWordList(styles, group, element, context, metadataKey, options) ||
-                processWordComments(styles, element)
-            )
-        ) {
-            context.defaultElementProcessors.element(group, element, context);
+        try {
+            if (
+                !(
+                    processWordList(styles, group, element, context, metadataKey, options) ||
+                    processWordComments(styles, element)
+                )
+            ) {
+                context.defaultElementProcessors.element(group, element, context);
+            }
+        } finally {
+            context.segmentFormat = inheritedFormat;
         }
     };
 };

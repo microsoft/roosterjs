@@ -6,7 +6,28 @@ import { createGeneralSegment } from '../../modelApi/creators/createGeneralSegme
 import { isBlockElement } from '../utils/isBlockElement';
 import { parseFormat } from '../utils/parseFormat';
 import { stackFormat } from '../utils/stackFormat';
-import type { ElementProcessor } from 'roosterjs-content-model-types';
+import type { ContentModelSegmentFormat, ElementProcessor } from 'roosterjs-content-model-types';
+
+function moveOpenTypeToContents(
+    format: ContentModelSegmentFormat,
+    contents: ContentModelSegmentFormat
+) {
+    for (const key of [
+        'fontFeatureSettings',
+        'fontVariantLigatures',
+        'fontVariantNumeric',
+        'fontVariationSettings',
+        'nativeLigatures',
+    ] as const) {
+        if (format[key] !== undefined) {
+            Object.assign(contents, { [key]: format[key] });
+            delete format[key];
+        }
+    }
+    if (format.letterSpacing !== undefined) {
+        contents.letterSpacing = format.letterSpacing;
+    }
+}
 
 const generalBlockProcessor: ElementProcessor<HTMLElement> = (group, element, context) => {
     const block = createGeneralBlock(element);
@@ -24,6 +45,7 @@ const generalBlockProcessor: ElementProcessor<HTMLElement> = (group, element, co
             addBlock(group, block);
 
             parseFormat(element, context.formatParsers.general, block.format, context);
+            moveOpenTypeToContents(block.format, context.segmentFormat);
 
             if (lang !== undefined) {
                 context.segmentFormat.lang = lang;
@@ -63,6 +85,9 @@ const generalSegmentProcessor: ElementProcessor<HTMLElement> = (group, element, 
         },
         () => {
             parseFormat(element, context.formatParsers.general, segment.format, context);
+            // Editable glyph choices belong to text runs, not an inherited DOM
+            // scope that would reapply them after clearing a partial selection.
+            moveOpenTypeToContents(segment.format, context.segmentFormat);
 
             // Language is editable metadata even when the general element retains its attributes.
             if (lang !== undefined) {

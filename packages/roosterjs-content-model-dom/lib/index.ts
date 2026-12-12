@@ -1,4 +1,5 @@
 export { domToContentModel } from './domToModel/domToContentModel';
+export { getOpenTypeSettings } from './domUtils/getOpenTypeSettings';
 export { contentModelToDom } from './modelToDom/contentModelToDom';
 export { contentModelToText } from './modelToText/contentModelToText';
 

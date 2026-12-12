@@ -59,6 +59,7 @@ describe(ID, () => {
                                                     text: 'No.',
                                                     segmentType: 'Text',
                                                     format: {
+                                                        fontVariantLigatures: 'normal',
                                                         textTransform: 'none',
                                                         fontVariantCaps: 'normal',
                                                         textColor: 'black',
@@ -113,6 +114,7 @@ describe(ID, () => {
                                                     text: 'ID',
                                                     segmentType: 'Text',
                                                     format: {
+                                                        fontVariantLigatures: 'normal',
                                                         textTransform: 'none',
                                                         fontVariantCaps: 'normal',
                                                         textColor: 'black',
@@ -165,6 +167,7 @@ describe(ID, () => {
                                                     text: 'Work Item Type',
                                                     segmentType: 'Text',
                                                     format: {
+                                                        fontVariantLigatures: 'normal',
                                                         textTransform: 'none',
                                                         fontVariantCaps: 'normal',
                                                         textColor: 'black',

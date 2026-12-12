@@ -1120,6 +1120,7 @@ describe(ID, () => {
                                     text: 'dsfa',
                                     segmentType: 'Text',
                                     format: {
+                                        nativeLigatures: 3,
                                         lang: 'EN-US',
                                         fontFamily: 'Aptos, sans-serif',
                                         fontSize: '12pt',
@@ -1165,6 +1166,7 @@ describe(ID, () => {
                                     text: 'dff',
                                     segmentType: 'Text',
                                     format: {
+                                        nativeLigatures: 3,
                                         lang: 'EN-US',
                                         fontFamily: 'Aptos, sans-serif',
                                         fontSize: '12pt',
@@ -1210,6 +1212,7 @@ describe(ID, () => {
                                     text: 'fdsfsd',
                                     segmentType: 'Text',
                                     format: {
+                                        nativeLigatures: 3,
                                         lang: 'EN-US',
                                         fontFamily: 'Aptos, sans-serif',
                                         fontSize: '12pt',
@@ -1268,6 +1271,7 @@ describe(ID, () => {
                                     text: 'dfsfd',
                                     segmentType: 'Text',
                                     format: {
+                                        nativeLigatures: 3,
                                         lang: 'EN-US',
                                         fontFamily: 'Aptos, sans-serif',
                                         fontSize: '12pt',
@@ -1325,6 +1329,7 @@ describe(ID, () => {
                                     text: 'fd',
                                     segmentType: 'Text',
                                     format: {
+                                        nativeLigatures: 3,
                                         lang: 'EN-US',
                                         fontFamily: 'Aptos, sans-serif',
                                         fontSize: '12pt',
@@ -1370,6 +1375,7 @@ describe(ID, () => {
                                     text: 'sdsd',
                                     segmentType: 'Text',
                                     format: {
+                                        nativeLigatures: 3,
                                         lang: 'EN-US',
                                         fontFamily: 'Aptos, sans-serif',
                                         fontSize: '12pt',

@@ -261,10 +261,32 @@ describe(ID, () => {
                                                                 {
                                                                     segments: [
                                                                         {
-                                                                            text: 'Test TableÂ ',
+                                                                            text: 'Test Table',
+                                                                            segmentType: 'Text',
+                                                                            format: {
+                                                                                fontVariantLigatures:
+                                                                                    'none',
+                                                                                lang: 'EN-US',
+                                                                                textTransform:
+                                                                                    'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
+                                                                                textColor:
+                                                                                    'rgb(0, 0, 0)',
+                                                                                fontFamily:
+                                                                                    'Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, sans-serif',
+                                                                                fontSize: '11pt',
+                                                                                lineHeight:
+                                                                                    '19.7625px',
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            text: 'Â ',
                                                                             segmentType: 'Text',
                                                                             format: {
                                                                                 lang: 'EN-US',
+                                                                                fontVariantLigatures:
+                                                                                    'normal',
                                                                                 textTransform:
                                                                                     'none',
                                                                                 fontVariantCaps:
@@ -343,10 +365,32 @@ describe(ID, () => {
                                                                 {
                                                                     segments: [
                                                                         {
-                                                                            text: 'Test TableÂ ',
+                                                                            text: 'Test Table',
+                                                                            segmentType: 'Text',
+                                                                            format: {
+                                                                                fontVariantLigatures:
+                                                                                    'none',
+                                                                                lang: 'EN-US',
+                                                                                textTransform:
+                                                                                    'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
+                                                                                textColor:
+                                                                                    'rgb(0, 0, 0)',
+                                                                                fontFamily:
+                                                                                    'Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, sans-serif',
+                                                                                fontSize: '11pt',
+                                                                                lineHeight:
+                                                                                    '19.7625px',
+                                                                            },
+                                                                        },
+                                                                        {
+                                                                            text: 'Â ',
                                                                             segmentType: 'Text',
                                                                             format: {
                                                                                 lang: 'EN-US',
+                                                                                fontVariantLigatures:
+                                                                                    'normal',
                                                                                 textTransform:
                                                                                     'none',
                                                                                 fontVariantCaps:
@@ -448,6 +492,7 @@ describe(ID, () => {
                                         lang: 'EN-US',
                                         textTransform: 'none',
                                         fontVariantCaps: 'normal',
+                                        fontVariantLigatures: 'normal',
                                         textColor: 'rgb(0, 0, 0)',
                                         fontFamily:
                                             'Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, sans-serif',
