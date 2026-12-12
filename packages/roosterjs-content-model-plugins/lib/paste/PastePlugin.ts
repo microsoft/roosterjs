@@ -115,7 +115,8 @@ export class PastePlugin implements EditorPlugin {
                 processPastedContentFromWordDesktop(
                     event.domToModelOption,
                     event.htmlBefore || event.clipboardData.rawHtml || '',
-                    event.globalCssRules
+                    event.globalCssRules,
+                    this.editor.getDOMCreator()
                 );
                 setProcessor(
                     event.domToModelOption,
