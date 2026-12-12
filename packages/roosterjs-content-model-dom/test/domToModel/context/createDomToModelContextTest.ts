@@ -109,7 +109,7 @@ describe('createDomToModelContext', () => {
 
         const parsers = buildFormatParsers();
 
-        parsers.block[5] = mockedBlockParser;
+        parsers.block.push(mockedBlockParser);
         parsers.elementBasedSegment[3] = mockedBoldParser;
         parsers.segment[6] = mockedBoldParser;
         parsers.segmentOnBlock[6] = mockedBoldParser;

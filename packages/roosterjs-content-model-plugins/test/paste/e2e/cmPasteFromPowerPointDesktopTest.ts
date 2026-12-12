@@ -74,6 +74,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -128,6 +129,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -182,6 +184,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -235,6 +238,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -289,6 +293,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -343,6 +348,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -397,6 +403,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -453,6 +460,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -518,6 +526,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '5pt',
@@ -593,6 +602,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '5pt',
@@ -647,6 +657,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -703,6 +714,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -757,6 +769,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -812,6 +825,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -866,6 +880,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -922,6 +937,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -977,6 +993,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -1042,6 +1059,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '5pt',
@@ -1117,6 +1135,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '5pt',
@@ -1202,6 +1221,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '5pt',
@@ -1297,6 +1317,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '5pt',
@@ -1402,121 +1423,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
-                            direction: 'ltr',
-                            lineHeight: '90%',
-                            marginTop: '5pt',
-                            marginBottom: '0pt',
-                        },
-                        blockGroupType: 'ListItem',
-                        blocks: [
-                            {
-                                isImplicit: true,
-                                segments: [
-                                    {
-                                        text: '123',
-                                        segmentType: 'Text',
-                                        format: {
-                                            fontFamily: 'Aptos',
-                                            fontSize: '5pt',
-                                            textColor: 'black',
-                                        },
-                                    },
-                                ],
-                                segmentFormat: {
-                                    fontFamily: 'Aptos',
-                                    fontSize: '5pt',
-                                    textColor: 'black',
-                                },
-                                blockType: 'Paragraph',
-                                format: {},
-                            },
-                        ],
-                    },
-                    {
-                        formatHolder: {
-                            isSelected: false,
-                            segmentType: 'SelectionMarker',
-                            format: {
-                                fontFamily: 'Calibri',
-                                fontSize: '5pt',
-                                textColor: 'rgb(0, 0, 0)',
-                            },
-                        },
-                        levels: [
-                            {
-                                listType: 'OL',
-                                format: {
-                                    direction: 'ltr',
-                                    marginTop: '10pt',
-                                    marginBottom: '0pt',
-                                    listStyleType: 'lower-roman',
-                                },
-                                dataset: { editingInfo: '{"orderedStyleType":13}' },
-                            },
-                            {
-                                listType: 'OL',
-                                format: {
-                                    direction: 'ltr',
-                                    marginTop: '5pt',
-                                    marginBottom: '0pt',
-                                    listStyleType: 'lower-roman',
-                                },
-                                dataset: { editingInfo: '{"orderedStyleType":13}' },
-                            },
-                            {
-                                listType: 'OL',
-                                format: {
-                                    direction: 'ltr',
-                                    marginTop: '5pt',
-                                    marginBottom: '0pt',
-                                    listStyleType: 'lower-roman',
-                                },
-                                dataset: { editingInfo: '{"orderedStyleType":13}' },
-                            },
-                            {
-                                listType: 'OL',
-                                format: {
-                                    direction: 'ltr',
-                                    marginTop: '5pt',
-                                    marginBottom: '0pt',
-                                    listStyleType: 'lower-roman',
-                                },
-                                dataset: { editingInfo: '{"orderedStyleType":13}' },
-                            },
-                            {
-                                listType: 'OL',
-                                format: {
-                                    direction: 'ltr',
-                                    marginTop: '5pt',
-                                    marginBottom: '0pt',
-                                    listStyleType: 'lower-roman',
-                                },
-                                dataset: { editingInfo: '{"orderedStyleType":13}' },
-                            },
-                            {
-                                listType: 'OL',
-                                format: {
-                                    direction: 'ltr',
-                                    marginTop: '5pt',
-                                    marginBottom: '0pt',
-                                    listStyleType: 'lower-roman',
-                                },
-                                dataset: { editingInfo: '{"orderedStyleType":13}' },
-                            },
-                            {
-                                listType: 'OL',
-                                format: {
-                                    startNumberOverride: 1,
-                                    direction: 'ltr',
-                                    marginTop: '5pt',
-                                    marginBottom: '0pt',
-                                    listStyleType: 'lower-roman',
-                                },
-                                dataset: { editingInfo: '{"orderedStyleType":13}' },
-                            },
-                        ],
-                        blockType: 'BlockGroup',
-                        format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '5pt',
@@ -1621,16 +1528,6 @@ describe('PowerPoint', () => {
                             {
                                 listType: 'OL',
                                 format: {
-                                    direction: 'ltr',
-                                    marginTop: '5pt',
-                                    marginBottom: '0pt',
-                                    listStyleType: 'lower-roman',
-                                },
-                                dataset: { editingInfo: '{"orderedStyleType":13}' },
-                            },
-                            {
-                                listType: 'OL',
-                                format: {
                                     startNumberOverride: 1,
                                     direction: 'ltr',
                                     marginTop: '5pt',
@@ -1642,6 +1539,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '5pt',
@@ -1756,6 +1654,132 @@ describe('PowerPoint', () => {
                             {
                                 listType: 'OL',
                                 format: {
+                                    startNumberOverride: 1,
+                                    direction: 'ltr',
+                                    marginTop: '5pt',
+                                    marginBottom: '0pt',
+                                    listStyleType: 'lower-roman',
+                                },
+                                dataset: { editingInfo: '{"orderedStyleType":13}' },
+                            },
+                        ],
+                        blockType: 'BlockGroup',
+                        format: {
+                            wordBreak: 'normal',
+                            direction: 'ltr',
+                            lineHeight: '90%',
+                            marginTop: '5pt',
+                            marginBottom: '0pt',
+                        },
+                        blockGroupType: 'ListItem',
+                        blocks: [
+                            {
+                                isImplicit: true,
+                                segments: [
+                                    {
+                                        text: '123',
+                                        segmentType: 'Text',
+                                        format: {
+                                            fontFamily: 'Aptos',
+                                            fontSize: '5pt',
+                                            textColor: 'black',
+                                        },
+                                    },
+                                ],
+                                segmentFormat: {
+                                    fontFamily: 'Aptos',
+                                    fontSize: '5pt',
+                                    textColor: 'black',
+                                },
+                                blockType: 'Paragraph',
+                                format: {},
+                            },
+                        ],
+                    },
+                    {
+                        formatHolder: {
+                            isSelected: false,
+                            segmentType: 'SelectionMarker',
+                            format: {
+                                fontFamily: 'Calibri',
+                                fontSize: '5pt',
+                                textColor: 'rgb(0, 0, 0)',
+                            },
+                        },
+                        levels: [
+                            {
+                                listType: 'OL',
+                                format: {
+                                    direction: 'ltr',
+                                    marginTop: '10pt',
+                                    marginBottom: '0pt',
+                                    listStyleType: 'lower-roman',
+                                },
+                                dataset: { editingInfo: '{"orderedStyleType":13}' },
+                            },
+                            {
+                                listType: 'OL',
+                                format: {
+                                    direction: 'ltr',
+                                    marginTop: '5pt',
+                                    marginBottom: '0pt',
+                                    listStyleType: 'lower-roman',
+                                },
+                                dataset: { editingInfo: '{"orderedStyleType":13}' },
+                            },
+                            {
+                                listType: 'OL',
+                                format: {
+                                    direction: 'ltr',
+                                    marginTop: '5pt',
+                                    marginBottom: '0pt',
+                                    listStyleType: 'lower-roman',
+                                },
+                                dataset: { editingInfo: '{"orderedStyleType":13}' },
+                            },
+                            {
+                                listType: 'OL',
+                                format: {
+                                    direction: 'ltr',
+                                    marginTop: '5pt',
+                                    marginBottom: '0pt',
+                                    listStyleType: 'lower-roman',
+                                },
+                                dataset: { editingInfo: '{"orderedStyleType":13}' },
+                            },
+                            {
+                                listType: 'OL',
+                                format: {
+                                    direction: 'ltr',
+                                    marginTop: '5pt',
+                                    marginBottom: '0pt',
+                                    listStyleType: 'lower-roman',
+                                },
+                                dataset: { editingInfo: '{"orderedStyleType":13}' },
+                            },
+                            {
+                                listType: 'OL',
+                                format: {
+                                    direction: 'ltr',
+                                    marginTop: '5pt',
+                                    marginBottom: '0pt',
+                                    listStyleType: 'lower-roman',
+                                },
+                                dataset: { editingInfo: '{"orderedStyleType":13}' },
+                            },
+                            {
+                                listType: 'OL',
+                                format: {
+                                    direction: 'ltr',
+                                    marginTop: '5pt',
+                                    marginBottom: '0pt',
+                                    listStyleType: 'lower-roman',
+                                },
+                                dataset: { editingInfo: '{"orderedStyleType":13}' },
+                            },
+                            {
+                                listType: 'OL',
+                                format: {
                                     direction: 'ltr',
                                     marginTop: '5pt',
                                     marginBottom: '0pt',
@@ -1777,6 +1801,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '5pt',
@@ -1887,6 +1912,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -1941,6 +1967,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -1995,6 +2022,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -2049,6 +2077,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -2103,6 +2132,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -2208,6 +2238,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '25pt',
@@ -2268,6 +2299,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '5pt',
@@ -2323,6 +2355,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '25pt',
@@ -2383,6 +2416,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '5pt',
@@ -2438,6 +2472,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '25pt',
@@ -2498,6 +2533,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '5pt',
@@ -2640,6 +2676,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '25pt',
@@ -2705,6 +2742,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '5pt',
@@ -2761,6 +2799,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '10pt',
@@ -2818,6 +2857,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '25pt',
@@ -2884,6 +2924,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '5pt',
@@ -2939,6 +2980,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '25pt',
@@ -3005,6 +3047,7 @@ describe('PowerPoint', () => {
                         ],
                         blockType: 'BlockGroup',
                         format: {
+                            wordBreak: 'normal',
                             direction: 'ltr',
                             lineHeight: '90%',
                             marginTop: '5pt',

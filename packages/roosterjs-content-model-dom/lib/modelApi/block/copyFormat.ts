@@ -17,6 +17,7 @@ export const ListFormatsToMove: (keyof ContentModelBlockFormat)[] = [
  * When copy format between list and paragraph, these are the formats that we can copy and keep in the source
  */
 export const ListFormatsToKeep: (keyof ContentModelBlockFormat)[] = [
+    'wordBreak',
     'direction',
     'textAlign',
     'htmlAlign',
@@ -40,6 +41,7 @@ export const ParagraphFormats: (keyof ContentModelBlockFormat)[] = [
     'textAlign',
     'htmlAlign',
     'lineHeight',
+    'wordBreak',
     'textIndent',
     'marginTop',
     'marginRight',

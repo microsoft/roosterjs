@@ -30,9 +30,13 @@ export function unwrapBlock(
                     const mutableBlock = mutateBlock(x);
 
                     if (formatsToKeep) {
+                        const format: ContentModelBlockFormat = mutableBlock.format;
                         copyFormat<ContentModelBlockFormat>(
-                            mutableBlock.format,
-                            groupToUnwrap.format,
+                            format,
+                            {
+                                ...groupToUnwrap.format,
+                                wordBreak: format.wordBreak ?? groupToUnwrap.format.wordBreak,
+                            },
                             formatsToKeep
                         );
                     }

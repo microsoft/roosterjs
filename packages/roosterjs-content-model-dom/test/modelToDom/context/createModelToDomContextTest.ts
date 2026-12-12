@@ -107,7 +107,7 @@ describe('createModelToDomContext', () => {
 
         const appliers = buildFormatAppliers();
 
-        appliers.block[5] = mockedBlockApplier;
+        appliers.block.push(mockedBlockApplier);
         appliers.elementBasedSegment[3] = mockedBoldApplier;
         appliers.segment[6] = mockedBoldApplier;
         appliers.segmentOnBlock[6] = mockedBoldApplier;
