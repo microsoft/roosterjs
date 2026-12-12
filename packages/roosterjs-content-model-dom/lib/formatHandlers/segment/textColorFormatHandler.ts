@@ -1,4 +1,5 @@
 import { getColor, setColor } from '../utils/color';
+import { isElementOfType } from '../../domUtils/isElementOfType';
 import type { FormatHandler } from '../FormatHandler';
 import type { TextColorFormat } from 'roosterjs-content-model-types';
 
@@ -8,12 +9,14 @@ import type { TextColorFormat } from 'roosterjs-content-model-types';
 export const textColorFormatHandler: FormatHandler<TextColorFormat> = {
     parse: (format, element, context, defaultStyle) => {
         const textColor =
-            getColor(
-                element,
-                false /*isBackground*/,
-                !!context.isDarkMode,
-                context.darkColorHandler
-            ) || defaultStyle.color;
+            (isElementOfType(element, 'hr') && !element.style.color
+                ? undefined
+                : getColor(
+                      element,
+                      false /*isBackground*/,
+                      !!context.isDarkMode,
+                      context.darkColorHandler
+                  )) || defaultStyle.color;
 
         if (textColor && textColor != 'inherit') {
             format.textColor = textColor;

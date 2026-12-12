@@ -39,6 +39,7 @@ export { TextOffsetFormat } from './contentModel/format/formatParts/TextOffsetFo
 export { TextFrame, TextFrameFormat } from './contentModel/format/formatParts/TextFrameFormat';
 export { FontVariantCapsFormat } from './contentModel/format/formatParts/FontVariantCapsFormat';
 export { NoShadeFormat } from './contentModel/format/formatParts/NoShadeFormat';
+export { DividerBorderColorFormat } from './contentModel/format/formatParts/DividerBorderColorFormat';
 export { DataValueFormat } from './contentModel/format/formatParts/DataValueFormat';
 export { LineHeightFormat } from './contentModel/format/formatParts/LineHeightFormat';
 export { StrikeFormat } from './contentModel/format/formatParts/StrikeFormat';

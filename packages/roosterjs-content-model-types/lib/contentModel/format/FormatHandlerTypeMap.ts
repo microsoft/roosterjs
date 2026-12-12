@@ -8,6 +8,7 @@ import type { DatasetFormat } from './metadata/DatasetFormat';
 import type { DataValueFormat } from './formatParts/DataValueFormat';
 import type { DirectionFormat } from './formatParts/DirectionFormat';
 import type { DisplayFormat } from './formatParts/DisplayFormat';
+import type { DividerBorderColorFormat } from './formatParts/DividerBorderColorFormat';
 import type { EntityInfoFormat } from './formatParts/EntityInfoFormat';
 import type { FloatFormat } from './formatParts/FloatFormat';
 import type { FontFamilyFormat } from './formatParts/FontFamilyFormat';
@@ -53,6 +54,10 @@ import type { OverflowWrapFormat } from './formatParts/OverflowWrapFormat';
  * Represents a record of all format handlers
  */
 export interface FormatHandlerTypeMap {
+    /**
+     * Divider border color without resetting native width or style
+     */
+    dividerBorderColor: DividerBorderColorFormat;
     /**
      * Inline character frame scopes
      */

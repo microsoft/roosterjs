@@ -2,6 +2,7 @@ import { containerSizeFormatParser } from '../../override/containerSizeFormatPar
 import { createDomToModelContext } from 'roosterjs-content-model-dom';
 import { createPasteBrProcessor } from '../../override/pasteBrProcessor';
 import { createPasteTableProcessor } from '../../override/pasteTableProcessor';
+import { createPasteHrProcessor } from '../../override/pasteHrProcessor';
 import { createPasteEntityProcessor } from '../../override/pasteEntityProcessor';
 import { createPasteGeneralProcessor } from '../../override/pasteGeneralProcessor';
 import { createPasteFontVariantCapsFormatParser } from '../../override/pasteFontVariantCapsFormatParser';
@@ -70,6 +71,7 @@ export function createDomToModelContextForSanitizing(
         {
             processorOverride: {
                 br: createPasteBrProcessor(sanitizingOption),
+                hr: createPasteHrProcessor(sanitizingOption, defaultOption?.processorOverride?.hr),
                 table: createPasteTableProcessor(sanitizingOption),
                 '#text': pasteTextProcessor,
                 entity: createPasteEntityProcessor(sanitizingOption),
@@ -117,15 +119,27 @@ export function createDomToModelContextForSanitizing(
                 entity: [pasteBlockEntityParser],
             },
         },
-        sanitizingOption.processorOverride.table
+        sanitizingOption.processorOverride.table || sanitizingOption.processorOverride.hr
             ? {
                   ...sanitizingOption,
                   processorOverride: {
                       ...sanitizingOption.processorOverride,
-                      table: createPasteTableProcessor(
-                          sanitizingOption,
-                          sanitizingOption.processorOverride.table
-                      ),
+                      ...(sanitizingOption.processorOverride.hr
+                          ? {
+                                hr: createPasteHrProcessor(
+                                    sanitizingOption,
+                                    sanitizingOption.processorOverride.hr
+                                ),
+                            }
+                          : {}),
+                      ...(sanitizingOption.processorOverride.table
+                          ? {
+                                table: createPasteTableProcessor(
+                                    sanitizingOption,
+                                    sanitizingOption.processorOverride.table
+                                ),
+                            }
+                          : {}),
                   },
               }
             : sanitizingOption
