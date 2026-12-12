@@ -632,6 +632,9 @@ function getSegmentFormatInLinkFormat(
         if (targetFormat.underlineStyle) {
             result.underlineStyle = targetFormat.underlineStyle;
         }
+        if (targetFormat.underlineColor) {
+            result.underlineColor = targetFormat.underlineColor;
+        }
     }
 
     return result;
@@ -705,9 +708,15 @@ function getSemanticFormat(segmentFormat: ContentModelSegmentFormat): ContentMod
         if (segmentFormat.underlineStyle) {
             result.underlineStyle = segmentFormat.underlineStyle;
         }
+        if (segmentFormat.underlineColor) {
+            result.underlineColor = segmentFormat.underlineColor;
+        }
     }
     if (strikethrough) {
         result.strikethrough = strikethrough;
+        if (segmentFormat.strikethroughColor) {
+            result.strikethroughColor = segmentFormat.strikethroughColor;
+        }
     }
 
     return result;

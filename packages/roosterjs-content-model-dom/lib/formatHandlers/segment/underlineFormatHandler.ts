@@ -1,3 +1,4 @@
+import { adaptColor, getColor, getLightModeColor } from '../utils/color';
 import { wrapAllChildNodes } from '../../domUtils/moveChildNodes';
 import type { FormatHandler } from '../FormatHandler';
 import type { UnderlineFormat } from 'roosterjs-content-model-types';
@@ -12,6 +13,23 @@ export const underlineFormatHandler: FormatHandler<UnderlineFormat> = {
             element.style.textDecoration ||
             defaultStyle.textDecoration;
         const style = element.style.textDecorationStyle;
+        const ownsUnderline =
+            textDecoration?.indexOf('underline')! >= 0 ||
+            (element.tagName == 'A' && format.underline && textDecoration != 'none');
+        const color = element.style.textDecorationColor || defaultStyle.textDecorationColor;
+
+        if (ownsUnderline && ((color && color != 'initial') || format.underlineColor)) {
+            format.underlineColor =
+                !color || /^(currentcolor|initial|unset|revert|revert-layer)$/i.test(color)
+                    ? getColor(element, false, !!context.isDarkMode, context.darkColorHandler) ||
+                      context.segmentFormat.textColor ||
+                      'currentColor'
+                    : color == 'inherit'
+                    ? format.underlineColor || 'currentColor'
+                    : getLightModeColor(color, !!context.isDarkMode, context.darkColorHandler);
+        } else if (element.tagName == 'A' && textDecoration == 'none') {
+            delete format.underlineColor;
+        }
 
         if (textDecoration?.indexOf('underline')! >= 0) {
             format.underline = true;
@@ -38,10 +56,12 @@ export const underlineFormatHandler: FormatHandler<UnderlineFormat> = {
         }
 
         const blockUnderline = context.implicitFormat.underline;
+        let owner: HTMLElement | undefined;
 
         if (!!blockUnderline != !!format.underline) {
             if (format.underline) {
                 const underline = wrapAllChildNodes(element, 'u');
+                owner = underline;
                 if (format.underlineStyle && format.underlineStyle != 'solid') {
                     underline.style.textDecorationStyle = format.underlineStyle;
                 }
@@ -54,6 +74,20 @@ export const underlineFormatHandler: FormatHandler<UnderlineFormat> = {
             format.underlineStyle != (context.implicitFormat.underlineStyle || 'solid')
         ) {
             element.style.textDecorationStyle = format.underlineStyle;
+        }
+        if (
+            format.underline &&
+            format.underlineColor &&
+            (owner || format.underlineColor != context.implicitFormat.underlineColor)
+        ) {
+            (owner || element).style.textDecorationColor =
+                adaptColor(
+                    owner || element,
+                    format.underlineColor,
+                    'text',
+                    !!context.isDarkMode,
+                    context.darkColorHandler
+                ) || '';
         }
     },
 };

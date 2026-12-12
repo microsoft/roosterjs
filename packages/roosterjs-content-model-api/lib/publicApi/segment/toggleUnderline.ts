@@ -14,10 +14,12 @@ export function toggleUnderline(editor: IEditor, options?: AnnouncingOption) {
         (format, isTurningOn, segment) => {
             format.underline = !!isTurningOn;
             delete format.underlineStyle;
+            delete format.underlineColor;
 
             if (segment?.link) {
                 segment.link.format.underline = !!isTurningOn;
                 delete segment.link.format.underlineStyle;
+                delete segment.link.format.underlineColor;
             }
         },
         (format, segment) => !!format.underline || !!segment?.link?.format?.underline,

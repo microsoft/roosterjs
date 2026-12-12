@@ -19,4 +19,6 @@ export const EmptySegmentFormat: Readonly<Required<ContentModelSegmentFormat>> =
     textColor: '',
     underline: false,
     underlineStyle: '',
+    underlineColor: '',
+    strikethroughColor: '',
 };
