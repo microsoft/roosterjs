@@ -50,11 +50,16 @@ import type { WhiteSpaceFormat } from './formatParts/WhiteSpaceFormat';
 import type { WordBreakFormat } from './formatParts/WordBreakFormat';
 import type { OverflowWrapFormat } from './formatParts/OverflowWrapFormat';
 import type { WritingModeFormat } from './formatParts/WritingModeFormat';
+import type { RubyAlignFormat } from './formatParts/RubyAlignFormat';
 
 /**
  * Represents a record of all format handlers
  */
 export interface FormatHandlerTypeMap {
+    /**
+     * Ruby alignment format
+     */
+    rubyAlign: RubyAlignFormat;
     /**
      * Supplied standard block flow, including explicit horizontal resets
      */

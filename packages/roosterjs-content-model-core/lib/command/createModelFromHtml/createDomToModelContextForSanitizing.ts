@@ -18,6 +18,7 @@ import { createPasteOverflowWrapFormatParser } from '../../override/pasteOverflo
 import { createPasteSpellCheckFormatParser } from '../../override/pasteSpellCheckFormatParser';
 import { createPasteSemanticFormatParser } from '../../override/pasteSemanticFormatParser';
 import { createPasteWritingModeFormatParser } from '../../override/pasteWritingModeFormatParser';
+import { createPasteRubyAlignFormatParser } from '../../override/pasteRubyAlignFormatParser';
 import { getRootComputedStyleForContext } from '../../coreApi/createEditorContext/getRootComputedStyleForContext';
 import { pasteBlockEntityParser } from '../../override/pasteCopyBlockEntityParser';
 import {
@@ -80,6 +81,10 @@ export function createDomToModelContextForSanitizing(
                 '*': createPasteGeneralProcessor(sanitizingOption),
             },
             formatParserOverride: {
+                rubyAlign: createPasteRubyAlignFormatParser(
+                    sanitizingOption,
+                    defaultOption?.formatParserOverride?.rubyAlign
+                ),
                 writingMode: createPasteWritingModeFormatParser(
                     sanitizingOption,
                     defaultOption?.formatParserOverride?.writingMode

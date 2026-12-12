@@ -7,6 +7,7 @@ import { createWordProofingParser } from './createWordProofingParser';
 import { createWordDecorationProcessor } from './createWordDecorationProcessor';
 import { createWordDistributedAlignmentParser } from './createWordDistributedAlignmentParser';
 import { createWordOutlineHeadingParser } from './createWordOutlineHeadingParser';
+import { createWordRubyAlignmentProcessor } from './createWordRubyAlignmentProcessor';
 import { getStyleMetadata } from './getStyleMetadata';
 import { getStyles } from '../utils/getStyles';
 import { listLevelParser } from '../parsers/listLevelParser';
@@ -60,6 +61,7 @@ export function processPastedContentFromWordDesktop(
                 wordDesktopElementProcessor(
                     metadataMap,
                     createWordBodyLinkColorProcessor(htmlString, domToModelOption, domCreator),
+                    createWordRubyAlignmentProcessor(htmlString, domToModelOption, domCreator),
                     domToModelOption
                 )
             )
@@ -107,11 +109,13 @@ export function processPastedContentFromWordDesktop(
 const wordDesktopElementProcessor = (
     metadataKey: Map<string, WordMetadata>,
     processBodyLinkColor: (element: HTMLElement) => void,
+    processRubyAlignment: (element: HTMLElement) => void,
     options: DomToModelOption &
         Partial<Pick<DomToModelOptionForSanitizing, 'attributeSanitizers' | 'styleSanitizers'>>
 ): ElementProcessor<HTMLElement> => {
     return (group, element, context) => {
         processBodyLinkColor(element);
+        processRubyAlignment(element);
         const styles = getStyles(element);
         // Process Word Lists or Word Commands, otherwise use the default processor on this element.
         if (
