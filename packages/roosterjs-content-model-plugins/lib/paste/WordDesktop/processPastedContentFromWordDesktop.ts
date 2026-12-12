@@ -1,6 +1,7 @@
 import { addParser } from '../utils/addParser';
 import { createWordLigatureParser } from './createWordLigatureParser';
 import { createWordKerningParser } from './createWordKerningParser';
+import { createWordAutospaceParser } from './createWordAutospaceParser';
 import { adjustPercentileLineHeight } from '../parsers/adjustPercentileLineHeightParser';
 import { createWordBodyLinkColorProcessor } from './createWordBodyLinkColorProcessor';
 import { createWordImageSpacingParser } from './createWordImageSpacingParser';
@@ -68,6 +69,12 @@ export function processPastedContentFromWordDesktop(
         domCreator,
         defaultOptions
     );
+    const autospace = createWordAutospaceParser(
+        htmlString,
+        domToModelOption,
+        domCreator,
+        defaultOptions
+    );
     const markerKerning = createWordKerningParser(
         htmlString,
         domToModelOption,
@@ -83,11 +90,13 @@ export function processPastedContentFromWordDesktop(
     ) => {
         ligatures(format, element, context, style);
         markerKerning(format, element, context, style);
+        autospace(format, element, context, style);
     };
     for (const category of ['segment', 'segmentOnBlock', 'segmentOnTableCell'] as const) {
         addParser(domToModelOption, category, (format, element, context, style) => {
             if (element.tagName == 'BODY' || element.tagName == 'TD' || element.tagName == 'TH') {
                 kerning(format, element, context, style);
+                autospace(format, element, context, style);
             }
         });
     }
@@ -103,6 +112,7 @@ export function processPastedContentFromWordDesktop(
                     createWordRubyAlignmentProcessor(htmlString, domToModelOption, domCreator),
                     ligatures,
                     kerning,
+                    autospace,
                     markerParser,
                     domToModelOption
                 )
@@ -154,12 +164,14 @@ const wordDesktopElementProcessor = (
     processRubyAlignment: (element: HTMLElement) => void,
     processLigatures: FormatParser<ContentModelSegmentFormat>,
     processKerning: ReturnType<typeof createWordKerningParser>,
+    processAutospace: ReturnType<typeof createWordAutospaceParser>,
     markerParser: FormatParser<ContentModelSegmentFormat>,
     options: DomToModelOption &
         Partial<Pick<DomToModelOptionForSanitizing, 'attributeSanitizers' | 'styleSanitizers'>>
 ): ElementProcessor<HTMLElement> => {
     return (group, element, context) => {
         processKerning.initializeBody(context);
+        processAutospace.initializeBody(context, element);
         processBodyLinkColor(element);
         processRubyAlignment(element);
         const styles = getStyles(element);
@@ -167,6 +179,7 @@ const wordDesktopElementProcessor = (
         context.segmentFormat = { ...inheritedFormat };
         processLigatures(context.segmentFormat, element, context, {});
         processKerning(context.segmentFormat, element, context, {});
+        processAutospace(context.segmentFormat, element, context, {});
         // Process Word Lists or Word Commands, otherwise use the default processor on this element.
         try {
             if (

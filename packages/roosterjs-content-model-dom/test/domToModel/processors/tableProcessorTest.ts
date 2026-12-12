@@ -575,7 +575,7 @@ describe('tableProcessor with format', () => {
                     ],
                 },
             ],
-            style: {},
+            style: { getPropertyValue: () => '' },
             dataset: {},
             getAttribute: () => '',
         } as any) as HTMLTableElement;
@@ -638,7 +638,7 @@ describe('tableProcessor', () => {
             rows: [
                 {
                     tagName: 'tr',
-                    style: {},
+                    style: { getPropertyValue: () => '' },
                     getAttribute: () => '',
                     cells: [
                         {
@@ -653,7 +653,7 @@ describe('tableProcessor', () => {
                     ],
                 },
             ],
-            style: {},
+            style: { getPropertyValue: () => '' },
             dataset: {},
             getAttribute: () => '',
         } as any) as HTMLTableElement;
@@ -682,7 +682,7 @@ describe('tableProcessor', () => {
         } as any) as HTMLTableCellElement;
         const mockedTr = ({
             tagName: 'tr',
-            style: {},
+            style: { getPropertyValue: () => '' },
             getAttribute: () => '',
             cells: [mockedTd],
         } as any) as HTMLTableRowElement;
@@ -690,7 +690,7 @@ describe('tableProcessor', () => {
             tagName: 'table',
             tBodies: [],
             rows: [mockedTr],
-            style: {},
+            style: { getPropertyValue: () => '' },
             dataset: {},
             getAttribute: (): string | null => null,
         } as any) as HTMLTableElement;
@@ -739,7 +739,7 @@ describe('tableProcessor', () => {
             tagName: 'table',
             tBodies: [],
             rows: [],
-            style: {},
+            style: { getPropertyValue: () => '' },
             dataset: {},
             getAttribute: (): string | null => null,
         } as any) as HTMLTableElement;

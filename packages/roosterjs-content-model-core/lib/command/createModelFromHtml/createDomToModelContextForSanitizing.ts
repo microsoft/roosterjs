@@ -1,6 +1,7 @@
 import { containerSizeFormatParser } from '../../override/containerSizeFormatParser';
 import { createPasteOpenTypeFormatParser } from '../../override/pasteOpenTypeFormatParser';
 import { createPasteKerningFormatParser } from '../../override/pasteKerningFormatParser';
+import { createPasteTextAutospaceFormatParser } from '../../override/pasteTextAutospaceFormatParser';
 import { createDomToModelContext } from 'roosterjs-content-model-dom';
 import { createPasteBrProcessor } from '../../override/pasteBrProcessor';
 import { createPasteTableProcessor } from '../../override/pasteTableProcessor';
@@ -83,6 +84,10 @@ export function createDomToModelContextForSanitizing(
                 '*': createPasteGeneralProcessor(sanitizingOption),
             },
             formatParserOverride: {
+                textAutospace: createPasteTextAutospaceFormatParser(
+                    sanitizingOption,
+                    defaultOption?.formatParserOverride?.textAutospace
+                ),
                 kerning: createPasteKerningFormatParser(
                     sanitizingOption,
                     defaultOption?.formatParserOverride?.kerning

@@ -4,6 +4,7 @@ import type { ImageFormatState } from './ImageFormatState';
 import type { StrikeFormat } from '../contentModel/format/formatParts/StrikeFormat';
 import type { UnderlineFormat } from '../contentModel/format/formatParts/UnderlineFormat';
 import type { OverflowWrapFormat } from '../contentModel/format/formatParts/OverflowWrapFormat';
+import type { TextAutospaceFormat } from '../contentModel/format/formatParts/TextAutospaceFormat';
 
 /**
  * The format object state in Content Model
@@ -11,7 +12,8 @@ import type { OverflowWrapFormat } from '../contentModel/format/formatParts/Over
 export interface ContentModelFormatState
     extends Pick<StrikeFormat, 'strikethroughStyle' | 'strikethroughColor'>,
         Pick<UnderlineFormat, 'underlineStyle' | 'underlineColor'>,
-        OverflowWrapFormat {
+        OverflowWrapFormat,
+        TextAutospaceFormat {
     /**
      * Selected HTML language, including an explicit empty (unknown) language.
      */
