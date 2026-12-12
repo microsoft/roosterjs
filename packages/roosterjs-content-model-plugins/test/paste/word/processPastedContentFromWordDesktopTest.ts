@@ -4247,6 +4247,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                                 {
                                     listType: 'UL',
                                     format: {
+                                        listStyleType: '"o"',
                                         marginTop: '0in',
                                         marginRight: '0in',
                                         wordList: 'l2:lfo1',
@@ -4260,6 +4261,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                                 format: {},
                             },
                             format: {
+                                listStyleType: '"o"',
                                 lineHeight: '107%',
                                 marginTop: '0in',
                                 marginBottom: '8pt',
@@ -4335,6 +4337,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                                 {
                                     listType: 'UL',
                                     format: {
+                                        listStyleType: '"o"',
                                         marginTop: '0in',
                                         marginRight: '0in',
                                         wordList: 'l2:lfo1',
@@ -4348,6 +4351,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                                 format: {},
                             },
                             format: {
+                                listStyleType: '"o"',
                                 lineHeight: '107%',
                                 marginTop: '0in',
                                 marginBottom: '8pt',
@@ -4384,6 +4388,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                                 {
                                     listType: 'UL',
                                     format: {
+                                        listStyleType: '"o"',
                                         marginTop: '0in',
                                         marginRight: '0in',
                                         wordList: 'l2:lfo1',
@@ -4393,6 +4398,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                                 {
                                     listType: 'UL',
                                     format: {
+                                        listStyleType: '"o"',
                                         marginTop: '0in',
                                         marginRight: '0in',
                                         wordList: 'l1:lfo2',
@@ -4406,6 +4412,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                                 format: {},
                             },
                             format: {
+                                listStyleType: '"o"',
                                 lineHeight: '107%',
                                 marginTop: '0in',
                                 marginBottom: '8pt',
@@ -4481,6 +4488,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                                 {
                                     listType: 'UL',
                                     format: {
+                                        listStyleType: '"o"',
                                         marginTop: '0in',
                                         marginRight: '0in',
                                         wordList: 'l2:lfo1',
@@ -4494,6 +4502,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                                 format: {},
                             },
                             format: {
+                                listStyleType: '"o"',
                                 lineHeight: '107%',
                                 marginTop: '0in',
                                 marginBottom: '8pt',
@@ -4626,6 +4635,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                                 {
                                     listType: 'UL',
                                     format: {
+                                        listStyleType: '"o"',
                                         marginTop: '0in',
                                         marginRight: '0in',
                                         wordList: 'l0:lfo3',
@@ -4639,6 +4649,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                                 format: {},
                             },
                             format: {
+                                listStyleType: '"o"',
                                 lineHeight: '105%',
                                 marginTop: '0in',
                                 marginBottom: '8pt',
@@ -4719,6 +4730,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                                 {
                                     listType: 'UL',
                                     format: {
+                                        listStyleType: '"o"',
                                         marginTop: '0in',
                                         marginRight: '0in',
                                         wordList: 'l0:lfo3',
@@ -4732,6 +4744,7 @@ describe('processPastedContentFromWordDesktopTest', () => {
                                 format: {},
                             },
                             format: {
+                                listStyleType: '"o"',
                                 lineHeight: '105%',
                                 marginTop: '0in',
                                 marginBottom: '8pt',

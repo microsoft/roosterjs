@@ -86,7 +86,12 @@ export function setModelIndentation(
 
                     updateListMetadata(newLevel, metadata => {
                         metadata = metadata || {};
-                        metadata.applyListStyleFromLevel = newLevel.format.listStyleType != 'none';
+                        metadata.applyListStyleFromLevel =
+                            newLevel.format.listStyleType != 'none' &&
+                            !(
+                                newLevel.listType == 'UL' &&
+                                newLevel.format.listStyleType?.startsWith('"')
+                            );
                         return metadata;
                     });
 
