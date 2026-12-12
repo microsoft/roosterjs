@@ -78,6 +78,24 @@ export function processWordList(
         const isHeading = /^H[1-6]$/.test(element.tagName);
         // Retrieve the Fake bullet on the element and also the list type
         let listMetadata = metadata.get(`${lNumber}:${level}`);
+        const overrideMetadata = listOverride
+            ? metadata.get(`${lNumber}:${level} ${listOverride}`)
+            : undefined;
+
+        if (overrideMetadata) {
+            listMetadata = {
+                'mso-level-number-format':
+                    overrideMetadata['mso-level-number-format'] ??
+                    listMetadata?.['mso-level-number-format'],
+                'mso-level-start-at':
+                    overrideMetadata['mso-level-start-at'] ??
+                    listMetadata?.['mso-level-start-at'] ??
+                    '1',
+                'mso-level-text':
+                    overrideMetadata['mso-level-text'] ?? listMetadata?.['mso-level-text'],
+            };
+        }
+
         const bulletElement = getBulletElement(element);
         const decimalMarker = !listMetadata
             ? bulletElement?.textContent?.trim().match(/^([1-9]\d*)([.)])$/)
