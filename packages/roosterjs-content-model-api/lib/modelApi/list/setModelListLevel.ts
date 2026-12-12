@@ -128,13 +128,13 @@ export function setModelListLevel(
     return true;
 }
 
-function setApplyListStyleFromLevel(
-    level: ContentModelListLevel,
-    preserveNumberless: boolean = false
-) {
+function setApplyListStyleFromLevel(level: ContentModelListLevel, preserveStyle: boolean = false) {
     updateListMetadata(level, metadata =>
         Object.assign({}, metadata, {
-            applyListStyleFromLevel: !preserveNumberless || level.format.listStyleType != 'none',
+            applyListStyleFromLevel:
+                !preserveStyle ||
+                (level.format.listStyleType != 'none' &&
+                    !(level.listType == 'UL' && level.format.listStyleType?.startsWith('"'))),
         })
     );
 }

@@ -196,23 +196,37 @@ export function processWordList(
         const numberless =
             listMetadata?.['mso-level-number-format']?.trim().toLowerCase() == 'none' &&
             !listMetadata['mso-level-text'];
+        const preset = getBulletFromMetadata(listMetadata, listType);
+        const literalText =
+            listType == 'UL' && preset === undefined && listMetadata?.['mso-level-text']
+                ? sanitizeWordValue(
+                      listMetadata['mso-level-text'],
+                      options.styleSanitizers,
+                      'mso-level-text',
+                      element.tagName
+                  )
+                : undefined;
+        const literal = literalText ? quoteLiteralBullet(decodeCssEscapes(literalText)) : undefined;
         // Standard CSS is authoritative, including when a policy removes it. Native none
         // is a fallback for an explicitly numberless level, never for missing metadata.
         const hasStandardStyle = !!element.style.listStyleType;
-        const usesStyle = hasStandardStyle || numberless;
+        const usesStyle = hasStandardStyle || numberless || !!literal;
         const styleEnabled = options.formatParserOverride?.listStyle !== null;
         if (usesStyle || !styleEnabled) {
             currentLevelFormat.listStyleType = styleEnabled
                 ? resolveListStyle(
-                      hasStandardStyle ? source.style.listStyleType : 'none',
+                      options.formatParserOverride?.listStyle
+                          ? currentLevelFormat.listStyleType || ''
+                          : hasStandardStyle
+                          ? source.style.listStyleType
+                          : literal || 'none',
                       element,
                       listType,
                       options
                   )
                 : undefined;
         }
-        const bullet =
-            usesStyle || !styleEnabled ? undefined : getBulletFromMetadata(listMetadata, listType);
+        const bullet = usesStyle || !styleEnabled ? undefined : preset;
         const listFormatMetadata = bullet
             ? {
                   unorderedStyleType: listType == 'UL' ? bullet : undefined,
@@ -447,6 +461,23 @@ function decodeCssEscapes(value: string): string {
                 ? '\uFFFD'
                 : String.fromCodePoint(codePoint);
         }
+    );
+}
+
+function quoteLiteralBullet(value: string): string {
+    // CSS strings need their own escaping, not identifier or HTML escaping.
+    return (
+        '"' +
+        Array.from(value)
+            .map(character =>
+                character == '"' || character == '\\'
+                    ? '\\' + character
+                    : character.charCodeAt(0) < 32 || character.charCodeAt(0) == 127
+                    ? '\\' + character.charCodeAt(0).toString(16) + ' '
+                    : character
+            )
+            .join('') +
+        '"'
     );
 }
 
