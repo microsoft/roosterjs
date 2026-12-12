@@ -14,6 +14,7 @@ export function toggleStrikethrough(editor: IEditor) {
         (format, isTurningOn) => {
             format.strikethrough = !!isTurningOn;
             delete format.strikethroughColor;
+            delete format.strikethroughStyle;
         },
         format => !!format.strikethrough
     );

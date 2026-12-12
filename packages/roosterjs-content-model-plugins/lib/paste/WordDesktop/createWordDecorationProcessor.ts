@@ -6,36 +6,49 @@ import type {
     DomToModelOptionForSanitizing,
     ElementProcessor,
     FormatParser,
+    StrikeFormat,
     UnderlineFormat,
 } from 'roosterjs-content-model-types';
 
 /**
  * @internal
- * Import verified scalar kul patterns or cvUl colors, never guessed compound values.
+ * Import verified scalar kul/cvUl or fDStrike values, never guessed compound values.
  * Word coverage becomes editable text runs, not a typing mode.
  */
-export function createWordUnderlineProcessor(
+export function createWordDecorationProcessor(
     html: string,
     options: DomToModelOption &
         Partial<Pick<DomToModelOptionForSanitizing, 'attributeSanitizers' | 'styleSanitizers'>>,
-    domCreator?: DOMCreator
+    domCreator?: DOMCreator,
+    strike: boolean = false
 ) {
-    const rawStyles = createWordStyleLookup(html, 'text-underline', domCreator);
+    const property = strike ? 'text-line-through' : 'text-underline';
+    const lineName = strike ? 'line-through' : 'underline';
+    const tagName = strike ? 'S' : 'U';
+    const enabledKey = strike ? 'strikethrough' : 'underline';
+    const styleKey = strike ? 'strikethroughStyle' : 'underlineStyle';
+    const colorKey = strike ? 'strikethroughColor' : 'underlineColor';
+    const rawStyles = createWordStyleLookup(html, property, domCreator);
     const modes = new WeakMap<HTMLElement, boolean>();
     let fallback: ElementProcessor<Text> | undefined;
     const wordMode = (element: HTMLElement | null): boolean =>
         element ? modes.get(element) ?? wordMode(element.parentElement) : false;
 
-    const parse: FormatParser<UnderlineFormat> = (format, element, context) => {
-        if (options.formatParserOverride?.underline === null) {
+    const parse: FormatParser<UnderlineFormat & StrikeFormat> = (format, element, context) => {
+        if (options.formatParserOverride?.[strike ? 'strike' : 'underline'] === null) {
             return;
         }
         const raw = rawStyles(element);
-        const nativeSource = getWordStyle(element, raw, 'text-underline');
+        const nativeSource = getWordStyle(element, raw, property);
         const hasDecoration = !!(
             element.style.textDecorationLine || element.style.textDecorationStyle
         );
-        if (!nativeSource && !hasDecoration && element.tagName != 'U' && element.tagName != 'A') {
+        const implicitOwner = element.tagName == tagName || (strike && element.tagName == 'STRIKE');
+        if (
+            !nativeSource &&
+            !hasDecoration &&
+            (strike || (!implicitOwner && element.tagName != 'A'))
+        ) {
             return;
         }
 
@@ -47,14 +60,9 @@ export function createWordUnderlineProcessor(
         );
         const source = element.ownerDocument.createElement('span');
         source.setAttribute('style', accepted ?? '');
-        const nativeValue = getWordStyle(element, accepted ?? '', 'text-underline');
+        const nativeValue = getWordStyle(element, accepted ?? '', property);
         const native = nativeValue
-            ? sanitizeWordValue(
-                  nativeValue,
-                  options.styleSanitizers,
-                  'text-underline',
-                  element.tagName
-              )
+            ? sanitizeWordValue(nativeValue, options.styleSanitizers, property, element.tagName)
                   ?.trim()
                   .toLowerCase()
             : undefined;
@@ -62,6 +70,7 @@ export function createWordUnderlineProcessor(
         const explicitStyle = source.style.textDecorationStyle;
         const colorProbe = element.ownerDocument.createElement('span');
         if (
+            !strike &&
             native &&
             /^(#[0-9a-f]{6}|[a-z]+)$/i.test(native) &&
             !/^(inherit|initial|unset|revert|currentcolor|transparent)$/i.test(native)
@@ -81,8 +90,8 @@ export function createWordUnderlineProcessor(
         );
         let color = hasColor
             ? source.style.textDecorationColor || 'currentColor'
-            : nativeColor || format.underlineColor || '';
-        // A bare "underline" is Word's standard fallback, not an explicit stroke override.
+            : nativeColor || format[colorKey] || '';
+        // A bare line is Word's standard fallback, not an explicit stroke override.
         const shorthand = getWordStyle(source, accepted ?? '', 'text-decoration') || '';
         const hasPattern =
             !!getWordStyle(source, accepted ?? '', 'text-decoration-style') ||
@@ -93,28 +102,28 @@ export function createWordUnderlineProcessor(
             );
         const supported =
             native == 'double' ||
-            native == 'wave' ||
-            native == 'words' ||
-            native == 'single' ||
+            (!strike && native == 'wave') ||
+            (!strike && native == 'words') ||
+            (!strike && native == 'single') ||
             native == 'none';
         if (
             !supported &&
             !nativeColor &&
-            !line.includes('underline') &&
+            !line.includes(lineName) &&
             line != 'none' &&
-            element.tagName != 'U' &&
-            element.tagName != 'A'
+            !implicitOwner &&
+            (strike || element.tagName != 'A')
         ) {
             return;
         }
-        let underline =
+        let enabled =
             element.style.textDecorationLine == 'none' && !line
                 ? false
                 : line
-                ? line.includes('underline')
+                ? line.includes(lineName)
                 : supported
                 ? native != 'none'
-                : !!format.underline;
+                : !!format[enabledKey];
         let style = hasPattern
             ? explicitStyle || 'solid'
             : supported
@@ -123,19 +132,24 @@ export function createWordUnderlineProcessor(
                 : native == 'wave'
                 ? 'wavy'
                 : 'solid'
-            : hasDecoration || element.tagName == 'U'
+            : hasDecoration || implicitOwner
             ? explicitStyle || 'solid'
-            : format.underlineStyle || 'solid';
-        let words = supported && native == 'words' && !hasPattern && underline;
+            : format[styleKey] || 'solid';
+        let words = !strike && supported && native == 'words' && !hasPattern && enabled;
 
         // Both the native source tag and the emitted decoration owner must accept the translation.
         for (let index = 0; index < 2; index++) {
-            const tag = index == 0 ? element.tagName : format === context.link.format ? 'A' : 'U';
+            const tag =
+                index == 0
+                    ? element.tagName
+                    : !strike && format === context.link.format
+                    ? 'A'
+                    : tagName;
             if (index == 1) {
                 const output = element.ownerDocument.createElement('span');
                 const outputStyle = sanitizeWordValue(
                     'text-decoration-line:' +
-                        (underline ? 'underline' : 'none') +
+                        (enabled ? lineName : 'none') +
                         ';text-decoration-style:' +
                         style +
                         (color ? ';text-decoration-color:' + color : ''),
@@ -152,11 +166,11 @@ export function createWordUnderlineProcessor(
                 style = output.style.textDecorationStyle || 'solid';
                 color = output.style.textDecorationColor;
                 if (output.style.textDecorationLine) {
-                    underline = underline && output.style.textDecorationLine.includes('underline');
+                    enabled = enabled && output.style.textDecorationLine.includes(lineName);
                 }
             }
             let decoration = sanitizeWordValue(
-                underline ? 'underline' : 'none',
+                enabled ? lineName : 'none',
                 options.styleSanitizers,
                 'text-decoration',
                 tag
@@ -181,7 +195,7 @@ export function createWordUnderlineProcessor(
             );
             probe.style.textDecorationLine = '';
             probe.style.textDecorationLine = decoration || 'none';
-            underline = underline && probe.style.textDecorationLine.includes('underline');
+            enabled = enabled && probe.style.textDecorationLine.includes(lineName);
             const transformed = sanitizeWordValue(
                 style,
                 options.styleSanitizers,
@@ -199,39 +213,37 @@ export function createWordUnderlineProcessor(
                     ) || '';
             }
         }
-        words = words && underline;
+        words = words && enabled;
         if (accepted === null && nativeSource) {
             style = 'solid';
             words = false;
             color = '';
         }
         modes.set(element, words);
-        if (underline || format.underline !== undefined) {
-            format.underline = underline;
+        if (enabled || format[enabledKey] !== undefined) {
+            format[enabledKey] = enabled;
         }
-        if (underline && /^(solid|double|dotted|dashed|wavy)$/.test(style)) {
-            if (style != 'solid' || format.underlineStyle) {
-                format.underlineStyle = style as UnderlineFormat['underlineStyle'];
+        if (enabled && /^(solid|double|dotted|dashed|wavy)$/.test(style)) {
+            if (style != 'solid' || format[styleKey]) {
+                format[styleKey] = style as UnderlineFormat['underlineStyle'];
             }
         } else {
-            delete format.underlineStyle;
+            delete format[styleKey];
         }
-        if (color && (underline || nativeColor)) {
+        if (color && (enabled || nativeColor)) {
             const probe = element.ownerDocument.createElement('span');
             probe.style.color = color;
             if (probe.style.color) {
-                format.underlineColor = /^(currentcolor|initial|unset|revert|revert-layer)$/i.test(
-                    color
-                )
+                format[colorKey] = /^(currentcolor|initial|unset|revert|revert-layer)$/i.test(color)
                     ? source.style.color || context.segmentFormat.textColor || 'currentColor'
                     : color;
             }
-        } else if (nativeSource || hasColor || !underline) {
-            delete format.underlineColor;
+        } else if (nativeSource || hasColor || !enabled) {
+            delete format[colorKey];
         }
     };
 
-    const parseOnBlock: FormatParser<UnderlineFormat> = (
+    const parseOnBlock: FormatParser<UnderlineFormat & StrikeFormat> = (
         format,
         element,
         context,
@@ -240,13 +252,13 @@ export function createWordUnderlineProcessor(
         parse(format, element, context, defaultStyle);
         // A paragraph-wide decoration would also paint across uncovered word-only spaces.
         // Keep ownership on the text runs, where nested patterns and resets can be represented.
-        if (format.underline !== undefined) {
-            context.segmentFormat.underline = format.underline;
-            context.segmentFormat.underlineStyle = format.underlineStyle;
-            context.segmentFormat.underlineColor = format.underlineColor;
-            delete format.underline;
-            delete format.underlineStyle;
-            delete format.underlineColor;
+        if (format[enabledKey] !== undefined) {
+            context.segmentFormat[enabledKey] = format[enabledKey];
+            context.segmentFormat[styleKey] = format[styleKey];
+            context.segmentFormat[colorKey] = format[colorKey];
+            delete format[enabledKey];
+            delete format[styleKey];
+            delete format[colorKey];
         }
     };
 

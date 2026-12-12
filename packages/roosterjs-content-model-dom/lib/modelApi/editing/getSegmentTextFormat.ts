@@ -38,6 +38,8 @@ export function getSegmentTextFormat(
                 ? format.underlineColor ?? segment.link?.format.underlineColor
                 : undefined,
         strikethrough: includingBIU ? format.strikethrough : undefined,
+        strikethroughStyle:
+            includingBIU && format.strikethrough ? format.strikethroughStyle : undefined,
         strikethroughColor:
             includingBIU && format.strikethrough ? format.strikethroughColor : undefined,
     };
