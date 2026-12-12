@@ -15,6 +15,10 @@ export function canMergeCells(
     lastRow: number,
     lastCol: number
 ): boolean {
+    if (rows.slice(firstRow, lastRow + 1).some(row => row.group != rows[firstRow].group)) {
+        return false;
+    }
+
     const noSpanAbove =
         firstCol == lastCol ||
         rows[firstRow].cells.every(

@@ -260,6 +260,7 @@ function cloneTableRow(
     return Object.assign(
         {
             height,
+            ...(row.group ? { group: row.group } : {}),
             cachedElement: handleCachedElement(cachedElement, 'cache', options),
             cells: cells.map(cell => cloneTableCell(cell, options)),
         },

@@ -15,6 +15,16 @@ import type {
  */
 export interface ContentModelTableRowCommon {
     /**
+     * Supplied semantic row group. Rows in one group share an immutable identity.
+     * Undefined represents the ordinary body group; this is independent of TD/TH
+     * cell semantics and must survive clearing presentation formatting.
+     */
+    group?: Readonly<{
+        tagName: 'thead' | 'tbody' | 'tfoot';
+        display?: string;
+    }>;
+
+    /**
      * Row border-box height in CSS pixels, measured for table editing when layout
      * is available, otherwise derived from the authored minimum.
      * Authored CSS height is retained separately in format.height.

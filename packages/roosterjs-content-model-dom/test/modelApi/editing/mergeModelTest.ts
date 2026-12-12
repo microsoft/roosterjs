@@ -4720,6 +4720,35 @@ describe('mergeModel', () => {
         expect(result?.marker).toBe(marker);
     });
 
+    ['thead', 'tfoot'].forEach(tag => {
+        it('keeps moved tables separate when concatenation would reorder ' + tag, () => {
+            const target = createContentModelDocument();
+            const first = createTable(1);
+            first.rows[0].cells.push(createTableCell());
+            const paragraph = createParagraph();
+            paragraph.segments.push(createSelectionMarker());
+            target.blocks.push(first, paragraph);
+            const source = createContentModelDocument();
+            const second = createTable(1);
+            second.rows[0].cells.push(createTableCell());
+            source.blocks.push(second);
+            if (tag == 'thead') {
+                second.rows[0].group = Object.freeze({ tagName: 'thead' });
+            } else {
+                first.rows[0].group = Object.freeze({ tagName: 'tfoot' });
+            }
+
+            mergeModel(target, source, undefined, { mergeTable: true });
+
+            expect(target.blocks.filter(block => block.blockType == 'Table')).toEqual([
+                first,
+                second,
+            ]);
+            expect(first.rows.length).toBe(1);
+            expect(second.rows.length).toBe(1);
+        });
+    });
+
     it('Merge table after a table with a different number of columns', () => {
         const target = createContentModelDocument();
         const targetTable = createTable(1);

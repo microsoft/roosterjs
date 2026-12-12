@@ -51,8 +51,8 @@ export const handleTable: ContentModelBlockHandler<ContentModelTable> = (
 
     context.onNodeCreated?.(table, tableNode);
 
-    const tbody = doc.createElement('tbody');
-    tableNode.appendChild(tbody);
+    let section: HTMLTableSectionElement | undefined;
+    let previousGroup: ContentModelTable['rows'][number]['group'];
 
     for (let row = 0; row < table.rows.length; row++) {
         const tableRow = table.rows[row];
@@ -62,8 +62,17 @@ export const handleTable: ContentModelBlockHandler<ContentModelTable> = (
             continue;
         }
 
+        if (!section || previousGroup != tableRow.group) {
+            section = doc.createElement(tableRow.group?.tagName || 'tbody');
+            if (tableRow.group?.display) {
+                section.style.display = tableRow.group.display;
+            }
+            tableNode.appendChild(section);
+            previousGroup = tableRow.group;
+        }
+
         const tr = (context.allowCacheElement && tableRow.cachedElement) || doc.createElement('tr');
-        tbody.appendChild(tr);
+        section.appendChild(tr);
         moveChildNodes(tr);
 
         if (!tableRow.cachedElement) {
@@ -110,7 +119,12 @@ export const handleTable: ContentModelBlockHandler<ContentModelTable> = (
                 let height = tableRow.height;
                 let hasRowHeight = !!tableRow.format.height;
 
-                for (; table.rows[row + rowSpan]?.cells[col]?.spanAbove; rowSpan++) {
+                for (
+                    ;
+                    table.rows[row + rowSpan]?.group == tableRow.group &&
+                    table.rows[row + rowSpan]?.cells[col]?.spanAbove;
+                    rowSpan++
+                ) {
                     height += table.rows[row + rowSpan].height;
                     hasRowHeight = hasRowHeight || !!table.rows[row + rowSpan].format.height;
                 }

@@ -466,6 +466,7 @@ describe('tableProcessor with format', () => {
         };
         const mockedTable = ({
             tagName: 'table',
+            tBodies: [],
             rows: [mockedTr],
             style: { getPropertyValue: () => '' },
             dataset: {},
@@ -510,6 +511,7 @@ describe('tableProcessor with format', () => {
     it('parse dataset', () => {
         const mockedTable = ({
             tagName: 'table',
+            tBodies: [],
             rows: [
                 {
                     tagName: 'tr',
@@ -554,6 +556,7 @@ describe('tableProcessor with format', () => {
     it('parse dataset', () => {
         const mockedTable = ({
             tagName: 'table',
+            tBodies: [],
             rows: [
                 {
                     tagName: 'tr',
@@ -631,6 +634,7 @@ describe('tableProcessor', () => {
         const group = createContentModelDocument();
         const mockedTable = ({
             tagName: 'table',
+            tBodies: [],
             rows: [
                 {
                     tagName: 'tr',
@@ -684,6 +688,7 @@ describe('tableProcessor', () => {
         } as any) as HTMLTableRowElement;
         const mockedTable = ({
             tagName: 'table',
+            tBodies: [],
             rows: [mockedTr],
             style: {},
             dataset: {},
@@ -732,6 +737,7 @@ describe('tableProcessor', () => {
         const group = createContentModelDocument();
         const mockedTable = ({
             tagName: 'table',
+            tBodies: [],
             rows: [],
             style: {},
             dataset: {},
@@ -1791,7 +1797,8 @@ describe('tableProcessor without recalculateTableSize', () => {
 
     function runTest(
         tableHTML: string,
-        getExpectedModel: (div: HTMLElement, model?: ContentModelBlock) => ContentModelBlock
+        getExpectedModel: (div: HTMLElement, model?: ContentModelBlock) => ContentModelBlock,
+        groupTags?: ('thead' | 'tbody')[]
     ) {
         const doc = createContentModelDocument();
 
@@ -1801,6 +1808,12 @@ describe('tableProcessor without recalculateTableSize', () => {
         tableProcessor(doc, div.firstChild as HTMLTableElement, context);
 
         const expectedModel = getExpectedModel(div, doc.blocks[0]);
+
+        if (groupTags && expectedModel.blockType == 'Table') {
+            expectedModel.rows.forEach((row, i) => {
+                row.group = { tagName: groupTags[i] };
+            });
+        }
 
         expect(doc.blocks[0]).toEqual(expectedModel);
     }
@@ -2170,7 +2183,8 @@ describe('tableProcessor without recalculateTableSize', () => {
                     widths: [],
                     dataset: {},
                 };
-            }
+            },
+            ['thead', 'thead', 'tbody', 'tbody', 'tbody', 'tbody']
         );
     });
 
@@ -2616,7 +2630,8 @@ describe('tableProcessor without recalculateTableSize', () => {
                     widths: [],
                     dataset: {},
                 };
-            }
+            },
+            ['thead', 'tbody', 'tbody', 'tbody', 'tbody', 'tbody', 'tbody']
         );
     });
 

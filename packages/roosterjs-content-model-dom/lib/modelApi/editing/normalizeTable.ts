@@ -72,7 +72,7 @@ export function normalizeTable(
                 addSegment(cell, createBr(format));
             }
 
-            if (rowIndex == 0) {
+            if (rowIndex == 0 || row.group != table.rows[rowIndex - 1].group) {
                 cell.spanAbove = false;
             } else if (rowIndex > 0 && colIndex > 0 && cell.isHeader) {
                 cell.isHeader = false;

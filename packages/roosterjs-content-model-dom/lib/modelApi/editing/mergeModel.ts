@@ -370,6 +370,8 @@ function mergeTableAfterPreviousTable(
         paragraphIndex > 0 &&
         paragraph.segments.indexOf(marker) == 0 &&
         previousBlock?.blockType == 'Table' &&
+        !previousBlock.rows.some(row => row.group?.tagName == 'tfoot') &&
+        !newTable.rows.some(row => row.group?.tagName == 'thead') &&
         previousBlock.rows[0]?.cells.length > 0 &&
         newTable.rows[0]?.cells.length > 0
     ) {

@@ -20,6 +20,7 @@ export function splitTableCellVertically(table: ShallowMutableContentModelTable)
             row.cells.forEach(mutateBlock);
 
             if (
+                belowRow?.group == row.group &&
                 belowRow?.cells.every(
                     (belowCell, colIndex) =>
                         colIndex < sel.firstColumn ||
@@ -35,6 +36,7 @@ export function splitTableCellVertically(table: ShallowMutableContentModelTable)
             } else {
                 const newHeight = Math.max((row.height /= 2), MIN_HEIGHT);
                 const newRow: ContentModelTableRow = {
+                    ...(row.group ? { group: row.group } : {}),
                     format: { ...row.format },
                     height: newHeight,
                     cells: row.cells.map((cell, colIndex) => {

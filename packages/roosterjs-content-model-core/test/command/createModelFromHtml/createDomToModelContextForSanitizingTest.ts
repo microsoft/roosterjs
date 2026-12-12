@@ -50,6 +50,7 @@ describe('createDomToModelContextForSanitizing', () => {
             {
                 processorOverride: {
                     br: jasmine.any(Function),
+                    table: jasmine.any(Function),
                     '#text': pasteTextProcessor,
                     entity: mockedPasteEntityProcessor,
                     '*': mockedPasteGeneralProcessor,
@@ -112,6 +113,7 @@ describe('createDomToModelContextForSanitizing', () => {
             {
                 processorOverride: {
                     br: jasmine.any(Function),
+                    table: jasmine.any(Function),
                     '#text': pasteTextProcessor,
                     entity: mockedPasteEntityProcessor,
                     '*': mockedPasteGeneralProcessor,
@@ -166,6 +168,7 @@ describe('createDomToModelContextForSanitizing', () => {
             {
                 processorOverride: {
                     br: jasmine.any(Function),
+                    table: jasmine.any(Function),
                     '#text': pasteTextProcessor,
                     entity: mockedPasteEntityProcessor,
                     '*': mockedPasteGeneralProcessor,
