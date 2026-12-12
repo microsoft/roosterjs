@@ -58,6 +58,22 @@ describe('textAlignFormatHandler.parse', () => {
         expect(format).toEqual({});
     });
 
+    it('preserves physical last-line alignment independently of direction and flex layout', () => {
+        const parent = document.createElement('div');
+        parent.style.display = 'flex';
+        parent.appendChild(div);
+        div.style.cssText = 'direction:rtl;text-align:center;text-align-last:left';
+        textAlignFormatHandler.parse(format, div, context, {});
+        expect(format).toEqual({ direction: 'rtl', textAlignLast: 'left' });
+    });
+
+    it('retains explicit resets over inherited last-line defaults', () => {
+        format.textAlignLast = 'justify';
+        div.style.textAlignLast = 'auto';
+        textAlignFormatHandler.parse(format, div, context, { textAlignLast: 'center' });
+        expect(format.textAlignLast).toBe('auto');
+    });
+
     it('Align in CSS', () => {
         runTest(div, 'left', null, null, 'start', undefined);
     });
@@ -116,6 +132,13 @@ describe('textAlignFormatHandler.apply', () => {
     it('No alignment and direction', () => {
         textAlignFormatHandler.apply(format, div, context);
         expect(div.outerHTML).toBe('<div></div>');
+    });
+
+    it('applies logical last-line alignment without changing its direction semantics', () => {
+        format = { textAlign: 'justify', textAlignLast: 'end', direction: 'rtl' };
+        textAlignFormatHandler.apply(format, div, context);
+        expect(div.style.textAlign).toBe('justify');
+        expect(div.style.textAlignLast).toBe('end');
     });
 
     it('No direction start', () => {

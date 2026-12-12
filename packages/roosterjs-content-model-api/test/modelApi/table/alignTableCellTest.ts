@@ -16,6 +16,29 @@ import {
 } from '../../../lib/modelApi/table/alignTableCell';
 
 describe('alignTableCellHorizontally', () => {
+    it('resets last-line state in selected cells and list descendants but not nested tables', () => {
+        const table = createTable(1);
+        const cell = createTableCell(1, 1, false, { textAlignLast: 'justify' });
+        const untouched = createTableCell(1, 1, false, { textAlignLast: 'right' });
+        const list = createListItem([createListLevel('UL')]);
+        const paragraph = createParagraph(false, { textAlignLast: 'justify' });
+        list.format.textAlignLast = 'justify';
+        list.blocks.push(paragraph);
+        const nested = createTable(1, { textAlignLast: 'justify' });
+        cell.blocks.push(list, nested);
+        cell.isSelected = true;
+        table.rows[0].cells.push(cell, untouched);
+
+        alignTableCellHorizontally(table, 'alignCellCenter');
+
+        expect(cell.format.textAlignLast).toBe('auto');
+        expect(list.format.textAlignLast).toBe('auto');
+        expect(paragraph.format.textAlignLast).toBe('auto');
+        expect(cell.format.textAlign).toBe('center');
+        expect(untouched.format.textAlignLast).toBe('right');
+        expect(nested.format.textAlignLast).toBe('justify');
+    });
+
     function runTest(
         operation: TableCellHorizontalAlignOperation,
         expectedFormat: ContentModelTableCellFormat,

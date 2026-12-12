@@ -4,6 +4,7 @@ import { createWordBodyLinkColorProcessor } from './createWordBodyLinkColorProce
 import { createWordImageSpacingParser } from './createWordImageSpacingParser';
 import { createWordProofingParser } from './createWordProofingParser';
 import { createWordDecorationProcessor } from './createWordDecorationProcessor';
+import { createWordDistributedAlignmentParser } from './createWordDistributedAlignmentParser';
 import { getStyleMetadata } from './getStyleMetadata';
 import { getStyles } from '../utils/getStyles';
 import { listLevelParser } from '../parsers/listLevelParser';
@@ -32,13 +33,15 @@ import type {
  * @param htmlString The HTML string to process
  * @param globalCssRules Global CSS rules extracted from the pasted document
  * @param domCreator Editor-provided parser for document-level HTML defaults
+ * @param defaultOptions Editor defaults for parser policy
  */
 export function processPastedContentFromWordDesktop(
     domToModelOption: DomToModelOption &
         Partial<Pick<DomToModelOptionForSanitizing, 'attributeSanitizers' | 'styleSanitizers'>>,
     htmlString: string,
     globalCssRules: CssRule[] = [],
-    domCreator?: DOMCreator
+    domCreator?: DOMCreator,
+    defaultOptions?: DomToModelOption
 ) {
     removeListParagraphMargins(globalCssRules);
 
@@ -58,6 +61,16 @@ export function processPastedContentFromWordDesktop(
         )
     );
     addParser(domToModelOption, 'block', adjustPercentileLineHeight);
+    addParser(
+        domToModelOption,
+        'block',
+        createWordDistributedAlignmentParser(
+            htmlString,
+            domToModelOption,
+            domCreator,
+            defaultOptions
+        )
+    );
     addParser(domToModelOption, 'listItemElement', removeNegativeTextIndentParser);
     addParser(domToModelOption, 'listItemElement', adjustWordListMarginParser);
     addParser(domToModelOption, 'listLevel', listLevelParser);
