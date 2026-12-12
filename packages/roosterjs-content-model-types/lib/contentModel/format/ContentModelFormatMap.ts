@@ -14,11 +14,16 @@ import type { ContentModelTableFormat } from './ContentModelTableFormat';
 import type { ContentModelTableRowFormat } from './ContentModelTableRowFormat';
 import type { DatasetFormat } from './metadata/DatasetFormat';
 import type { FontFamilyFormat } from './formatParts/FontFamilyFormat';
+import type { TextFrameFormat } from './formatParts/TextFrameFormat';
 
 /**
  * A map from Content Model format name to its combined format type
  */
 export interface ContentModelFormatMap {
+    /**
+     * Shared inline frame, applied once around its runs rather than on every leaf.
+     */
+    textFrame: TextFrameFormat;
     /**
      * Format type for block
      */

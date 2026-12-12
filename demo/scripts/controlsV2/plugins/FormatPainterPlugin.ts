@@ -89,6 +89,7 @@ function getSegmentFormat(editor: IEditor): ContentModelSegmentFormat {
             : '',
         textColor: formatState.textColor,
         textOffset: formatState.textOffset || '0px',
+        textFrames: formatState.textFrames || [],
         textTransform: formatState.textTransform || 'none',
         fontVariantCaps: formatState.fontVariantCaps || 'normal',
         lang: formatState.lang ?? '',

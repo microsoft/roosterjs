@@ -1,4 +1,5 @@
 import { formatSegmentWithContentModel } from '../utils/formatSegmentWithContentModel';
+import { createTextFrame } from 'roosterjs-content-model-dom';
 import type { ContentModelSegmentFormat, IEditor } from 'roosterjs-content-model-types';
 
 /**
@@ -8,6 +9,7 @@ import type { ContentModelSegmentFormat, IEditor } from 'roosterjs-content-model
  * Supply fontVariantCaps: 'normal' to reset caps glyph presentation independently.
  * Supply lang: '' to reset inherited language to unknown; omission preserves language.
  * Supply textOffset: '0px' to reset vertical paint displacement without changing line metrics.
+ * Supply textFrames: [] to remove character frames; omission preserves their scopes.
  * @param editor The editor to operate on
  * @param newFormat The segment format to apply
  */
@@ -15,6 +17,7 @@ export function applySegmentFormat(
     editor: IEditor,
     newFormat: Readonly<ContentModelSegmentFormat>
 ) {
+    const textFrames = newFormat.textFrames?.map(frame => createTextFrame(frame.format));
     formatSegmentWithContentModel(
         editor,
         'applySegmentFormat',
@@ -39,6 +42,9 @@ export function applySegmentFormat(
                     Object.assign(format, { [key]: newFormat[key] });
                 }
             });
+            if ('textFrames' in newFormat) {
+                format.textFrames = textFrames;
+            }
             for (const key of ['underlineStyle', 'underlineColor'] as const) {
                 if (key in newFormat || 'underline' in newFormat) {
                     if (newFormat.underline !== false && newFormat[key]) {

@@ -92,6 +92,7 @@ describe(ID, () => {
                                 textTransform: '',
                                 fontVariantCaps: '',
                                 textOffset: '',
+                                textFrames: undefined,
                                 lineHeight: '',
                                 strikethrough: false,
                                 spellCheck: '',

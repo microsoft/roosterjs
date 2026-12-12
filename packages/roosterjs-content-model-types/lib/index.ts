@@ -36,6 +36,7 @@ export { LanguageFormat } from './contentModel/format/formatParts/LanguageFormat
 export { LetterSpacingFormat } from './contentModel/format/formatParts/LetterSpacingFormat';
 export { TextTransformFormat } from './contentModel/format/formatParts/TextTransformFormat';
 export { TextOffsetFormat } from './contentModel/format/formatParts/TextOffsetFormat';
+export { TextFrame, TextFrameFormat } from './contentModel/format/formatParts/TextFrameFormat';
 export { FontVariantCapsFormat } from './contentModel/format/formatParts/FontVariantCapsFormat';
 export { NoShadeFormat } from './contentModel/format/formatParts/NoShadeFormat';
 export { DataValueFormat } from './contentModel/format/formatParts/DataValueFormat';

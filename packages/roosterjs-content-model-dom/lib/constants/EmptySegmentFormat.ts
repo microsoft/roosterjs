@@ -3,7 +3,10 @@ import type { ContentModelSegmentFormat } from 'roosterjs-content-model-types';
 /**
  * Provide a default empty instance of segment format with all its properties
  */
-export const EmptySegmentFormat: Readonly<Required<ContentModelSegmentFormat>> = {
+export const EmptySegmentFormat: Readonly<
+    Required<Omit<ContentModelSegmentFormat, 'textFrames'>> &
+        Pick<ContentModelSegmentFormat, 'textFrames'>
+> = {
     backgroundColor: '',
     fontFamily: '',
     fontSize: '',
@@ -19,6 +22,7 @@ export const EmptySegmentFormat: Readonly<Required<ContentModelSegmentFormat>> =
     superOrSubScriptSequence: '',
     textColor: '',
     textOffset: '',
+    textFrames: undefined,
     textTransform: '',
     fontVariantCaps: '',
     underline: false,

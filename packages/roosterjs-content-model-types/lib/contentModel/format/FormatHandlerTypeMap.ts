@@ -53,6 +53,10 @@ import type { WordBreakFormat } from './formatParts/WordBreakFormat';
  */
 export interface FormatHandlerTypeMap {
     /**
+     * Inline character frame scopes
+     */
+    textFrame: TextFrameFormat;
+    /**
      * Relative inline paint displacement, not line-box alignment
      */
     textOffset: TextOffsetFormat;
@@ -332,3 +336,4 @@ export interface FormatHandlerTypeMap {
  * Key of all format handler
  */
 export type FormatKey = keyof FormatHandlerTypeMap;
+import type { TextFrameFormat } from './formatParts/TextFrameFormat';

@@ -20,6 +20,7 @@ export function getSegmentTextFormat(
         fontSize: format.fontSize,
         textColor: format.textColor,
         textOffset: format.textOffset,
+        textFrames: format.textFrames,
         textTransform: format.textTransform,
         fontVariantCaps: format.fontVariantCaps,
         lang: format.lang,
@@ -49,12 +50,12 @@ export function getSegmentTextFormat(
 }
 
 const removeUndefinedValues = (format: ContentModelSegmentFormat): ContentModelSegmentFormat => {
-    const textFormat: Record<string, string | undefined | boolean | never[]> = {};
+    const textFormat: ContentModelSegmentFormat = {};
     Object.keys(format).filter(key => {
         const value = format[key as keyof ContentModelSegmentFormat];
 
         if (value !== undefined) {
-            textFormat[key] = value;
+            Object.assign(textFormat, { [key]: value });
         }
     });
     return textFormat;

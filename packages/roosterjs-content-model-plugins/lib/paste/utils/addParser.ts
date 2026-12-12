@@ -20,5 +20,7 @@ export function addParser<TKey extends keyof ElementFormatParserPerCategory>(
         domToModelOption.additionalFormatParsers[entry] = [];
     }
 
-    domToModelOption.additionalFormatParsers[entry]?.push(additionalFormatParsers);
+    (domToModelOption.additionalFormatParsers[entry] as
+        | (FormatParser<ContentModelFormatMap[TKey]> | null)[]
+        | undefined)?.push(additionalFormatParsers);
 }

@@ -13,6 +13,7 @@ import type { SpellCheckFormat } from './formatParts/SpellCheckFormat';
 import type { SuperOrSubScriptFormat } from './formatParts/SuperOrSubScriptFormat';
 import type { TextColorFormat } from './formatParts/TextColorFormat';
 import type { TextOffsetFormat } from './formatParts/TextOffsetFormat';
+import type { TextFrameFormat } from './formatParts/TextFrameFormat';
 import type { TextTransformFormat } from './formatParts/TextTransformFormat';
 import type { UnderlineFormat } from './formatParts/UnderlineFormat';
 
@@ -20,6 +21,7 @@ import type { UnderlineFormat } from './formatParts/UnderlineFormat';
  * The format object for a segment in Content Model
  */
 export type ContentModelSegmentFormat = TextColorFormat &
+    TextFrameFormat &
     TextOffsetFormat &
     TextTransformFormat &
     FontVariantCapsFormat &
