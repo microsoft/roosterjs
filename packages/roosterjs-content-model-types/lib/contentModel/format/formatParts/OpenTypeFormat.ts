@@ -9,6 +9,8 @@ export type OpenTypeFormat = {
     fontVariantLigatures?: string;
     /** Supplied CSS numeric groups, independently of native number requests */
     fontVariantNumeric?: string;
+    /** Supplied CSS alternate names; styleset() owns the stylistic-set group */
+    fontVariantAlternates?: string;
     /** Supplied independent variable-font axes */
     fontVariationSettings?: string;
     /**
@@ -35,4 +37,11 @@ export type OpenTypeFormat = {
      * does not gate this request; supplied canonical CSS takes priority.
      */
     nativeContextualAlternates?: boolean;
+    /**
+     * Requested stylistic-set mask: bit 2^(n-1) selects ssNN (1 through 20).
+     * Zero explicitly disables all twenty sets; omission is not a reset.
+     * Multi-bit requests describe the legacy shaping path, not native UI support.
+     * Supplied canonical CSS takes priority. Character spacing does not gate sets.
+     */
+    nativeStylisticSets?: number;
 };

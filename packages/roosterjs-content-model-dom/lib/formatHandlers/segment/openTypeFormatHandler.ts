@@ -12,16 +12,21 @@ export const openTypeFormatHandler: FormatHandler<OpenTypeFormat & LetterSpacing
             'fontFeatureSettings',
             'fontVariantLigatures',
             'fontVariantNumeric',
+            'fontVariantAlternates',
             'fontVariationSettings',
         ] as const) {
             const value = element.style[key];
             if (
-                (key == 'fontVariantLigatures' || key == 'fontVariantNumeric') &&
+                (key == 'fontVariantLigatures' ||
+                    key == 'fontVariantNumeric' ||
+                    key == 'fontVariantAlternates') &&
                 value == 'normal' &&
                 format[key] === undefined &&
                 !(key == 'fontVariantLigatures'
                     ? /font-variant(?:-ligatures)?\s*:/i
-                    : /font-variant(?:-numeric)?\s*:/i
+                    : key == 'fontVariantNumeric'
+                    ? /font-variant(?:-numeric)?\s*:/i
+                    : /font-variant(?:-alternates)?\s*:/i
                 ).test(element.getAttribute('style') || '')
             ) {
                 continue;
@@ -41,7 +46,8 @@ export const openTypeFormatHandler: FormatHandler<OpenTypeFormat & LetterSpacing
             (request.nativeLigatures !== undefined ||
                 request.nativeNumberForm !== undefined ||
                 request.nativeNumberSpacing !== undefined ||
-                request.nativeContextualAlternates !== undefined) &&
+                request.nativeContextualAlternates !== undefined ||
+                request.nativeStylisticSets !== undefined) &&
             (request.nativeLigatures === undefined ||
                 (typeof request.nativeLigatures == 'number' &&
                     Number.isInteger(request.nativeLigatures) &&
@@ -57,6 +63,11 @@ export const openTypeFormatHandler: FormatHandler<OpenTypeFormat & LetterSpacing
                 request.nativeNumberSpacing == 'tabular') &&
             (request.nativeContextualAlternates === undefined ||
                 typeof request.nativeContextualAlternates == 'boolean') &&
+            (request.nativeStylisticSets === undefined ||
+                (typeof request.nativeStylisticSets == 'number' &&
+                    Number.isInteger(request.nativeStylisticSets) &&
+                    request.nativeStylisticSets >= 0 &&
+                    request.nativeStylisticSets <= 0xfffff)) &&
             (request.fontFeatureSettings === undefined ||
                 typeof request.fontFeatureSettings == 'string')
         ) {
@@ -67,6 +78,7 @@ export const openTypeFormatHandler: FormatHandler<OpenTypeFormat & LetterSpacing
                 nativeNumberForm: request.nativeNumberForm,
                 nativeNumberSpacing: request.nativeNumberSpacing,
                 nativeContextualAlternates: request.nativeContextualAlternates,
+                nativeStylisticSets: request.nativeStylisticSets,
                 fontFeatureSettings: request.fontFeatureSettings,
             });
             if (element.style.fontFeatureSettings == probe.style.fontFeatureSettings) {
@@ -74,6 +86,7 @@ export const openTypeFormatHandler: FormatHandler<OpenTypeFormat & LetterSpacing
                 format.nativeNumberForm = request.nativeNumberForm;
                 format.nativeNumberSpacing = request.nativeNumberSpacing;
                 format.nativeContextualAlternates = request.nativeContextualAlternates;
+                format.nativeStylisticSets = request.nativeStylisticSets;
                 format.fontFeatureSettings = request.fontFeatureSettings;
             }
         }
@@ -85,6 +98,7 @@ export const openTypeFormatHandler: FormatHandler<OpenTypeFormat & LetterSpacing
             settings || (inherited && inherited != 'normal' ? 'normal' : '');
         element.style.fontVariantLigatures = format.fontVariantLigatures || '';
         element.style.fontVariantNumeric = format.fontVariantNumeric || '';
+        element.style.fontVariantAlternates = format.fontVariantAlternates || '';
         element.style.fontVariationSettings = format.fontVariationSettings || '';
         const old = getMetadata<Record<string, unknown>>({
             dataset: { editingInfo: element.getAttribute('data-editing-info') || '' },
@@ -95,6 +109,7 @@ export const openTypeFormatHandler: FormatHandler<OpenTypeFormat & LetterSpacing
             format.nativeNumberForm !== undefined ||
             format.nativeNumberSpacing !== undefined ||
             format.nativeContextualAlternates !== undefined ||
+            format.nativeStylisticSets !== undefined ||
             metadata.openType
         ) {
             delete metadata.openType;
@@ -102,13 +117,15 @@ export const openTypeFormatHandler: FormatHandler<OpenTypeFormat & LetterSpacing
                 format.nativeLigatures !== undefined ||
                 format.nativeNumberForm !== undefined ||
                 format.nativeNumberSpacing !== undefined ||
-                format.nativeContextualAlternates !== undefined
+                format.nativeContextualAlternates !== undefined ||
+                format.nativeStylisticSets !== undefined
             ) {
                 metadata.openType = {
                     nativeLigatures: format.nativeLigatures,
                     nativeNumberForm: format.nativeNumberForm,
                     nativeNumberSpacing: format.nativeNumberSpacing,
                     nativeContextualAlternates: format.nativeContextualAlternates,
+                    nativeStylisticSets: format.nativeStylisticSets,
                     fontFeatureSettings: format.fontFeatureSettings,
                 };
             }

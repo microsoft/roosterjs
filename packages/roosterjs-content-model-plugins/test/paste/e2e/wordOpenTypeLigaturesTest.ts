@@ -140,7 +140,7 @@ describe('Word OpenType ligatures', () => {
             expect(element().textContent).toBe('office');
         });
     });
-    it('keeps alternates independent of unsupported sets and malformed ligature spellings', () => {
+    it('keeps alternates and sets independent of malformed ligature spellings', () => {
         run(
             ['standard contextual', 'standard-discretionary', '15', 'normal', 'bogus']
                 .map((value, i) => span('mso-ligatures:' + value, 'bad' + i))
@@ -149,7 +149,11 @@ describe('Word OpenType ligatures', () => {
         ['bad0', 'bad1', 'bad2', 'bad3', 'bad4'].forEach(text => {
             expect(features(text)).toEqual({});
         });
-        expect(features('other')).toEqual({ calt: 0 });
+        const expected: Record<string, number> = { calt: 0 };
+        for (let i = 1; i <= 20; i++) {
+            expected['ss' + ('0' + i).slice(-2)] = i == 4 ? 1 : 0;
+        }
+        expect(features('other')).toEqual(expected);
     });
     it('composes inherited none reset without resetting calt other tags or axes', () => {
         run(

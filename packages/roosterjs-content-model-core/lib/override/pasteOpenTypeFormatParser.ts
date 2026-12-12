@@ -17,9 +17,11 @@ export function createPasteOpenTypeFormatParser(
             delete format.nativeNumberForm;
             delete format.nativeNumberSpacing;
             delete format.nativeContextualAlternates;
+            delete format.nativeStylisticSets;
             delete format.fontFeatureSettings;
             delete format.fontVariantLigatures;
             delete format.fontVariantNumeric;
+            delete format.fontVariantAlternates;
             delete format.fontVariationSettings;
             return;
         }
@@ -41,6 +43,7 @@ export function createPasteOpenTypeFormatParser(
             ['fontFeatureSettings', 'font-feature-settings'],
             ['fontVariantLigatures', 'font-variant-ligatures'],
             ['fontVariantNumeric', 'font-variant-numeric'],
+            ['fontVariantAlternates', 'font-variant-alternates'],
             ['fontVariationSettings', 'font-variation-settings'],
         ] as const) {
             source.style.cssText = '';

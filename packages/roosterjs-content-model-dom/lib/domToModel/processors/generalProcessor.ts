@@ -16,11 +16,13 @@ function moveOpenTypeToContents(
         'fontFeatureSettings',
         'fontVariantLigatures',
         'fontVariantNumeric',
+        'fontVariantAlternates',
         'fontVariationSettings',
         'nativeLigatures',
         'nativeNumberForm',
         'nativeNumberSpacing',
         'nativeContextualAlternates',
+        'nativeStylisticSets',
     ] as const) {
         if (format[key] !== undefined) {
             Object.assign(contents, { [key]: format[key] });

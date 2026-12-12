@@ -62,6 +62,20 @@ export function getOpenTypeSettings(format: OpenTypeFormat & LetterSpacingFormat
         settings.pnum = numberSpacing == 'proportional' ? 1 : 0;
         settings.tnum = numberSpacing == 'tabular' ? 1 : 0;
     }
+    const stylisticSets = format.nativeStylisticSets;
+    const alternates = format.fontVariantAlternates || '';
+    if (
+        stylisticSets !== undefined &&
+        Number.isInteger(stylisticSets) &&
+        stylisticSets >= 0 &&
+        stylisticSets <= 0xfffff &&
+        alternates != 'normal' &&
+        !alternates.includes('styleset(')
+    ) {
+        for (let i = 1; i <= 20; i++) {
+            settings['ss' + ('0' + i).slice(-2)] = stylisticSets & (1 << (i - 1)) ? 1 : 0;
+        }
+    }
     const supplied = format.fontFeatureSettings || '';
     const defaults = Object.keys(settings)
         .sort()

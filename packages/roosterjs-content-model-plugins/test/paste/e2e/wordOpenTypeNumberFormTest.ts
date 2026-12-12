@@ -177,9 +177,13 @@ describe('Word OpenType number form', () => {
         }
         expect(features()).toEqual({});
     });
-    it('preserves independent alternates without translating stylistic sets', () => {
+    it('preserves independent alternates and stylistic sets', () => {
         run(span('mso-contextual-alternates:no;mso-stylistic-set:8'));
-        expect(features()).toEqual({ calt: 0 });
+        const expected: Record<string, number> = { calt: 0 };
+        for (let i = 1; i <= 20; i++) {
+            expected['ss' + ('0' + i).slice(-2)] = i == 4 ? 1 : 0;
+        }
+        expect(features()).toEqual(expected);
     });
     for (const numeric of ['lining-nums', 'oldstyle-nums', 'normal']) {
         it('honors explicit canonical numeric ' + numeric + ' over native form', () => {

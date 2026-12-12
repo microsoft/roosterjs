@@ -31,8 +31,7 @@ const keywords = [
  * @internal
  * Qualified native requests: FWriteCssLigatures / sprmCOl and
  * FWriteCssNumForm / sprmCOnf, FWriteCssNumSpace / sprmCOns and
- * FWriteCssCntxtAlts / sprmCFOca.
- * Other native OpenType fields are not translated.
+ * FWriteCssCntxtAlts / sprmCFOca, FWriteCssStylisticSets / sprmCOss.
  */
 export function createWordLigatureParser(
     html: string,
@@ -45,6 +44,7 @@ export function createWordLigatureParser(
     const numberLookup = createWordStyleLookup(html, 'mso-number-form', domCreator);
     const spacingLookup = createWordStyleLookup(html, 'mso-number-spacing', domCreator);
     const alternatesLookup = createWordStyleLookup(html, 'mso-contextual-alternates', domCreator);
+    const setsLookup = createWordStyleLookup(html, 'mso-stylistic-set', domCreator);
     return (format, element) => {
         if (
             options.formatParserOverride?.openType !== undefined ||
@@ -54,6 +54,7 @@ export function createWordLigatureParser(
             delete format.nativeNumberForm;
             delete format.nativeNumberSpacing;
             delete format.nativeContextualAlternates;
+            delete format.nativeStylisticSets;
             return;
         }
         normalizeWordCaps(element, options);
@@ -119,11 +120,24 @@ export function createWordLigatureParser(
         if (alternates == 'yes' || alternates == 'no') {
             format.nativeContextualAlternates = alternates == 'yes';
         }
+        const setsRaw =
+            sanitizeWordValue(setsLookup(element), options.attributeSanitizers, 'style', tag) || '';
+        const setsValue = getWordStyle(element, setsRaw, 'mso-stylistic-set');
+        const sets = (
+            setsValue &&
+            sanitizeWordValue(setsValue, options.styleSanitizers, 'mso-stylistic-set', tag)
+        )?.trim();
+        // The qualified writer emits a decimal LONG mask. Reserved bits and
+        // alternative numeric syntax have no qualified import semantics here.
+        if (sets && /^\d+$/.test(sets) && Number(sets) <= 0xfffff) {
+            format.nativeStylisticSets = Number(sets);
+        }
         if (
             format.nativeLigatures === undefined &&
             format.nativeNumberForm === undefined &&
             format.nativeNumberSpacing === undefined &&
-            format.nativeContextualAlternates === undefined
+            format.nativeContextualAlternates === undefined &&
+            format.nativeStylisticSets === undefined
         ) {
             return;
         }
@@ -157,6 +171,7 @@ export function createWordLigatureParser(
             delete format.nativeNumberForm;
             delete format.nativeNumberSpacing;
             delete format.nativeContextualAlternates;
+            delete format.nativeStylisticSets;
             format.fontFeatureSettings = probe.style.fontFeatureSettings || undefined;
         }
     };

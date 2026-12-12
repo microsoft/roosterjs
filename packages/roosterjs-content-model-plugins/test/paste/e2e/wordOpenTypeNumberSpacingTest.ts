@@ -168,9 +168,13 @@ describe('Word OpenType number spacing', () => {
         }
         expect(features()).toEqual({});
     });
-    it('composes independent alternates without translating stylistic sets', () => {
+    it('composes independent alternates and stylistic sets', () => {
         run(span('mso-contextual-alternates:no;mso-stylistic-set:8;mso-number-spacing:default'));
-        expect(features()).toEqual({ ...pair('default'), calt: 0 });
+        const expected: Record<string, number> = { ...pair('default'), calt: 0 };
+        for (let i = 1; i <= 20; i++) {
+            expected['ss' + ('0' + i).slice(-2)] = i == 4 ? 1 : 0;
+        }
+        expect(features()).toEqual(expected);
     });
     for (const numeric of ['proportional-nums', 'tabular-nums', 'normal']) {
         it('honors explicit canonical numeric ' + numeric, () => {
