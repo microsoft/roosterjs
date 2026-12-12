@@ -153,6 +153,18 @@ export function processWordList(
                 listFormatMetadata,
                 bulletElement,
                 listItem => {
+                    const markerWeight = listItem.formatHolder.format.fontWeight;
+
+                    if (
+                        context.segmentFormat.fontWeight === undefined &&
+                        markerWeight &&
+                        markerWeight != 'normal' &&
+                        markerWeight != '400'
+                    ) {
+                        // The marker becomes the LI's implicit weight, not the source body's.
+                        context.segmentFormat.fontWeight = 'normal';
+                    }
+
                     if (isHeading && listType == 'OL') {
                         listItem.format.marginLeft = '0px';
                         listItem.format.marginRight = '0px';
