@@ -40,6 +40,9 @@ const generalBlockProcessor: ElementProcessor<HTMLElement> = (group, element, co
 
 const generalSegmentProcessor: ElementProcessor<HTMLElement> = (group, element, context) => {
     const segment = createGeneralSegment(element, context.segmentFormat);
+    const textOffset = segment.format.textOffset;
+    // Keep displacement editable on the contents, not painted twice by a structural wrapper.
+    delete segment.format.textOffset;
     const isSelectedBefore = context.isInSelection;
     const lang = element.getAttribute('lang') ?? context.segmentFormat.lang;
 
@@ -64,6 +67,10 @@ const generalSegmentProcessor: ElementProcessor<HTMLElement> = (group, element, 
             // Language is editable metadata even when the general element retains its attributes.
             if (lang !== undefined) {
                 context.segmentFormat.lang = lang;
+            }
+
+            if (textOffset !== undefined) {
+                context.segmentFormat.textOffset = textOffset;
             }
 
             context.elementProcessors.child(segment, element, context);

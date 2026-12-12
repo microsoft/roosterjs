@@ -1228,6 +1228,7 @@ describe(ID, () => {
                                 letterSpacing: '',
                                 textTransform: '',
                                 fontVariantCaps: '',
+                                textOffset: '',
                                 lineHeight: '',
                                 strikethrough: false,
                                 spellCheck: '',

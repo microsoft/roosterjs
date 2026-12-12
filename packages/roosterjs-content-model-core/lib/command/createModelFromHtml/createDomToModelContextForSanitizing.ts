@@ -8,6 +8,7 @@ import { createPasteLinkFormatParser } from '../../override/pasteLinkFormatParse
 import { createPasteLanguageFormatParser } from '../../override/pasteLanguageFormatParser';
 import { createPasteTableRowHeightParser } from '../../override/pasteTableRowHeightParser';
 import { createPasteTextTransformFormatParser } from '../../override/pasteTextTransformFormatParser';
+import { createPasteTextOffsetFormatParser } from '../../override/pasteTextOffsetFormatParser';
 import { createPasteWordBreakFormatParser } from '../../override/pasteWordBreakFormatParser';
 import { createPasteSpellCheckFormatParser } from '../../override/pasteSpellCheckFormatParser';
 import { getRootComputedStyleForContext } from '../../coreApi/createEditorContext/getRootComputedStyleForContext';
@@ -85,6 +86,10 @@ export function createDomToModelContextForSanitizing(
                 whiteSpace: pasteWhiteSpaceFormatParser,
                 tableRowHeight: createPasteTableRowHeightParser(sanitizingOption),
                 textTransform: createPasteTextTransformFormatParser(sanitizingOption),
+                textOffset: createPasteTextOffsetFormatParser(
+                    sanitizingOption,
+                    defaultOption?.formatParserOverride?.textOffset
+                ),
                 fontVariantCaps: createPasteFontVariantCapsFormatParser(sanitizingOption),
                 wordBreak: createPasteWordBreakFormatParser(sanitizingOption),
                 spellCheck: createPasteSpellCheckFormatParser(sanitizingOption),

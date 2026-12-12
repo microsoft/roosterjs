@@ -2957,6 +2957,7 @@ describe('wordOnlineHandler', () => {
                                         segmentType: 'Image',
                                         src: 'http://www.microsoft.com',
                                         format: {
+                                            textOffset: '2px',
                                             textTransform: 'none',
                                             fontVariantCaps: 'normal',
                                             fontFamily:

@@ -707,6 +707,10 @@ function getSemanticFormat(segmentFormat: ContentModelSegmentFormat): ContentMod
         result.fontVariantCaps = segmentFormat.fontVariantCaps;
     }
 
+    if (segmentFormat.textOffset) {
+        result.textOffset = segmentFormat.textOffset;
+    }
+
     const { fontWeight, italic, underline, strikethrough } = segmentFormat;
 
     if (fontWeight && fontWeight != 'normal') {

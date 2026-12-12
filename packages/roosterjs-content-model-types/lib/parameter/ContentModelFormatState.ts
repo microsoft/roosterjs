@@ -136,6 +136,11 @@ export interface ContentModelFormatState
     textTransform?: string;
 
     /**
+     * Selected relative vertical paint displacement in CSS pixels.
+     */
+    textOffset?: string;
+
+    /**
      * Selected font caps presentation, independent of textTransform.
      */
     fontVariantCaps?: string;
