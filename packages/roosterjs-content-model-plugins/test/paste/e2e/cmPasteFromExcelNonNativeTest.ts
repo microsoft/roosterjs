@@ -100,6 +100,7 @@ describe('Paste from Excel non native', () => {
                                 letterSpacing: '',
                                 textTransform: '',
                                 fontVariantCaps: '',
+                                textOffset: '',
                                 lineHeight: '',
                                 strikethrough: false,
                                 spellCheck: '',

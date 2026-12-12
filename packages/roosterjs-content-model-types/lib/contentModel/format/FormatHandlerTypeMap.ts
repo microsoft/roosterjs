@@ -40,6 +40,7 @@ import type { TableSummaryFormat } from './formatParts/TableSummaryFormat';
 import type { TextAlignFormat } from './formatParts/TextAlignFormat';
 import type { TextColorFormat } from './formatParts/TextColorFormat';
 import type { TextIndentFormat } from './formatParts/TextIndentFormat';
+import type { TextOffsetFormat } from './formatParts/TextOffsetFormat';
 import type { TextTransformFormat } from './formatParts/TextTransformFormat';
 import type { UndeletableFormat } from './formatParts/UndeletableFormat';
 import type { UnderlineFormat } from './formatParts/UnderlineFormat';
@@ -51,6 +52,11 @@ import type { WordBreakFormat } from './formatParts/WordBreakFormat';
  * Represents a record of all format handlers
  */
 export interface FormatHandlerTypeMap {
+    /**
+     * Relative inline paint displacement, not line-box alignment
+     */
+    textOffset: TextOffsetFormat;
+
     /**
      * Caps glyph presentation, independent of case conversion and other font variants
      */

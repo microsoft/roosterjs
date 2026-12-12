@@ -7,6 +7,7 @@ import type { ContentModelSegmentFormat, IEditor } from 'roosterjs-content-model
  * Supply textTransform: 'none' to reset case presentation without changing stored characters.
  * Supply fontVariantCaps: 'normal' to reset caps glyph presentation independently.
  * Supply lang: '' to reset inherited language to unknown; omission preserves language.
+ * Supply textOffset: '0px' to reset vertical paint displacement without changing line metrics.
  * @param editor The editor to operate on
  * @param newFormat The segment format to apply
  */
@@ -28,6 +29,7 @@ export function applySegmentFormat(
                 'strikethrough',
                 'superOrSubScriptSequence',
                 'textColor',
+                'textOffset',
                 'textTransform',
                 'fontVariantCaps',
                 'underline',

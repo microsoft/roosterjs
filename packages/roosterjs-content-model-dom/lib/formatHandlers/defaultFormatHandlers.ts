@@ -47,6 +47,7 @@ import { textAlignFormatHandler } from './block/textAlignFormatHandler';
 import { textColorFormatHandler } from './segment/textColorFormatHandler';
 import { textColorOnTableCellFormatHandler } from './table/textColorOnTableCellFormatHandler';
 import { textIndentFormatHandler } from './block/textIndentFormatHandler';
+import { textOffsetFormatHandler } from './segment/textOffsetFormatHandler';
 import { textTransformFormatHandler } from './segment/textTransformFormatHandler';
 import { undeletableLinkFormatHandler } from './segment/undeletableLinkFormatHandler';
 import { underlineFormatHandler } from './segment/underlineFormatHandler';
@@ -117,6 +118,7 @@ const defaultFormatHandlerMap: FormatHandlers = {
     textColor: textColorFormatHandler,
     textColorOnTableCell: textColorOnTableCellFormatHandler,
     textIndent: textIndentFormatHandler,
+    textOffset: textOffsetFormatHandler,
     textTransform: textTransformFormatHandler,
     undeletableLink: undeletableLinkFormatHandler,
     underline: underlineFormatHandler,
@@ -173,6 +175,7 @@ export const defaultFormatKeysPerCategory: {
     listItemElement: [...sharedBlockFormats, 'listItemAlign', 'margin', 'listStyle'],
     listLevel: ['direction', 'textAlign', 'margin', 'padding', 'listStyle', 'backgroundColor'],
     styleBasedSegment: [
+        'textOffset',
         ...styleBasedSegmentFormats,
         'textColor',
         'backgroundColor',
@@ -182,6 +185,7 @@ export const defaultFormatKeysPerCategory: {
     elementBasedSegment: sizeNeutralElementBasedSegmentFormats,
     superOrSubScript: ['superOrSubScript'],
     segment: [
+        'textOffset',
         ...styleBasedSegmentFormats,
         ...elementBasedSegmentFormats,
         'textColor',
