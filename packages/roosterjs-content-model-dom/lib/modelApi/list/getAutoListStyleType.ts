@@ -13,6 +13,7 @@ const DefaultUnorderedListStyles = [
     BulletListType.Square,
 ];
 const OrderedListStyleRevertMap: Record<string, number> = {
+    'decimal-leading-zero': NumberingListType.DecimalLeadingZero,
     'lower-alpha': NumberingListType.LowerAlpha,
     'lower-latin': NumberingListType.LowerAlpha,
     'upper-alpha': NumberingListType.UpperAlpha,

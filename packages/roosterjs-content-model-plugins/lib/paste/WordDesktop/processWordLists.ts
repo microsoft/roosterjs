@@ -196,6 +196,9 @@ export function processWordList(
         const numberless =
             listMetadata?.['mso-level-number-format']?.trim().toLowerCase() == 'none' &&
             !listMetadata['mso-level-text'];
+        const leadingZero =
+            listMetadata?.['mso-level-number-format']?.trim().toLowerCase() ==
+                'arabic-leading-zero' && !listMetadata['mso-level-text'];
         const preset = getBulletFromMetadata(listMetadata, listType);
         const literalText =
             listType == 'UL' && preset === undefined && listMetadata?.['mso-level-text']
@@ -207,10 +210,10 @@ export function processWordList(
                   )
                 : undefined;
         const literal = literalText ? quoteLiteralBullet(decodeCssEscapes(literalText)) : undefined;
-        // Standard CSS is authoritative, including when a policy removes it. Native none
-        // is a fallback for an explicitly numberless level, never for missing metadata.
+        // Standard CSS and policies are authoritative over native default presentation.
+        // Explicit templates stay on their existing template path.
         const hasStandardStyle = !!element.style.listStyleType;
-        const usesStyle = hasStandardStyle || numberless || !!literal;
+        const usesStyle = hasStandardStyle || numberless || leadingZero || !!literal;
         const styleEnabled = options.formatParserOverride?.listStyle !== null;
         if (usesStyle || !styleEnabled) {
             currentLevelFormat.listStyleType = styleEnabled
@@ -219,14 +222,21 @@ export function processWordList(
                           ? currentLevelFormat.listStyleType || ''
                           : hasStandardStyle
                           ? source.style.listStyleType
-                          : literal || 'none',
+                          : literal || (leadingZero ? 'decimal-leading-zero' : 'none'),
                       element,
                       listType,
                       options
                   )
                 : undefined;
         }
-        const bullet = usesStyle || !styleEnabled ? undefined : preset;
+        const bullet =
+            leadingZero &&
+            styleEnabled &&
+            currentLevelFormat.listStyleType == 'decimal-leading-zero'
+                ? preset
+                : usesStyle || !styleEnabled
+                ? undefined
+                : preset;
         const listFormatMetadata = bullet
             ? {
                   unorderedStyleType: listType == 'UL' ? bullet : undefined,
@@ -395,7 +405,8 @@ function resolveListStyle(
 }
 
 function getBulletFromMetadata(listMetadata: WordMetadata | undefined, listType: 'OL' | 'UL') {
-    const templateType = listMetadata?.['mso-level-number-format'] || 'decimal';
+    const templateType =
+        listMetadata?.['mso-level-number-format']?.trim().toLowerCase() || 'decimal';
     let templateFinal: string;
 
     if (listMetadata?.['mso-level-text']) {
@@ -425,6 +436,9 @@ function getBulletFromMetadata(listMetadata: WordMetadata | undefined, listType:
         templateFinal = '"' + template + ' "';
     } else {
         switch (templateType) {
+            case 'arabic-leading-zero':
+                templateFinal = 'decimal-leading-zero';
+                break;
             case 'alpha-upper':
                 templateFinal = 'upper-alpha';
                 break;
