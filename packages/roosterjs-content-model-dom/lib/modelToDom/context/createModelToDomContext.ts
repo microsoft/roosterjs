@@ -6,6 +6,7 @@ import {
     defaultFormatKeysPerCategory,
 } from '../../formatHandlers/defaultFormatHandlers';
 import type {
+    ContentModelFormatContainerFormat,
     RewriteFromModelContext,
     EditorContext,
     FormatApplier,
@@ -18,6 +19,11 @@ import type {
     ModelToDomSettings,
     TextFormatApplier,
 } from 'roosterjs-content-model-types';
+
+const containerTextAlignAppliers = new WeakMap<
+    FormatApplier<ContentModelFormatContainerFormat>,
+    FormatApplier<ContentModelFormatContainerFormat>
+>();
 
 /**
  * Create context object fro Content Model to DOM conversion
@@ -148,6 +154,23 @@ export function buildFormatAppliers(
             result.text = result.text.concat(appliers.text);
         }
     });
+
+    const textAlign =
+        combinedOverrides.textAlign === undefined
+            ? defaultFormatAppliers.textAlign
+            : combinedOverrides.textAlign;
+    if (textAlign) {
+        let apply = containerTextAlignAppliers.get(textAlign);
+        if (!apply) {
+            apply = (format, element, context) => {
+                if (format.display == 'flow-root' || (format.float && format.float != 'none')) {
+                    textAlign(format, element, context);
+                }
+            };
+            containerTextAlignAppliers.set(textAlign, apply);
+        }
+        result.container.push(apply);
+    }
 
     return result;
 }

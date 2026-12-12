@@ -171,7 +171,7 @@ describe('Content Model Paste Plugin Test', () => {
             expect(event.domToModelOption.additionalDisallowedTags.length).toEqual(0);
             expect(event.domToModelOption.additionalAllowedTags.length).toEqual(0);
             expect(Object.keys(event.domToModelOption.attributeSanitizers).length).toEqual(0);
-            expect(Object.keys(event.domToModelOption.styleSanitizers).length).toEqual(4);
+            expect(Object.keys(event.domToModelOption.styleSanitizers).length).toEqual(3);
         });
 
         it('excelNonNativeEvent', () => {
@@ -231,7 +231,7 @@ describe('Content Model Paste Plugin Test', () => {
             expect(event.domToModelOption.additionalDisallowedTags.length).toEqual(0);
             expect(event.domToModelOption.additionalAllowedTags.length).toEqual(0);
             expect(Object.keys(event.domToModelOption.attributeSanitizers).length).toEqual(0);
-            expect(Object.keys(event.domToModelOption.styleSanitizers).length).toEqual(4);
+            expect(Object.keys(event.domToModelOption.styleSanitizers).length).toEqual(3);
         });
 
         it('Google Sheets', () => {

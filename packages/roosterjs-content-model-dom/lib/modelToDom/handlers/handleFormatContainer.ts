@@ -52,8 +52,6 @@ export const handleFormatContainer: ContentModelBlockHandler<ContentModelFormatC
                 container.format,
                 context
             );
-
-            applyFormat(containerNode, context.formatAppliers.container, container.format, context);
         });
 
         stackFormat(

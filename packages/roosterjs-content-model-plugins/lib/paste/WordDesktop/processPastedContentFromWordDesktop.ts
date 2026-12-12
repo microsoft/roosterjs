@@ -4,6 +4,8 @@ import { createWordKerningParser } from './createWordKerningParser';
 import { createWordAutospaceParser } from './createWordAutospaceParser';
 import { createWordLineBreakInitializer } from './createWordLineBreakInitializer';
 import { createWordHyphensParser } from './createWordHyphensParser';
+import { createWordFrameProcessor } from './createWordFrameProcessor';
+import { createWordTableLayoutProcessor } from './createWordTableLayoutProcessor';
 import { adjustPercentileLineHeight } from '../parsers/adjustPercentileLineHeightParser';
 import { createWordBodyLinkColorProcessor } from './createWordBodyLinkColorProcessor';
 import { createWordImageSpacingParser } from './createWordImageSpacingParser';
@@ -32,6 +34,7 @@ import type {
     DomToModelOption,
     DomToModelOptionForSanitizing,
     ElementProcessor,
+    ElementProcessorMap,
     FormatParser,
     ContentModelSegmentFormat,
 } from 'roosterjs-content-model-types';
@@ -54,6 +57,12 @@ export function processPastedContentFromWordDesktop(
     defaultOptions?: DomToModelOption
 ) {
     removeListParagraphMargins(globalCssRules);
+    const owned: Partial<ElementProcessorMap> = {};
+    const processFrame = createWordFrameProcessor(domToModelOption, defaultOptions, owned);
+    const processElement =
+        domToModelOption.processorOverride?.element === undefined
+            ? defaultOptions?.processorOverride?.element
+            : domToModelOption.processorOverride.element;
 
     const metadataMap: Map<string, WordMetadata> = getStyleMetadata(htmlString);
     const underline = createWordDecorationProcessor(htmlString, domToModelOption, domCreator);
@@ -124,11 +133,20 @@ export function processPastedContentFromWordDesktop(
                     createWordLineBreakInitializer(htmlString, globalCssRules, domCreator),
                     initializeHyphens,
                     markerParser,
-                    domToModelOption
+                    domToModelOption,
+                    processFrame,
+                    processElement
                 )
             )
         )
     );
+    owned.element = domToModelOption.processorOverride?.element;
+    const tableProcessor =
+        domToModelOption.processorOverride?.table === undefined
+            ? defaultOptions?.processorOverride?.table
+            : domToModelOption.processorOverride.table;
+    owned.table = createWordTableLayoutProcessor(domToModelOption, tableProcessor);
+    setProcessor(domToModelOption, 'table', owned.table);
     addParser(domToModelOption, 'divider', ruleColor.parse);
     addParser(domToModelOption, 'block', adjustPercentileLineHeight);
     addParser(
@@ -179,7 +197,9 @@ const wordDesktopElementProcessor = (
     initializeHyphens: ReturnType<typeof createWordHyphensParser>,
     markerParser: FormatParser<ContentModelSegmentFormat>,
     options: DomToModelOption &
-        Partial<Pick<DomToModelOptionForSanitizing, 'attributeSanitizers' | 'styleSanitizers'>>
+        Partial<Pick<DomToModelOptionForSanitizing, 'attributeSanitizers' | 'styleSanitizers'>>,
+    processFrame: ReturnType<typeof createWordFrameProcessor>,
+    processElement?: ElementProcessor<HTMLElement>
 ): ElementProcessor<HTMLElement> => {
     return (group, element, context) => {
         initializeHyphens(element);
@@ -196,8 +216,13 @@ const wordDesktopElementProcessor = (
         processAutospace(context.segmentFormat, element, context, {});
         // Process Word Lists or Word Commands, otherwise use the default processor on this element.
         try {
+            if (processElement !== undefined) {
+                processElement?.(group, element, context);
+                return;
+            }
             if (
                 !(
+                    processFrame(group, element, context) ||
                     processWordList(
                         styles,
                         group,
@@ -206,7 +231,8 @@ const wordDesktopElementProcessor = (
                         metadataKey,
                         options,
                         markerParser
-                    ) || processWordComments(styles, element)
+                    ) ||
+                    processWordComments(styles, element)
                 )
             ) {
                 context.defaultElementProcessors.element(group, element, context);

@@ -136,6 +136,10 @@ function shouldUseFormatContainer(element: HTMLElement, context: DomToModelConte
 
     const bgcolor = style.getPropertyValue('background-color');
 
+    if (style.display == 'flow-root' || (style.float && style.float != 'none')) {
+        return true;
+    }
+
     // For block element with background, we need to use format container
     if (bgcolor && bgcolor != 'transparent') {
         return true;

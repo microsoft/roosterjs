@@ -6,7 +6,9 @@ import type { FormatHandler } from '../FormatHandler';
  */
 export const floatFormatHandler: FormatHandler<FloatFormat> = {
     parse: (format, element) => {
-        const float = element.style.float || element.getAttribute('align');
+        const float =
+            element.style.float ||
+            (element.tagName == 'IMG' ? element.getAttribute('align') : undefined);
 
         if (float) {
             format.float = float;

@@ -11,5 +11,8 @@ export function isBlockElement(element: HTMLElement): boolean {
     const display = element.style.display == 'none' ? null : element.style.display;
     const effectiveDisplay = display || getDefaultStyle(element).display || '';
 
-    return BLOCK_DISPLAY_STYLES.indexOf(effectiveDisplay) >= 0;
+    return (
+        BLOCK_DISPLAY_STYLES.indexOf(effectiveDisplay) >= 0 ||
+        (element.tagName == 'DIV' && effectiveDisplay == 'flow-root')
+    );
 }

@@ -326,6 +326,8 @@ export const defaultFormatKeysPerCategory: {
         'htmlAlign',
         'size',
         'display',
+        'float',
+        'borderBox',
         'id',
         'role',
         'aria',

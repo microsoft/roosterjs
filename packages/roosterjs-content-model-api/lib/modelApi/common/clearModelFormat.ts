@@ -294,6 +294,15 @@ function clearContainerFormat(
                 block,
                 newContainer
             );
+            if (container.format.float || container.format.display == 'flow-root') {
+                const parent = mutateBlock(path[containerPathIndex + 1]);
+                if (newContainer.blocks.length == 0) {
+                    parent.blocks.splice(parent.blocks.indexOf(newContainer), 1);
+                }
+                if (container.blocks.length == 0) {
+                    parent.blocks.splice(parent.blocks.indexOf(container), 1);
+                }
+            }
         }
     }
 }

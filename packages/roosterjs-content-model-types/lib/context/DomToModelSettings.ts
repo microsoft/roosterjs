@@ -1,5 +1,6 @@
 import type { ContentModelSegmentFormat } from '../contentModel/format/ContentModelSegmentFormat';
 import type { ContentModelFormatBase } from '../contentModel/format/ContentModelFormatBase';
+import type { ContentModelFormatContainerFormat } from '../contentModel/format/ContentModelFormatContainerFormat';
 import type { ContentModelFormatMap } from '../contentModel/format/ContentModelFormatMap';
 import type { DomToModelContext } from './DomToModelContext';
 import type { ElementProcessor } from './ElementProcessor';
@@ -160,4 +161,25 @@ export interface DomToModelSettings {
      * and is later used during formatting.
      */
     skipFormatContainerFallbackCheck?: boolean;
+
+    /**
+     * @internal Authorize the complete parsed container at its generated owner.
+     * Runs before terminal retention and after all caller parsers.
+     */
+    authorizeContainerFormat?: (format: ContentModelFormatContainerFormat, tagName: string) => void;
+
+    /**
+     * @internal Apply terminal paste constraints after every configured container parser.
+     * This hook can retain or remove final parsed values, but cannot recover source values.
+     */
+    finalizeContainerFormat?: (format: ContentModelFormatContainerFormat, tagName: string) => void;
+
+    /**
+     * @internal Conversion-local source and output owners for a structural projection.
+     * Source formatting is authorized before it is moved to the output owner.
+     */
+    containerProjection?: {
+        sources: readonly HTMLElement[];
+        target: HTMLElement;
+    };
 }

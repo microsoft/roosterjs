@@ -4,7 +4,8 @@ import type { ValueSanitizer } from 'roosterjs-content-model-types';
  * Default style sanitizers for PastePlugin and DragAndDropPlugin.
  */
 export const DefaultSanitizers: Record<string, ValueSanitizer> = {
-    width: divParagraphSanitizer,
+    // DIV/P width is constrained after container parsing, so authorized intrinsic-width
+    // containers can retain it without bypassing an explicit caller width policy.
     height: divParagraphSanitizer,
     'inline-size': divParagraphSanitizer,
     'block-size': divParagraphSanitizer,

@@ -10,14 +10,21 @@ import type {
  * Project Word's instance layout before measuring the table or its containing rows.
  */
 export function createWordTableLayoutProcessor(
-    options: DomToModelOptionForSanitizing
+    options: Partial<
+        Pick<DomToModelOptionForSanitizing, 'attributeSanitizers' | 'styleSanitizers'>
+    >,
+    delegate?: ElementProcessor<HTMLTableElement>
 ): ElementProcessor<HTMLTableElement> {
     const processed = new WeakSet<HTMLTableElement>();
 
     return (group, element, context) => {
         project(element);
         element.querySelectorAll('table').forEach(project);
-        context.defaultElementProcessors.table?.(group, element, context);
+        (delegate === undefined ? context.defaultElementProcessors.table : delegate)?.(
+            group,
+            element,
+            context
+        );
     };
 
     function project(table: HTMLTableElement) {
@@ -29,7 +36,7 @@ export function createWordTableLayoutProcessor(
 
         const originalAuthority = table.style.tableLayout || table.style.getPropertyValue('all');
         const rawStyle = table.getAttribute('style') || '';
-        const sanitizedStyle = sanitize(rawStyle, options.attributeSanitizers, 'style');
+        const sanitizedStyle = sanitize(rawStyle, options.attributeSanitizers || {}, 'style');
 
         if (sanitizedStyle != rawStyle) {
             table.setAttribute('style', sanitizedStyle);
@@ -45,7 +52,7 @@ export function createWordTableLayoutProcessor(
             );
             const native = sanitize(
                 key ? styles[key] : '',
-                options.styleSanitizers,
+                options.styleSanitizers || {},
                 'mso-table-layout-alt'
             )
                 .trim()
@@ -57,7 +64,7 @@ export function createWordTableLayoutProcessor(
         }
 
         const validated = table.ownerDocument.createElement('table').style;
-        validated.tableLayout = sanitize(value, options.styleSanitizers, 'table-layout');
+        validated.tableLayout = sanitize(value, options.styleSanitizers || {}, 'table-layout');
 
         if (validated.tableLayout != standard) {
             if (!standard) {

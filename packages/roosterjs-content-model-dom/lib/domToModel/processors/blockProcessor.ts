@@ -27,6 +27,8 @@ export function blockProcessor(
     const blockFormat = { ...context.blockFormat };
 
     parseFormat(element, context.formatParsers.container, blockFormat, context);
+    context.authorizeContainerFormat?.(blockFormat, element.tagName);
+    context.finalizeContainerFormat?.(blockFormat, element.tagName);
 
     ContextStyles.forEach(style => {
         if (blockFormat[style]) {

@@ -1,4 +1,8 @@
-import { containerSizeFormatParser } from '../../override/containerSizeFormatParser';
+import { finalizeContainerSize } from '../../override/containerSizeFormatParser';
+import {
+    createContainerFormatAuthorizer,
+    createPasteContainerFormatParser,
+} from '../../override/pasteContainerFormatParser';
 import { createPasteFragmentation } from '../../override/pasteFragmentation';
 import { createPasteOpenTypeFormatParser } from '../../override/pasteOpenTypeFormatParser';
 import { createPasteKerningFormatParser } from '../../override/pasteKerningFormatParser';
@@ -90,8 +94,26 @@ export function createDomToModelContextForSanitizing(
         ...sanitizingOption.processorOverride,
         child: fragmentation.processChildren,
     };
+    for (const key of [
+        'size',
+        'float',
+        'borderBox',
+        'display',
+        'padding',
+        'border',
+        'htmlAlign',
+        'textAlign',
+    ] as const) {
+        const selected =
+            sanitizingOption.formatParserOverride[key] === undefined
+                ? defaultOption?.formatParserOverride?.[key]
+                : sanitizingOption.formatParserOverride[key];
+        Object.assign(sanitizingOption.formatParserOverride, {
+            [key]: createPasteContainerFormatParser(sanitizingOption, key, selected),
+        });
+    }
 
-    return createDomToModelContext(
+    const context = createDomToModelContext(
         {
             ...(lineBreakReset ? { lineBreakReset } : {}),
             defaultFormat,
@@ -185,7 +207,18 @@ export function createDomToModelContextForSanitizing(
                 language: createPasteLanguageFormatParser(sanitizingOption),
             },
             additionalFormatParsers: {
-                container: [containerSizeFormatParser],
+                container: [
+                    (format, element, context, style) => {
+                        if (context.containerProjection?.target === element) {
+                            sanitizingOption.formatParserOverride.textAlign?.(
+                                format,
+                                element,
+                                context,
+                                style
+                            );
+                        }
+                    },
+                ],
                 entity: [pasteBlockEntityParser],
             },
         },
@@ -214,4 +247,7 @@ export function createDomToModelContextForSanitizing(
               }
             : sanitizingOption
     );
+    context.authorizeContainerFormat = createContainerFormatAuthorizer(document, sanitizingOption);
+    context.finalizeContainerFormat = finalizeContainerSize;
+    return context;
 }

@@ -60,8 +60,15 @@ const formatContainerProcessorInternal = (
     forceFormatContainer: boolean
 ) => {
     stackFormat(context, { segment: 'shallowCloneForBlock', paragraph: 'shallowClone' }, () => {
-        parseFormat(element, context.formatParsers.block, context.blockFormat, context);
-        parseFormat(element, context.formatParsers.segmentOnBlock, context.segmentFormat, context);
+        if (context.containerProjection?.target !== element) {
+            parseFormat(element, context.formatParsers.block, context.blockFormat, context);
+            parseFormat(
+                element,
+                context.formatParsers.segmentOnBlock,
+                context.segmentFormat,
+                context
+            );
+        }
 
         const format: ContentModelFormatContainerFormat = {
             ...context.blockFormat,
@@ -71,6 +78,8 @@ const formatContainerProcessorInternal = (
 
         const tagName =
             getDefaultStyle(element).display == 'block' ? element.tagName.toLowerCase() : 'div';
+        context.authorizeContainerFormat?.(format, tagName);
+        context.finalizeContainerFormat?.(format, tagName);
         const formatContainer = createFormatContainer(tagName, format);
 
         // It is possible to inherit margin left/right styles from parent DIV or other containers,
@@ -117,6 +126,8 @@ function shouldFallbackToParagraph(formatContainer: ContentModelFormatContainer)
 
     return (
         formatContainer.tagName == 'div' &&
+        formatContainer.format.display != 'flow-root' &&
+        (!formatContainer.format.float || formatContainer.format.float == 'none') &&
         formatContainer.blocks.length == 1 &&
         firstChild.blockType == 'Paragraph' &&
         firstChild.isImplicit

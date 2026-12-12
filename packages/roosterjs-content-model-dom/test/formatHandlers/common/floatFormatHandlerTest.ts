@@ -28,11 +28,18 @@ describe('floatFormatHandler.parse', () => {
     });
 
     it('Float left from attribute', () => {
+        div = document.createElement('img');
         div.setAttribute('align', 'left');
         floatFormatHandler.parse(format, div, context, {});
         expect(format).toEqual({
             float: 'left',
         });
+    });
+
+    it('does not turn a container alignment attribute into float', () => {
+        div.setAttribute('align', 'left');
+        floatFormatHandler.parse(format, div, context, {});
+        expect(format).toEqual({});
     });
 });
 

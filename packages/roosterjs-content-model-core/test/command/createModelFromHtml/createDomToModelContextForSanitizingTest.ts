@@ -1,7 +1,6 @@
 import * as createDomToModelContext from 'roosterjs-content-model-dom/lib/domToModel/context/createDomToModelContext';
 import * as createPasteEntityProcessor from '../../../lib/override/pasteEntityProcessor';
 import * as createPasteGeneralProcessor from '../../../lib/override/pasteGeneralProcessor';
-import { containerSizeFormatParser } from '../../../lib/override/containerSizeFormatParser';
 import { createDefaultDomToModelContext } from '../../testUtils';
 import { createDomToModelContextForSanitizing } from '../../../lib/command/createModelFromHtml/createDomToModelContextForSanitizing';
 import { pasteBlockEntityParser } from '../../../lib/override/pasteCopyBlockEntityParser';
@@ -11,14 +10,24 @@ import { pasteWhiteSpaceFormatParser } from '../../../lib/override/pasteWhiteSpa
 describe('createDomToModelContextForSanitizing', () => {
     const mockedPasteGeneralProcessor = 'GENERALPROCESSOR' as any;
     const mockedPasteEntityProcessor = 'ENTITYPROCESSOR' as any;
-    const mockedResult = 'CONTEXT' as any;
+    const mockedResult = {} as any;
     const defaultOptions = {
         ...createDefaultDomToModelContext(),
         processorOverride: { child: jasmine.any(Function) },
         formatParserOverride: Object.assign(
             {},
             createDefaultDomToModelContext().formatParserOverride,
-            { fragmentation: jasmine.any(Function) }
+            {
+                fragmentation: jasmine.any(Function),
+                size: jasmine.any(Function),
+                float: jasmine.any(Function),
+                borderBox: jasmine.any(Function),
+                display: jasmine.any(Function),
+                padding: jasmine.any(Function),
+                border: jasmine.any(Function),
+                htmlAlign: jasmine.any(Function),
+                textAlign: jasmine.any(Function),
+            }
         ),
     };
     let createDomToModelContextSpy: jasmine.Spy;
@@ -118,7 +127,7 @@ describe('createDomToModelContextForSanitizing', () => {
                     language: jasmine.any(Function),
                 },
                 additionalFormatParsers: {
-                    container: [containerSizeFormatParser],
+                    container: [jasmine.any(Function)],
                     entity: [pasteBlockEntityParser],
                 },
             },
@@ -196,7 +205,7 @@ describe('createDomToModelContextForSanitizing', () => {
                     language: jasmine.any(Function),
                 },
                 additionalFormatParsers: {
-                    container: [containerSizeFormatParser],
+                    container: [jasmine.any(Function)],
                     entity: [pasteBlockEntityParser],
                 },
             },
@@ -266,7 +275,7 @@ describe('createDomToModelContextForSanitizing', () => {
                     language: jasmine.any(Function),
                 },
                 additionalFormatParsers: {
-                    container: [containerSizeFormatParser],
+                    container: [jasmine.any(Function)],
                     entity: [pasteBlockEntityParser],
                 },
             },
