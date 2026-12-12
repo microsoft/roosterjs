@@ -140,16 +140,11 @@ describe('Word OpenType ligatures', () => {
             expect(element().textContent).toBe('office');
         });
     });
-    it('does not translate three other native fields or malformed ligature spellings', () => {
+    it('does not translate unqualified native fields or malformed ligature spellings', () => {
         run(
             ['standard contextual', 'standard-discretionary', '15', 'normal', 'bogus']
                 .map((value, i) => span('mso-ligatures:' + value, 'bad' + i))
-                .join('') +
-                span(
-                    'mso-number-spacing:tabular;' +
-                        'mso-contextual-alternates:no;mso-stylistic-set:8',
-                    'other'
-                )
+                .join('') + span('mso-contextual-alternates:no;mso-stylistic-set:8', 'other')
         );
         ['bad0', 'bad1', 'bad2', 'bad3', 'bad4', 'other'].forEach(text => {
             expect(features(text)).toEqual({});

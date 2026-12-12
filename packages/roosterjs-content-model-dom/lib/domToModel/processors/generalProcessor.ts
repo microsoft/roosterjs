@@ -19,6 +19,7 @@ function moveOpenTypeToContents(
         'fontVariationSettings',
         'nativeLigatures',
         'nativeNumberForm',
+        'nativeNumberSpacing',
     ] as const) {
         if (format[key] !== undefined) {
             Object.assign(contents, { [key]: format[key] });

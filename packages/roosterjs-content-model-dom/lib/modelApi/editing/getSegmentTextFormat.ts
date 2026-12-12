@@ -22,6 +22,7 @@ export function getSegmentTextFormat(
         fontVariationSettings: format.fontVariationSettings,
         nativeLigatures: format.nativeLigatures,
         nativeNumberForm: format.nativeNumberForm,
+        nativeNumberSpacing: format.nativeNumberSpacing,
         fontFamily: format.fontFamily,
         fontSize: format.fontSize,
         textColor: format.textColor,

@@ -177,8 +177,8 @@ describe('Word OpenType number form', () => {
         }
         expect(features()).toEqual({});
     });
-    it('does not translate native spacing alternates or stylistic sets', () => {
-        run(span('mso-number-spacing:tabular;mso-contextual-alternates:no;mso-stylistic-set:8'));
+    it('does not translate native alternates or stylistic sets', () => {
+        run(span('mso-contextual-alternates:no;mso-stylistic-set:8'));
         expect(features()).toEqual({});
     });
     for (const numeric of ['lining-nums', 'oldstyle-nums', 'normal']) {

@@ -1093,6 +1093,7 @@ describe(ID, () => {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
                         format: {
+                            nativeLigatures: 3,
                             lang: 'EN-US',
                             fontFamily: 'Aptos, sans-serif',
                             fontSize: '12pt',
@@ -1129,6 +1130,7 @@ describe(ID, () => {
                                 },
                             ],
                             segmentFormat: {
+                                fontFeatureSettings: 'normal',
                                 fontFamily: 'Aptos, sans-serif',
                                 fontSize: '12pt',
                                 textColor: 'rgb(192, 0, 0)',
@@ -1143,6 +1145,7 @@ describe(ID, () => {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
                         format: {
+                            nativeLigatures: 3,
                             lang: 'EN-US',
                             fontFamily: 'Aptos, sans-serif',
                             fontSize: '12pt',
@@ -1175,6 +1178,7 @@ describe(ID, () => {
                                 },
                             ],
                             segmentFormat: {
+                                fontFeatureSettings: 'normal',
                                 fontFamily: 'Aptos, sans-serif',
                                 fontSize: '12pt',
                                 textColor: 'rgb(192, 0, 0)',
@@ -1189,6 +1193,7 @@ describe(ID, () => {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
                         format: {
+                            nativeLigatures: 3,
                             lang: 'EN-US',
                             fontFamily: 'Aptos, sans-serif',
                             fontSize: '12pt',
@@ -1221,6 +1226,7 @@ describe(ID, () => {
                                 },
                             ],
                             segmentFormat: {
+                                fontFeatureSettings: 'normal',
                                 fontFamily: 'Aptos, sans-serif',
                                 fontSize: '12pt',
                                 textColor: 'rgb(192, 0, 0)',
@@ -1235,6 +1241,7 @@ describe(ID, () => {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
                         format: {
+                            nativeLigatures: 3,
                             lang: 'EN-US',
                             fontFamily: 'Aptos, sans-serif',
                             fontSize: '12pt',
@@ -1280,6 +1287,7 @@ describe(ID, () => {
                                 },
                             ],
                             segmentFormat: {
+                                fontFeatureSettings: 'normal',
                                 fontFamily: 'Aptos, sans-serif',
                                 fontSize: '12pt',
                                 textColor: 'rgb(192, 0, 0)',
@@ -1294,6 +1302,7 @@ describe(ID, () => {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
                         format: {
+                            nativeLigatures: 3,
                             lang: 'EN-US',
                             fontFamily: 'Aptos, sans-serif',
                             fontSize: '12pt',
@@ -1338,6 +1347,7 @@ describe(ID, () => {
                                 },
                             ],
                             segmentFormat: {
+                                fontFeatureSettings: 'normal',
                                 fontFamily: 'Aptos, sans-serif',
                                 fontSize: '12pt',
                                 textColor: 'rgb(192, 0, 0)',
@@ -1352,6 +1362,7 @@ describe(ID, () => {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
                         format: {
+                            nativeLigatures: 3,
                             lang: 'EN-US',
                             fontFamily: 'Aptos, sans-serif',
                             fontSize: '12pt',
@@ -1384,6 +1395,7 @@ describe(ID, () => {
                                 },
                             ],
                             segmentFormat: {
+                                fontFeatureSettings: 'normal',
                                 fontFamily: 'Aptos, sans-serif',
                                 fontSize: '12pt',
                                 textColor: 'rgb(192, 0, 0)',

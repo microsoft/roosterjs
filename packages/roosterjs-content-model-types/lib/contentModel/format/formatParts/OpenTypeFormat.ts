@@ -7,7 +7,7 @@ export type OpenTypeFormat = {
     fontFeatureSettings?: string;
     /** Supplied CSS font-variant-ligatures; contextual here means calt, not clig */
     fontVariantLigatures?: string;
-    /** Supplied CSS numeric groups, independently of native number form */
+    /** Supplied CSS numeric groups, independently of native number requests */
     fontVariantNumeric?: string;
     /** Supplied independent variable-font axes */
     fontVariationSettings?: string;
@@ -23,4 +23,10 @@ export type OpenTypeFormat = {
      * Supplied canonical CSS takes priority over this native request.
      */
     nativeNumberForm?: 'default' | 'lining' | 'oldstyle';
+    /**
+     * Requested digit advances: default disables pnum/tnum, proportional enables
+     * only pnum, and tabular enables only tnum. Independent of character spacing
+     * and number form. Supplied canonical CSS takes priority.
+     */
+    nativeNumberSpacing?: 'default' | 'proportional' | 'tabular';
 };

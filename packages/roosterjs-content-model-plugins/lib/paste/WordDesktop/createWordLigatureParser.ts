@@ -30,7 +30,8 @@ const keywords = [
 /**
  * @internal
  * Qualified native requests: FWriteCssLigatures / sprmCOl and
- * FWriteCssNumForm / sprmCOnf. Other native OpenType fields are not translated.
+ * FWriteCssNumForm / sprmCOnf and FWriteCssNumSpace / sprmCOns.
+ * Other native OpenType fields are not translated.
  */
 export function createWordLigatureParser(
     html: string,
@@ -41,6 +42,7 @@ export function createWordLigatureParser(
 ): FormatParser<ContentModelSegmentFormat> {
     const lookup = createWordStyleLookup(html, 'mso-ligatures', domCreator);
     const numberLookup = createWordStyleLookup(html, 'mso-number-form', domCreator);
+    const spacingLookup = createWordStyleLookup(html, 'mso-number-spacing', domCreator);
     return (format, element) => {
         if (
             options.formatParserOverride?.openType !== undefined ||
@@ -48,6 +50,7 @@ export function createWordLigatureParser(
         ) {
             delete format.nativeLigatures;
             delete format.nativeNumberForm;
+            delete format.nativeNumberSpacing;
             return;
         }
         const normalizedCaps = normalizeWordCaps(element, options);
@@ -84,7 +87,28 @@ export function createWordLigatureParser(
         if (numberForm == 'default' || numberForm == 'lining' || numberForm == 'oldstyle') {
             format.nativeNumberForm = numberForm;
         }
-        if (format.nativeLigatures === undefined && format.nativeNumberForm === undefined) {
+        const spacingRaw =
+            sanitizeWordValue(spacingLookup(element), options.attributeSanitizers, 'style', tag) ||
+            '';
+        const spacingValue = getWordStyle(element, spacingRaw, 'mso-number-spacing');
+        const numberSpacing = (
+            spacingValue &&
+            sanitizeWordValue(spacingValue, options.styleSanitizers, 'mso-number-spacing', tag)
+        )
+            ?.trim()
+            .toLowerCase();
+        if (
+            numberSpacing == 'default' ||
+            numberSpacing == 'proportional' ||
+            numberSpacing == 'tabular'
+        ) {
+            format.nativeNumberSpacing = numberSpacing;
+        }
+        if (
+            format.nativeLigatures === undefined &&
+            format.nativeNumberForm === undefined &&
+            format.nativeNumberSpacing === undefined
+        ) {
             return;
         }
         const projected = getOpenTypeSettings(format);
@@ -115,6 +139,7 @@ export function createWordLigatureParser(
             // leave a hidden request which later edits would resurrect.
             delete format.nativeLigatures;
             delete format.nativeNumberForm;
+            delete format.nativeNumberSpacing;
             format.fontFeatureSettings = probe.style.fontFeatureSettings || undefined;
         }
     };
