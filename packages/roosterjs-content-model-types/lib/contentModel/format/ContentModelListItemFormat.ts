@@ -6,6 +6,7 @@ import type { MarginFormat } from './formatParts/MarginFormat';
 import type { PaddingFormat } from './formatParts/PaddingFormat';
 import type { TextAlignFormat } from './formatParts/TextAlignFormat';
 import type { TextIndentFormat } from './formatParts/TextIndentFormat';
+import type { WordBreakFormat } from './formatParts/WordBreakFormat';
 
 /**
  * The format object for a list item in Content Model
@@ -17,4 +18,5 @@ export type ContentModelListItemFormat = DirectionFormat &
     TextAlignFormat &
     ListStyleFormat &
     TextIndentFormat &
+    WordBreakFormat &
     BackgroundColorFormat;

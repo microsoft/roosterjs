@@ -1,5 +1,14 @@
 import * as getListAnnounceData from 'roosterjs-content-model-api/lib/modelApi/list/getListAnnounceData';
-import { deleteSelection, normalizeContentModel } from 'roosterjs-content-model-dom';
+import {
+    createContentModelDocument,
+    createListItem,
+    createListLevel,
+    createParagraph,
+    createSelectionMarker,
+    createText,
+    deleteSelection,
+    normalizeContentModel,
+} from 'roosterjs-content-model-dom';
 import { editingTestCommon } from '../editingTestCommon';
 import { handleEnterOnList } from '../../../lib/edit/inputSteps/handleEnterOnList';
 import { keyboardEnter } from '../../../lib/edit/keyboardEnter';
@@ -10,6 +19,36 @@ import {
 } from 'roosterjs-content-model-types';
 
 describe('handleEnterOnList', () => {
+    it('retains explicit normal list policy when Enter creates another item', () => {
+        const model = createContentModelDocument();
+        const item = createListItem([createListLevel('UL')]);
+        const paragraph = createParagraph(true);
+        const before = createText('Before');
+        const after = createText('After');
+        paragraph.segments.push(before, createSelectionMarker(), after);
+        item.format.wordBreak = 'normal';
+        item.blocks.push(paragraph);
+        model.blocks.push(item);
+
+        const result = deleteSelection(model, [
+            context => (context.deleteResult = 'notDeleted'),
+            handleEnterOnList,
+        ]);
+        expect(result.deleteResult).toBe('range');
+        expect(model.blocks.length).toBe(2);
+        const next = model.blocks[1];
+        expect(next.blockType).toBe('BlockGroup');
+        if (next.blockType == 'BlockGroup' && next.blockGroupType == 'ListItem') {
+            expect(next.format.wordBreak).toBe('normal');
+            expect(next.blocks[0].blockType).toBe('Paragraph');
+            if (next.blocks[0].blockType == 'Paragraph') {
+                expect(next.blocks[0].segments[1]).toEqual(after);
+            }
+        }
+        expect(paragraph.segments).toEqual([before]);
+        expect(item.format.wordBreak).toBe('normal');
+    });
+
     let getListAnnounceDataSpy: jasmine.Spy;
     const mockedAnnounceData = 'ANNOUNCE' as any;
 

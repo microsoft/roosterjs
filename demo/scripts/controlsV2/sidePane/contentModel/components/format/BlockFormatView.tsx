@@ -13,6 +13,7 @@ import { PaddingFormatRenderer } from './formatPart/PaddingFormatRenderer';
 import { TextAlignFormatRenderer } from './formatPart/TextAlignFormatRenderer';
 import { TextIndentFormatRenderer } from './formatPart/TextIndentFormatRenderer';
 import { WhiteSpaceFormatRenderer } from './formatPart/WhiteSpaceFormatRenderer';
+import { WordBreakFormatRenderer } from './formatPart/WordBreakFormatRenderer';
 
 const BlockFormatRenders: FormatRenderer<ContentModelBlockFormat>[] = [
     IdFormatRenderer,
@@ -24,6 +25,7 @@ const BlockFormatRenders: FormatRenderer<ContentModelBlockFormat>[] = [
     PaddingFormatRenderer,
     LineHeightFormatRenderer,
     WhiteSpaceFormatRenderer,
+    WordBreakFormatRenderer,
     TextIndentFormatRenderer,
     ...BorderFormatRenderers,
 ];

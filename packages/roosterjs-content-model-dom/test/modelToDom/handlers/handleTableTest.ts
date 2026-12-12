@@ -485,8 +485,8 @@ describe('handleTable', () => {
 
         expect(
             [
-                '<table><tbody><tr><td data-editing-info="{}" style="width: 100px; height: 200px; background-color: red; word-break: break-all; color: blue; box-sizing: border-box;"></td></tr></tbody></table>',
-                '<table><tbody><tr><td style="width: 100px; height: 200px; background-color: red; word-break: break-all; color: blue; box-sizing: border-box;" data-editing-info="{}"></td></tr></tbody></table>',
+                '<table><tbody><tr><td data-editing-info="{}" style="width: 100px; height: 200px; word-break: break-all; background-color: red; color: blue; box-sizing: border-box;"></td></tr></tbody></table>',
+                '<table><tbody><tr><td style="width: 100px; height: 200px; word-break: break-all; background-color: red; color: blue; box-sizing: border-box;" data-editing-info="{}"></td></tr></tbody></table>',
             ].indexOf(parent.innerHTML) >= 0
         ).toBeTrue();
     });

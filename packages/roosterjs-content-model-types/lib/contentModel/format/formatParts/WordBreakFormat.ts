@@ -1,9 +1,9 @@
 /**
- * Format of word break
+ * Word-breaking policy for paragraphs and table cells.
  */
 export type WordBreakFormat = {
     /**
-     * Word break CSS value
+     * Supplied word-break CSS value, including explicit normal resets.
      */
     wordBreak?: string;
 };

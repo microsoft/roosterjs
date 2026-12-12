@@ -4,6 +4,7 @@ import { createPasteBrProcessor } from '../../override/pasteBrProcessor';
 import { createPasteEntityProcessor } from '../../override/pasteEntityProcessor';
 import { createPasteGeneralProcessor } from '../../override/pasteGeneralProcessor';
 import { createPasteTableRowHeightParser } from '../../override/pasteTableRowHeightParser';
+import { createPasteWordBreakFormatParser } from '../../override/pasteWordBreakFormatParser';
 import { getRootComputedStyleForContext } from '../../coreApi/createEditorContext/getRootComputedStyleForContext';
 import { pasteBlockEntityParser } from '../../override/pasteCopyBlockEntityParser';
 import {
@@ -68,6 +69,7 @@ export function createDomToModelContextForSanitizing(
                 hidden: createPasteHiddenFormatParser(sanitizingOption),
                 whiteSpace: pasteWhiteSpaceFormatParser,
                 tableRowHeight: createPasteTableRowHeightParser(sanitizingOption),
+                wordBreak: createPasteWordBreakFormatParser(sanitizingOption),
             },
             additionalFormatParsers: {
                 container: [containerSizeFormatParser],

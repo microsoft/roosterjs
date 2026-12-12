@@ -69,7 +69,15 @@ export function setListType(
             if (alreadyInExpectedType) {
                 // if the list item has margins or textAlign, we need to apply them to the block to preserve the indention and alignment
                 block.blocks.forEach(x => {
-                    copyFormat<ContentModelBlockFormat>(x.format, block.format, ListFormats);
+                    const format: ContentModelBlockFormat = x.format;
+                    copyFormat<ContentModelBlockFormat>(
+                        format,
+                        {
+                            ...block.format,
+                            wordBreak: format.wordBreak ?? block.format.wordBreak,
+                        },
+                        ListFormats
+                    );
                 });
             }
         } else {
