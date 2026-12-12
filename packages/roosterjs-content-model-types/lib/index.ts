@@ -21,6 +21,7 @@ export { ContentModelDividerFormat } from './contentModel/format/ContentModelDiv
 export { ContentModelFormatBase } from './contentModel/format/ContentModelFormatBase';
 export { ContentModelFormatMap } from './contentModel/format/ContentModelFormatMap';
 export { ContentModelImageFormat } from './contentModel/format/ContentModelImageFormat';
+export { ContentModelBrFormat } from './contentModel/format/ContentModelBrFormat';
 export { ContentModelEntityFormat } from './contentModel/format/ContentModelEntityFormat';
 export { FormatHandlerTypeMap, FormatKey } from './contentModel/format/FormatHandlerTypeMap';
 

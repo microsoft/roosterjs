@@ -1,3 +1,4 @@
+import type { ContentModelBrFormat } from '../format/ContentModelBrFormat';
 import type {
     ContentModelSegmentBase,
     ReadonlyContentModelSegmentBase,
@@ -6,9 +7,10 @@ import type {
 /**
  * Content Model of BR
  */
-export interface ContentModelBr extends ContentModelSegmentBase<'Br'> {}
+export interface ContentModelBr extends ContentModelSegmentBase<'Br', ContentModelBrFormat> {}
 
 /**
  * Content Model of BR (Readonly)
  */
-export interface ReadonlyContentModelBr extends ReadonlyContentModelSegmentBase<'Br'> {}
+export interface ReadonlyContentModelBr
+    extends ReadonlyContentModelSegmentBase<'Br', ContentModelBrFormat> {}

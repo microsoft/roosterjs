@@ -21,6 +21,7 @@ export { isNodeOfType } from './domUtils/isNodeOfType';
 export { isElementOfType } from './domUtils/isElementOfType';
 export { isUnsafeUrl } from './domUtils/isUnsafeUrl';
 export { getObjectKeys } from './domUtils/getObjectKeys';
+export { getBrClear } from './domUtils/getBrClear';
 export { getSafeIdSelector } from './domUtils/getSafeIdSelector';
 export { toArray } from './domUtils/toArray';
 export { moveChildNodes, wrapAllChildNodes } from './domUtils/moveChildNodes';
