@@ -57,7 +57,8 @@ export function mergePasteContent(
                 editor.getEnvironment().domToModelSettings.customized,
                 domToModelOption,
                 editor.getDOMHelper(),
-                editor.getExperimentalFeatures()
+                editor.getExperimentalFeatures(),
+                editor.getLineBreakReset?.()
             );
 
             domToModelContext.segmentFormat = getSegmentFormatForPaste(

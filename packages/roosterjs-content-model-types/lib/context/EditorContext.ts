@@ -3,11 +3,17 @@ import type { DomIndexer } from './DomIndexer';
 import type { ContentModelSegmentFormat } from '../contentModel/format/ContentModelSegmentFormat';
 import type { PendingFormat } from '../pluginState/FormatPluginState';
 import type { ParagraphMap } from '../parameter/ParagraphMap';
+import type { LineBreakReset } from '../parameter/LineBreakReset';
 
 /**
  * An editor context interface used by ContentModel PAI
  */
 export interface EditorContext {
+    /**
+     * Operation-local destination evidence for compensating reconstructed scopes.
+     * Not a source default and never copied into ordinary absent formats.
+     */
+    lineBreakReset?: LineBreakReset;
     /**
      * Whether current content is in dark mode
      */

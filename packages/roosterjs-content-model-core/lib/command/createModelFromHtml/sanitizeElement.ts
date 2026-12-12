@@ -315,7 +315,8 @@ export function createSanitizedElement(
     tag: string,
     attributes: NamedNodeMap,
     styleSanitizers?: Readonly<Record<string, ValueSanitizer>>,
-    attributeSanitizers?: Readonly<Record<string, ValueSanitizer>>
+    attributeSanitizers?: Readonly<Record<string, ValueSanitizer>>,
+    deferredStyles: readonly string[] = []
 ): HTMLElement {
     const element = doc.createElement(tag);
 
@@ -327,7 +328,7 @@ export function createSanitizedElement(
         const sanitizer = getOwnValue(attributeSanitizers, name);
         const newValue =
             name == 'style'
-                ? processStyles(tag, value, styleSanitizers)
+                ? processStyles(tag, value, styleSanitizers, deferredStyles)
                 : typeof sanitizer == 'function'
                 ? sanitizer(value, tag)
                 : typeof sanitizer === 'boolean'
@@ -349,7 +350,8 @@ export function createSanitizedElement(
 function processStyles(
     tagName: string,
     value: string,
-    styleSanitizers?: Readonly<Record<string, ValueSanitizer>>
+    styleSanitizers?: Readonly<Record<string, ValueSanitizer>>,
+    deferredStyles: readonly string[] = []
 ) {
     const pairs = value.split(';');
     const result: string[] = [];
@@ -360,6 +362,10 @@ function processStyles(
         let value: string = pair.slice(valueIndex + 1).trim();
 
         if (name && value) {
+            if (deferredStyles.indexOf(name) >= 0) {
+                result.push(pair);
+                return;
+            }
             if (isCssVariable(value)) {
                 value = processCssVariable(value);
             }

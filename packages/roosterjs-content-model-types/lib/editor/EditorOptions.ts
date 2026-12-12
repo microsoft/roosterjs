@@ -1,4 +1,5 @@
 import type { PasteTypeOrGetter } from '../parameter/PasteTypeOrGetter';
+import type { LineBreakValue } from '../contentModel/format/formatParts/LineBreakFormat';
 import type { ExperimentalFeature } from './ExperimentalFeature';
 import type { KnownAnnounceStrings } from '../parameter/AnnounceData';
 import type { Colors, ColorTransformFunction } from '../context/DarkColorHandler';
@@ -54,6 +55,17 @@ export interface ColorOptions {
  * Options for Content Model
  */
 export interface ContentModelOptions {
+    /**
+     * Resolve an unformatted generated-owner baseline for a reset operation.
+     * Needed for nested logical roots, shadow roots, or owner-specific author CSS.
+     * Must account for all selected output scopes and output policies. Return
+     * undefined when unavailable. No provider result is cached across edits.
+     * Default: sample the connected physical host only in a host-inherited scope.
+     */
+    lineBreakDefault?: (
+        physicalRoot: HTMLElement,
+        logicalRoot: HTMLElement
+    ) => LineBreakValue | undefined;
     /**
      * Default options used for DOM to Content Model conversion
      */

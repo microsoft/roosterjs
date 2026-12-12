@@ -45,7 +45,10 @@ export function createPasteGeneralProcessor(
                           element.tagName,
                           element.attributes,
                           styleSanitizers,
-                          attrSanitizers
+                          attrSanitizers,
+                          // The canonical handler resolves both entries together, then
+                          // applies source/output policy once, including CSS-wide values.
+                          ['line-break', '-webkit-line-break']
                       );
 
                       moveChildNodes(sanitizedElement, element);

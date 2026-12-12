@@ -1,6 +1,10 @@
 import { formatSegmentWithContentModel } from '../utils/formatSegmentWithContentModel';
 import { createTextFrame } from 'roosterjs-content-model-dom';
-import type { ContentModelSegmentFormat, IEditor } from 'roosterjs-content-model-types';
+import type {
+    ContentModelSegmentFormat,
+    IEditor,
+    LineBreakReset,
+} from 'roosterjs-content-model-types';
 
 /**
  * Bulk apply supplied segment attributes to all selected content, preserving omitted attributes.
@@ -17,11 +21,16 @@ import type { ContentModelSegmentFormat, IEditor } from 'roosterjs-content-model
  * A painter can supply fontKerning: 'auto' to explicitly reset an absent source.
  * @param editor The editor to operate on
  * @param newFormat The segment format to apply
+ * @param options An explicit destination reset request; omitted lineBreak otherwise preserves it.
+ * @returns False if a requested reset has no permitted, scoped destination evidence.
  */
 export function applySegmentFormat(
     editor: IEditor,
-    newFormat: Readonly<ContentModelSegmentFormat>
+    newFormat: Readonly<ContentModelSegmentFormat>,
+    options?: { resetLineBreak?: boolean }
 ) {
+    let reset: LineBreakReset | undefined;
+    let accepted = true;
     const textFrames = newFormat.textFrames?.map(frame => createTextFrame(frame.format));
     formatSegmentWithContentModel(
         editor,
@@ -54,6 +63,7 @@ export function applySegmentFormat(
                 'nativeKerningThresholdPt',
                 'fontKerning',
                 'textAutospace',
+                'lineBreak',
                 'underline',
             ];
             keys.forEach(key => {
@@ -61,6 +71,9 @@ export function applySegmentFormat(
                     Object.assign(format, { [key]: newFormat[key] });
                 }
             });
+            if (reset) {
+                format.lineBreak = reset.value;
+            }
             if ('fontKerning' in newFormat && newFormat.fontKerning !== undefined) {
                 delete format.nativeKerningThresholdPt;
             } else if ('nativeKerningThresholdPt' in newFormat) {
@@ -96,6 +109,15 @@ export function applySegmentFormat(
             }
         },
         undefined /* segmentHasStyleCallback*/,
-        true /*includingFormatHandler*/
+        true /*includingFormatHandler*/,
+        undefined,
+        options?.resetLineBreak
+            ? () => {
+                  reset = editor.getLineBreakReset?.();
+                  accepted = !!reset?.isCurrent();
+                  return accepted;
+              }
+            : undefined
     );
+    return accepted;
 }

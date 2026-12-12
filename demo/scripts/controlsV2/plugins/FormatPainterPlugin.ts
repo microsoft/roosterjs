@@ -28,6 +28,7 @@ export interface FormatPainterHandler {
 export class FormatPainterPlugin implements EditorPlugin, FormatPainterHandler {
     private editor: IEditor | null = null;
     private painterFormat: ContentModelSegmentFormat | null = null;
+    private resetLineBreak = false;
 
     getName() {
         return 'FormatPainter';
@@ -44,7 +45,9 @@ export class FormatPainterPlugin implements EditorPlugin, FormatPainterHandler {
     onPluginEvent(event: PluginEvent) {
         if (this.editor && event.eventType == 'mouseUp') {
             if (this.painterFormat) {
-                applySegmentFormat(this.editor, this.painterFormat);
+                applySegmentFormat(this.editor, this.painterFormat, {
+                    resetLineBreak: this.resetLineBreak,
+                });
 
                 this.setFormatPainterCursor(null);
             }
@@ -62,6 +65,9 @@ export class FormatPainterPlugin implements EditorPlugin, FormatPainterHandler {
 
     startFormatPainter() {
         if (this.editor) {
+            const state = getFormatState(this.editor);
+            // Mixed source policy is not uniform absence and must not request reset.
+            this.resetLineBreak = state.lineBreak === undefined && !state.isLineBreakMixed;
             const format = getSegmentFormat(this.editor);
 
             this.setFormatPainterCursor(format);
@@ -80,6 +86,7 @@ function getSegmentFormat(editor: IEditor): ContentModelSegmentFormat {
         italic: formatState.isItalic,
         letterSpacing: formatState.letterSpacing,
         textAutospace: formatState.textAutospace || 'no-autospace',
+        ...(formatState.lineBreak ? { lineBreak: formatState.lineBreak } : {}),
         nativeKerningThresholdPt: formatState.nativeKerningThresholdPt,
         fontKerning:
             formatState.nativeKerningThresholdPt === undefined

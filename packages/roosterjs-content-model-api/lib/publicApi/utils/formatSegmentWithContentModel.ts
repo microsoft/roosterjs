@@ -49,7 +49,8 @@ export function formatSegmentWithContentModel(
         model: ReadonlyContentModelDocument,
         isTurningOff: boolean,
         context: FormatContentModelContext
-    ) => void
+    ) => void,
+    beforeFormatCallback?: () => boolean
 ) {
     editor.formatContentModel(
         (model, context) => {
@@ -113,6 +114,9 @@ export function formatSegmentWithContentModel(
                 : false;
 
             // 4. invoke the callback function to apply the format
+            if (beforeFormatCallback && !beforeFormatCallback()) {
+                return false;
+            }
             formatsAndSegments.forEach(([format, segment, paragraph]) => {
                 toggleStyleCallback(format, !isTurningOff, segment, paragraph);
             });

@@ -1,4 +1,10 @@
 export { domToContentModel } from './domToModel/domToContentModel';
+export {
+    normalizeLineBreak,
+    readLineBreak,
+    writeLineBreak,
+    getLineBreakProperty,
+} from './domUtils/lineBreakValue';
 export { getOpenTypeSettings } from './domUtils/getOpenTypeSettings';
 export { contentModelToDom } from './modelToDom/contentModelToDom';
 export { contentModelToText } from './modelToText/contentModelToText';

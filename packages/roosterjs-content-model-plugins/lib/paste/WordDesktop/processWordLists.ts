@@ -7,6 +7,8 @@ import {
     isElementOfType,
     isEmpty,
     isNodeOfType,
+    parseFormat,
+    writeLineBreak,
 } from 'roosterjs-content-model-dom';
 import type { WordMetadata } from './WordMetadata';
 import type {
@@ -31,6 +33,7 @@ const TEMPLATE_VALUE_REGEX = /%[0-9a-zA-Z]+/g;
 const BULLET_METADATA = 'bullet';
 
 interface WordDesktopListFormat extends DomToModelListFormat {
+    wordLineBreakSupplied?: boolean;
     wordLevel?: number | '';
     wordList?: string;
     wordKnownLevels?: Map<string, ContentModelListLevel[]>;
@@ -292,6 +295,28 @@ export function processWordList(
                     }
 
                     const markerAutospace = listItem.formatHolder.format.textAutospace;
+                    listFormat.wordLineBreakSupplied =
+                        listFormat.wordLineBreakSupplied ||
+                        !!context.segmentFormat.lineBreak ||
+                        !!listItem.formatHolder.format.lineBreak;
+                    if (
+                        listFormat.wordLineBreakSupplied &&
+                        context.lineBreakReset?.isCurrent() &&
+                        !context.segmentFormat.lineBreak
+                    ) {
+                        // Source siblings may become nested LIs. An absent source body
+                        // must not acquire an earlier marker/LI's supplied policy.
+                        const owner = element.ownerDocument.createElement('span');
+                        const reset: ContentModelSegmentFormat = {};
+                        writeLineBreak(owner.style, context.lineBreakReset.value);
+                        parseFormat(owner, context.formatParsers.segment, reset, context);
+                        if (reset.lineBreak === context.lineBreakReset.value) {
+                            context.segmentFormat.lineBreak = reset.lineBreak;
+                            if (!listItem.formatHolder.format.lineBreak) {
+                                listItem.formatHolder.format.lineBreak = reset.lineBreak;
+                            }
+                        }
+                    }
                     if (markerAutospace) {
                         const accepted = sanitizeWordAutospaceOutput(
                             element,

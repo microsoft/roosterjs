@@ -10,6 +10,7 @@ import {
 } from 'roosterjs-content-model-dom';
 import type {
     ContentModelSegmentFormat,
+    LineBreakValue,
     ContentModelTable,
     ContentModelTableCellFormat,
     ReadonlyContentModelBlock,
@@ -32,7 +33,8 @@ export function clearModelFormat(
     model: ReadonlyContentModelDocument,
     blocksToClear: [ReadonlyContentModelBlockGroup[], ShallowMutableContentModelBlock][],
     segmentsToClear: ShallowMutableContentModelSegment[],
-    tablesToClear: [ContentModelTable, boolean][]
+    tablesToClear: [ContentModelTable, boolean][],
+    lineBreakDefault?: LineBreakValue
 ): boolean {
     let pendingStructureChange = false;
     const kerningResets = new Set<ShallowMutableContentModelSegment>();
@@ -132,7 +134,7 @@ export function clearModelFormat(
     }
 
     // 3. Finally clear format for segments
-    clearSegmentsFormat(segmentsToClear, model.format, kerningResets);
+    clearSegmentsFormat(segmentsToClear, model.format, kerningResets, lineBreakDefault);
 
     // 4. Clear format for table if any
     createTablesFormat(tablesToClear);
@@ -167,13 +169,18 @@ function createTablesFormat(tablesToClear: [ContentModelTable, boolean][]) {
 function clearSegmentsFormat(
     segmentsToClear: ShallowMutableContentModelSegment[],
     defaultSegmentFormat: Readonly<ContentModelSegmentFormat> | undefined,
-    kerningResets: Set<ShallowMutableContentModelSegment>
+    kerningResets: Set<ShallowMutableContentModelSegment>,
+    lineBreakDefault?: LineBreakValue
 ) {
     segmentsToClear.forEach(x => {
         const spellCheck = x.format.spellCheck;
         const textAutospace = x.format.textAutospace;
+        const lineBreak = x.format.lineBreak;
         const lang = defaultSegmentFormat?.lang ?? (x.format.lang !== undefined ? '' : undefined);
         x.format = { ...(defaultSegmentFormat || {}) };
+        if (lineBreak !== undefined) {
+            x.format.lineBreak = lineBreakDefault ?? lineBreak;
+        }
         if (textAutospace && !x.format.textAutospace) {
             x.format.textAutospace = 'no-autospace';
         }
@@ -307,6 +314,10 @@ function clearBlockFormat(
         if (block.segmentFormat?.textAutospace) {
             block.segmentFormat = { ...block.segmentFormat };
             delete block.segmentFormat.textAutospace;
+        }
+        if (block.segmentFormat?.lineBreak) {
+            block.segmentFormat = { ...block.segmentFormat };
+            delete block.segmentFormat.lineBreak;
         }
         delete block.decorator;
     }

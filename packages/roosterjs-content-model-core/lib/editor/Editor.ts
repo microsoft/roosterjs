@@ -1,4 +1,5 @@
 import { createEditorCore } from './core/createEditorCore';
+import { getLineBreakReset } from './core/getLineBreakReset';
 import { notifyDevToolsEditorCreated, notifyDevToolsEditorDisposed } from '../utils/devtoolsHook';
 import {
     createEmptyModel,
@@ -41,6 +42,7 @@ import type {
  */
 export class Editor implements IEditor {
     private core: EditorCore | null = null;
+    private lineBreakDefault?: EditorOptions['lineBreakDefault'];
 
     /**
      * Creates an instance of Editor
@@ -48,6 +50,7 @@ export class Editor implements IEditor {
      * @param options An optional options object to customize the editor
      */
     constructor(contentDiv: HTMLDivElement, options: EditorOptions = {}) {
+        this.lineBreakDefault = options.lineBreakDefault;
         this.core = createEditorCore(contentDiv, options);
 
         const initialModel =
@@ -87,6 +90,14 @@ export class Editor implements IEditor {
         core.darkColorHandler.reset();
 
         this.core = null;
+        this.lineBreakDefault = undefined;
+    }
+
+    /**
+     * Resolve fresh destination evidence without populating source/model defaults.
+     */
+    getLineBreakReset() {
+        return getLineBreakReset(this.getCore(), this.lineBreakDefault);
     }
 
     /**

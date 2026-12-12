@@ -48,7 +48,8 @@ describe('pasteGeneralProcessor', () => {
                 position: false,
                 display: removeDisplayFlex,
             },
-            {}
+            {},
+            ['line-break', '-webkit-line-break']
         );
         expect(generalProcessorSpy).toHaveBeenCalledTimes(1);
         expect(generalProcessorSpy).toHaveBeenCalledWith(group, element, context);
@@ -96,7 +97,8 @@ describe('pasteGeneralProcessor', () => {
                 position: false,
                 display: removeDisplayFlex,
             },
-            {}
+            {},
+            ['line-break', '-webkit-line-break']
         );
         expect(generalProcessorSpy).toHaveBeenCalledTimes(1);
         expect(generalProcessorSpy).toHaveBeenCalledWith(group, element, context);
@@ -147,7 +149,8 @@ describe('pasteGeneralProcessor', () => {
                 display: removeDisplayFlex,
                 color: true,
             },
-            { id: true }
+            { id: true },
+            ['line-break', '-webkit-line-break']
         );
         expect(generalProcessorSpy).toHaveBeenCalledTimes(1);
         expect(spanProcessorSpy).toHaveBeenCalledTimes(0);
@@ -179,7 +182,8 @@ describe('pasteGeneralProcessor', () => {
                 position: false,
                 display: removeDisplayFlex,
             },
-            {}
+            {},
+            ['line-break', '-webkit-line-break']
         );
         expect(generalProcessorSpy).toHaveBeenCalledTimes(1);
         expect((generalProcessorSpy.calls.argsFor(0)[1] as any).outerHTML).toEqual(
