@@ -21,11 +21,11 @@ export const handleImage: ContentModelSegmentHandler<ContentModelImage> = (
 
     img.src = imageModel.src;
 
-    if (imageModel.alt) {
+    if (imageModel.alt !== undefined) {
         img.alt = imageModel.alt;
     }
 
-    if (imageModel.title) {
+    if (imageModel.title !== undefined) {
         img.title = imageModel.title;
     }
 
