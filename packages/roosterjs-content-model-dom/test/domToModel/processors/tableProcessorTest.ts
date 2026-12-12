@@ -142,6 +142,16 @@ describe('tableProcessor', () => {
         const tableHTML =
             '<table class="tb1"><tr id="tr1"><td colspan="2" rowspan="2" id="td1"></td></tr><tr id="tr2"></tr></table>';
 
+        (getBoundingClientRect.getBoundingClientRect as jasmine.Spy).and.callFake(
+            (element: HTMLElement) =>
+                new DOMRect(
+                    0,
+                    0,
+                    100,
+                    element.tagName == 'TR' ? (element.id == 'tr1' ? 50 : 150) : 200
+                )
+        );
+
         runTest(tableHTML, div => {
             const tdModel1 = createTableCell(1, 1, false);
 
@@ -150,12 +160,12 @@ describe('tableProcessor', () => {
                 rows: [
                     {
                         format: {},
-                        height: 200,
+                        height: 50,
                         cells: [tdModel1, createTableCell(2, 1, false)],
                     },
                     {
                         format: {},
-                        height: 0,
+                        height: 150,
                         cells: [createTableCell(1, 2, false), createTableCell(2, 2, false)],
                     },
                 ],

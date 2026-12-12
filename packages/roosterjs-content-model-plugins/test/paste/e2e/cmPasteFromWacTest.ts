@@ -305,7 +305,6 @@ describe(ID, () => {
                                                         borderLeft: '1px solid currentcolor',
                                                         verticalAlign: 'top',
                                                         width: '312px',
-                                                        height: '20px',
                                                         textIndent: '0px',
                                                     },
                                                     dataset: {
@@ -381,7 +380,6 @@ describe(ID, () => {
                                                         borderLeft: '1px solid currentcolor',
                                                         verticalAlign: 'top',
                                                         width: '312px',
-                                                        height: '20px',
                                                         textIndent: '0px',
                                                     },
                                                     dataset: {
@@ -389,7 +387,7 @@ describe(ID, () => {
                                                     },
                                                 },
                                             ],
-                                            format: {},
+                                            format: { height: '20px' },
                                         },
                                     ],
                                     blockType: 'Table',

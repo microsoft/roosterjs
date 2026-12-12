@@ -2,6 +2,7 @@ import { applyFormat } from '../utils/applyFormat';
 import { hasMetadata } from '../../modelApi/metadata/updateMetadata';
 import { isBlockEmpty } from '../../modelApi/common/isEmpty';
 import { moveChildNodes } from '../../domUtils/moveChildNodes';
+import { parseValueWithUnit } from '../../formatHandlers/utils/parseValueWithUnit';
 import { reuseCachedElement } from '../../domUtils/reuseCachedElement';
 import { stackFormat } from '../utils/stackFormat';
 import type {
@@ -107,9 +108,18 @@ export const handleTable: ContentModelBlockHandler<ContentModelTable> = (
                 let colSpan = 1;
                 let width = table.widths[col];
                 let height = tableRow.height;
+                let hasRowHeight = !!tableRow.format.height;
 
                 for (; table.rows[row + rowSpan]?.cells[col]?.spanAbove; rowSpan++) {
                     height += table.rows[row + rowSpan].height;
+                    hasRowHeight = hasRowHeight || !!table.rows[row + rowSpan].format.height;
+                }
+                if (rowSpan > 1 && cell.format.useBorderBox && !table.format.borderCollapse) {
+                    const spacing = table.format.borderSpacing?.split(/\s+/);
+                    const verticalSpacing =
+                        spacing?.[1] || spacing?.[0] || (table.format.cellSpacing || 0) + 'px';
+
+                    height += (rowSpan - 1) * parseValueWithUnit(verticalSpacing);
                 }
                 for (; tableRow.cells[col + colSpan]?.spanLeft; colSpan++) {
                     width += table.widths[col + colSpan];
@@ -128,7 +138,11 @@ export const handleTable: ContentModelBlockHandler<ContentModelTable> = (
                         td.style.width = width + 'px';
                     }
 
-                    if (height > 0 && !td.style.height) {
+                    if (
+                        height > 0 &&
+                        (!hasRowHeight || cell.format.useBorderBox) &&
+                        !td.style.height
+                    ) {
                         td.style.height = height + 'px';
                     }
                 }

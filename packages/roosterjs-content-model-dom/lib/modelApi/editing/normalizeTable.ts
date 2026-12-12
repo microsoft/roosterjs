@@ -86,7 +86,7 @@ export function normalizeTable(
         });
 
         // Make sure table has correct width and height array
-        if (row.height < MIN_ALLOWED_TABLE_CELL_HEIGHT) {
+        if (!row.format.height && row.height < MIN_ALLOWED_TABLE_CELL_HEIGHT) {
             row.height = MIN_ALLOWED_TABLE_CELL_HEIGHT;
         }
     });
@@ -132,7 +132,7 @@ export function normalizeTable(
             }
         });
 
-        if (row.cells.every(cell => cell.spanAbove)) {
+        if (!row.format.height && row.cells.every(cell => cell.spanAbove)) {
             table.rows[rowIndex - 1].height += row.height;
             table.rows.splice(rowIndex, 1);
         }

@@ -1,5 +1,5 @@
 import type { MutableMark, ReadonlyMark, ShallowMutableMark } from '../common/MutableMark';
-import type { ContentModelBlockFormat } from '../format/ContentModelBlockFormat';
+import type { ContentModelTableRowFormat } from '../format/ContentModelTableRowFormat';
 import type { ContentModelBlockWithCache } from '../common/ContentModelBlockWithCache';
 import type {
     ContentModelTableCell,
@@ -15,7 +15,9 @@ import type {
  */
 export interface ContentModelTableRowCommon {
     /**
-     * Heights of each row
+     * Row border-box height in CSS pixels, measured for table editing when layout
+     * is available, otherwise derived from the authored minimum.
+     * Authored CSS height is retained separately in format.height.
      */
     height: number;
 }
@@ -27,7 +29,7 @@ export interface ContentModelTableRow
     extends MutableMark,
         ContentModelTableRowCommon,
         ContentModelBlockWithCache<HTMLTableRowElement>,
-        ContentModelWithFormat<ContentModelBlockFormat> {
+        ContentModelWithFormat<ContentModelTableRowFormat> {
     /**
      * Cells of this table
      */
@@ -41,7 +43,7 @@ export interface ReadonlyContentModelTableRow
     extends ReadonlyMark,
         Readonly<ContentModelTableRowCommon>,
         ContentModelBlockWithCache<HTMLTableRowElement>,
-        ReadonlyContentModelWithFormat<ContentModelBlockFormat> {
+        ReadonlyContentModelWithFormat<ContentModelTableRowFormat> {
     /**
      * Cells of this table
      */
@@ -55,7 +57,7 @@ export interface ShallowMutableContentModelTableRow
     extends ShallowMutableMark,
         ContentModelTableRowCommon,
         ContentModelBlockWithCache<HTMLTableRowElement>,
-        ContentModelWithFormat<ContentModelBlockFormat> {
+        ContentModelWithFormat<ContentModelTableRowFormat> {
     /**
      * Cells of this table
      */

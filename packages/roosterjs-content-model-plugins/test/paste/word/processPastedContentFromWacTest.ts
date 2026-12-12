@@ -3408,7 +3408,7 @@ describe('wordOnlineHandler', () => {
                                     rows: [
                                         {
                                             height: 87,
-                                            format: {},
+                                            format: { height: '87px' },
                                             cells: [
                                                 {
                                                     blockGroupType: 'TableCell',
@@ -3657,7 +3657,7 @@ describe('wordOnlineHandler', () => {
                                         },
                                         {
                                             height: 27,
-                                            format: {},
+                                            format: { height: '27px' },
                                             cells: [
                                                 {
                                                     blockGroupType: 'TableCell',
@@ -3785,7 +3785,7 @@ describe('wordOnlineHandler', () => {
                                         },
                                         {
                                             height: 20,
-                                            format: {},
+                                            format: { height: '20px' },
                                             cells: [
                                                 {
                                                     blockGroupType: 'TableCell',

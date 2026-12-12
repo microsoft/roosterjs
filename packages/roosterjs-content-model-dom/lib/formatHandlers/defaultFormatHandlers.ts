@@ -35,6 +35,7 @@ import { sizeFormatHandler } from './common/sizeFormatHandler';
 import { strikeFormatHandler } from './segment/strikeFormatHandler';
 import { superOrSubScriptFormatHandler } from './segment/superOrSubScriptFormatHandler';
 import { tableLayoutFormatHandler } from './table/tableLayoutFormatHandler';
+import { tableRowHeightFormatHandler } from './table/tableRowHeightFormatHandler';
 import { tableSpacingFormatHandler } from './table/tableSpacingFormatHandler';
 import { tableSummaryFormatHandler } from './table/tableSummaryFormatHandler';
 import { textAlignFormatHandler } from './block/textAlignFormatHandler';
@@ -98,6 +99,7 @@ const defaultFormatHandlerMap: FormatHandlers = {
     strike: strikeFormatHandler,
     superOrSubScript: superOrSubScriptFormatHandler,
     tableLayout: tableLayoutFormatHandler,
+    tableRowHeight: tableRowHeightFormatHandler,
     tableSpacing: tableSpacingFormatHandler,
     tableSummary: tableSummaryFormatHandler,
     textAlign: textAlignFormatHandler,
@@ -181,7 +183,7 @@ export const defaultFormatKeysPerCategory: {
         'htmlAlign',
         'size',
     ],
-    tableRow: ['backgroundColor'],
+    tableRow: ['backgroundColor', 'tableRowHeight'],
     tableColumn: ['size'],
     table: [
         'aria',

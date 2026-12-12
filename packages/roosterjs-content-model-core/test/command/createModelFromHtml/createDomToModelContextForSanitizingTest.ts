@@ -58,6 +58,7 @@ describe('createDomToModelContextForSanitizing', () => {
                 formatParserOverride: {
                     display: pasteDisplayFormatParser,
                     whiteSpace: pasteWhiteSpaceFormatParser,
+                    tableRowHeight: jasmine.any(Function),
                 },
                 additionalFormatParsers: {
                     container: [containerSizeFormatParser],
@@ -109,6 +110,7 @@ describe('createDomToModelContextForSanitizing', () => {
                 formatParserOverride: {
                     display: pasteDisplayFormatParser,
                     whiteSpace: pasteWhiteSpaceFormatParser,
+                    tableRowHeight: jasmine.any(Function),
                 },
                 additionalFormatParsers: {
                     container: [containerSizeFormatParser],
@@ -152,6 +154,7 @@ describe('createDomToModelContextForSanitizing', () => {
                 formatParserOverride: {
                     display: pasteDisplayFormatParser,
                     whiteSpace: pasteWhiteSpaceFormatParser,
+                    tableRowHeight: jasmine.any(Function),
                 },
                 additionalFormatParsers: {
                     container: [containerSizeFormatParser],

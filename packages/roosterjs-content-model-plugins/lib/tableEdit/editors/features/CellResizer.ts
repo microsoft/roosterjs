@@ -189,6 +189,10 @@ export function onDragStart(
         onStart();
 
         if (rowIndex !== undefined) {
+            while (cmTable.rows[rowIndex + 1]?.cells[columnIndex ?? 0]?.spanAbove) {
+                rowIndex++;
+            }
+
             return {
                 cmTable,
                 anchorColumn: columnIndex,
@@ -230,6 +234,13 @@ export function onDraggingHorizontal(
 
         // Normalize the new height value
         const newHeight = Math.max(cmTable.rows[anchorRow].height, MIN_ALLOWED_TABLE_CELL_HEIGHT);
+        const row = mutateBlock(cmTable).rows[anchorRow];
+
+        if (row.format.height || row.cells.every(cell => cell.spanAbove)) {
+            row.height = newHeight;
+            row.format.height = newHeight + 'px';
+            context.table.rows[anchorRow].style.height = row.format.height;
+        }
 
         // Writeback CM Table size changes to DOM Table
         const tableRow = cmTable.rows[anchorRow].cells;

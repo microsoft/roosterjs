@@ -38,7 +38,7 @@ describe('Google Sheets E2E', () => {
                                     widths: [],
                                     rows: [
                                         {
-                                            height: 0,
+                                            height: 21,
                                             cells: [
                                                 {
                                                     spanAbove: false,
@@ -78,49 +78,6 @@ describe('Google Sheets E2E', () => {
                                                         paddingLeft: '3px',
                                                         verticalAlign: 'bottom',
                                                         width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                        fontWeight: 'bold',
-                                                                        underline: true,
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: { direction: 'ltr' },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: { direction: 'ltr' },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        backgroundColor: 'rgb(255, 255, 255)',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
                                                     },
                                                     dataset: {},
                                                 },
@@ -162,15 +119,55 @@ describe('Google Sheets E2E', () => {
                                                         paddingLeft: '3px',
                                                         verticalAlign: 'bottom',
                                                         width: '100px',
-                                                        height: '21px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                        fontWeight: 'bold',
+                                                                        underline: true,
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: { direction: 'ltr' },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: { direction: 'ltr' },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        backgroundColor: 'rgb(255, 255, 255)',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
                                                     },
                                                     dataset: {},
                                                 },
                                             ],
-                                            format: {},
+                                            format: { height: '21px' },
                                         },
                                         {
-                                            height: 0,
+                                            height: 21,
                                             cells: [
                                                 {
                                                     spanAbove: false,
@@ -186,787 +183,6 @@ describe('Google Sheets E2E', () => {
                                                         paddingLeft: '3px',
                                                         verticalAlign: 'bottom',
                                                         width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                            ],
-                                            format: {},
-                                        },
-                                        {
-                                            height: 0,
-                                            cells: [
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                            ],
-                                            format: {},
-                                        },
-                                        {
-                                            height: 0,
-                                            cells: [
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                            ],
-                                            format: {},
-                                        },
-                                        {
-                                            height: 0,
-                                            cells: [
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                            ],
-                                            format: {},
-                                        },
-                                        {
-                                            height: 0,
-                                            cells: [
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                            ],
-                                            format: {},
-                                        },
-                                        {
-                                            height: 0,
-                                            cells: [
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                            ],
-                                            format: {},
-                                        },
-                                        {
-                                            height: 0,
-                                            cells: [
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
                                                     },
                                                     dataset: {},
                                                 },
@@ -984,7 +200,6 @@ describe('Google Sheets E2E', () => {
                                                         paddingLeft: '3px',
                                                         verticalAlign: 'bottom',
                                                         width: '100px',
-                                                        height: '21px',
                                                     },
                                                     dataset: {},
                                                 },
@@ -1002,279 +217,14 @@ describe('Google Sheets E2E', () => {
                                                         paddingLeft: '3px',
                                                         verticalAlign: 'bottom',
                                                         width: '100px',
-                                                        height: '21px',
                                                     },
                                                     dataset: {},
                                                 },
                                             ],
-                                            format: {},
+                                            format: { height: '21px' },
                                         },
                                         {
-                                            height: 0,
-                                            cells: [
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                            ],
-                                            format: {},
-                                        },
-                                        {
-                                            height: 0,
-                                            cells: [
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                            ],
-                                            format: {},
-                                        },
-                                        {
-                                            height: 0,
-                                            cells: [
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                            ],
-                                            format: {},
-                                        },
-                                        {
-                                            height: 0,
+                                            height: 21,
                                             cells: [
                                                 {
                                                     spanAbove: false,
@@ -1318,53 +268,6 @@ describe('Google Sheets E2E', () => {
                                                         paddingLeft: '3px',
                                                         verticalAlign: 'bottom',
                                                         width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
                                                     },
                                                     dataset: {},
                                                 },
@@ -1410,15 +313,341 @@ describe('Google Sheets E2E', () => {
                                                         paddingLeft: '3px',
                                                         verticalAlign: 'bottom',
                                                         width: '100px',
-                                                        height: '21px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
                                                     },
                                                     dataset: {},
                                                 },
                                             ],
-                                            format: {},
+                                            format: { height: '21px' },
                                         },
                                         {
-                                            height: 0,
+                                            height: 21,
+                                            cells: [
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                            ],
+                                            format: { height: '21px' },
+                                        },
+                                        {
+                                            height: 21,
+                                            cells: [
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                            ],
+                                            format: { height: '21px' },
+                                        },
+                                        {
+                                            height: 21,
                                             cells: [
                                                 {
                                                     spanAbove: false,
@@ -1462,53 +691,6 @@ describe('Google Sheets E2E', () => {
                                                         paddingLeft: '3px',
                                                         verticalAlign: 'bottom',
                                                         width: '100px',
-                                                        height: '21px',
-                                                    },
-                                                    dataset: {},
-                                                },
-                                                {
-                                                    spanAbove: false,
-                                                    spanLeft: false,
-                                                    isHeader: false,
-                                                    blockGroupType: 'TableCell',
-                                                    blocks: [
-                                                        {
-                                                            segments: [
-                                                                {
-                                                                    text: '■■■■■',
-                                                                    segmentType: 'Text',
-                                                                    format: {
-                                                                        fontFamily: '"Courier New"',
-                                                                        fontSize: '10pt',
-                                                                    },
-                                                                },
-                                                            ],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                        {
-                                                            isImplicit: true,
-                                                            segments: [],
-                                                            blockType: 'Paragraph',
-                                                            format: {
-                                                                direction: 'ltr',
-                                                                textAlign: 'end',
-                                                            },
-                                                        },
-                                                    ],
-                                                    format: {
-                                                        direction: 'ltr',
-                                                        textAlign: 'end',
-                                                        paddingTop: '2px',
-                                                        paddingRight: '3px',
-                                                        paddingBottom: '2px',
-                                                        paddingLeft: '3px',
-                                                        verticalAlign: 'bottom',
-                                                        width: '100px',
-                                                        height: '21px',
                                                     },
                                                     dataset: {},
                                                 },
@@ -1554,15 +736,371 @@ describe('Google Sheets E2E', () => {
                                                         paddingLeft: '3px',
                                                         verticalAlign: 'bottom',
                                                         width: '100px',
-                                                        height: '21px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
                                                     },
                                                     dataset: {},
                                                 },
                                             ],
-                                            format: {},
+                                            format: { height: '21px' },
                                         },
                                         {
-                                            height: 0,
+                                            height: 21,
+                                            cells: [
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                            ],
+                                            format: { height: '21px' },
+                                        },
+                                        {
+                                            height: 21,
+                                            cells: [
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                            ],
+                                            format: { height: '21px' },
+                                        },
+                                        {
+                                            height: 21,
+                                            cells: [
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                            ],
+                                            format: { height: '21px' },
+                                        },
+                                        {
+                                            height: 21,
+                                            cells: [
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                            ],
+                                            format: { height: '21px' },
+                                        },
+                                        {
+                                            height: 21,
                                             cells: [
                                                 {
                                                     spanAbove: false,
@@ -1606,7 +1144,6 @@ describe('Google Sheets E2E', () => {
                                                         paddingLeft: '3px',
                                                         verticalAlign: 'bottom',
                                                         width: '100px',
-                                                        height: '21px',
                                                     },
                                                     dataset: {},
                                                 },
@@ -1619,7 +1156,7 @@ describe('Google Sheets E2E', () => {
                                                         {
                                                             segments: [
                                                                 {
-                                                                    text: '■■■',
+                                                                    text: '■■■■■',
                                                                     segmentType: 'Text',
                                                                     format: {
                                                                         fontFamily: '"Courier New"',
@@ -1652,7 +1189,6 @@ describe('Google Sheets E2E', () => {
                                                         paddingLeft: '3px',
                                                         verticalAlign: 'bottom',
                                                         width: '100px',
-                                                        height: '21px',
                                                     },
                                                     dataset: {},
                                                 },
@@ -1665,7 +1201,7 @@ describe('Google Sheets E2E', () => {
                                                         {
                                                             segments: [
                                                                 {
-                                                                    text: '■■■',
+                                                                    text: '■■■■■',
                                                                     segmentType: 'Text',
                                                                     format: {
                                                                         fontFamily: '"Courier New"',
@@ -1698,15 +1234,155 @@ describe('Google Sheets E2E', () => {
                                                         paddingLeft: '3px',
                                                         verticalAlign: 'bottom',
                                                         width: '100px',
-                                                        height: '21px',
                                                     },
                                                     dataset: {},
                                                 },
                                             ],
-                                            format: {},
+                                            format: { height: '21px' },
                                         },
                                         {
-                                            height: 0,
+                                            height: 21,
+                                            cells: [
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                            ],
+                                            format: { height: '21px' },
+                                        },
+                                        {
+                                            height: 21,
                                             cells: [
                                                 {
                                                     spanAbove: false,
@@ -1750,7 +1426,6 @@ describe('Google Sheets E2E', () => {
                                                         paddingLeft: '3px',
                                                         verticalAlign: 'bottom',
                                                         width: '100px',
-                                                        height: '21px',
                                                     },
                                                     dataset: {},
                                                 },
@@ -1796,7 +1471,6 @@ describe('Google Sheets E2E', () => {
                                                         paddingLeft: '3px',
                                                         verticalAlign: 'bottom',
                                                         width: '100px',
-                                                        height: '21px',
                                                     },
                                                     dataset: {},
                                                 },
@@ -1842,12 +1516,293 @@ describe('Google Sheets E2E', () => {
                                                         paddingLeft: '3px',
                                                         verticalAlign: 'bottom',
                                                         width: '100px',
-                                                        height: '21px',
                                                     },
                                                     dataset: {},
                                                 },
                                             ],
-                                            format: {},
+                                            format: { height: '21px' },
+                                        },
+                                        {
+                                            height: 21,
+                                            cells: [
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                            ],
+                                            format: { height: '21px' },
+                                        },
+                                        {
+                                            height: 21,
+                                            cells: [
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                                {
+                                                    spanAbove: false,
+                                                    spanLeft: false,
+                                                    isHeader: false,
+                                                    blockGroupType: 'TableCell',
+                                                    blocks: [
+                                                        {
+                                                            segments: [
+                                                                {
+                                                                    text: '■■■',
+                                                                    segmentType: 'Text',
+                                                                    format: {
+                                                                        fontFamily: '"Courier New"',
+                                                                        fontSize: '10pt',
+                                                                    },
+                                                                },
+                                                            ],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                        {
+                                                            isImplicit: true,
+                                                            segments: [],
+                                                            blockType: 'Paragraph',
+                                                            format: {
+                                                                direction: 'ltr',
+                                                                textAlign: 'end',
+                                                            },
+                                                        },
+                                                    ],
+                                                    format: {
+                                                        direction: 'ltr',
+                                                        textAlign: 'end',
+                                                        paddingTop: '2px',
+                                                        paddingRight: '3px',
+                                                        paddingBottom: '2px',
+                                                        paddingLeft: '3px',
+                                                        verticalAlign: 'bottom',
+                                                        width: '100px',
+                                                    },
+                                                    dataset: {},
+                                                },
+                                            ],
+                                            format: { height: '21px' },
                                         },
                                     ],
                                     blockType: 'Table',
