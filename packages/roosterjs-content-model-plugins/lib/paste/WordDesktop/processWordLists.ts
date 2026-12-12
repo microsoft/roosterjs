@@ -1,4 +1,5 @@
 import { getStyles } from '../utils/getStyles';
+import { sanitizeWordValue } from './createWordStyleLookup';
 import { processAsListItem, setupListFormat } from '../utils/customListUtils';
 import {
     getListStyleTypeFromString,
@@ -15,6 +16,8 @@ import type {
     ContentModelListLevel,
     DomToModelContext,
     DomToModelListFormat,
+    DomToModelOption,
+    DomToModelOptionForSanitizing,
 } from 'roosterjs-content-model-types';
 
 /** Word list metadata style name */
@@ -36,6 +39,9 @@ interface WordListFormat extends ContentModelListItemFormat {
     wordList?: string;
 }
 
+type WordListOptions = DomToModelOption &
+    Partial<Pick<DomToModelOptionForSanitizing, 'attributeSanitizers' | 'styleSanitizers'>>;
+
 /**
  * @internal
  * @param styles
@@ -49,13 +55,34 @@ export function processWordList(
     group: ContentModelBlockGroup,
     element: HTMLElement,
     context: DomToModelContext,
-    metadata: Map<string, WordMetadata>
+    metadata: Map<string, WordMetadata>,
+    options: WordListOptions = {}
 ) {
+    if (!styles[MSO_LIST]) {
+        return false;
+    }
+
     const listFormat = context.listFormat as WordDesktopListFormat;
     if (!listFormat.wordKnownLevels) {
         listFormat.wordKnownLevels = new Map<string, ContentModelListLevel[]>();
     }
-    const wordListStyle = styles[MSO_LIST] || '';
+    const rawStyle = element.getAttribute('style') || '';
+    const acceptedStyle = sanitizeWordValue(
+        rawStyle,
+        options.attributeSanitizers,
+        'style',
+        element.tagName
+    );
+    const source = element.ownerDocument.createElement('span');
+    source.setAttribute('style', acceptedStyle || '');
+    const acceptedStyles = acceptedStyle == rawStyle ? styles : getStyles(source);
+    const wordListStyle =
+        sanitizeWordValue(
+            acceptedStyles[MSO_LIST] || '',
+            options.styleSanitizers,
+            MSO_LIST,
+            element.tagName
+        ) || '';
 
     if (wordListStyle.toLowerCase() === MSO_LIST_IGNORE) {
         return !listFormat.wordPreservedMarkers?.has(element);
@@ -93,6 +120,20 @@ export function processWordList(
                     '1',
                 'mso-level-text':
                     overrideMetadata['mso-level-text'] ?? listMetadata?.['mso-level-text'],
+            };
+        }
+
+        const numberFormat = listMetadata?.['mso-level-number-format'];
+        if (numberFormat) {
+            listMetadata = {
+                ...listMetadata,
+                'mso-level-number-format':
+                    sanitizeWordValue(
+                        numberFormat,
+                        options.styleSanitizers,
+                        'mso-level-number-format',
+                        element.tagName
+                    ) ?? undefined,
             };
         }
 
@@ -152,7 +193,26 @@ export function processWordList(
             delete currentLevelFormat.paddingRight;
         }
 
-        const bullet = getBulletFromMetadata(listMetadata, listType);
+        const numberless =
+            listMetadata?.['mso-level-number-format']?.trim().toLowerCase() == 'none' &&
+            !listMetadata['mso-level-text'];
+        // Standard CSS is authoritative, including when a policy removes it. Native none
+        // is a fallback for an explicitly numberless level, never for missing metadata.
+        const hasStandardStyle = !!element.style.listStyleType;
+        const usesStyle = hasStandardStyle || numberless;
+        const styleEnabled = options.formatParserOverride?.listStyle !== null;
+        if (usesStyle || !styleEnabled) {
+            currentLevelFormat.listStyleType = styleEnabled
+                ? resolveListStyle(
+                      hasStandardStyle ? source.style.listStyleType : 'none',
+                      element,
+                      listType,
+                      options
+                  )
+                : undefined;
+        }
+        const bullet =
+            usesStyle || !styleEnabled ? undefined : getBulletFromMetadata(listMetadata, listType);
         const listFormatMetadata = bullet
             ? {
                   unorderedStyleType: listType == 'UL' ? bullet : undefined,
@@ -169,8 +229,13 @@ export function processWordList(
                 element,
                 group,
                 listFormatMetadata,
-                bulletElement ? getBulletFormatElements(bulletElement, element) : undefined,
+                bulletElement && !numberless
+                    ? getBulletFormatElements(bulletElement, element)
+                    : undefined,
                 listItem => {
+                    if (usesStyle || !styleEnabled) {
+                        listItem.format.listStyleType = currentLevelFormat.listStyleType;
+                    }
                     // A generated list marker is not editable text. Its proofing flag must
                     // not become the LI's inherited proofing policy for the source body.
                     if (context.segmentFormat.spellCheck === undefined) {
@@ -228,7 +293,13 @@ export function processWordList(
 
                         // Preserve Word's rendered number when its outline template is unsupported.
                         const number = bulletElement?.textContent?.trim();
-                        if (bullet === undefined && number && /^\d+(?:\.\d+)*[.)]?$/.test(number)) {
+                        if (
+                            !usesStyle &&
+                            styleEnabled &&
+                            bullet === undefined &&
+                            number &&
+                            /^\d+(?:\.\d+)*[.)]?$/.test(number)
+                        ) {
                             listItem.format.listStyleType = '"' + number + ' "';
                         }
                     } else if (wordLevel > 1 && !isHeading) {
@@ -271,6 +342,42 @@ export function processWordList(
     }
 
     return false;
+}
+
+function resolveListStyle(
+    value: string,
+    element: HTMLElement,
+    listType: 'OL' | 'UL',
+    options: WordListOptions
+): string | undefined {
+    const probe = element.ownerDocument.createElement('span');
+    let style: string | null = value;
+
+    // Both the source paragraph and synthesized list owners must accept the style.
+    for (const tag of [element.tagName, listType, 'LI'].filter(
+        (tag, index, tags) => tags.indexOf(tag) == index
+    )) {
+        if (!style) {
+            return undefined;
+        }
+        style = sanitizeWordValue(style, options.styleSanitizers, 'list-style-type', tag);
+        probe.style.listStyleType = '';
+        probe.style.listStyleType = style || '';
+        if (tag != element.tagName) {
+            probe.setAttribute(
+                'style',
+                sanitizeWordValue(
+                    probe.getAttribute('style') || '',
+                    options.attributeSanitizers,
+                    'style',
+                    tag
+                ) || ''
+            );
+        }
+        style = probe.style.listStyleType;
+    }
+
+    return style || undefined;
 }
 
 function getBulletFromMetadata(listMetadata: WordMetadata | undefined, listType: 'OL' | 'UL') {
