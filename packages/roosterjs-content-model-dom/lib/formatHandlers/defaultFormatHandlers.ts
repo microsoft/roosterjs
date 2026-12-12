@@ -57,6 +57,7 @@ import { verticalAlignFormatHandler } from './common/verticalAlignFormatHandler'
 import { whiteSpaceFormatHandler } from './block/whiteSpaceFormatHandler';
 import { wordBreakFormatHandler } from './common/wordBreakFormatHandler';
 import { overflowWrapFormatHandler } from './common/overflowWrapFormatHandler';
+import { writingModeFormatHandler } from './block/writingModeFormatHandler';
 import type { FormatHandler } from './FormatHandler';
 import type {
     ContentModelFormatMap,
@@ -73,6 +74,7 @@ type FormatHandlers = {
 };
 
 const defaultFormatHandlerMap: FormatHandlers = {
+    writingMode: writingModeFormatHandler,
     dividerBorderColor: dividerBorderColorFormatHandler,
     aria: ariaFormatHandler,
     backgroundColor: backgroundColorFormatHandler,
@@ -155,6 +157,7 @@ const elementBasedSegmentFormats: (keyof FormatHandlerTypeMap)[] = [
     'superOrSubScript',
 ];
 const sharedBlockFormats: (keyof FormatHandlerTypeMap)[] = [
+    'writingMode',
     'direction',
     'textAlign',
     'textIndent',
@@ -217,6 +220,7 @@ export const defaultFormatKeysPerCategory: {
         'textColorOnTableCell',
     ],
     tableCell: [
+        'writingMode',
         'border',
         'borderColor',
         'backgroundColor',
@@ -232,6 +236,7 @@ export const defaultFormatKeysPerCategory: {
     tableRow: ['backgroundColor', 'tableRowHeight', 'display'],
     tableColumn: ['size'],
     table: [
+        'writingMode',
         'aria',
         'tableSummary',
         'id',
@@ -292,7 +297,7 @@ export const defaultFormatKeysPerCategory: {
     // Element semantics belong to the container, not the inherited block context or list item.
     container: [...sharedContainerFormats, 'htmlAlign', 'size', 'display', 'id', 'role', 'aria'],
     entity: ['entity'],
-    general: ['textColor', 'backgroundColor'], // General model still need to do color transformation in dark mode
+    general: ['textColor', 'backgroundColor', 'writingMode'], // General model still need to do color transformation in dark mode
 };
 
 /**

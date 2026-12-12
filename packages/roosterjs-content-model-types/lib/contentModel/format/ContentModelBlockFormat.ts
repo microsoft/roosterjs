@@ -13,6 +13,7 @@ import type { TextIndentFormat } from './formatParts/TextIndentFormat';
 import type { WhiteSpaceFormat } from './formatParts/WhiteSpaceFormat';
 import type { WordBreakFormat } from './formatParts/WordBreakFormat';
 import type { OverflowWrapFormat } from './formatParts/OverflowWrapFormat';
+import type { WritingModeFormat } from './formatParts/WritingModeFormat';
 
 /**
  * The format object for a paragraph in Content Model
@@ -29,6 +30,7 @@ export type ContentModelBlockFormat = BackgroundColorFormat &
     WhiteSpaceFormat &
     WordBreakFormat &
     OverflowWrapFormat &
+    WritingModeFormat &
     BorderFormat &
     TextIndentFormat &
     IdFormat;
