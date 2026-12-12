@@ -4999,6 +4999,7 @@ describe('OneNote', () => {
                             marginBottom: '0in',
                             marginLeft: '36px',
                         },
+                        segmentFormat: { fontFamily: 'Calibri', fontSize: '11pt' },
                         decorator: {
                             tagName: 'p',
                             format: {},
@@ -5024,6 +5025,7 @@ describe('OneNote', () => {
                             marginBottom: '0in',
                             marginLeft: '0px',
                         },
+                        segmentFormat: { fontFamily: 'Calibri', fontSize: '11pt' },
                         decorator: {
                             tagName: 'p',
                             format: {},
@@ -5049,6 +5051,7 @@ describe('OneNote', () => {
                             marginBottom: '0in',
                             marginLeft: '0px',
                         },
+                        segmentFormat: { fontFamily: 'Calibri', fontSize: '11pt' },
                         decorator: {
                             tagName: 'p',
                             format: {},

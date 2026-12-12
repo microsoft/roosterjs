@@ -247,6 +247,7 @@ describe(ID, () => {
                             },
                         },
                     ],
+                    segmentFormat: { fontFamily: 'Calibri, sans-serif', fontSize: '11pt' },
                     blockType: 'Paragraph',
                     format: {
                         lineHeight: '1.284',
@@ -409,6 +410,7 @@ describe(ID, () => {
                             format: { textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
+                    segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
                     format: { marginTop: '1em', marginBottom: '1em' },
                     decorator: { tagName: 'p', format: {} },
