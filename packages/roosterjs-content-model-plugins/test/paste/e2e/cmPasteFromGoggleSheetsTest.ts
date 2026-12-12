@@ -1845,6 +1845,7 @@ describe('Google Sheets E2E', () => {
                                 letterSpacing: '',
                                 lineHeight: '',
                                 strikethrough: false,
+                                spellCheck: '',
                                 superOrSubScriptFontSize: '',
                                 superOrSubScriptSequence: '',
                                 underline: false,

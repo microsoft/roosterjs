@@ -34,6 +34,7 @@ import { paddingFormatHandler } from './block/paddingFormatHandler';
 import { roleFormatHandler } from './common/roleFormatHandler';
 import { sizeFormatHandler } from './common/sizeFormatHandler';
 import { strikeFormatHandler } from './segment/strikeFormatHandler';
+import { spellCheckFormatHandler } from './segment/spellCheckFormatHandler';
 import { superOrSubScriptFormatHandler } from './segment/superOrSubScriptFormatHandler';
 import { tableLayoutFormatHandler } from './table/tableLayoutFormatHandler';
 import { tableRowHeightFormatHandler } from './table/tableRowHeightFormatHandler';
@@ -99,6 +100,7 @@ const defaultFormatHandlerMap: FormatHandlers = {
     role: roleFormatHandler,
     size: sizeFormatHandler,
     strike: strikeFormatHandler,
+    spellCheck: spellCheckFormatHandler,
     superOrSubScript: superOrSubScriptFormatHandler,
     tableLayout: tableLayoutFormatHandler,
     tableRowHeight: tableRowHeightFormatHandler,
@@ -126,6 +128,7 @@ const sizeNeutralElementBasedSegmentFormats: (keyof FormatHandlerTypeMap)[] = [
     'underline',
     'italic',
     'bold',
+    'spellCheck',
 ];
 
 const elementBasedSegmentFormats: (keyof FormatHandlerTypeMap)[] = [

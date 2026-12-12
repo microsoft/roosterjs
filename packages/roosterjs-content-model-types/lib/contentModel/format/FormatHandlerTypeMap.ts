@@ -31,6 +31,7 @@ import type { RoleFormat } from './formatParts/RoleFormat';
 import type { SizeFormat } from './formatParts/SizeFormat';
 import type { SpacingFormat } from './formatParts/SpacingFormat';
 import type { StrikeFormat } from './formatParts/StrikeFormat';
+import type { SpellCheckFormat } from './formatParts/SpellCheckFormat';
 import type { SuperOrSubScriptFormat } from './formatParts/SuperOrSubScriptFormat';
 import type { TableLayoutFormat } from './formatParts/TableLayoutFormat';
 import type { TableSummaryFormat } from './formatParts/TableSummaryFormat';
@@ -47,6 +48,11 @@ import type { WordBreakFormat } from './formatParts/WordBreakFormat';
  * Represents a record of all format handlers
  */
 export interface FormatHandlerTypeMap {
+    /**
+     * Semantic proofing metadata for editable text
+     */
+    spellCheck: SpellCheckFormat;
+
     /**
      * Hidden inline content, without inheriting arbitrary CSS display values
      */

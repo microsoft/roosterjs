@@ -37,6 +37,7 @@ export { NoShadeFormat } from './contentModel/format/formatParts/NoShadeFormat';
 export { DataValueFormat } from './contentModel/format/formatParts/DataValueFormat';
 export { LineHeightFormat } from './contentModel/format/formatParts/LineHeightFormat';
 export { StrikeFormat } from './contentModel/format/formatParts/StrikeFormat';
+export { SpellCheckFormat } from './contentModel/format/formatParts/SpellCheckFormat';
 export { SuperOrSubScriptFormat } from './contentModel/format/formatParts/SuperOrSubScriptFormat';
 export { TextColorFormat } from './contentModel/format/formatParts/TextColorFormat';
 export { UnderlineFormat } from './contentModel/format/formatParts/UnderlineFormat';

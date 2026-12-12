@@ -171,6 +171,14 @@ export function processWordList(
                 listFormatMetadata,
                 bulletElement ? getBulletFormatElements(bulletElement, element) : undefined,
                 listItem => {
+                    // A generated list marker is not editable text. Its proofing flag must
+                    // not become the LI's inherited proofing policy for the source body.
+                    if (context.segmentFormat.spellCheck === undefined) {
+                        delete listItem.formatHolder.format.spellCheck;
+                    } else {
+                        listItem.formatHolder.format.spellCheck = context.segmentFormat.spellCheck;
+                    }
+
                     const markerWeight = listItem.formatHolder.format.fontWeight;
 
                     if (

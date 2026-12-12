@@ -471,6 +471,7 @@ describe(ID, () => {
                                 letterSpacing: '',
                                 lineHeight: '',
                                 strikethrough: false,
+                                spellCheck: '',
                                 superOrSubScriptFontSize: '',
                                 superOrSubScriptSequence: '',
                                 textColor: '',

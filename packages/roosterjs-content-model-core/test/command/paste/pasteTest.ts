@@ -192,7 +192,7 @@ describe('paste with content model & paste plugin', () => {
         paste(editor!, clipboardData);
 
         expect(setProcessorF.setProcessor).toHaveBeenCalledTimes(3);
-        expect(addParserF.addParser).toHaveBeenCalledTimes(DEFAULT_TIMES_ADD_PARSER_CALLED + 8);
+        expect(addParserF.addParser).toHaveBeenCalledTimes(DEFAULT_TIMES_ADD_PARSER_CALLED + 11);
         expect(WordDesktopFile.processPastedContentFromWordDesktop).toHaveBeenCalledTimes(1);
     });
 
@@ -248,7 +248,7 @@ describe('paste with content model & paste plugin', () => {
         paste(editor!, clipboardData, 'asPlainText');
 
         expect(setProcessorF.setProcessor).toHaveBeenCalledTimes(3);
-        expect(addParserF.addParser).toHaveBeenCalledTimes(14);
+        expect(addParserF.addParser).toHaveBeenCalledTimes(17);
         expect(WordDesktopFile.processPastedContentFromWordDesktop).toHaveBeenCalledTimes(1);
     });
 
@@ -404,6 +404,7 @@ describe('Paste with clipboardData', () => {
                                 letterSpacing: '',
                                 lineHeight: '',
                                 strikethrough: false,
+                                spellCheck: '',
                                 superOrSubScriptFontSize: '',
                                 superOrSubScriptSequence: '',
                                 textColor: '',
@@ -492,6 +493,7 @@ describe('Paste with clipboardData', () => {
                                 letterSpacing: '',
                                 lineHeight: '',
                                 strikethrough: false,
+                                spellCheck: '',
                                 superOrSubScriptFontSize: '',
                                 superOrSubScriptSequence: '',
                                 textColor: 'rgb(0,0,0)',
@@ -546,6 +548,7 @@ describe('Paste with clipboardData', () => {
                                 letterSpacing: '',
                                 lineHeight: '',
                                 strikethrough: false,
+                                spellCheck: '',
                                 superOrSubScriptFontSize: '',
                                 superOrSubScriptSequence: '',
                                 textColor: 'rgb(0,0,0)',
