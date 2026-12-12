@@ -383,7 +383,11 @@ function cloneGeneralSegment(
 
 function cloneText(textSegment: ReadonlyContentModelText): ContentModelText {
     const { text } = textSegment;
-    return Object.assign({ text }, cloneSegmentBase(textSegment));
+    const result: ContentModelText = Object.assign({ text }, cloneSegmentBase(textSegment));
+    if (textSegment.preserveSpaces) {
+        result.preserveSpaces = true;
+    }
+    return result;
 }
 
 function handleCachedElement<T extends HTMLElement>(

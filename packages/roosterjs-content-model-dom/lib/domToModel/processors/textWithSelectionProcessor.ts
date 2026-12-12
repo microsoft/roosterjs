@@ -8,13 +8,16 @@ import type { ElementProcessor } from 'roosterjs-content-model-types';
  */
 export const textWithSelectionProcessor: ElementProcessor<Text> = (group, textNode, context) => {
     let txt = textNode.nodeValue || '';
+    const preserveSpaces =
+        textNode.parentElement?.closest('[data-rooster-preserve-spaces="true"]') != null;
+    const addText = (text: string) => addTextSegment(group, text, context, preserveSpaces);
     const offsets = getRegularSelectionOffsets(context, textNode);
     const txtStartOffset = offsets[0];
     let txtEndOffset = offsets[1];
 
     if (txtStartOffset >= 0) {
         const subText = txt.substring(0, txtStartOffset);
-        addTextSegment(group, subText, context);
+        addText(subText);
         context.isInSelection = true;
 
         addSelectionMarker(group, context, textNode, txtStartOffset);
@@ -25,7 +28,7 @@ export const textWithSelectionProcessor: ElementProcessor<Text> = (group, textNo
 
     if (txtEndOffset >= 0) {
         const subText = txt.substring(0, txtEndOffset);
-        addTextSegment(group, subText, context);
+        addText(subText);
 
         if (
             context.selection &&
@@ -38,5 +41,5 @@ export const textWithSelectionProcessor: ElementProcessor<Text> = (group, textNo
         txt = txt.substring(txtEndOffset);
     }
 
-    addTextSegment(group, txt, context);
+    addText(txt);
 };

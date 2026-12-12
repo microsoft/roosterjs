@@ -11,6 +11,10 @@ export interface ContentModelTextCommon {
      * Text content of this segment
      */
     text: string;
+    /**
+     * Keep literal spaces and NBSP at imported run boundaries without a continuing formatting mode.
+     */
+    preserveSpaces?: boolean;
 }
 
 /**

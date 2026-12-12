@@ -138,7 +138,7 @@ export function normalizeSegment(
             const first = segment.text.substring(0, 1);
             const last = segment.text.substr(-1);
 
-            if (!hasSpacesOnly(segment.text)) {
+            if (!segment.preserveSpaces && !hasSpacesOnly(segment.text)) {
                 if (first == SPACE) {
                     // 1. Multiple leading space => single space or empty (depends on if previous segment ends with space)
                     mutateSegment(paragraph, segment, textSegment => {
@@ -174,7 +174,7 @@ function normalizeTextSegments(
     segments.forEach(segment => {
         // 3. Segment ends with &nbsp; replace it with space if the previous char is not space so that next segment can wrap
         // Only do this for segments that is not the last one since the last space will be removed in step 4
-        if (segment != lastInlineSegment) {
+        if (!segment.preserveSpaces && segment != lastInlineSegment) {
             const text = segment.text;
 
             if (
@@ -195,7 +195,12 @@ function normalizeLastTextSegment(
     segment: ReadonlyContentModelText | undefined,
     lastInlineSegment: ReadonlyContentModelSegment | undefined
 ) {
-    if (segment && segment == lastInlineSegment && segment?.text.substr(-1) == SPACE) {
+    if (
+        segment &&
+        !segment.preserveSpaces &&
+        segment == lastInlineSegment &&
+        segment?.text.substr(-1) == SPACE
+    ) {
         // 4. last text segment of the paragraph, remove trailing space
         mutateSegment(paragraph, segment, textSegment => {
             textSegment.text = textSegment.text.replace(TRAILING_SPACE_REGEX, '');

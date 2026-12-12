@@ -14,11 +14,17 @@ export const handleText: ContentModelSegmentHandler<ContentModelText> = (
     segmentNodes
 ) => {
     const textContent =
-        context.noFollowingTextSegmentOrLast && segment.text.endsWith(' ')
+        !segment.preserveSpaces &&
+        context.noFollowingTextSegmentOrLast &&
+        segment.text.endsWith(' ')
             ? segment.text.slice(0, -1) + nonBreakingSpace
             : segment.text;
     const txt = doc.createTextNode(textContent);
     const element = doc.createElement('span');
+    if (segment.preserveSpaces) {
+        element.dataset.roosterPreserveSpaces = 'true';
+        element.style.whiteSpace = 'pre-wrap';
+    }
 
     parent.appendChild(element);
     element.appendChild(txt);

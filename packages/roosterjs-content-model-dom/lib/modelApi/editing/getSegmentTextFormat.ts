@@ -25,6 +25,7 @@ export function getSegmentTextFormat(
         fontWeight: includingBIU ? format.fontWeight : undefined,
         italic: includingBIU ? format.italic : undefined,
         underline: includingBIU ? format.underline : undefined,
+        underlineStyle: includingBIU && format.underline ? format.underlineStyle : undefined,
     };
 
     return removeUndefinedValues(textFormat);
