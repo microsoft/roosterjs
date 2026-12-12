@@ -3,6 +3,7 @@ import { openTypeFormatHandler } from './segment/openTypeFormatHandler';
 import { kerningFormatHandler } from './segment/kerningFormatHandler';
 import { textAutospaceFormatHandler } from './segment/textAutospaceFormatHandler';
 import { lineBreakFormatHandler } from './segment/lineBreakFormatHandler';
+import { hyphensFormatHandler } from './segment/hyphensFormatHandler';
 import { backgroundColorFormatHandler } from './common/backgroundColorFormatHandler';
 import { boldFormatHandler } from './segment/boldFormatHandler';
 import { borderBoxFormatHandler } from './common/borderBoxFormatHandler';
@@ -80,6 +81,7 @@ type FormatHandlers = {
 
 const defaultFormatHandlerMap: FormatHandlers = {
     lineBreak: lineBreakFormatHandler,
+    hyphens: hyphensFormatHandler,
     textAutospace: textAutospaceFormatHandler,
     kerning: kerningFormatHandler,
     openType: openTypeFormatHandler,
@@ -146,6 +148,7 @@ const defaultFormatHandlerMap: FormatHandlers = {
 };
 
 const styleBasedSegmentFormats: (keyof FormatHandlerTypeMap)[] = [
+    'hyphens',
     'lineBreak',
     'textAutospace',
     'rubyAlign',
@@ -313,6 +316,7 @@ export const defaultFormatKeysPerCategory: {
     container: [...sharedContainerFormats, 'htmlAlign', 'size', 'display', 'id', 'role', 'aria'],
     entity: ['entity'],
     general: [
+        'hyphens',
         'lineBreak',
         'textAutospace',
         'textColor',

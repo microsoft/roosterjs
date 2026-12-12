@@ -15,6 +15,7 @@ export const EmptySegmentFormat: Readonly<
             | 'rubyAlign'
             | 'textAutospace'
             | 'lineBreak'
+            | 'hyphens'
             | keyof OpenTypeFormat
             | keyof KerningFormat
         >
@@ -25,6 +26,7 @@ export const EmptySegmentFormat: Readonly<
             | 'rubyAlign'
             | 'textAutospace'
             | 'lineBreak'
+            | 'hyphens'
             | keyof OpenTypeFormat
             | keyof KerningFormat
         >

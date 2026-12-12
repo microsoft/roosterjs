@@ -4,6 +4,8 @@ import type {
     ContentModelSegmentFormat,
     IEditor,
     LineBreakReset,
+    InheritedFormatReset,
+    HyphensValue,
 } from 'roosterjs-content-model-types';
 
 /**
@@ -27,9 +29,10 @@ import type {
 export function applySegmentFormat(
     editor: IEditor,
     newFormat: Readonly<ContentModelSegmentFormat>,
-    options?: { resetLineBreak?: boolean }
+    options?: { resetLineBreak?: boolean; resetHyphens?: boolean }
 ) {
     let reset: LineBreakReset | undefined;
+    let hyphensReset: InheritedFormatReset<HyphensValue> | undefined;
     let accepted = true;
     const textFrames = newFormat.textFrames?.map(frame => createTextFrame(frame.format));
     formatSegmentWithContentModel(
@@ -64,15 +67,19 @@ export function applySegmentFormat(
                 'fontKerning',
                 'textAutospace',
                 'lineBreak',
+                'hyphens',
                 'underline',
             ];
             keys.forEach(key => {
-                if (key in newFormat) {
+                if (key in newFormat && (key != 'hyphens' || newFormat.hyphens !== undefined)) {
                     Object.assign(format, { [key]: newFormat[key] });
                 }
             });
             if (reset) {
                 format.lineBreak = reset.value;
+            }
+            if (hyphensReset) {
+                format.hyphens = hyphensReset.value;
             }
             if ('fontKerning' in newFormat && newFormat.fontKerning !== undefined) {
                 delete format.nativeKerningThresholdPt;
@@ -111,10 +118,13 @@ export function applySegmentFormat(
         undefined /* segmentHasStyleCallback*/,
         true /*includingFormatHandler*/,
         undefined,
-        options?.resetLineBreak
+        options?.resetLineBreak || options?.resetHyphens
             ? () => {
-                  reset = editor.getLineBreakReset?.();
-                  accepted = !!reset?.isCurrent();
+                  reset = options.resetLineBreak ? editor.getLineBreakReset?.() : undefined;
+                  hyphensReset = options.resetHyphens ? editor.getHyphensReset?.() : undefined;
+                  accepted =
+                      (!options.resetLineBreak || !!reset?.isCurrent()) &&
+                      (!options.resetHyphens || !!hyphensReset?.isCurrent());
                   return accepted;
               }
             : undefined

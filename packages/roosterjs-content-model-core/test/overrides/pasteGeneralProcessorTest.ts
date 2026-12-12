@@ -49,7 +49,7 @@ describe('pasteGeneralProcessor', () => {
                 display: removeDisplayFlex,
             },
             {},
-            ['line-break', '-webkit-line-break']
+            ['line-break', '-webkit-line-break', 'hyphens']
         );
         expect(generalProcessorSpy).toHaveBeenCalledTimes(1);
         expect(generalProcessorSpy).toHaveBeenCalledWith(group, element, context);
@@ -98,7 +98,7 @@ describe('pasteGeneralProcessor', () => {
                 display: removeDisplayFlex,
             },
             {},
-            ['line-break', '-webkit-line-break']
+            ['line-break', '-webkit-line-break', 'hyphens']
         );
         expect(generalProcessorSpy).toHaveBeenCalledTimes(1);
         expect(generalProcessorSpy).toHaveBeenCalledWith(group, element, context);
@@ -150,7 +150,7 @@ describe('pasteGeneralProcessor', () => {
                 color: true,
             },
             { id: true },
-            ['line-break', '-webkit-line-break']
+            ['line-break', '-webkit-line-break', 'hyphens']
         );
         expect(generalProcessorSpy).toHaveBeenCalledTimes(1);
         expect(spanProcessorSpy).toHaveBeenCalledTimes(0);
@@ -183,7 +183,7 @@ describe('pasteGeneralProcessor', () => {
                 display: removeDisplayFlex,
             },
             {},
-            ['line-break', '-webkit-line-break']
+            ['line-break', '-webkit-line-break', 'hyphens']
         );
         expect(generalProcessorSpy).toHaveBeenCalledTimes(1);
         expect((generalProcessorSpy.calls.argsFor(0)[1] as any).outerHTML).toEqual(

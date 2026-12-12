@@ -3,6 +3,7 @@ import type { OpenTypeFormat } from './formatParts/OpenTypeFormat';
 import type { KerningFormat } from './formatParts/KerningFormat';
 import type { TextAutospaceFormat } from './formatParts/TextAutospaceFormat';
 import type { LineBreakFormat } from './formatParts/LineBreakFormat';
+import type { HyphensFormat } from './formatParts/HyphensFormat';
 import type { BackgroundColorFormat } from './formatParts/BackgroundColorFormat';
 import type { BoldFormat } from './formatParts/BoldFormat';
 import type { BorderBoxFormat } from './formatParts/BorderBoxFormat';
@@ -64,6 +65,7 @@ export interface FormatHandlerTypeMap {
      * Canonical authority for standard and bounded legacy line-breaking policy
      */
     lineBreak: LineBreakFormat;
+    hyphens: HyphensFormat;
     /**
      * Canonical inter-script spacing policy
      */

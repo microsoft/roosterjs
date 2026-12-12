@@ -295,6 +295,8 @@ export function processWordList(
                     }
 
                     const markerAutospace = listItem.formatHolder.format.textAutospace;
+                    // This paragraph's policy must not govern a subsequent reconstructed LI.
+                    delete listItem.formatHolder.format.hyphens;
                     listFormat.wordLineBreakSupplied =
                         listFormat.wordLineBreakSupplied ||
                         !!context.segmentFormat.lineBreak ||

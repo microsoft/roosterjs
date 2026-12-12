@@ -1,6 +1,7 @@
 import { createDomToModelContextForSanitizing } from '../createModelFromHtml/createDomToModelContextForSanitizing';
 import { createPasteLanguageFormatParser } from '../../override/pasteLanguageFormatParser';
 import { createPasteOverflowWrapFormatParser } from '../../override/pasteOverflowWrapFormatParser';
+import { createPasteHyphensFormatParser } from '../../override/pasteHyphensFormatParser';
 import { reconcilePasteBookmarks } from './reconcilePasteBookmarks';
 import {
     ChangeSource,
@@ -70,6 +71,21 @@ export function mergePasteContent(
             // BODY may precede StartFragment. Carry its language through the live paste policy,
             // not by wrapping the fragment or borrowing the destination document's language.
             if (sourceBody && !isImageOnly) {
+                // HTML source ancestry is not the selected destination run's policy.
+                // Plain-text typing still uses the pending insertion format.
+                delete domToModelContext.segmentFormat.hyphens;
+                const hyphensOverride = domToModelOption.formatParserOverride.hyphens;
+                const hyphensParser =
+                    hyphensOverride === undefined
+                        ? createPasteHyphensFormatParser(
+                              domToModelOption,
+                              editor.getEnvironment().domToModelSettings.customized
+                                  ?.formatParserOverride?.hyphens
+                          )
+                        : hyphensOverride;
+                for (const owner of [sourceBody.ownerDocument.documentElement, sourceBody]) {
+                    hyphensParser?.(domToModelContext.segmentFormat, owner, domToModelContext, {});
+                }
                 const override = domToModelOption.formatParserOverride.language;
                 const parser =
                     override === undefined

@@ -1,5 +1,7 @@
 import type { AnnounceData } from '../parameter/AnnounceData';
 import type { LineBreakReset } from '../parameter/LineBreakReset';
+import type { HyphensValue } from '../contentModel/format/formatParts/HyphensFormat';
+import type { InheritedFormatReset } from '../parameter/InheritedFormatReset';
 import type { DomToModelOptionForCreateModel } from '../context/DomToModelOption';
 import type { DOMHelper } from '../parameter/DOMHelper';
 import type { PluginEventData, PluginEventFromType } from '../event/PluginEventData';
@@ -30,6 +32,9 @@ export interface IEditor {
      * its output authority cannot be established; it never means CSS auto.
      */
     getLineBreakReset?(): LineBreakReset | undefined;
+
+    /** Resolve fresh scoped destination evidence without populating model defaults. */
+    getHyphensReset?(): InheritedFormatReset<HyphensValue> | undefined;
     /**
      * @deprecated Use formatContentModel() instead
      */

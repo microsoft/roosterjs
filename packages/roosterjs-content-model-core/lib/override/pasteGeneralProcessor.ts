@@ -48,7 +48,7 @@ export function createPasteGeneralProcessor(
                           attrSanitizers,
                           // The canonical handler resolves both entries together, then
                           // applies source/output policy once, including CSS-wide values.
-                          ['line-break', '-webkit-line-break']
+                          ['line-break', '-webkit-line-break', 'hyphens']
                       );
 
                       moveChildNodes(sanitizedElement, element);

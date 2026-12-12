@@ -1,4 +1,6 @@
 export { domToContentModel } from './domToModel/domToContentModel';
+export { normalizeHyphens } from './formatHandlers/segment/hyphensFormatHandler';
+export { createSuppliedFormatParser } from './domToModel/utils/createSuppliedFormatParser';
 export {
     normalizeLineBreak,
     readLineBreak,

@@ -3,6 +3,7 @@ import { createPasteOpenTypeFormatParser } from '../../override/pasteOpenTypeFor
 import { createPasteKerningFormatParser } from '../../override/pasteKerningFormatParser';
 import { createPasteTextAutospaceFormatParser } from '../../override/pasteTextAutospaceFormatParser';
 import { createPasteLineBreakFormatParser } from '../../override/pasteLineBreakFormatParser';
+import { createPasteHyphensFormatParser } from '../../override/pasteHyphensFormatParser';
 import { createDomToModelContext } from 'roosterjs-content-model-dom';
 import { createPasteBrProcessor } from '../../override/pasteBrProcessor';
 import { createPasteTableProcessor } from '../../override/pasteTableProcessor';
@@ -88,6 +89,10 @@ export function createDomToModelContextForSanitizing(
                 '*': createPasteGeneralProcessor(sanitizingOption),
             },
             formatParserOverride: {
+                hyphens: createPasteHyphensFormatParser(
+                    sanitizingOption,
+                    defaultOption?.formatParserOverride?.hyphens
+                ),
                 lineBreak: createPasteLineBreakFormatParser(
                     sanitizingOption,
                     defaultOption?.formatParserOverride?.lineBreak

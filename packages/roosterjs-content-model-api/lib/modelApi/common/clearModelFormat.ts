@@ -11,6 +11,7 @@ import {
 import type {
     ContentModelSegmentFormat,
     LineBreakValue,
+    HyphensValue,
     ContentModelTable,
     ContentModelTableCellFormat,
     ReadonlyContentModelBlock,
@@ -34,7 +35,8 @@ export function clearModelFormat(
     blocksToClear: [ReadonlyContentModelBlockGroup[], ShallowMutableContentModelBlock][],
     segmentsToClear: ShallowMutableContentModelSegment[],
     tablesToClear: [ContentModelTable, boolean][],
-    lineBreakDefault?: LineBreakValue
+    lineBreakDefault?: LineBreakValue,
+    hyphensDefault?: HyphensValue
 ): boolean {
     let pendingStructureChange = false;
     const kerningResets = new Set<ShallowMutableContentModelSegment>();
@@ -134,7 +136,13 @@ export function clearModelFormat(
     }
 
     // 3. Finally clear format for segments
-    clearSegmentsFormat(segmentsToClear, model.format, kerningResets, lineBreakDefault);
+    clearSegmentsFormat(
+        segmentsToClear,
+        model.format,
+        kerningResets,
+        lineBreakDefault,
+        hyphensDefault
+    );
 
     // 4. Clear format for table if any
     createTablesFormat(tablesToClear);
@@ -170,16 +178,21 @@ function clearSegmentsFormat(
     segmentsToClear: ShallowMutableContentModelSegment[],
     defaultSegmentFormat: Readonly<ContentModelSegmentFormat> | undefined,
     kerningResets: Set<ShallowMutableContentModelSegment>,
-    lineBreakDefault?: LineBreakValue
+    lineBreakDefault?: LineBreakValue,
+    hyphensDefault?: HyphensValue
 ) {
     segmentsToClear.forEach(x => {
         const spellCheck = x.format.spellCheck;
         const textAutospace = x.format.textAutospace;
         const lineBreak = x.format.lineBreak;
+        const hyphens = x.format.hyphens;
         const lang = defaultSegmentFormat?.lang ?? (x.format.lang !== undefined ? '' : undefined);
         x.format = { ...(defaultSegmentFormat || {}) };
         if (lineBreak !== undefined) {
             x.format.lineBreak = lineBreakDefault ?? lineBreak;
+        }
+        if (hyphens !== undefined) {
+            x.format.hyphens = hyphensDefault ?? hyphens;
         }
         if (textAutospace && !x.format.textAutospace) {
             x.format.textAutospace = 'no-autospace';
@@ -318,6 +331,10 @@ function clearBlockFormat(
         if (block.segmentFormat?.lineBreak) {
             block.segmentFormat = { ...block.segmentFormat };
             delete block.segmentFormat.lineBreak;
+        }
+        if (block.segmentFormat?.hyphens) {
+            block.segmentFormat = { ...block.segmentFormat };
+            delete block.segmentFormat.hyphens;
         }
         delete block.decorator;
     }
