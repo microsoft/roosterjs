@@ -23,7 +23,7 @@ describe('Content Model Paste Plugin Test', () => {
         editor = ({
             getTrustedHTMLHandler: () => trustedHTMLHandler,
             getDOMCreator: () => domCreator,
-            getEnvironment: () => ({}),
+            getEnvironment: () => ({ domToModelSettings: { customized: {} } }),
         } as any) as IEditor;
         spyOn(addParser, 'addParser').and.callThrough();
         spyOn(setProcessor, 'setProcessor').and.callThrough();
@@ -59,7 +59,7 @@ describe('Content Model Paste Plugin Test', () => {
             plugin.initialize(editor);
             plugin.onPluginEvent(event);
 
-            expect(addParser.addParser).toHaveBeenCalledTimes(DEFAULT_TIMES_ADD_PARSER_CALLED + 20);
+            expect(addParser.addParser).toHaveBeenCalledTimes(DEFAULT_TIMES_ADD_PARSER_CALLED + 21);
             expect(setProcessor.setProcessor).toHaveBeenCalledTimes(3);
         });
 

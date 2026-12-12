@@ -55,9 +55,32 @@ describe('align left', () => {
             blockGroupType: 'Document',
             blocks: [para],
         });
+
         expect(result).toBeFalse();
         expect(splitSelectedParagraphByBrSpy).toHaveBeenCalledTimes(1);
         expect(splitSelectedParagraphByBrSpy).toHaveBeenCalledWith(group);
+    });
+
+    it('resets selected list last-line state without changing unselected paragraphs', () => {
+        const model = createContentModelDocument();
+        const list = createListItem([createListLevel('UL')]);
+        const paragraph = createParagraph(false, {
+            textAlign: 'justify',
+            textAlignLast: 'justify',
+        });
+        const other = createParagraph(false, { textAlignLast: 'right' });
+        const text = createText('Selected');
+        text.isSelected = true;
+        paragraph.segments.push(text);
+        list.format.textAlignLast = 'justify';
+        list.blocks.push(paragraph);
+        model.blocks.push(list, other);
+
+        expect(setModelAlignment(model, 'justify')).toBeTrue();
+        expect(list.format.textAlignLast).toBe('auto');
+        expect(paragraph.format.textAlignLast).toBe('auto');
+        expect(paragraph.format.textAlign).toBe('justify');
+        expect(other.format.textAlignLast).toBe('right');
     });
 
     it('Group with selected paragraph', () => {

@@ -116,7 +116,8 @@ export class PastePlugin implements EditorPlugin {
                     event.domToModelOption,
                     event.htmlBefore || event.clipboardData.rawHtml || '',
                     event.globalCssRules,
-                    this.editor.getDOMCreator()
+                    this.editor.getDOMCreator(),
+                    this.editor.getEnvironment().domToModelSettings.customized
                 );
                 setProcessor(
                     event.domToModelOption,
