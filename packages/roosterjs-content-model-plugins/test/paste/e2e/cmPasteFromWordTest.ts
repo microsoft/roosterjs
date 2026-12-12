@@ -219,6 +219,7 @@ describe(ID, () => {
                             text: 'Test',
                             segmentType: 'Text',
                             format: {
+                                lang: 'EN-US',
                                 fontFamily: 'Calibri, sans-serif',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -241,6 +242,7 @@ describe(ID, () => {
                             text: 'asdsad',
                             segmentType: 'Text',
                             format: {
+                                lang: 'EN-US',
                                 fontFamily: 'Calibri, sans-serif',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -264,6 +266,7 @@ describe(ID, () => {
                             isSelected: true,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: '',
                                 backgroundColor: '',
                                 fontFamily: '',
                                 fontSize: '',
@@ -432,6 +435,7 @@ describe(ID, () => {
                             isSelected: true,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: '',
                                 backgroundColor: '',
                                 fontFamily: '',
                                 fontSize: '',
@@ -473,7 +477,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -486,7 +490,7 @@ describe(ID, () => {
                             text:
                                 '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)', italic: true },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)', italic: true },
                         },
                     ],
                     blockType: 'Paragraph',
@@ -498,7 +502,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -510,7 +514,11 @@ describe(ID, () => {
                         {
                             text: '■■■■■■■■■■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)', fontWeight: 'bold' },
+                            format: {
+                                lang: 'EN-US',
+                                textColor: 'rgb(0, 0, 0)',
+                                fontWeight: 'bold',
+                            },
                         },
                     ],
                     blockType: 'Paragraph',
@@ -522,7 +530,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -535,7 +543,7 @@ describe(ID, () => {
                             text:
                                 '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     blockType: 'Paragraph',
@@ -547,7 +555,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -559,7 +567,11 @@ describe(ID, () => {
                         {
                             text: '■■■■■■■■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)', fontWeight: 'bold' },
+                            format: {
+                                lang: 'EN-US',
+                                textColor: 'rgb(0, 0, 0)',
+                                fontWeight: 'bold',
+                            },
                         },
                     ],
                     blockType: 'Paragraph',
@@ -571,7 +583,7 @@ describe(ID, () => {
                         {
                             text: '■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -582,7 +594,7 @@ describe(ID, () => {
                     formatHolder: {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
-                        format: { textColor: 'rgb(0, 0, 0)' },
+                        format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                     },
                     levels: [
                         {
@@ -601,13 +613,17 @@ describe(ID, () => {
                                 {
                                     text: '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)', fontWeight: 'bold' },
+                                    format: {
+                                        lang: 'EN-US',
+                                        textColor: 'rgb(0, 0, 0)',
+                                        fontWeight: 'bold',
+                                    },
                                 },
                                 {
                                     text:
                                         '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                    format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                                 },
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -618,7 +634,11 @@ describe(ID, () => {
                 },
                 {
                     segments: [
-                        { text: '■■■', segmentType: 'Text', format: { textColor: 'rgb(0, 0, 0)' } },
+                        {
+                            text: '■■■',
+                            segmentType: 'Text',
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
+                        },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
@@ -628,7 +648,7 @@ describe(ID, () => {
                     formatHolder: {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
-                        format: { textColor: 'rgb(0, 0, 0)' },
+                        format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                     },
                     levels: [
                         {
@@ -647,13 +667,17 @@ describe(ID, () => {
                                 {
                                     text: '■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)', fontWeight: 'bold' },
+                                    format: {
+                                        lang: 'EN-US',
+                                        textColor: 'rgb(0, 0, 0)',
+                                        fontWeight: 'bold',
+                                    },
                                 },
                                 {
                                     text:
                                         '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                    format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                                 },
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -667,7 +691,7 @@ describe(ID, () => {
                         {
                             text: '■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -679,7 +703,11 @@ describe(ID, () => {
                         {
                             text: '■■■■■■■■■■■■■■■■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)', fontWeight: 'bold' },
+                            format: {
+                                lang: 'EN-US',
+                                textColor: 'rgb(0, 0, 0)',
+                                fontWeight: 'bold',
+                            },
                         },
                     ],
                     blockType: 'Paragraph',
@@ -691,7 +719,7 @@ describe(ID, () => {
                         {
                             text: '■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -702,7 +730,7 @@ describe(ID, () => {
                     formatHolder: {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
-                        format: { textColor: 'rgb(0, 0, 0)' },
+                        format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                     },
                     levels: [
                         {
@@ -721,13 +749,17 @@ describe(ID, () => {
                                 {
                                     text: '■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)', fontWeight: 'bold' },
+                                    format: {
+                                        lang: 'EN-US',
+                                        textColor: 'rgb(0, 0, 0)',
+                                        fontWeight: 'bold',
+                                    },
                                 },
                                 {
                                     text:
                                         '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                    format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                                 },
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -738,7 +770,11 @@ describe(ID, () => {
                 },
                 {
                     segments: [
-                        { text: '■■■', segmentType: 'Text', format: { textColor: 'rgb(0, 0, 0)' } },
+                        {
+                            text: '■■■',
+                            segmentType: 'Text',
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
+                        },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
@@ -748,7 +784,7 @@ describe(ID, () => {
                     formatHolder: {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
-                        format: { textColor: 'rgb(0, 0, 0)' },
+                        format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                     },
                     levels: [
                         {
@@ -767,13 +803,17 @@ describe(ID, () => {
                                 {
                                     text: '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)', fontWeight: 'bold' },
+                                    format: {
+                                        lang: 'EN-US',
+                                        textColor: 'rgb(0, 0, 0)',
+                                        fontWeight: 'bold',
+                                    },
                                 },
                                 {
                                     text:
                                         '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                    format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                                 },
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -787,7 +827,7 @@ describe(ID, () => {
                         {
                             text: '■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -799,7 +839,11 @@ describe(ID, () => {
                         {
                             text: '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)', fontWeight: 'bold' },
+                            format: {
+                                lang: 'EN-US',
+                                textColor: 'rgb(0, 0, 0)',
+                                fontWeight: 'bold',
+                            },
                         },
                     ],
                     blockType: 'Paragraph',
@@ -811,7 +855,7 @@ describe(ID, () => {
                         {
                             text: '■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -822,7 +866,7 @@ describe(ID, () => {
                     formatHolder: {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
-                        format: { textColor: 'rgb(0, 0, 0)' },
+                        format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                     },
                     levels: [
                         {
@@ -841,13 +885,17 @@ describe(ID, () => {
                                 {
                                     text: '■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)', fontWeight: 'bold' },
+                                    format: {
+                                        lang: 'EN-US',
+                                        textColor: 'rgb(0, 0, 0)',
+                                        fontWeight: 'bold',
+                                    },
                                 },
                                 {
                                     text:
                                         '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                    format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                                 },
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -858,7 +906,11 @@ describe(ID, () => {
                 },
                 {
                     segments: [
-                        { text: '■■■', segmentType: 'Text', format: { textColor: 'rgb(0, 0, 0)' } },
+                        {
+                            text: '■■■',
+                            segmentType: 'Text',
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
+                        },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
@@ -868,7 +920,7 @@ describe(ID, () => {
                     formatHolder: {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
-                        format: { textColor: 'rgb(0, 0, 0)' },
+                        format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                     },
                     levels: [
                         {
@@ -887,13 +939,17 @@ describe(ID, () => {
                                 {
                                     text: '■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)', fontWeight: 'bold' },
+                                    format: {
+                                        lang: 'EN-US',
+                                        textColor: 'rgb(0, 0, 0)',
+                                        fontWeight: 'bold',
+                                    },
                                 },
                                 {
                                     text:
                                         '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                    format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                                 },
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -904,7 +960,11 @@ describe(ID, () => {
                 },
                 {
                     segments: [
-                        { text: '■■■', segmentType: 'Text', format: { textColor: 'rgb(0, 0, 0)' } },
+                        {
+                            text: '■■■',
+                            segmentType: 'Text',
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
+                        },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
@@ -914,7 +974,7 @@ describe(ID, () => {
                     formatHolder: {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
-                        format: { textColor: 'rgb(0, 0, 0)' },
+                        format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                     },
                     levels: [
                         {
@@ -933,13 +993,17 @@ describe(ID, () => {
                                 {
                                     text: '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)', fontWeight: 'bold' },
+                                    format: {
+                                        lang: 'EN-US',
+                                        textColor: 'rgb(0, 0, 0)',
+                                        fontWeight: 'bold',
+                                    },
                                 },
                                 {
                                     text:
                                         '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                    format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                                 },
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -953,7 +1017,7 @@ describe(ID, () => {
                         {
                             text: '■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -965,7 +1029,7 @@ describe(ID, () => {
                         {
                             text: '■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     blockType: 'Paragraph',
@@ -977,7 +1041,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -990,6 +1054,7 @@ describe(ID, () => {
                             isSelected: true,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: '',
                                 backgroundColor: '',
                                 fontFamily: '',
                                 fontSize: '',
@@ -1030,6 +1095,7 @@ describe(ID, () => {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
                         format: {
+                            lang: 'EN-US',
                             fontFamily: 'Aptos, sans-serif',
                             fontSize: '12pt',
                             textColor: 'rgb(192, 0, 0)',
@@ -1057,6 +1123,7 @@ describe(ID, () => {
                                     text: 'dsfa',
                                     segmentType: 'Text',
                                     format: {
+                                        lang: 'EN-US',
                                         fontFamily: 'Aptos, sans-serif',
                                         fontSize: '12pt',
                                         textColor: 'rgb(192, 0, 0)',
@@ -1078,6 +1145,7 @@ describe(ID, () => {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
                         format: {
+                            lang: 'EN-US',
                             fontFamily: 'Aptos, sans-serif',
                             fontSize: '12pt',
                             textColor: 'rgb(192, 0, 0)',
@@ -1101,6 +1169,7 @@ describe(ID, () => {
                                     text: 'dff',
                                     segmentType: 'Text',
                                     format: {
+                                        lang: 'EN-US',
                                         fontFamily: 'Aptos, sans-serif',
                                         fontSize: '12pt',
                                         textColor: 'rgb(192, 0, 0)',
@@ -1122,6 +1191,7 @@ describe(ID, () => {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
                         format: {
+                            lang: 'EN-US',
                             fontFamily: 'Aptos, sans-serif',
                             fontSize: '12pt',
                             textColor: 'rgb(192, 0, 0)',
@@ -1145,6 +1215,7 @@ describe(ID, () => {
                                     text: 'fdsfsd',
                                     segmentType: 'Text',
                                     format: {
+                                        lang: 'EN-US',
                                         fontFamily: 'Aptos, sans-serif',
                                         fontSize: '12pt',
                                         textColor: 'rgb(192, 0, 0)',
@@ -1166,6 +1237,7 @@ describe(ID, () => {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
                         format: {
+                            lang: 'EN-US',
                             fontFamily: 'Aptos, sans-serif',
                             fontSize: '12pt',
                             textColor: 'rgb(192, 0, 0)',
@@ -1202,6 +1274,7 @@ describe(ID, () => {
                                     text: 'dfsfd',
                                     segmentType: 'Text',
                                     format: {
+                                        lang: 'EN-US',
                                         fontFamily: 'Aptos, sans-serif',
                                         fontSize: '12pt',
                                         textColor: 'rgb(192, 0, 0)',
@@ -1223,6 +1296,7 @@ describe(ID, () => {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
                         format: {
+                            lang: 'EN-US',
                             fontFamily: 'Aptos, sans-serif',
                             fontSize: '12pt',
                             textColor: 'rgb(192, 0, 0)',
@@ -1258,6 +1332,7 @@ describe(ID, () => {
                                     text: 'fd',
                                     segmentType: 'Text',
                                     format: {
+                                        lang: 'EN-US',
                                         fontFamily: 'Aptos, sans-serif',
                                         fontSize: '12pt',
                                         textColor: 'rgb(192, 0, 0)',
@@ -1279,6 +1354,7 @@ describe(ID, () => {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
                         format: {
+                            lang: 'EN-US',
                             fontFamily: 'Aptos, sans-serif',
                             fontSize: '12pt',
                             textColor: 'rgb(192, 0, 0)',
@@ -1302,6 +1378,7 @@ describe(ID, () => {
                                     text: 'sdsd',
                                     segmentType: 'Text',
                                     format: {
+                                        lang: 'EN-US',
                                         fontFamily: 'Aptos, sans-serif',
                                         fontSize: '12pt',
                                         textColor: 'rgb(192, 0, 0)',
@@ -1324,6 +1401,7 @@ describe(ID, () => {
                             isSelected: true,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: '',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: '#000000',
@@ -1377,7 +1455,7 @@ describe(ID, () => {
                         {
                             text: '■■■■■■■■■■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-IN', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1402,7 +1480,10 @@ describe(ID, () => {
                                                 {
                                                     text: '■■■■■■■■■',
                                                     segmentType: 'Text',
-                                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                                    format: {
+                                                        lang: 'EN-IN',
+                                                        textColor: 'rgb(0, 0, 0)',
+                                                    },
                                                 },
                                             ],
                                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1413,7 +1494,10 @@ describe(ID, () => {
                                             formatHolder: {
                                                 isSelected: false,
                                                 segmentType: 'SelectionMarker',
-                                                format: { textColor: 'rgb(0, 0, 0)' },
+                                                format: {
+                                                    lang: 'EN-IN',
+                                                    textColor: 'rgb(0, 0, 0)',
+                                                },
                                             },
                                             levels: [
                                                 {
@@ -1438,7 +1522,10 @@ describe(ID, () => {
                                                             text:
                                                                 '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                                             segmentType: 'Text',
-                                                            format: { textColor: 'rgb(0, 0, 0)' },
+                                                            format: {
+                                                                lang: 'EN-US',
+                                                                textColor: 'rgb(0, 0, 0)',
+                                                            },
                                                         },
                                                     ],
                                                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1453,7 +1540,10 @@ describe(ID, () => {
                                                 {
                                                     text: '■■■■■',
                                                     segmentType: 'Text',
-                                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                                    format: {
+                                                        lang: 'EN-IN',
+                                                        textColor: 'rgb(0, 0, 0)',
+                                                    },
                                                 },
                                             ],
                                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1464,7 +1554,10 @@ describe(ID, () => {
                                             formatHolder: {
                                                 isSelected: false,
                                                 segmentType: 'SelectionMarker',
-                                                format: { textColor: 'rgb(0, 0, 0)' },
+                                                format: {
+                                                    lang: 'EN-IN',
+                                                    textColor: 'rgb(0, 0, 0)',
+                                                },
                                             },
                                             levels: [
                                                 {
@@ -1486,7 +1579,10 @@ describe(ID, () => {
                                                             text:
                                                                 '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                                             segmentType: 'Text',
-                                                            format: { textColor: 'rgb(0, 0, 0)' },
+                                                            format: {
+                                                                lang: 'EN-US',
+                                                                textColor: 'rgb(0, 0, 0)',
+                                                            },
                                                         },
                                                     ],
                                                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1501,7 +1597,10 @@ describe(ID, () => {
                                                 {
                                                     text: '■■■■■',
                                                     segmentType: 'Text',
-                                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                                    format: {
+                                                        lang: 'EN-IN',
+                                                        textColor: 'rgb(0, 0, 0)',
+                                                    },
                                                 },
                                             ],
                                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1512,7 +1611,10 @@ describe(ID, () => {
                                             formatHolder: {
                                                 isSelected: false,
                                                 segmentType: 'SelectionMarker',
-                                                format: { textColor: 'rgb(0, 0, 0)' },
+                                                format: {
+                                                    lang: 'EN-IN',
+                                                    textColor: 'rgb(0, 0, 0)',
+                                                },
                                             },
                                             levels: [
                                                 {
@@ -1533,7 +1635,10 @@ describe(ID, () => {
                                                         {
                                                             text: '■■■■■■■■■■■■',
                                                             segmentType: 'Text',
-                                                            format: { textColor: 'rgb(0, 0, 0)' },
+                                                            format: {
+                                                                lang: 'EN-US',
+                                                                textColor: 'rgb(0, 0, 0)',
+                                                            },
                                                         },
                                                     ],
                                                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1548,7 +1653,10 @@ describe(ID, () => {
                                                 {
                                                     text: '■■■■■■■■■■■',
                                                     segmentType: 'Text',
-                                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                                    format: {
+                                                        lang: 'EN-IN',
+                                                        textColor: 'rgb(0, 0, 0)',
+                                                    },
                                                 },
                                             ],
                                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1559,7 +1667,10 @@ describe(ID, () => {
                                             formatHolder: {
                                                 isSelected: false,
                                                 segmentType: 'SelectionMarker',
-                                                format: { textColor: 'rgb(0, 0, 0)' },
+                                                format: {
+                                                    lang: 'EN-IN',
+                                                    textColor: 'rgb(0, 0, 0)',
+                                                },
                                             },
                                             levels: [
                                                 {
@@ -1591,7 +1702,10 @@ describe(ID, () => {
                                                             text:
                                                                 '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                                             segmentType: 'Text',
-                                                            format: { textColor: 'rgb(0, 0, 0)' },
+                                                            format: {
+                                                                lang: 'EN-US',
+                                                                textColor: 'rgb(0, 0, 0)',
+                                                            },
                                                         },
                                                     ],
                                                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1606,7 +1720,10 @@ describe(ID, () => {
                                                 {
                                                     text: '■■■■■■',
                                                     segmentType: 'Text',
-                                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                                    format: {
+                                                        lang: 'EN-IN',
+                                                        textColor: 'rgb(0, 0, 0)',
+                                                    },
                                                 },
                                             ],
                                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1617,7 +1734,10 @@ describe(ID, () => {
                                             formatHolder: {
                                                 isSelected: false,
                                                 segmentType: 'SelectionMarker',
-                                                format: { textColor: 'rgb(0, 0, 0)' },
+                                                format: {
+                                                    lang: 'EN-IN',
+                                                    textColor: 'rgb(0, 0, 0)',
+                                                },
                                             },
                                             levels: [
                                                 {
@@ -1649,7 +1769,10 @@ describe(ID, () => {
                                                             text:
                                                                 '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                                             segmentType: 'Text',
-                                                            format: { textColor: 'rgb(0, 0, 0)' },
+                                                            format: {
+                                                                lang: 'EN-US',
+                                                                textColor: 'rgb(0, 0, 0)',
+                                                            },
                                                         },
                                                     ],
                                                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1664,7 +1787,10 @@ describe(ID, () => {
                                                 {
                                                     text: '■■■■■■',
                                                     segmentType: 'Text',
-                                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                                    format: {
+                                                        lang: 'EN-IN',
+                                                        textColor: 'rgb(0, 0, 0)',
+                                                    },
                                                 },
                                             ],
                                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1675,7 +1801,10 @@ describe(ID, () => {
                                             formatHolder: {
                                                 isSelected: false,
                                                 segmentType: 'SelectionMarker',
-                                                format: { textColor: 'rgb(0, 0, 0)' },
+                                                format: {
+                                                    lang: 'EN-IN',
+                                                    textColor: 'rgb(0, 0, 0)',
+                                                },
                                             },
                                             levels: [
                                                 {
@@ -1706,7 +1835,10 @@ describe(ID, () => {
                                                         {
                                                             text: '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                                             segmentType: 'Text',
-                                                            format: { textColor: 'rgb(0, 0, 0)' },
+                                                            format: {
+                                                                lang: 'EN-US',
+                                                                textColor: 'rgb(0, 0, 0)',
+                                                            },
                                                         },
                                                     ],
                                                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1721,7 +1853,10 @@ describe(ID, () => {
                                                 {
                                                     text: '■■■■■■■■■■■■■',
                                                     segmentType: 'Text',
-                                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                                    format: {
+                                                        lang: 'EN-IN',
+                                                        textColor: 'rgb(0, 0, 0)',
+                                                    },
                                                 },
                                             ],
                                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1767,7 +1902,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-IN', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1780,6 +1915,7 @@ describe(ID, () => {
                             isSelected: true,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: '',
                                 backgroundColor: '',
                                 fontFamily: '',
                                 fontSize: '',
@@ -1830,7 +1966,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1842,7 +1978,7 @@ describe(ID, () => {
                         {
                             text: '■■■■■■■■■■■■■■■■■■■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     blockType: 'Paragraph',
@@ -1854,7 +1990,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1865,7 +2001,7 @@ describe(ID, () => {
                     formatHolder: {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
-                        format: { textColor: 'rgb(0, 0, 0)' },
+                        format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                     },
                     levels: [
                         {
@@ -1888,7 +2024,7 @@ describe(ID, () => {
                                 {
                                     text: '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                    format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                                 },
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1902,7 +2038,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1913,7 +2049,7 @@ describe(ID, () => {
                     formatHolder: {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
-                        format: { textColor: 'rgb(0, 0, 0)' },
+                        format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                     },
                     levels: [
                         {
@@ -1933,7 +2069,7 @@ describe(ID, () => {
                                     text:
                                         '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                    format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                                 },
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1947,7 +2083,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1959,18 +2095,18 @@ describe(ID, () => {
                         {
                             text: '■■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         {
                             text: '■■■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                             link: { format: { name: '_Int_hqC0OfdX' }, dataset: {} },
                         },
                         {
                             text: '■■■■■■■■■■■■■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     blockType: 'Paragraph',
@@ -1982,7 +2118,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -1993,7 +2129,7 @@ describe(ID, () => {
                     formatHolder: {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
-                        format: { textColor: 'rgb(0, 0, 0)' },
+                        format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                     },
                     levels: [
                         {
@@ -2017,7 +2153,7 @@ describe(ID, () => {
                                     text:
                                         '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                    format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                                 },
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2031,7 +2167,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2042,7 +2178,7 @@ describe(ID, () => {
                     formatHolder: {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
-                        format: { textColor: 'rgb(0, 0, 0)' },
+                        format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                     },
                     levels: [
                         {
@@ -2062,7 +2198,7 @@ describe(ID, () => {
                                     text:
                                         '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                    format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                                 },
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2076,7 +2212,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2088,7 +2224,7 @@ describe(ID, () => {
                         {
                             text: '■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'black', italic: true },
+                            format: { lang: 'EN-US', textColor: 'black', italic: true },
                         },
                     ],
                     blockType: 'Paragraph',
@@ -2100,7 +2236,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2113,6 +2249,7 @@ describe(ID, () => {
                             text: '■■■■■■■■■■■■■■■■■■■■■■■■',
                             segmentType: 'Text',
                             format: {
+                                lang: 'EN-US',
                                 fontFamily: '"Aptos Light", sans-serif',
                                 textColor: 'rgb(127, 127, 127)',
                             },
@@ -2133,7 +2270,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2145,7 +2282,7 @@ describe(ID, () => {
                         {
                             text: '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     blockType: 'Paragraph',
@@ -2157,7 +2294,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2170,6 +2307,7 @@ describe(ID, () => {
                             text: '■■■■■■■■■■■■■■■■■■■■',
                             segmentType: 'Text',
                             format: {
+                                lang: 'EN-US',
                                 fontFamily: 'Aptos, sans-serif',
                                 fontSize: '9pt',
                                 textColor: 'rgb(37, 37, 37)',
@@ -2179,6 +2317,7 @@ describe(ID, () => {
                             text: '■■■',
                             segmentType: 'Text',
                             format: {
+                                lang: 'EN-US',
                                 fontFamily: 'Aptos, sans-serif',
                                 textColor: 'rgb(52, 171, 255)',
                             },
@@ -2187,6 +2326,7 @@ describe(ID, () => {
                             text: '■■',
                             segmentType: 'Text',
                             format: {
+                                lang: 'EN-US',
                                 fontFamily: 'Aptos, sans-serif',
                                 fontSize: '9pt',
                                 textColor: 'rgb(37, 37, 37)',
@@ -2196,6 +2336,7 @@ describe(ID, () => {
                             text: '■■■■■■■■■■■',
                             segmentType: 'Text',
                             format: {
+                                lang: 'EN-US',
                                 fontFamily: 'Aptos, sans-serif',
                                 textColor: 'rgb(52, 171, 255)',
                             },
@@ -2204,6 +2345,7 @@ describe(ID, () => {
                             text: '■■',
                             segmentType: 'Text',
                             format: {
+                                lang: 'EN-US',
                                 fontFamily: 'Aptos, sans-serif',
                                 fontSize: '9pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -2213,6 +2355,7 @@ describe(ID, () => {
                             text: '■■■■■■',
                             segmentType: 'Text',
                             format: {
+                                lang: 'EN-US',
                                 fontFamily: 'Aptos, sans-serif',
                                 textColor: 'rgb(52, 171, 255)',
                             },
@@ -2227,7 +2370,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2239,7 +2382,7 @@ describe(ID, () => {
                         {
                             text: '■■■■■■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     blockType: 'Paragraph',
@@ -2251,7 +2394,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2264,7 +2407,7 @@ describe(ID, () => {
                             text:
                                 '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     blockType: 'Paragraph',
@@ -2276,7 +2419,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2288,7 +2431,7 @@ describe(ID, () => {
                         {
                             text: '■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     blockType: 'Paragraph',
@@ -2300,7 +2443,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2311,7 +2454,7 @@ describe(ID, () => {
                     formatHolder: {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
-                        format: { textColor: 'rgb(0, 0, 0)' },
+                        format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                     },
                     levels: [
                         {
@@ -2335,7 +2478,7 @@ describe(ID, () => {
                                     text:
                                         '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                    format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                                 },
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2349,7 +2492,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2360,7 +2503,7 @@ describe(ID, () => {
                     formatHolder: {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
-                        format: { textColor: 'rgb(0, 0, 0)' },
+                        format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                     },
                     levels: [
                         {
@@ -2380,7 +2523,7 @@ describe(ID, () => {
                                     text:
                                         '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                    format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                                 },
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2394,7 +2537,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2405,7 +2548,7 @@ describe(ID, () => {
                     formatHolder: {
                         isSelected: false,
                         segmentType: 'SelectionMarker',
-                        format: { textColor: 'rgb(0, 0, 0)' },
+                        format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                     },
                     levels: [
                         {
@@ -2424,7 +2567,7 @@ describe(ID, () => {
                                 {
                                     text: '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                                     segmentType: 'Text',
-                                    format: { textColor: 'rgb(0, 0, 0)' },
+                                    format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                                 },
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2438,7 +2581,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2450,7 +2593,7 @@ describe(ID, () => {
                         {
                             text: '■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     blockType: 'Paragraph',
@@ -2462,7 +2605,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2475,7 +2618,7 @@ describe(ID, () => {
                             text:
                                 '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     blockType: 'Paragraph',
@@ -2487,7 +2630,7 @@ describe(ID, () => {
                         {
                             text: '■■■■',
                             segmentType: 'Text',
-                            format: { textColor: 'rgb(0, 0, 0)' },
+                            format: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                         },
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
@@ -2500,6 +2643,7 @@ describe(ID, () => {
                             isSelected: true,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: '',
                                 backgroundColor: '',
                                 fontFamily: '',
                                 fontSize: '',

@@ -88,6 +88,7 @@ function getSegmentFormat(editor: IEditor): ContentModelSegmentFormat {
         textColor: formatState.textColor,
         textTransform: formatState.textTransform || 'none',
         fontVariantCaps: formatState.fontVariantCaps || 'normal',
+        lang: formatState.lang ?? '',
         underline: formatState.isUnderline,
     };
 }

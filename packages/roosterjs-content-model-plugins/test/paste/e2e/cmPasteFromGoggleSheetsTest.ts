@@ -1836,6 +1836,7 @@ describe('Google Sheets E2E', () => {
                             isSelected: true,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: '',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: '#000000',

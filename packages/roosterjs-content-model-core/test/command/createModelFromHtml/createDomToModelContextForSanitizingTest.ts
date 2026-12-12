@@ -65,6 +65,7 @@ describe('createDomToModelContextForSanitizing', () => {
                     fontVariantCaps: jasmine.any(Function),
                     wordBreak: jasmine.any(Function),
                     spellCheck: jasmine.any(Function),
+                    language: jasmine.any(Function),
                 },
                 additionalFormatParsers: {
                     container: [containerSizeFormatParser],
@@ -124,6 +125,7 @@ describe('createDomToModelContextForSanitizing', () => {
                     fontVariantCaps: jasmine.any(Function),
                     wordBreak: jasmine.any(Function),
                     spellCheck: jasmine.any(Function),
+                    language: jasmine.any(Function),
                 },
                 additionalFormatParsers: {
                     container: [containerSizeFormatParser],
@@ -175,6 +177,7 @@ describe('createDomToModelContextForSanitizing', () => {
                     fontVariantCaps: jasmine.any(Function),
                     wordBreak: jasmine.any(Function),
                     spellCheck: jasmine.any(Function),
+                    language: jasmine.any(Function),
                 },
                 additionalFormatParsers: {
                     container: [containerSizeFormatParser],

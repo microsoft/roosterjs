@@ -11,6 +11,7 @@ import type { ElementProcessor } from 'roosterjs-content-model-types';
 const generalBlockProcessor: ElementProcessor<HTMLElement> = (group, element, context) => {
     const block = createGeneralBlock(element);
     const isSelectedBefore = context.isInSelection;
+    const lang = element.getAttribute('lang') ?? context.segmentFormat.lang;
 
     stackFormat(
         context,
@@ -24,6 +25,10 @@ const generalBlockProcessor: ElementProcessor<HTMLElement> = (group, element, co
 
             parseFormat(element, context.formatParsers.general, block.format, context);
 
+            if (lang !== undefined) {
+                context.segmentFormat.lang = lang;
+            }
+
             context.elementProcessors.child(block, element, context);
         }
     );
@@ -36,6 +41,7 @@ const generalBlockProcessor: ElementProcessor<HTMLElement> = (group, element, co
 const generalSegmentProcessor: ElementProcessor<HTMLElement> = (group, element, context) => {
     const segment = createGeneralSegment(element, context.segmentFormat);
     const isSelectedBefore = context.isInSelection;
+    const lang = element.getAttribute('lang') ?? context.segmentFormat.lang;
 
     addDecorators(segment, context);
     const paragraph = addSegment(group, segment);
@@ -51,6 +57,11 @@ const generalSegmentProcessor: ElementProcessor<HTMLElement> = (group, element, 
         },
         () => {
             parseFormat(element, context.formatParsers.general, segment.format, context);
+
+            // Language is editable metadata even when the general element retains its attributes.
+            if (lang !== undefined) {
+                context.segmentFormat.lang = lang;
+            }
 
             context.elementProcessors.child(segment, element, context);
         }

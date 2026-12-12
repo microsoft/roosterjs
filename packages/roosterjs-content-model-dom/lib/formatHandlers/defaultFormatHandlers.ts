@@ -21,6 +21,7 @@ import { idFormatHandler } from './common/idFormatHandler';
 import { imageStateFormatHandler } from './segment/imageStateFormatHandler';
 import { imageVerticalAlignFormatHandler } from './segment/imageVerticalAlignFormatHandler';
 import { italicFormatHandler } from './segment/italicFormatHandler';
+import { languageFormatHandler } from './segment/languageFormatHandler';
 import { legacyTableBorderFormatHandler } from './table/legacyTableBorderFormatHandler';
 import { letterSpacingFormatHandler } from './segment/letterSpacingFormatHandler';
 import { lineHeightFormatHandler } from './block/lineHeightFormatHandler';
@@ -90,6 +91,7 @@ const defaultFormatHandlerMap: FormatHandlers = {
     imageState: imageStateFormatHandler,
     imageVerticalAlign: imageVerticalAlignFormatHandler,
     italic: italicFormatHandler,
+    language: languageFormatHandler,
     legacyTableBorder: legacyTableBorderFormatHandler,
     letterSpacing: letterSpacingFormatHandler,
     lineHeight: lineHeightFormatHandler,
@@ -124,6 +126,7 @@ const defaultFormatHandlerMap: FormatHandlers = {
 };
 
 const styleBasedSegmentFormats: (keyof FormatHandlerTypeMap)[] = [
+    'language',
     'fontVariantCaps',
     'textTransform',
     'letterSpacing',

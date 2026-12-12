@@ -7,6 +7,11 @@ import type { ImageFormatState } from './ImageFormatState';
  */
 export interface ContentModelFormatState {
     /**
+     * Selected HTML language, including an explicit empty (unknown) language.
+     */
+    lang?: string;
+
+    /**
      * Whether the text is bolded
      */
     isBold?: boolean;

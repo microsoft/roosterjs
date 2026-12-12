@@ -200,6 +200,7 @@ function retrieveSegmentFormat(
     mergeValue(result, 'letterSpacing', mergedFormat.letterSpacing, isFirst, conflictSolution);
     mergeValue(result, 'textTransform', mergedFormat.textTransform, isFirst, conflictSolution);
     mergeValue(result, 'fontVariantCaps', mergedFormat.fontVariantCaps, isFirst, conflictSolution);
+    mergeValue(result, 'lang', mergedFormat.lang, isFirst, conflictSolution);
 
     mergeValue(result, 'fontName', mergedFormat.fontFamily, isFirst, conflictSolution);
     mergeValue(

@@ -1219,6 +1219,7 @@ describe(ID, () => {
                             isSelected: true,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: '',
                                 backgroundColor: '',
                                 fontFamily: '',
                                 fontSize: '',
