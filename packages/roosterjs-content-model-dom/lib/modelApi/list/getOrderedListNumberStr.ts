@@ -26,6 +26,9 @@ const RomanValues: Record<string, number> = {
  */
 export function getOrderedListNumberStr(styleType: number, listNumber: number): string {
     switch (styleType) {
+        case NumberingListType.DecimalLeadingZero:
+            return listNumber.toString().padStart(2, '0');
+
         case NumberingListType.LowerAlpha:
         case NumberingListType.LowerAlphaDash:
         case NumberingListType.LowerAlphaDoubleParenthesis:
