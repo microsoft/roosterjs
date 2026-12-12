@@ -44,6 +44,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -86,6 +87,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -107,6 +109,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -149,6 +152,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -170,6 +174,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -212,6 +217,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -233,6 +239,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -275,6 +282,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -296,6 +304,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -338,6 +347,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -359,6 +369,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -401,6 +412,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -422,6 +434,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -464,6 +477,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -485,6 +499,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -527,6 +542,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -548,6 +564,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -590,6 +607,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -611,6 +629,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -653,6 +672,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -674,6 +694,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -716,6 +737,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -737,6 +759,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -779,6 +802,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -800,6 +824,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -842,6 +867,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -863,6 +889,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -905,6 +932,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -926,6 +954,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -968,6 +997,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -989,6 +1019,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -1031,6 +1062,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -1052,6 +1084,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -1094,6 +1127,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -1115,6 +1149,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -1157,6 +1192,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -1178,6 +1214,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -1220,6 +1257,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -1242,6 +1280,7 @@ describe('OneNote', () => {
                                 text: ' ',
                                 segmentType: 'Text',
                                 format: {
+                                    lang: 'en-US',
                                     fontFamily: 'Calibri',
                                     fontSize: '11pt',
                                     textColor: 'rgb(0, 0, 0)',
@@ -1271,6 +1310,7 @@ describe('OneNote', () => {
                                 text: ' ',
                                 segmentType: 'Text',
                                 format: {
+                                    lang: 'en-US',
                                     fontFamily: 'Calibri',
                                     fontSize: '11pt',
                                     textColor: 'rgb(0, 0, 0)',
@@ -1300,6 +1340,7 @@ describe('OneNote', () => {
                                 text: ' ',
                                 segmentType: 'Text',
                                 format: {
+                                    lang: 'en-US',
                                     fontFamily: 'Calibri',
                                     fontSize: '11pt',
                                     textColor: 'rgb(0, 0, 0)',
@@ -1328,6 +1369,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -1370,6 +1412,7 @@ describe('OneNote', () => {
                                         text: 'Asd',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -1391,6 +1434,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -1432,6 +1476,7 @@ describe('OneNote', () => {
                                         text: 'Asd',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -1453,6 +1498,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -1494,6 +1540,7 @@ describe('OneNote', () => {
                                         text: 'Asd',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -1516,6 +1563,7 @@ describe('OneNote', () => {
                                 text: ' ',
                                 segmentType: 'Text',
                                 format: {
+                                    lang: 'en-US',
                                     fontFamily: 'Calibri',
                                     fontSize: '11pt',
                                     textColor: 'rgb(0, 0, 0)',
@@ -1545,6 +1593,7 @@ describe('OneNote', () => {
                                 isSelected: true,
                                 segmentType: 'SelectionMarker',
                                 format: {
+                                    lang: '',
                                     backgroundColor: '',
                                     fontFamily: '',
                                     fontSize: '',
@@ -1595,6 +1644,7 @@ describe('OneNote', () => {
                                 text: 'Meeting recording:',
                                 segmentType: 'Text',
                                 format: {
+                                    lang: 'en-US',
                                     fontFamily: 'Calibri',
                                     fontSize: '11pt',
                                     textColor: 'rgb(0, 0, 0)',
@@ -1624,6 +1674,7 @@ describe('OneNote', () => {
                                 text: ' ',
                                 segmentType: 'Text',
                                 format: {
+                                    lang: 'en-US',
                                     fontFamily: 'Calibri',
                                     fontSize: '11pt',
                                     textColor: 'rgb(0, 0, 0)',
@@ -1653,6 +1704,7 @@ describe('OneNote', () => {
                                 text: 'Participants:',
                                 segmentType: 'Text',
                                 format: {
+                                    lang: 'en-US',
                                     fontFamily: 'Calibri',
                                     fontSize: '11pt',
                                     textColor: 'rgb(0, 0, 0)',
@@ -1682,6 +1734,7 @@ describe('OneNote', () => {
                                 text: ' ',
                                 segmentType: 'Text',
                                 format: {
+                                    lang: 'en-US',
                                     fontFamily: 'Calibri',
                                     fontSize: '11pt',
                                     textColor: 'rgb(0, 0, 0)',
@@ -1711,6 +1764,7 @@ describe('OneNote', () => {
                                 text: ' ',
                                 segmentType: 'Text',
                                 format: {
+                                    lang: 'en-US',
                                     fontFamily: 'Calibri',
                                     fontSize: '11pt',
                                     textColor: 'rgb(0, 0, 0)',
@@ -1740,6 +1794,7 @@ describe('OneNote', () => {
                                 text: 'Agenda',
                                 segmentType: 'Text',
                                 format: {
+                                    lang: 'en-US',
                                     fontFamily: 'Calibri',
                                     fontSize: '11pt',
                                     textColor: 'rgb(0, 0, 0)',
@@ -1769,6 +1824,7 @@ describe('OneNote', () => {
                                 text: ' ',
                                 segmentType: 'Text',
                                 format: {
+                                    lang: 'en-US',
                                     fontFamily: 'Calibri',
                                     fontSize: '11pt',
                                     textColor: 'rgb(0, 0, 0)',
@@ -1797,6 +1853,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -1830,6 +1887,7 @@ describe('OneNote', () => {
                                         text: 'Topic 1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -1851,6 +1909,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -1894,6 +1953,7 @@ describe('OneNote', () => {
                                         text: 'Status',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -1915,6 +1975,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -1968,6 +2029,7 @@ describe('OneNote', () => {
                                         text: 'Status 1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -1989,6 +2051,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -2041,6 +2104,7 @@ describe('OneNote', () => {
                                         text: 'Status 2',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -2062,6 +2126,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -2104,6 +2169,7 @@ describe('OneNote', () => {
                                         text: 'Next steps',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -2125,6 +2191,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -2178,6 +2245,7 @@ describe('OneNote', () => {
                                         text: 'Step 1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -2199,6 +2267,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -2251,6 +2320,7 @@ describe('OneNote', () => {
                                         text: 'Step 2',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -2272,6 +2342,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -2314,6 +2385,7 @@ describe('OneNote', () => {
                                         text: 'Help needed',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -2335,6 +2407,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -2388,6 +2461,7 @@ describe('OneNote', () => {
                                         text: 'Help 1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -2409,6 +2483,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -2461,6 +2536,7 @@ describe('OneNote', () => {
                                         text: 'Help 2',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -2482,6 +2558,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -2514,6 +2591,7 @@ describe('OneNote', () => {
                                         text: 'Topic 2',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -2535,6 +2613,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -2578,6 +2657,7 @@ describe('OneNote', () => {
                                         text: 'Status',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -2599,6 +2679,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -2652,6 +2733,7 @@ describe('OneNote', () => {
                                         text: 'Status 1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -2673,6 +2755,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -2725,6 +2808,7 @@ describe('OneNote', () => {
                                         text: 'Status 2',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -2746,6 +2830,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -2788,6 +2873,7 @@ describe('OneNote', () => {
                                         text: 'Next steps',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -2809,6 +2895,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -2862,6 +2949,7 @@ describe('OneNote', () => {
                                         text: 'Step 1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -2883,6 +2971,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -2935,6 +3024,7 @@ describe('OneNote', () => {
                                         text: 'Step 2',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -2956,6 +3046,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -2998,6 +3089,7 @@ describe('OneNote', () => {
                                         text: 'Help needed',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -3019,6 +3111,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -3072,6 +3165,7 @@ describe('OneNote', () => {
                                         text: 'Help 1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -3093,6 +3187,7 @@ describe('OneNote', () => {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: 'en-US',
                                 fontFamily: 'Calibri',
                                 fontSize: '11pt',
                                 textColor: 'rgb(0, 0, 0)',
@@ -3145,6 +3240,7 @@ describe('OneNote', () => {
                                         text: 'Help 2',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
                                             textColor: 'rgb(0, 0, 0)',
@@ -3167,6 +3263,7 @@ describe('OneNote', () => {
                                 text: ' ',
                                 segmentType: 'Text',
                                 format: {
+                                    lang: 'en-US',
                                     fontFamily: 'Calibri',
                                     fontSize: '11pt',
                                     textColor: 'rgb(0, 0, 0)',
@@ -3196,6 +3293,7 @@ describe('OneNote', () => {
                                 isSelected: true,
                                 segmentType: 'SelectionMarker',
                                 format: {
+                                    lang: '',
                                     fontFamily: 'Calibri',
                                     fontSize: '11pt',
                                     textColor: 'rgb(0,0,0)',
@@ -3255,9 +3353,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -3286,6 +3382,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -3306,9 +3403,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -3337,6 +3432,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -3357,9 +3453,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -3388,6 +3482,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -3408,9 +3503,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -3439,6 +3532,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -3459,9 +3553,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -3490,6 +3582,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -3510,9 +3603,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -3541,6 +3632,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -3561,9 +3653,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -3592,6 +3682,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -3612,9 +3703,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -3643,6 +3732,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -3663,9 +3753,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -3694,6 +3782,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -3714,9 +3803,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -3745,6 +3832,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -3765,9 +3853,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -3796,6 +3882,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -3816,9 +3903,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -3847,6 +3932,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -3867,9 +3953,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -3898,6 +3982,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -3918,9 +4003,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -3949,6 +4032,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -3969,9 +4053,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4000,6 +4082,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4020,9 +4103,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4051,6 +4132,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4071,9 +4153,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4102,6 +4182,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4122,9 +4203,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4153,6 +4232,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4173,9 +4253,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4204,6 +4282,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4224,9 +4303,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4255,6 +4332,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4275,9 +4353,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4306,6 +4382,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4326,9 +4403,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4357,6 +4432,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4377,9 +4453,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4408,6 +4482,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4428,9 +4503,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4459,6 +4532,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4479,9 +4553,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4510,6 +4582,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4530,9 +4603,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4561,6 +4632,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4581,9 +4653,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4612,6 +4682,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4632,9 +4703,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4663,6 +4732,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4683,9 +4753,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4714,6 +4782,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4734,9 +4803,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4765,6 +4832,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4785,9 +4853,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4816,6 +4882,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4836,9 +4903,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4867,6 +4932,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4887,9 +4953,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4918,6 +4982,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4938,9 +5003,7 @@ describe('OneNote', () => {
                         formatHolder: {
                             isSelected: false,
                             segmentType: 'SelectionMarker',
-                            format: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            format: { lang: 'en-US', textColor: 'rgb(0, 0, 0)' },
                         },
                         levels: [
                             {
@@ -4969,6 +5032,7 @@ describe('OneNote', () => {
                                         text: '1',
                                         segmentType: 'Text',
                                         format: {
+                                            lang: 'en-US',
                                             textColor: 'rgb(0, 0, 0)',
                                             fontFamily: 'Calibri',
                                             fontSize: '11pt',
@@ -4991,6 +5055,7 @@ describe('OneNote', () => {
                                 text: ' ',
                                 segmentType: 'Text',
                                 format: {
+                                    lang: 'en-US',
                                     fontFamily: 'Calibri',
                                     fontSize: '11pt',
                                     textColor: 'rgb(0, 0, 0)',
@@ -5017,6 +5082,7 @@ describe('OneNote', () => {
                                 text: ' ',
                                 segmentType: 'Text',
                                 format: {
+                                    lang: 'en-US',
                                     fontFamily: 'Calibri',
                                     fontSize: '11pt',
                                     textColor: 'rgb(0, 0, 0)',
@@ -5043,6 +5109,7 @@ describe('OneNote', () => {
                                 text: ' ',
                                 segmentType: 'Text',
                                 format: {
+                                    lang: 'en-US',
                                     fontFamily: 'Calibri',
                                     fontSize: '11pt',
                                     textColor: 'rgb(0, 0, 0)',
@@ -5069,6 +5136,7 @@ describe('OneNote', () => {
                                 isSelected: true,
                                 segmentType: 'SelectionMarker',
                                 format: {
+                                    lang: '',
                                     backgroundColor: '',
                                     fontFamily: '',
                                     fontSize: '',

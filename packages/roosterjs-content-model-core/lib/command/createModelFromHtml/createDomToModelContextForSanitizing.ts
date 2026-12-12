@@ -5,6 +5,7 @@ import { createPasteEntityProcessor } from '../../override/pasteEntityProcessor'
 import { createPasteGeneralProcessor } from '../../override/pasteGeneralProcessor';
 import { createPasteFontVariantCapsFormatParser } from '../../override/pasteFontVariantCapsFormatParser';
 import { createPasteLinkFormatParser } from '../../override/pasteLinkFormatParser';
+import { createPasteLanguageFormatParser } from '../../override/pasteLanguageFormatParser';
 import { createPasteTableRowHeightParser } from '../../override/pasteTableRowHeightParser';
 import { createPasteTextTransformFormatParser } from '../../override/pasteTextTransformFormatParser';
 import { createPasteWordBreakFormatParser } from '../../override/pasteWordBreakFormatParser';
@@ -87,6 +88,7 @@ export function createDomToModelContextForSanitizing(
                 fontVariantCaps: createPasteFontVariantCapsFormatParser(sanitizingOption),
                 wordBreak: createPasteWordBreakFormatParser(sanitizingOption),
                 spellCheck: createPasteSpellCheckFormatParser(sanitizingOption),
+                language: createPasteLanguageFormatParser(sanitizingOption),
             },
             additionalFormatParsers: {
                 container: [containerSizeFormatParser],

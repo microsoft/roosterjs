@@ -1838,6 +1838,7 @@ describe('PowerPoint', () => {
                                 isSelected: true,
                                 segmentType: 'SelectionMarker',
                                 format: {
+                                    lang: '',
                                     fontFamily: 'Calibri',
                                     fontSize: '11pt',
                                     textColor: '#000000',
@@ -2172,6 +2173,7 @@ describe('PowerPoint', () => {
                                 isSelected: true,
                                 segmentType: 'SelectionMarker',
                                 format: {
+                                    lang: '',
                                     fontFamily: '"Segoe Sans Text"',
                                     fontSize: '20pt',
                                     textColor: 'black',
@@ -2603,6 +2605,7 @@ describe('PowerPoint', () => {
                                         isSelected: true,
                                         segmentType: 'SelectionMarker',
                                         format: {
+                                            lang: '',
                                             fontFamily: 'Aptos',
                                             fontSize: '14pt',
                                             textColor: 'black',
@@ -3094,6 +3097,7 @@ describe('PowerPoint', () => {
                                 isSelected: true,
                                 segmentType: 'SelectionMarker',
                                 format: {
+                                    lang: '',
                                     fontFamily: 'Aptos',
                                     fontSize: '14pt',
                                     textColor: 'black',

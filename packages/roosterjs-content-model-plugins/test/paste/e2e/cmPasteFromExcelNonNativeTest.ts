@@ -91,6 +91,7 @@ describe('Paste from Excel non native', () => {
                             isSelected: true,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: '',
                                 backgroundColor: '',
                                 fontFamily: '',
                                 fontSize: '',

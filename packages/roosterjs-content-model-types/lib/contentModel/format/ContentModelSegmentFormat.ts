@@ -5,6 +5,7 @@ import type { FontSizeFormat } from './formatParts/FontSizeFormat';
 import type { FontVariantCapsFormat } from './formatParts/FontVariantCapsFormat';
 import type { HiddenFormat } from './formatParts/HiddenFormat';
 import type { ItalicFormat } from './formatParts/ItalicFormat';
+import type { LanguageFormat } from './formatParts/LanguageFormat';
 import type { LetterSpacingFormat } from './formatParts/LetterSpacingFormat';
 import type { LineHeightFormat } from './formatParts/LineHeightFormat';
 import type { StrikeFormat } from './formatParts/StrikeFormat';
@@ -26,6 +27,7 @@ export type ContentModelSegmentFormat = TextColorFormat &
     FontFamilyFormat &
     BoldFormat &
     ItalicFormat &
+    LanguageFormat &
     UnderlineFormat &
     StrikeFormat &
     SpellCheckFormat &

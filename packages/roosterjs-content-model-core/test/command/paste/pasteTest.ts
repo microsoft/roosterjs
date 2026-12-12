@@ -396,6 +396,7 @@ describe('Paste with clipboardData', () => {
                             isSelected: true,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: '',
                                 backgroundColor: '',
                                 fontFamily: '',
                                 fontSize: '',
@@ -487,6 +488,7 @@ describe('Paste with clipboardData', () => {
                             isSelected: true,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: '',
                                 backgroundColor: '',
                                 fontFamily: '',
                                 fontSize: '',
@@ -544,6 +546,7 @@ describe('Paste with clipboardData', () => {
                             isSelected: true,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: '',
                                 backgroundColor: '',
                                 fontFamily: '',
                                 fontSize: '',

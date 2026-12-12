@@ -264,6 +264,7 @@ describe(ID, () => {
                                                                             text: 'Test TableÂ ',
                                                                             segmentType: 'Text',
                                                                             format: {
+                                                                                lang: 'EN-US',
                                                                                 textTransform:
                                                                                     'none',
                                                                                 fontVariantCaps:
@@ -279,6 +280,7 @@ describe(ID, () => {
                                                                         },
                                                                     ],
                                                                     segmentFormat: {
+                                                                        lang: 'EN-US',
                                                                         textColor: 'rgb(0, 0, 0)',
                                                                     },
                                                                     blockType: 'Paragraph',
@@ -343,6 +345,7 @@ describe(ID, () => {
                                                                             text: 'Test TableÂ ',
                                                                             segmentType: 'Text',
                                                                             format: {
+                                                                                lang: 'EN-US',
                                                                                 textTransform:
                                                                                     'none',
                                                                                 fontVariantCaps:
@@ -358,6 +361,7 @@ describe(ID, () => {
                                                                         },
                                                                     ],
                                                                     segmentFormat: {
+                                                                        lang: 'EN-US',
                                                                         textColor: 'rgb(0, 0, 0)',
                                                                     },
                                                                     blockType: 'Paragraph',
@@ -439,6 +443,7 @@ describe(ID, () => {
                                     text: 'Â ',
                                     segmentType: 'Text',
                                     format: {
+                                        lang: 'EN-US',
                                         textTransform: 'none',
                                         fontVariantCaps: 'normal',
                                         textColor: 'rgb(0, 0, 0)',
@@ -449,9 +454,7 @@ describe(ID, () => {
                                     },
                                 },
                             ],
-                            segmentFormat: {
-                                textColor: 'rgb(0, 0, 0)',
-                            },
+                            segmentFormat: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                             blockType: 'Paragraph',
                             format: {
                                 direction: 'ltr',
@@ -473,6 +476,7 @@ describe(ID, () => {
                             isSelected: true,
                             segmentType: 'SelectionMarker',
                             format: {
+                                lang: '',
                                 backgroundColor: '',
                                 fontFamily: '',
                                 fontSize: '',

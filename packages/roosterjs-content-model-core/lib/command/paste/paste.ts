@@ -79,7 +79,12 @@ export function paste(
     convertInlineCss(eventResult.fragment, htmlFromClipboard.globalCssRules);
 
     // 6. Merge pasted content into main Content Model
-    mergePasteContent(editor, eventResult, isFirstPaste);
+    mergePasteContent(
+        editor,
+        eventResult,
+        isFirstPaste,
+        pasteType == 'normal' || pasteType == 'mergeFormat' ? doc?.body : undefined
+    );
 }
 
 function createDOMFromHtml(

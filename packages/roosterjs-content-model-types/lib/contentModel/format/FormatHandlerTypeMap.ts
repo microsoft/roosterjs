@@ -17,6 +17,7 @@ import type { HiddenFormat } from './formatParts/HiddenFormat';
 import type { HtmlAlignFormat } from './formatParts/HtmlAlignFormat';
 import type { IdFormat } from './formatParts/IdFormat';
 import type { ItalicFormat } from './formatParts/ItalicFormat';
+import type { LanguageFormat } from './formatParts/LanguageFormat';
 import type { ImageStateFormat } from './formatParts/ImageStateFormat';
 import type { ImageVerticalAlignFormat } from './formatParts/ImageVerticalAlignFormat';
 import type { LegacyTableBorderFormat } from './formatParts/LegacyTableBorderFormat';
@@ -179,6 +180,11 @@ export interface FormatHandlerTypeMap {
      * Format for ItalicFormat
      */
     italic: ItalicFormat;
+
+    /**
+     * Format for HTML language metadata
+     */
+    language: LanguageFormat;
 
     /**
      * Format for LegacyTableBorderFormat

@@ -32,6 +32,7 @@ export { BoldFormat } from './contentModel/format/formatParts/BoldFormat';
 export { FontFamilyFormat } from './contentModel/format/formatParts/FontFamilyFormat';
 export { FontSizeFormat } from './contentModel/format/formatParts/FontSizeFormat';
 export { ItalicFormat } from './contentModel/format/formatParts/ItalicFormat';
+export { LanguageFormat } from './contentModel/format/formatParts/LanguageFormat';
 export { LetterSpacingFormat } from './contentModel/format/formatParts/LetterSpacingFormat';
 export { TextTransformFormat } from './contentModel/format/formatParts/TextTransformFormat';
 export { FontVariantCapsFormat } from './contentModel/format/formatParts/FontVariantCapsFormat';

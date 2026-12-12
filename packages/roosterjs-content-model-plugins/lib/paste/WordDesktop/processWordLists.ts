@@ -182,6 +182,14 @@ export function processWordList(
                     const markerWeight = listItem.formatHolder.format.fontWeight;
 
                     if (
+                        context.segmentFormat.lang === undefined &&
+                        listItem.formatHolder.format.lang !== undefined
+                    ) {
+                        // The marker's language on LI must not become the source body's language.
+                        context.segmentFormat.lang = '';
+                    }
+
+                    if (
                         context.segmentFormat.fontWeight === undefined &&
                         markerWeight &&
                         markerWeight != 'normal' &&

@@ -691,6 +691,10 @@ function mergeSegmentFormat(
 function getSemanticFormat(segmentFormat: ContentModelSegmentFormat): ContentModelSegmentFormat {
     const result: ContentModelSegmentFormat = {};
 
+    if (segmentFormat.lang !== undefined) {
+        result.lang = segmentFormat.lang;
+    }
+
     if (typeof segmentFormat.spellCheck == 'boolean') {
         result.spellCheck = segmentFormat.spellCheck;
     }

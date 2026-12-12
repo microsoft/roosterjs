@@ -1,4 +1,5 @@
 import { createDomToModelContextForSanitizing } from '../createModelFromHtml/createDomToModelContextForSanitizing';
+import { createPasteLanguageFormatParser } from '../../override/pasteLanguageFormatParser';
 import {
     ChangeSource,
     EmptySegmentFormat,
@@ -26,7 +27,8 @@ const BlackColor = 'rgb(0,0,0)';
 export function mergePasteContent(
     editor: IEditor,
     eventResult: BeforePasteEvent,
-    isFirstPaste: boolean
+    isFirstPaste: boolean,
+    sourceBody?: HTMLElement
 ) {
     const {
         fragment,
@@ -61,6 +63,18 @@ export function mergePasteContent(
                 pasteType,
                 isImageOnly
             );
+
+            // BODY may precede StartFragment. Carry its language through the live paste policy,
+            // not by wrapping the fragment or borrowing the destination document's language.
+            if (sourceBody && !isImageOnly) {
+                const override = domToModelOption.formatParserOverride.language;
+                const parser =
+                    override === undefined
+                        ? createPasteLanguageFormatParser(domToModelOption)
+                        : override;
+
+                parser?.(domToModelContext.segmentFormat, sourceBody, domToModelContext, {});
+            }
 
             const pasteModel = domToContentModel(fragment, domToModelContext);
             const mergeOption: MergeModelOption = {

@@ -128,7 +128,12 @@ function clearSegmentsFormat(
 ) {
     segmentsToClear.forEach(x => {
         const spellCheck = x.format.spellCheck;
+        const lang = defaultSegmentFormat?.lang ?? (x.format.lang !== undefined ? '' : undefined);
         x.format = { ...(defaultSegmentFormat || {}) };
+
+        if (lang !== undefined) {
+            x.format.lang = lang;
+        }
 
         if (typeof spellCheck == 'boolean') {
             x.format.spellCheck = spellCheck;

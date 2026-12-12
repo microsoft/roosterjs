@@ -2,12 +2,14 @@ import { applyFormat } from '../utils/applyFormat';
 import { handleSegmentCommon } from '../utils/handleSegmentCommon';
 import { isNodeOfType } from '../../domUtils/isNodeOfType';
 import { reuseCachedElement } from '../../domUtils/reuseCachedElement';
+import { stackFormat } from '../utils/stackFormat';
 import { wrap } from '../../domUtils/wrap';
 import type {
     ContentModelBlockHandler,
     ContentModelGeneralBlock,
     ContentModelGeneralSegment,
     ContentModelSegmentHandler,
+    ModelToDomContext,
 } from 'roosterjs-content-model-types';
 
 /**
@@ -35,7 +37,7 @@ export const handleGeneralBlock: ContentModelBlockHandler<ContentModelGeneralBlo
     }
 
     context.onNodeCreated?.(group, node);
-    context.modelHandlers.blockGroupChildren(doc, node, group, context);
+    handleChildren(doc, node, group, context, node.getAttribute('lang'));
 
     return refNode;
 };
@@ -57,7 +59,7 @@ export const handleGeneralSegment: ContentModelSegmentHandler<ContentModelGenera
 
     if (isRubyAnnotation) {
         // Format annotation contents, never wrap the RT/RP away from its ruby parent.
-        context.modelHandlers.blockGroupChildren(doc, node, group, context);
+        handleChildren(doc, node, group, context, node.getAttribute('lang'));
     }
 
     if (isNodeOfType(node, 'ELEMENT_NODE')) {
@@ -70,6 +72,22 @@ export const handleGeneralSegment: ContentModelSegmentHandler<ContentModelGenera
     }
 
     if (!isRubyAnnotation) {
-        context.modelHandlers.blockGroupChildren(doc, node, group, context);
+        handleChildren(doc, node, group, context, node.getAttribute('lang') ?? group.format.lang);
     }
 };
+
+function handleChildren(
+    doc: Document,
+    node: HTMLElement,
+    group: ContentModelGeneralBlock | ContentModelGeneralSegment,
+    context: ModelToDomContext,
+    lang: string | null | undefined
+) {
+    const callback = () => context.modelHandlers.blockGroupChildren(doc, node, group, context);
+
+    if (lang === null || lang === undefined) {
+        callback();
+    } else {
+        stackFormat(context, { lang }, callback);
+    }
+}
