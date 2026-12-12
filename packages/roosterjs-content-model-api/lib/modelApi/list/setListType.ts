@@ -75,6 +75,7 @@ export function setListType(
                         {
                             ...block.format,
                             wordBreak: format.wordBreak ?? block.format.wordBreak,
+                            overflowWrap: format.overflowWrap ?? block.format.overflowWrap,
                         },
                         ListFormats
                     );

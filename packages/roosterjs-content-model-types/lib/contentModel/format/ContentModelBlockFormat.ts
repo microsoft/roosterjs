@@ -10,6 +10,7 @@ import type { TextAlignFormat } from './formatParts/TextAlignFormat';
 import type { TextIndentFormat } from './formatParts/TextIndentFormat';
 import type { WhiteSpaceFormat } from './formatParts/WhiteSpaceFormat';
 import type { WordBreakFormat } from './formatParts/WordBreakFormat';
+import type { OverflowWrapFormat } from './formatParts/OverflowWrapFormat';
 
 /**
  * The format object for a paragraph in Content Model
@@ -23,6 +24,7 @@ export type ContentModelBlockFormat = BackgroundColorFormat &
     LineHeightFormat &
     WhiteSpaceFormat &
     WordBreakFormat &
+    OverflowWrapFormat &
     BorderFormat &
     TextIndentFormat &
     IdFormat;

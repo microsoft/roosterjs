@@ -36,6 +36,8 @@ export function unwrapBlock(
                             {
                                 ...groupToUnwrap.format,
                                 wordBreak: format.wordBreak ?? groupToUnwrap.format.wordBreak,
+                                overflowWrap:
+                                    format.overflowWrap ?? groupToUnwrap.format.overflowWrap,
                             },
                             formatsToKeep
                         );

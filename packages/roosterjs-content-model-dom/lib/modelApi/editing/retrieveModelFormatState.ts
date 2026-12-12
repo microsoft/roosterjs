@@ -251,6 +251,7 @@ function retrieveParagraphFormat(
     mergeValue(result, 'headingLevel', validHeadingLevel, isFirst, conflictSolution);
     mergeValue(result, 'textAlign', paragraph.format.textAlign, isFirst, conflictSolution);
     mergeValue(result, 'direction', paragraph.format.direction, isFirst, conflictSolution);
+    mergeValue(result, 'overflowWrap', paragraph.format.overflowWrap, isFirst, conflictSolution);
 }
 
 function retrieveStructureFormat(

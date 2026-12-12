@@ -1,5 +1,6 @@
 import { createDomToModelContextForSanitizing } from '../createModelFromHtml/createDomToModelContextForSanitizing';
 import { createPasteLanguageFormatParser } from '../../override/pasteLanguageFormatParser';
+import { createPasteOverflowWrapFormatParser } from '../../override/pasteOverflowWrapFormatParser';
 import { reconcilePasteBookmarks } from './reconcilePasteBookmarks';
 import {
     ChangeSource,
@@ -75,6 +76,16 @@ export function mergePasteContent(
                         : override;
 
                 parser?.(domToModelContext.segmentFormat, sourceBody, domToModelContext, {});
+
+                const overflowParser =
+                    domToModelOption.formatParserOverride.overflowWrap === undefined
+                        ? createPasteOverflowWrapFormatParser(
+                              domToModelOption,
+                              editor.getEnvironment().domToModelSettings.customized
+                                  ?.formatParserOverride?.overflowWrap
+                          )
+                        : domToModelOption.formatParserOverride.overflowWrap;
+                overflowParser?.(domToModelContext.blockFormat, sourceBody, domToModelContext, {});
             }
 
             const pasteModel = domToContentModel(fragment, domToModelContext);

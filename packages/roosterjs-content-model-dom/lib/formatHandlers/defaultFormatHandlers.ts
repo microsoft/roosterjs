@@ -55,6 +55,7 @@ import { underlineFormatHandler } from './segment/underlineFormatHandler';
 import { verticalAlignFormatHandler } from './common/verticalAlignFormatHandler';
 import { whiteSpaceFormatHandler } from './block/whiteSpaceFormatHandler';
 import { wordBreakFormatHandler } from './common/wordBreakFormatHandler';
+import { overflowWrapFormatHandler } from './common/overflowWrapFormatHandler';
 import type { FormatHandler } from './FormatHandler';
 import type {
     ContentModelFormatMap,
@@ -127,6 +128,7 @@ const defaultFormatHandlerMap: FormatHandlers = {
     verticalAlign: verticalAlignFormatHandler,
     whiteSpace: whiteSpaceFormatHandler,
     wordBreak: wordBreakFormatHandler,
+    overflowWrap: overflowWrapFormatHandler,
 };
 
 const styleBasedSegmentFormats: (keyof FormatHandlerTypeMap)[] = [
@@ -157,6 +159,7 @@ const sharedBlockFormats: (keyof FormatHandlerTypeMap)[] = [
     'lineHeight',
     'whiteSpace',
     'wordBreak',
+    'overflowWrap',
 ];
 const sharedContainerFormats: (keyof FormatHandlerTypeMap)[] = [
     'backgroundColor',
@@ -176,7 +179,15 @@ export const defaultFormatKeysPerCategory: {
     listItemThread: ['listItemThread'],
     listLevelThread: ['listLevelThread'],
     listItemElement: [...sharedBlockFormats, 'listItemAlign', 'margin', 'listStyle'],
-    listLevel: ['direction', 'textAlign', 'margin', 'padding', 'listStyle', 'backgroundColor'],
+    listLevel: [
+        'direction',
+        'textAlign',
+        'margin',
+        'padding',
+        'listStyle',
+        'backgroundColor',
+        'overflowWrap',
+    ],
     styleBasedSegment: [
         'textOffset',
         ...styleBasedSegmentFormats,
@@ -210,6 +221,7 @@ export const defaultFormatKeysPerCategory: {
         'padding',
         'verticalAlign',
         'wordBreak',
+        'overflowWrap',
         'whiteSpace',
         'textColor',
         'htmlAlign',

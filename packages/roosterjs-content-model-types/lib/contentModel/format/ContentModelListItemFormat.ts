@@ -7,6 +7,7 @@ import type { PaddingFormat } from './formatParts/PaddingFormat';
 import type { TextAlignFormat } from './formatParts/TextAlignFormat';
 import type { TextIndentFormat } from './formatParts/TextIndentFormat';
 import type { WordBreakFormat } from './formatParts/WordBreakFormat';
+import type { OverflowWrapFormat } from './formatParts/OverflowWrapFormat';
 
 /**
  * The format object for a list item in Content Model
@@ -19,4 +20,5 @@ export type ContentModelListItemFormat = DirectionFormat &
     ListStyleFormat &
     TextIndentFormat &
     WordBreakFormat &
+    OverflowWrapFormat &
     BackgroundColorFormat;

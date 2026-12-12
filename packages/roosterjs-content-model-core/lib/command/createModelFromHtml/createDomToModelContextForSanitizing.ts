@@ -13,6 +13,7 @@ import { createPasteTextOffsetFormatParser } from '../../override/pasteTextOffse
 import { createPasteTextFrameFormatParser } from '../../override/pasteTextFrameFormatParser';
 import { createPasteTextAlignFormatParser } from '../../override/pasteTextAlignFormatParser';
 import { createPasteWordBreakFormatParser } from '../../override/pasteWordBreakFormatParser';
+import { createPasteOverflowWrapFormatParser } from '../../override/pasteOverflowWrapFormatParser';
 import { createPasteSpellCheckFormatParser } from '../../override/pasteSpellCheckFormatParser';
 import { getRootComputedStyleForContext } from '../../coreApi/createEditorContext/getRootComputedStyleForContext';
 import { pasteBlockEntityParser } from '../../override/pasteCopyBlockEntityParser';
@@ -104,6 +105,10 @@ export function createDomToModelContextForSanitizing(
                 ),
                 fontVariantCaps: createPasteFontVariantCapsFormatParser(sanitizingOption),
                 wordBreak: createPasteWordBreakFormatParser(sanitizingOption),
+                overflowWrap: createPasteOverflowWrapFormatParser(
+                    sanitizingOption,
+                    defaultOption?.formatParserOverride?.overflowWrap
+                ),
                 spellCheck: createPasteSpellCheckFormatParser(sanitizingOption),
                 language: createPasteLanguageFormatParser(sanitizingOption),
             },

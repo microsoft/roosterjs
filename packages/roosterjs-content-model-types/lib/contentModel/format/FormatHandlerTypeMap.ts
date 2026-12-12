@@ -47,6 +47,7 @@ import type { UnderlineFormat } from './formatParts/UnderlineFormat';
 import type { VerticalAlignFormat } from './formatParts/VerticalAlignFormat';
 import type { WhiteSpaceFormat } from './formatParts/WhiteSpaceFormat';
 import type { WordBreakFormat } from './formatParts/WordBreakFormat';
+import type { OverflowWrapFormat } from './formatParts/OverflowWrapFormat';
 
 /**
  * Represents a record of all format handlers
@@ -330,6 +331,11 @@ export interface FormatHandlerTypeMap {
      * Format for WordBreakFormat
      */
     wordBreak: WordBreakFormat;
+
+    /**
+     * Source overflow wrapping, including the legacy word-wrap alias.
+     */
+    overflowWrap: OverflowWrapFormat;
 }
 
 /**
