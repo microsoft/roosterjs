@@ -1,6 +1,7 @@
 import { containerSizeFormatParser } from '../../override/containerSizeFormatParser';
 import { createDomToModelContext } from 'roosterjs-content-model-dom';
 import { createPasteBrProcessor } from '../../override/pasteBrProcessor';
+import { createPasteTableProcessor } from '../../override/pasteTableProcessor';
 import { createPasteEntityProcessor } from '../../override/pasteEntityProcessor';
 import { createPasteGeneralProcessor } from '../../override/pasteGeneralProcessor';
 import { createPasteFontVariantCapsFormatParser } from '../../override/pasteFontVariantCapsFormatParser';
@@ -67,6 +68,7 @@ export function createDomToModelContextForSanitizing(
         {
             processorOverride: {
                 br: createPasteBrProcessor(sanitizingOption),
+                table: createPasteTableProcessor(sanitizingOption),
                 '#text': pasteTextProcessor,
                 entity: createPasteEntityProcessor(sanitizingOption),
                 '*': createPasteGeneralProcessor(sanitizingOption),
@@ -105,6 +107,17 @@ export function createDomToModelContextForSanitizing(
                 entity: [pasteBlockEntityParser],
             },
         },
-        sanitizingOption
+        sanitizingOption.processorOverride.table
+            ? {
+                  ...sanitizingOption,
+                  processorOverride: {
+                      ...sanitizingOption.processorOverride,
+                      table: createPasteTableProcessor(
+                          sanitizingOption,
+                          sanitizingOption.processorOverride.table
+                      ),
+                  },
+              }
+            : sanitizingOption
     );
 }

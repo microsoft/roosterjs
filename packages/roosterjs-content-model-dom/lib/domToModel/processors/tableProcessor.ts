@@ -10,6 +10,7 @@ import { parseValueWithUnit } from '../../formatHandlers/utils/parseValueWithUni
 import { stackFormat } from '../utils/stackFormat';
 import type {
     ContentModelTableCellFormat,
+    ContentModelTableRow,
     DatasetFormat,
     DomToModelContext,
     ElementProcessor,
@@ -71,6 +72,9 @@ export const tableProcessor: ElementProcessor<HTMLTableElement> = (
             const hasColGroup = processColGroup(tableElement, context, columnPositions);
             const rowPositions: number[] = [0];
             const measuredHeights: (number | undefined)[] = [];
+            const groups = new Map<Node, ContentModelTableRow['group']>();
+            const hasMultipleBodies =
+                Array.from(tableElement.tBodies).filter(body => body.rows.length > 0).length > 1;
             const zoomScale = context.zoomScale || 1;
             let maxColumns = 0;
 
@@ -87,6 +91,33 @@ export const tableProcessor: ElementProcessor<HTMLTableElement> = (
                         isElementOfType(tbody, 'tfoot'))
                 ) {
                     parseFormat(tbody, context.formatParsers.tableRow, tableRow.format, context);
+
+                    if (
+                        !isElementOfType(tbody, 'tbody') ||
+                        hasMultipleBodies ||
+                        (tableRow.format.display && tableRow.format.display != 'none')
+                    ) {
+                        if (!groups.has(tbody)) {
+                            groups.set(
+                                tbody,
+                                Object.freeze({
+                                    tagName: isElementOfType(tbody, 'thead')
+                                        ? 'thead'
+                                        : isElementOfType(tbody, 'tfoot')
+                                        ? 'tfoot'
+                                        : 'tbody',
+                                    ...(tableRow.format.display
+                                        ? { display: tableRow.format.display }
+                                        : {}),
+                                })
+                            );
+                        }
+                        tableRow.group = groups.get(tbody);
+
+                        if (tableRow.format.display != 'none') {
+                            delete tableRow.format.display;
+                        }
+                    }
                 } else if (context.allowCacheElement) {
                     tableRow.cachedElement = tr;
                 }
@@ -145,10 +176,19 @@ export const tableProcessor: ElementProcessor<HTMLTableElement> = (
                         for (; tableRow.cells[targetCol]; targetCol++) {}
 
                         const td = tr.cells[sourceCol];
+                        const remainingRows = isInTableSection
+                            ? parent.rows.length - tr.sectionRowIndex
+                            : tableElement.rows.length - row;
+                        const rowSpanCount =
+                            td.rowSpan == 0
+                                ? isInTableSection
+                                    ? remainingRows
+                                    : 1
+                                : Math.min(td.rowSpan, remainingRows);
                         const hasSelectionBeforeCell = context.isInSelection;
                         if (recalculateTableSize) {
                             const colEnd = targetCol + td.colSpan;
-                            const rowEnd = row + td.rowSpan;
+                            const rowEnd = row + rowSpanCount;
                             const needCalcWidth = columnPositions[colEnd] === undefined;
                             const needCalcHeight = rowPositions[rowEnd] === undefined;
 
@@ -213,18 +253,7 @@ export const tableProcessor: ElementProcessor<HTMLTableElement> = (
                                     colSpan <= (td.colSpan == 0 ? 1 : td.colSpan);
                                     colSpan++, targetCol++
                                 ) {
-                                    for (
-                                        let rowSpan = 1;
-                                        // RowSpan of 0 means it should span to the end of the table
-                                        // https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/td#rowspan
-                                        rowSpan <=
-                                        (td.rowSpan == 0
-                                            ? isInTableSection
-                                                ? translateRowSpanZero(parent, td)
-                                                : 1
-                                            : td.rowSpan);
-                                        rowSpan++
-                                    ) {
+                                    for (let rowSpan = 1; rowSpan <= rowSpanCount; rowSpan++) {
                                         const hasTd = colSpan == 1 && rowSpan == 1;
                                         const cell = createTableCell(
                                             colSpan > 1,
@@ -327,26 +356,6 @@ export const tableProcessor: ElementProcessor<HTMLTableElement> = (
         }
     );
 };
-
-function translateRowSpanZero(parent: HTMLTableSectionElement, td: HTMLTableCellElement) {
-    const amountOfRows = parent.rows.length;
-
-    let tdIndex = -1;
-    for (let i = 0; i < parent.rows.length; i++) {
-        const row = parent.rows[i];
-        for (let j = 0; j < row.cells.length; j++) {
-            if (row.cells[j] === td) {
-                tdIndex = i;
-                break;
-            }
-        }
-        if (tdIndex !== -1) {
-            break;
-        }
-    }
-
-    return amountOfRows - tdIndex;
-}
 
 function calcSizes(positions: (number | undefined)[]): number[] {
     const result: number[] = [];
