@@ -1,11 +1,11 @@
-import type { ContentModelSegmentFormat } from 'roosterjs-content-model-types';
+import type { ContentModelSegmentFormat, OpenTypeFormat } from 'roosterjs-content-model-types';
 
 /**
  * Provide a default empty instance of segment format with all its properties
  */
 export const EmptySegmentFormat: Readonly<
-    Required<Omit<ContentModelSegmentFormat, 'textFrames' | 'rubyAlign'>> &
-        Pick<ContentModelSegmentFormat, 'textFrames' | 'rubyAlign'>
+    Required<Omit<ContentModelSegmentFormat, 'textFrames' | 'rubyAlign' | keyof OpenTypeFormat>> &
+        Pick<ContentModelSegmentFormat, 'textFrames' | 'rubyAlign' | keyof OpenTypeFormat>
 > = {
     backgroundColor: '',
     fontFamily: '',

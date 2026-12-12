@@ -531,3 +531,4 @@ export { FindResultChangedEvent } from './event/FindResultChangedEvent';
 
 export { RoosterJsDevToolsHook } from './editor/RoosterJsDevToolsHook';
 export { RubyAlignFormat } from './contentModel/format/formatParts/RubyAlignFormat';
+export { OpenTypeFormat } from './contentModel/format/formatParts/OpenTypeFormat';

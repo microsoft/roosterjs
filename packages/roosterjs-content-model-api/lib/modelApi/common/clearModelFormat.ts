@@ -47,6 +47,14 @@ export function clearModelFormat(
                 ) {
                     delete mutateBlock(group).format.rubyAlign;
                 }
+                if (group.blockGroupType == 'General' && group.isSelected) {
+                    const format = mutateBlock(group).format;
+                    delete format.nativeLigatures;
+                    delete format.fontFeatureSettings;
+                    delete format.fontVariantLigatures;
+                    delete format.fontVariantNumeric;
+                    delete format.fontVariationSettings;
+                }
             });
             if (segments) {
                 if (block?.blockType == 'Paragraph') {

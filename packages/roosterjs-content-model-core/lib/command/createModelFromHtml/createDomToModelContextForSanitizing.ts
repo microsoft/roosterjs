@@ -1,4 +1,5 @@
 import { containerSizeFormatParser } from '../../override/containerSizeFormatParser';
+import { createPasteOpenTypeFormatParser } from '../../override/pasteOpenTypeFormatParser';
 import { createDomToModelContext } from 'roosterjs-content-model-dom';
 import { createPasteBrProcessor } from '../../override/pasteBrProcessor';
 import { createPasteTableProcessor } from '../../override/pasteTableProcessor';
@@ -81,6 +82,10 @@ export function createDomToModelContextForSanitizing(
                 '*': createPasteGeneralProcessor(sanitizingOption),
             },
             formatParserOverride: {
+                openType: createPasteOpenTypeFormatParser(
+                    sanitizingOption,
+                    defaultOption?.formatParserOverride?.openType
+                ),
                 rubyAlign: createPasteRubyAlignFormatParser(
                     sanitizingOption,
                     defaultOption?.formatParserOverride?.rubyAlign

@@ -10,6 +10,8 @@ import type { ContentModelSegmentFormat, IEditor } from 'roosterjs-content-model
  * Supply lang: '' to reset inherited language to unknown; omission preserves language.
  * Supply textOffset: '0px' to reset vertical paint displacement without changing line metrics.
  * Supply textFrames: [] to remove character frames; omission preserves their scopes.
+ * Supplied OpenType CSS fields reset only their own group. Character spacing
+ * changes recompute native ligature presentation without discarding the request.
  * @param editor The editor to operate on
  * @param newFormat The segment format to apply
  */
@@ -35,6 +37,12 @@ export function applySegmentFormat(
                 'textOffset',
                 'textTransform',
                 'fontVariantCaps',
+                'letterSpacing',
+                'fontFeatureSettings',
+                'fontVariantLigatures',
+                'fontVariantNumeric',
+                'fontVariationSettings',
+                'nativeLigatures',
                 'underline',
             ];
             keys.forEach(key => {
