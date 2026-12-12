@@ -13,6 +13,7 @@ export const EmptySegmentFormat: Readonly<Required<ContentModelSegmentFormat>> =
     letterSpacing: '',
     lineHeight: '',
     strikethrough: false,
+    spellCheck: '',
     superOrSubScriptFontSize: '',
     superOrSubScriptSequence: '',
     textColor: '',

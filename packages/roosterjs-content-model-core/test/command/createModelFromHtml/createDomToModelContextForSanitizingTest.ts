@@ -60,6 +60,7 @@ describe('createDomToModelContextForSanitizing', () => {
                     whiteSpace: pasteWhiteSpaceFormatParser,
                     tableRowHeight: jasmine.any(Function),
                     wordBreak: jasmine.any(Function),
+                    spellCheck: jasmine.any(Function),
                 },
                 additionalFormatParsers: {
                     container: [containerSizeFormatParser],
@@ -114,6 +115,7 @@ describe('createDomToModelContextForSanitizing', () => {
                     whiteSpace: pasteWhiteSpaceFormatParser,
                     tableRowHeight: jasmine.any(Function),
                     wordBreak: jasmine.any(Function),
+                    spellCheck: jasmine.any(Function),
                 },
                 additionalFormatParsers: {
                     container: [containerSizeFormatParser],
@@ -160,6 +162,7 @@ describe('createDomToModelContextForSanitizing', () => {
                     whiteSpace: pasteWhiteSpaceFormatParser,
                     tableRowHeight: jasmine.any(Function),
                     wordBreak: jasmine.any(Function),
+                    spellCheck: jasmine.any(Function),
                 },
                 additionalFormatParsers: {
                     container: [containerSizeFormatParser],
