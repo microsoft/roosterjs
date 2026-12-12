@@ -34,7 +34,7 @@ export function splitParagraph(
         paragraph.segmentFormat
     );
 
-    copyFormat(newParagraph.format, paragraph.format, ParagraphFormats);
+    copyFormat(newParagraph.format, paragraph.format, [...ParagraphFormats, 'role', 'ariaLevel']);
     preserveParagraphFormat(formatsToPreserveOnMerge, paragraph, newParagraph);
 
     const markerIndex = paragraph.segments.indexOf(marker);

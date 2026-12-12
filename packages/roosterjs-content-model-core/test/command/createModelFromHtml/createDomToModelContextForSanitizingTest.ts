@@ -57,6 +57,8 @@ describe('createDomToModelContextForSanitizing', () => {
                     '*': mockedPasteGeneralProcessor,
                 },
                 formatParserOverride: {
+                    role: jasmine.any(Function),
+                    aria: jasmine.any(Function),
                     display: jasmine.any(Function),
                     hidden: jasmine.any(Function),
                     link: jasmine.any(Function),
@@ -123,6 +125,8 @@ describe('createDomToModelContextForSanitizing', () => {
                     '*': mockedPasteGeneralProcessor,
                 },
                 formatParserOverride: {
+                    role: jasmine.any(Function),
+                    aria: jasmine.any(Function),
                     display: jasmine.any(Function),
                     hidden: jasmine.any(Function),
                     link: jasmine.any(Function),
@@ -181,6 +185,8 @@ describe('createDomToModelContextForSanitizing', () => {
                     '*': mockedPasteGeneralProcessor,
                 },
                 formatParserOverride: {
+                    role: jasmine.any(Function),
+                    aria: jasmine.any(Function),
                     display: jasmine.any(Function),
                     hidden: jasmine.any(Function),
                     link: jasmine.any(Function),

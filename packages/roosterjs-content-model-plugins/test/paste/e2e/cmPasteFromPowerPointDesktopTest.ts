@@ -2643,7 +2643,7 @@ describe('PowerPoint', () => {
                                     fontWeight: 'bold',
                                 },
                                 blockType: 'Paragraph',
-                                format: {},
+                                format: { role: 'presentation' },
                             },
                         ],
                     },
