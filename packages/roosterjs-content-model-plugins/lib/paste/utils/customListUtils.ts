@@ -63,7 +63,8 @@ export function processAsListItem(
     group: ContentModelBlockGroup,
     listFormatMetadata: ListMetadataFormat | undefined,
     bulletElement: HTMLElement | HTMLElement[] | undefined,
-    beforeProcessingChildren?: (listItem: ContentModelListItem) => void
+    beforeProcessingChildren?: (listItem: ContentModelListItem) => void,
+    parseMarkerFormat?: FormatParser<ContentModelSegmentFormat>
 ) {
     const listFormat = context.listFormat;
     const lastLevel = listFormat.levels[listFormat.levels.length - 1];
@@ -94,9 +95,10 @@ export function processAsListItem(
         try {
             // Relative formats on each wrapper inherit from the preceding marker wrapper.
             context.segmentFormat = format;
-            elements.forEach(marker =>
-                parseFormat(marker, context.formatParsers.segmentOnBlock, format, context)
-            );
+            elements.forEach(marker => {
+                parseMarkerFormat?.(format, marker, context, {});
+                parseFormat(marker, context.formatParsers.segmentOnBlock, format, context);
+            });
         } finally {
             context.segmentFormat = originalSegmentFormat;
         }

@@ -42,6 +42,18 @@ export function getOpenTypeSettings(format: OpenTypeFormat & LetterSpacingFormat
         settings.lnum = form == 'lining' ? 1 : 0;
         settings.onum = form == 'oldstyle' ? 1 : 0;
     }
+    const numberSpacing = format.nativeNumberSpacing;
+    if (
+        (numberSpacing == 'default' ||
+            numberSpacing == 'proportional' ||
+            numberSpacing == 'tabular') &&
+        numeric != 'normal' &&
+        !numeric.includes('proportional-nums') &&
+        !numeric.includes('tabular-nums')
+    ) {
+        settings.pnum = numberSpacing == 'proportional' ? 1 : 0;
+        settings.tnum = numberSpacing == 'tabular' ? 1 : 0;
+    }
     const supplied = format.fontFeatureSettings || '';
     const defaults = Object.keys(settings)
         .sort()

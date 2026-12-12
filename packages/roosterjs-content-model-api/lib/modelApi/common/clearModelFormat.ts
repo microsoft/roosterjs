@@ -51,6 +51,7 @@ export function clearModelFormat(
                     const format = mutateBlock(group).format;
                     delete format.nativeLigatures;
                     delete format.nativeNumberForm;
+                    delete format.nativeNumberSpacing;
                     delete format.fontFeatureSettings;
                     delete format.fontVariantLigatures;
                     delete format.fontVariantNumeric;

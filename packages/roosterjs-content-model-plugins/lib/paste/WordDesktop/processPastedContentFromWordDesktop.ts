@@ -135,8 +135,15 @@ const wordDesktopElementProcessor = (
         try {
             if (
                 !(
-                    processWordList(styles, group, element, context, metadataKey, options) ||
-                    processWordComments(styles, element)
+                    processWordList(
+                        styles,
+                        group,
+                        element,
+                        context,
+                        metadataKey,
+                        options,
+                        processLigatures
+                    ) || processWordComments(styles, element)
                 )
             ) {
                 context.defaultElementProcessors.element(group, element, context);

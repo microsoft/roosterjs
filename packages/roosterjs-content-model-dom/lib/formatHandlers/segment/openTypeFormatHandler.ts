@@ -38,7 +38,9 @@ export const openTypeFormatHandler: FormatHandler<OpenTypeFormat & LetterSpacing
         const request = info?.openType;
         if (
             request &&
-            (request.nativeLigatures !== undefined || request.nativeNumberForm !== undefined) &&
+            (request.nativeLigatures !== undefined ||
+                request.nativeNumberForm !== undefined ||
+                request.nativeNumberSpacing !== undefined) &&
             (request.nativeLigatures === undefined ||
                 (typeof request.nativeLigatures == 'number' &&
                     Number.isInteger(request.nativeLigatures) &&
@@ -48,6 +50,10 @@ export const openTypeFormatHandler: FormatHandler<OpenTypeFormat & LetterSpacing
                 request.nativeNumberForm == 'default' ||
                 request.nativeNumberForm == 'lining' ||
                 request.nativeNumberForm == 'oldstyle') &&
+            (request.nativeNumberSpacing === undefined ||
+                request.nativeNumberSpacing == 'default' ||
+                request.nativeNumberSpacing == 'proportional' ||
+                request.nativeNumberSpacing == 'tabular') &&
             (request.fontFeatureSettings === undefined ||
                 typeof request.fontFeatureSettings == 'string')
         ) {
@@ -56,17 +62,22 @@ export const openTypeFormatHandler: FormatHandler<OpenTypeFormat & LetterSpacing
                 ...format,
                 nativeLigatures: request.nativeLigatures,
                 nativeNumberForm: request.nativeNumberForm,
+                nativeNumberSpacing: request.nativeNumberSpacing,
                 fontFeatureSettings: request.fontFeatureSettings,
             });
             if (element.style.fontFeatureSettings == probe.style.fontFeatureSettings) {
                 format.nativeLigatures = request.nativeLigatures;
                 format.nativeNumberForm = request.nativeNumberForm;
+                format.nativeNumberSpacing = request.nativeNumberSpacing;
                 format.fontFeatureSettings = request.fontFeatureSettings;
             }
         }
     },
-    apply: (format, element) => {
-        element.style.fontFeatureSettings = getOpenTypeSettings(format);
+    apply: (format, element, context) => {
+        const settings = getOpenTypeSettings(format);
+        const inherited = getOpenTypeSettings(context.implicitFormat);
+        element.style.fontFeatureSettings =
+            settings || (inherited && inherited != 'normal' ? 'normal' : '');
         element.style.fontVariantLigatures = format.fontVariantLigatures || '';
         element.style.fontVariantNumeric = format.fontVariantNumeric || '';
         element.style.fontVariationSettings = format.fontVariationSettings || '';
@@ -77,13 +88,19 @@ export const openTypeFormatHandler: FormatHandler<OpenTypeFormat & LetterSpacing
         if (
             format.nativeLigatures !== undefined ||
             format.nativeNumberForm !== undefined ||
+            format.nativeNumberSpacing !== undefined ||
             metadata.openType
         ) {
             delete metadata.openType;
-            if (format.nativeLigatures !== undefined || format.nativeNumberForm !== undefined) {
+            if (
+                format.nativeLigatures !== undefined ||
+                format.nativeNumberForm !== undefined ||
+                format.nativeNumberSpacing !== undefined
+            ) {
                 metadata.openType = {
                     nativeLigatures: format.nativeLigatures,
                     nativeNumberForm: format.nativeNumberForm,
+                    nativeNumberSpacing: format.nativeNumberSpacing,
                     fontFeatureSettings: format.fontFeatureSettings,
                 };
             }

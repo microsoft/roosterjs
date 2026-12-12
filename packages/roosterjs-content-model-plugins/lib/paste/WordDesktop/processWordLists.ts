@@ -18,6 +18,8 @@ import type {
     DomToModelListFormat,
     DomToModelOption,
     DomToModelOptionForSanitizing,
+    ContentModelSegmentFormat,
+    FormatParser,
 } from 'roosterjs-content-model-types';
 
 /** Word list metadata style name */
@@ -56,7 +58,8 @@ export function processWordList(
     element: HTMLElement,
     context: DomToModelContext,
     metadata: Map<string, WordMetadata>,
-    options: WordListOptions = {}
+    options: WordListOptions = {},
+    parseMarkerFormat?: FormatParser<ContentModelSegmentFormat>
 ) {
     if (!styles[MSO_LIST]) {
         return false;
@@ -328,7 +331,6 @@ export function processWordList(
                     ) {
                         context.segmentFormat.fontVariantCaps = 'normal';
                     }
-
                     if (isHeading && listType == 'OL') {
                         listItem.format.marginLeft = '0px';
                         listItem.format.marginRight = '0px';
@@ -369,7 +371,8 @@ export function processWordList(
                             listFormat.wordMarkerNumbers.set(wordListStyle, markerNumber);
                         }
                     }
-                }
+                },
+                parseMarkerFormat
             );
         } finally {
             context.segmentFormat = originalSegmentFormat;

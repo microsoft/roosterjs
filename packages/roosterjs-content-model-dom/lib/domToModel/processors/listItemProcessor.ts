@@ -1,6 +1,7 @@
 import { applyWordLikeListStyles } from '../../modelApi/list/applyWordLikeListStyles';
 import { createListItem } from '../../modelApi/creators/createListItem';
 import { createListLevel } from '../../modelApi/creators/createListLevel';
+import { getOpenTypeSettings } from '../../domUtils/getOpenTypeSettings';
 import { parseFormat } from '../utils/parseFormat';
 import { stackFormat } from '../utils/stackFormat';
 import type { ElementProcessor } from 'roosterjs-content-model-types';
@@ -41,6 +42,21 @@ export const listItemProcessor: ElementProcessor<HTMLLIElement> = (group, elemen
                 );
 
                 const listItem = createListItem(listFormat.levels, context.segmentFormat);
+                if (
+                    context.segmentFormat.nativeLigatures !== undefined ||
+                    context.segmentFormat.nativeNumberForm !== undefined ||
+                    context.segmentFormat.nativeNumberSpacing !== undefined
+                ) {
+                    // LI editing requests belong to the marker. Children inherit
+                    // presented CSS, while their own metadata restores run requests.
+                    context.segmentFormat = {
+                        ...context.segmentFormat,
+                        fontFeatureSettings: getOpenTypeSettings(context.segmentFormat),
+                        nativeLigatures: undefined,
+                        nativeNumberForm: undefined,
+                        nativeNumberSpacing: undefined,
+                    };
+                }
                 parseFormat(
                     element,
                     context.formatParsers.listItemElement,

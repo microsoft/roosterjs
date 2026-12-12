@@ -15,7 +15,18 @@ export function createSelectionMarker(
     const filteredFormat: ContentModelSegmentFormat = {};
 
     if (format) {
-        getObjectKeys(EmptySegmentFormat).forEach(key => {
+        // Keep optional requests without adding them to global reset defaults.
+        const keys: (keyof ContentModelSegmentFormat)[] = [
+            ...getObjectKeys(EmptySegmentFormat),
+            'fontFeatureSettings',
+            'fontVariantLigatures',
+            'fontVariantNumeric',
+            'fontVariationSettings',
+            'nativeLigatures',
+            'nativeNumberForm',
+            'nativeNumberSpacing',
+        ];
+        keys.forEach(key => {
             if (key in format) {
                 (filteredFormat[key] as any) = format[key];
             }
