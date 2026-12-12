@@ -6,6 +6,7 @@ import { createDomToModelContext } from '../../../lib/domToModel/context/createD
 import { generalProcessor } from '../../../lib/domToModel/processors/generalProcessor';
 import {
     DomIndexer,
+    ContentModelBlockFormat,
     ContentModelGeneralBlock,
     ContentModelGeneralSegment,
     ContentModelParagraph,
@@ -23,6 +24,48 @@ describe('generalProcessor', () => {
             processorOverride: {
                 child: childProcessor,
             },
+        });
+    });
+
+    ['ruby', 'rt', 'rp', 'span', 'div'].forEach(tag => {
+        it('scopes paragraph and run formatting inside a general ' + tag, () => {
+            const doc = createContentModelDocument();
+            const element = document.createElement(tag);
+            const blockFormat: ContentModelBlockFormat = {
+                lineHeight: '150%',
+                textAlign: 'center',
+            };
+            const segmentFormat = { fontSize: '32px', textColor: 'navy' };
+            context.blockFormat = blockFormat;
+            context.segmentFormat = segmentFormat;
+            element.textContent = 'content';
+            childProcessor.and.callFake(originalChildProcessor);
+
+            generalProcessor(doc, element, context);
+
+            const block = doc.blocks[0];
+            const general = block.blockType == 'Paragraph' ? block.segments[0] : block;
+            if (
+                !('blockType' in general) ||
+                general.blockType != 'BlockGroup' ||
+                general.blockGroupType != 'General'
+            ) {
+                throw new Error('Expected a general element');
+            }
+            const paragraph = general.blocks[0];
+            expect(paragraph).toEqual(
+                jasmine.objectContaining({
+                    blockType: 'Paragraph',
+                    isImplicit: true,
+                    format: tag == 'span' ? blockFormat : {},
+                    segments: [{ segmentType: 'Text', text: 'content', format: {} }],
+                })
+            );
+            if (block.blockType == 'Paragraph') {
+                expect(general.format).toEqual(segmentFormat);
+            }
+            expect(context.blockFormat).toBe(blockFormat);
+            expect(context.segmentFormat).toBe(segmentFormat);
         });
     });
 

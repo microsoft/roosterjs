@@ -51,11 +51,17 @@ export const handleGeneralSegment: ContentModelSegmentHandler<ContentModelGenera
     segmentNodes
 ) => {
     const node = group.element.cloneNode() as HTMLElement;
+    const isRubyAnnotation = /^(RT|RP)$/.test(node.nodeName);
     group.element = node;
     parent.appendChild(node);
 
+    if (isRubyAnnotation) {
+        // Format annotation contents, never wrap the RT/RP away from its ruby parent.
+        context.modelHandlers.blockGroupChildren(doc, node, group, context);
+    }
+
     if (isNodeOfType(node, 'ELEMENT_NODE')) {
-        const element = wrap(doc, node, 'span');
+        const element = isRubyAnnotation ? node : wrap(doc, node, 'span');
 
         handleSegmentCommon(doc, node, element, group, context, segmentNodes);
         applyFormat(node, context.formatAppliers.general, group.format, context);
@@ -63,5 +69,7 @@ export const handleGeneralSegment: ContentModelSegmentHandler<ContentModelGenera
         context.onNodeCreated?.(group, node);
     }
 
-    context.modelHandlers.blockGroupChildren(doc, node, group, context);
+    if (!isRubyAnnotation) {
+        context.modelHandlers.blockGroupChildren(doc, node, group, context);
+    }
 };
