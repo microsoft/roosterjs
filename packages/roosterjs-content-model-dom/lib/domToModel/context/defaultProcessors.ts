@@ -32,7 +32,6 @@ export const defaultProcessorMap: ElementProcessorMap = {
     code: codeProcessor,
     data: dataProcessor,
     dd: formatContainerProcessor,
-    del: knownElementProcessor,
     div: knownElementProcessor,
     dl: formatContainerProcessor,
     dt: formatContainerProcessor,

@@ -5,6 +5,7 @@ import { deleteBlock } from './deleteBlock';
 import { deleteSegment } from './deleteSegment';
 import { getSegmentTextFormat } from './getSegmentTextFormat';
 import { iterateSelections } from '../selection/iterateSelections';
+import { isGeneralSegment } from '../typeCheck/isGeneralSegment';
 import { mutateBlock, mutateSegments } from '../common/mutate';
 import { setParagraphNotImplicit } from '../block/setParagraphNotImplicit';
 import type {
@@ -100,7 +101,7 @@ export function deleteExpandedSelection(
                     // Since we are operating on this paragraph and it possible we delete everything from this paragraph,
                     // Need to make it "not implicit" so that it will always have a container element, so that when we do normalization
                     // of this paragraph, a BR can be added if need
-                    if (context.deleteResult == 'range') {
+                    if (context.deleteResult == 'range' && !isGeneralSegment(path[0])) {
                         setParagraphNotImplicit(block);
                     }
                 }
@@ -129,7 +130,9 @@ export function deleteExpandedSelection(
                 // If we have not got a insert point after delete and we have a paragraph to put an insert point in, create insert point now
                 const marker = createSelectionMarker(markerFormat);
 
-                setParagraphNotImplicit(paragraph);
+                if (!isGeneralSegment(path[0])) {
+                    setParagraphNotImplicit(paragraph);
+                }
                 paragraph.segments.splice(insertMarkerIndex, 0, marker);
                 context.insertPoint = createInsertPoint(marker, paragraph, path, tableContext);
             }

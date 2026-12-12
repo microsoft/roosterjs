@@ -52,8 +52,8 @@ const generalSegmentProcessor: ElementProcessor<HTMLElement> = (group, element, 
         {
             segment:
                 'empty' /*clearFormat, General segment will include all properties and styles when generate back to HTML, so no need to carry over existing segment format*/,
-            // Inherited paragraph styles would introduce block wrappers inside inline ruby.
-            paragraph: /^(RUBY|RT|RP)$/.test(element.tagName) ? 'empty' : undefined,
+            // The outer paragraph owns these styles; repeating them creates blocks inside inline content.
+            paragraph: 'empty',
         },
         () => {
             parseFormat(element, context.formatParsers.general, segment.format, context);

@@ -27,7 +27,7 @@ describe('generalProcessor', () => {
         });
     });
 
-    ['ruby', 'rt', 'rp', 'span', 'div'].forEach(tag => {
+    ['ruby', 'rt', 'rp', 'span', 'div', 'ins', 'del', 'abbr'].forEach(tag => {
         it('scopes paragraph and run formatting inside a general ' + tag, () => {
             const doc = createContentModelDocument();
             const element = document.createElement(tag);
@@ -57,7 +57,7 @@ describe('generalProcessor', () => {
                 jasmine.objectContaining({
                     blockType: 'Paragraph',
                     isImplicit: true,
-                    format: tag == 'span' ? blockFormat : {},
+                    format: {},
                     segments: [{ segmentType: 'Text', text: 'content', format: {} }],
                 })
             );
