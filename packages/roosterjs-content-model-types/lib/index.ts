@@ -49,6 +49,7 @@ export { UnderlineFormat } from './contentModel/format/formatParts/UnderlineForm
 export { BorderBoxFormat } from './contentModel/format/formatParts/BorderBoxFormat';
 export { VerticalAlignFormat } from './contentModel/format/formatParts/VerticalAlignFormat';
 export { WordBreakFormat } from './contentModel/format/formatParts/WordBreakFormat';
+export { OverflowWrapFormat } from './contentModel/format/formatParts/OverflowWrapFormat';
 export { BorderFormat } from './contentModel/format/formatParts/BorderFormat';
 export { DirectionFormat } from './contentModel/format/formatParts/DirectionFormat';
 export { HtmlAlignFormat } from './contentModel/format/formatParts/HtmlAlignFormat';

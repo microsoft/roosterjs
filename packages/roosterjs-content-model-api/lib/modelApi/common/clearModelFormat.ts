@@ -242,7 +242,14 @@ function clearBlockFormat(
             mutateBlock(path[0]).blocks.splice(index, 1);
         }
     } else if (block.blockType == 'Paragraph') {
-        block.format = {};
+        const inheritedWrapping = path.some(
+            group =>
+                group.blockGroupType == 'TableCell' &&
+                group.format.overflowWrap &&
+                group.format.overflowWrap != 'normal'
+        );
+        // Clearing a paragraph does not unwrap its cell; reset wrapping retained by that cell.
+        block.format = inheritedWrapping ? { overflowWrap: 'normal' } : {};
         delete block.decorator;
     }
 }

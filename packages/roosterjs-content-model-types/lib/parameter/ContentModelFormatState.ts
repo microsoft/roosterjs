@@ -3,13 +3,15 @@ import type { TableMetadataFormat } from '../contentModel/format/metadata/TableM
 import type { ImageFormatState } from './ImageFormatState';
 import type { StrikeFormat } from '../contentModel/format/formatParts/StrikeFormat';
 import type { UnderlineFormat } from '../contentModel/format/formatParts/UnderlineFormat';
+import type { OverflowWrapFormat } from '../contentModel/format/formatParts/OverflowWrapFormat';
 
 /**
  * The format object state in Content Model
  */
 export interface ContentModelFormatState
     extends Pick<StrikeFormat, 'strikethroughStyle' | 'strikethroughColor'>,
-        Pick<UnderlineFormat, 'underlineStyle' | 'underlineColor'> {
+        Pick<UnderlineFormat, 'underlineStyle' | 'underlineColor'>,
+        OverflowWrapFormat {
     /**
      * Selected HTML language, including an explicit empty (unknown) language.
      */

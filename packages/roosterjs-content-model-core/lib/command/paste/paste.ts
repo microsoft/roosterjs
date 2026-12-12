@@ -77,6 +77,10 @@ export function paste(
 
     // 5. Convert global CSS to inline CSS
     convertInlineCss(eventResult.fragment, htmlFromClipboard.globalCssRules);
+    if (doc) {
+        // BODY can be outside StartFragment. Resolve its supplied stylesheet before inheritance.
+        convertInlineCss(doc, htmlFromClipboard.globalCssRules);
+    }
 
     // 6. Merge pasted content into main Content Model
     mergePasteContent(

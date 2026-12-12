@@ -228,6 +228,7 @@ describe(ID, () => {
                     ],
                     blockType: 'Paragraph',
                     format: {
+                        overflowWrap: 'break-word',
                         lineHeight: '1.284',
                         marginTop: '0in',
                         marginRight: '0in',
@@ -252,6 +253,7 @@ describe(ID, () => {
                     segmentFormat: { fontFamily: 'Calibri, sans-serif', fontSize: '11pt' },
                     blockType: 'Paragraph',
                     format: {
+                        overflowWrap: 'break-word',
                         lineHeight: '1.284',
                         marginTop: '0in',
                         marginRight: '0in',
@@ -484,7 +486,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -496,7 +498,7 @@ describe(ID, () => {
                         },
                     ],
                     blockType: 'Paragraph',
-                    format: { marginTop: '1em', marginBottom: '1em' },
+                    format: { overflowWrap: 'break-word', marginTop: '1em', marginBottom: '1em' },
                     decorator: { tagName: 'p', format: {} },
                 },
                 {
@@ -509,7 +511,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -524,7 +526,7 @@ describe(ID, () => {
                         },
                     ],
                     blockType: 'Paragraph',
-                    format: { marginTop: '1em', marginBottom: '1em' },
+                    format: { overflowWrap: 'break-word', marginTop: '1em', marginBottom: '1em' },
                     decorator: { tagName: 'p', format: {} },
                 },
                 {
@@ -537,7 +539,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -549,7 +551,7 @@ describe(ID, () => {
                         },
                     ],
                     blockType: 'Paragraph',
-                    format: { marginTop: '1em', marginBottom: '1em' },
+                    format: { overflowWrap: 'break-word', marginTop: '1em', marginBottom: '1em' },
                     decorator: { tagName: 'p', format: {} },
                 },
                 {
@@ -562,7 +564,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -577,7 +579,7 @@ describe(ID, () => {
                         },
                     ],
                     blockType: 'Paragraph',
-                    format: { marginTop: '1em', marginBottom: '1em' },
+                    format: { overflowWrap: 'break-word', marginTop: '1em', marginBottom: '1em' },
                     decorator: { tagName: 'p', format: {} },
                 },
                 {
@@ -590,7 +592,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     formatHolder: {
@@ -610,7 +612,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text: '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
@@ -630,7 +631,7 @@ describe(ID, () => {
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -644,7 +645,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     formatHolder: {
@@ -664,7 +665,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text: '■■■■■■■■■■■■■■■■■■■■■■■■■■',
@@ -684,7 +684,7 @@ describe(ID, () => {
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -698,7 +698,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -713,7 +713,7 @@ describe(ID, () => {
                         },
                     ],
                     blockType: 'Paragraph',
-                    format: { marginTop: '1em', marginBottom: '1em' },
+                    format: { overflowWrap: 'break-word', marginTop: '1em', marginBottom: '1em' },
                     decorator: { tagName: 'p', format: {} },
                 },
                 {
@@ -726,7 +726,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     formatHolder: {
@@ -746,7 +746,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text: '■■■■■■■■■■■■■■■■■',
@@ -766,7 +765,7 @@ describe(ID, () => {
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -780,7 +779,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     formatHolder: {
@@ -800,7 +799,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text: '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
@@ -820,7 +818,7 @@ describe(ID, () => {
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -834,7 +832,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -849,7 +847,7 @@ describe(ID, () => {
                         },
                     ],
                     blockType: 'Paragraph',
-                    format: { marginTop: '1em', marginBottom: '1em' },
+                    format: { overflowWrap: 'break-word', marginTop: '1em', marginBottom: '1em' },
                     decorator: { tagName: 'p', format: {} },
                 },
                 {
@@ -862,7 +860,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     formatHolder: {
@@ -882,7 +880,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text: '■■■■■■■■',
@@ -902,7 +899,7 @@ describe(ID, () => {
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -916,7 +913,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     formatHolder: {
@@ -936,7 +933,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text: '■■■■■■■■■■■■■■■■■■■■■■■■■',
@@ -956,7 +952,7 @@ describe(ID, () => {
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -970,7 +966,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     formatHolder: {
@@ -990,7 +986,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text: '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
@@ -1010,7 +1005,7 @@ describe(ID, () => {
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -1024,7 +1019,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -1035,7 +1030,7 @@ describe(ID, () => {
                         },
                     ],
                     blockType: 'Paragraph',
-                    format: { marginTop: '1em', marginBottom: '1em' },
+                    format: { overflowWrap: 'break-word', marginTop: '1em', marginBottom: '1em' },
                     decorator: { tagName: 'p', format: {} },
                 },
                 {
@@ -1048,7 +1043,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -1120,7 +1115,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text: 'dsfa',
@@ -1139,7 +1133,7 @@ describe(ID, () => {
                                 textColor: 'rgb(192, 0, 0)',
                             },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -1166,7 +1160,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text: 'dff',
@@ -1185,7 +1178,7 @@ describe(ID, () => {
                                 textColor: 'rgb(192, 0, 0)',
                             },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -1212,7 +1205,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text: 'fdsfsd',
@@ -1231,7 +1223,7 @@ describe(ID, () => {
                                 textColor: 'rgb(192, 0, 0)',
                             },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -1271,7 +1263,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text: 'dfsfd',
@@ -1290,7 +1281,7 @@ describe(ID, () => {
                                 textColor: 'rgb(192, 0, 0)',
                             },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -1329,7 +1320,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text: 'fd',
@@ -1348,7 +1338,7 @@ describe(ID, () => {
                                 textColor: 'rgb(192, 0, 0)',
                             },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -1375,7 +1365,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text: 'sdsd',
@@ -1394,7 +1383,7 @@ describe(ID, () => {
                                 textColor: 'rgb(192, 0, 0)',
                             },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -1464,7 +1453,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     widths: [],
@@ -1479,7 +1468,6 @@ describe(ID, () => {
                                     blockGroupType: 'TableCell',
                                     blocks: [
                                         {
-                                            isImplicit: true,
                                             segments: [
                                                 {
                                                     text: '■■■■■■■■■',
@@ -1492,7 +1480,7 @@ describe(ID, () => {
                                             ],
                                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                                             blockType: 'Paragraph',
-                                            format: {},
+                                            format: { overflowWrap: 'break-word' },
                                         },
                                         {
                                             formatHolder: {
@@ -1507,6 +1495,7 @@ describe(ID, () => {
                                                 {
                                                     listType: 'OL',
                                                     format: {
+                                                        overflowWrap: 'break-word',
                                                         startNumberOverride: 1,
                                                         listStyleType: 'decimal',
                                                     },
@@ -1520,7 +1509,6 @@ describe(ID, () => {
                                             blockGroupType: 'ListItem',
                                             blocks: [
                                                 {
-                                                    isImplicit: true,
                                                     segments: [
                                                         {
                                                             text:
@@ -1534,12 +1522,11 @@ describe(ID, () => {
                                                     ],
                                                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                                                     blockType: 'Paragraph',
-                                                    format: {},
+                                                    format: { overflowWrap: 'break-word' },
                                                 },
                                             ],
                                         },
                                         {
-                                            isImplicit: true,
                                             segments: [
                                                 {
                                                     text: '■■■■■',
@@ -1552,7 +1539,7 @@ describe(ID, () => {
                                             ],
                                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                                             blockType: 'Paragraph',
-                                            format: {},
+                                            format: { overflowWrap: 'break-word' },
                                         },
                                         {
                                             formatHolder: {
@@ -1566,7 +1553,10 @@ describe(ID, () => {
                                             levels: [
                                                 {
                                                     listType: 'OL',
-                                                    format: { listStyleType: 'decimal' },
+                                                    format: {
+                                                        overflowWrap: 'break-word',
+                                                        listStyleType: 'decimal',
+                                                    },
                                                     dataset: {
                                                         editingInfo: '{"orderedStyleType":1}',
                                                     },
@@ -1577,7 +1567,6 @@ describe(ID, () => {
                                             blockGroupType: 'ListItem',
                                             blocks: [
                                                 {
-                                                    isImplicit: true,
                                                     segments: [
                                                         {
                                                             text:
@@ -1591,12 +1580,11 @@ describe(ID, () => {
                                                     ],
                                                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                                                     blockType: 'Paragraph',
-                                                    format: {},
+                                                    format: { overflowWrap: 'break-word' },
                                                 },
                                             ],
                                         },
                                         {
-                                            isImplicit: true,
                                             segments: [
                                                 {
                                                     text: '■■■■■',
@@ -1609,7 +1597,7 @@ describe(ID, () => {
                                             ],
                                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                                             blockType: 'Paragraph',
-                                            format: {},
+                                            format: { overflowWrap: 'break-word' },
                                         },
                                         {
                                             formatHolder: {
@@ -1623,7 +1611,10 @@ describe(ID, () => {
                                             levels: [
                                                 {
                                                     listType: 'OL',
-                                                    format: { listStyleType: 'decimal' },
+                                                    format: {
+                                                        overflowWrap: 'break-word',
+                                                        listStyleType: 'decimal',
+                                                    },
                                                     dataset: {
                                                         editingInfo: '{"orderedStyleType":1}',
                                                     },
@@ -1634,7 +1625,6 @@ describe(ID, () => {
                                             blockGroupType: 'ListItem',
                                             blocks: [
                                                 {
-                                                    isImplicit: true,
                                                     segments: [
                                                         {
                                                             text: '■■■■■■■■■■■■',
@@ -1647,12 +1637,11 @@ describe(ID, () => {
                                                     ],
                                                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                                                     blockType: 'Paragraph',
-                                                    format: {},
+                                                    format: { overflowWrap: 'break-word' },
                                                 },
                                             ],
                                         },
                                         {
-                                            isImplicit: true,
                                             segments: [
                                                 {
                                                     text: '■■■■■■■■■■■',
@@ -1665,7 +1654,7 @@ describe(ID, () => {
                                             ],
                                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                                             blockType: 'Paragraph',
-                                            format: {},
+                                            format: { overflowWrap: 'break-word' },
                                         },
                                         {
                                             formatHolder: {
@@ -1679,7 +1668,10 @@ describe(ID, () => {
                                             levels: [
                                                 {
                                                     listType: 'OL',
-                                                    format: { listStyleType: 'decimal' },
+                                                    format: {
+                                                        overflowWrap: 'break-word',
+                                                        listStyleType: 'decimal',
+                                                    },
                                                     dataset: {
                                                         editingInfo: '{"orderedStyleType":1}',
                                                     },
@@ -1687,6 +1679,7 @@ describe(ID, () => {
                                                 {
                                                     listType: 'OL',
                                                     format: {
+                                                        overflowWrap: 'break-word',
                                                         startNumberOverride: 1,
                                                         listStyleType: 'decimal',
                                                     },
@@ -1700,7 +1693,6 @@ describe(ID, () => {
                                             blockGroupType: 'ListItem',
                                             blocks: [
                                                 {
-                                                    isImplicit: true,
                                                     segments: [
                                                         {
                                                             text:
@@ -1714,12 +1706,11 @@ describe(ID, () => {
                                                     ],
                                                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                                                     blockType: 'Paragraph',
-                                                    format: {},
+                                                    format: { overflowWrap: 'break-word' },
                                                 },
                                             ],
                                         },
                                         {
-                                            isImplicit: true,
                                             segments: [
                                                 {
                                                     text: '■■■■■■',
@@ -1732,7 +1723,7 @@ describe(ID, () => {
                                             ],
                                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                                             blockType: 'Paragraph',
-                                            format: {},
+                                            format: { overflowWrap: 'break-word' },
                                         },
                                         {
                                             formatHolder: {
@@ -1746,7 +1737,10 @@ describe(ID, () => {
                                             levels: [
                                                 {
                                                     listType: 'OL',
-                                                    format: { listStyleType: 'decimal' },
+                                                    format: {
+                                                        overflowWrap: 'break-word',
+                                                        listStyleType: 'decimal',
+                                                    },
                                                     dataset: {
                                                         editingInfo: '{"orderedStyleType":1}',
                                                     },
@@ -1754,6 +1748,7 @@ describe(ID, () => {
                                                 {
                                                     listType: 'OL',
                                                     format: {
+                                                        overflowWrap: 'break-word',
                                                         startNumberOverride: 1,
                                                         listStyleType: 'decimal',
                                                     },
@@ -1767,7 +1762,6 @@ describe(ID, () => {
                                             blockGroupType: 'ListItem',
                                             blocks: [
                                                 {
-                                                    isImplicit: true,
                                                     segments: [
                                                         {
                                                             text:
@@ -1781,12 +1775,11 @@ describe(ID, () => {
                                                     ],
                                                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                                                     blockType: 'Paragraph',
-                                                    format: {},
+                                                    format: { overflowWrap: 'break-word' },
                                                 },
                                             ],
                                         },
                                         {
-                                            isImplicit: true,
                                             segments: [
                                                 {
                                                     text: '■■■■■■',
@@ -1799,7 +1792,7 @@ describe(ID, () => {
                                             ],
                                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                                             blockType: 'Paragraph',
-                                            format: {},
+                                            format: { overflowWrap: 'break-word' },
                                         },
                                         {
                                             formatHolder: {
@@ -1813,7 +1806,10 @@ describe(ID, () => {
                                             levels: [
                                                 {
                                                     listType: 'OL',
-                                                    format: { listStyleType: 'decimal' },
+                                                    format: {
+                                                        overflowWrap: 'break-word',
+                                                        listStyleType: 'decimal',
+                                                    },
                                                     dataset: {
                                                         editingInfo: '{"orderedStyleType":1}',
                                                     },
@@ -1821,6 +1817,7 @@ describe(ID, () => {
                                                 {
                                                     listType: 'OL',
                                                     format: {
+                                                        overflowWrap: 'break-word',
                                                         startNumberOverride: 1,
                                                         listStyleType: 'decimal',
                                                     },
@@ -1834,7 +1831,6 @@ describe(ID, () => {
                                             blockGroupType: 'ListItem',
                                             blocks: [
                                                 {
-                                                    isImplicit: true,
                                                     segments: [
                                                         {
                                                             text: '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
@@ -1847,12 +1843,11 @@ describe(ID, () => {
                                                     ],
                                                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                                                     blockType: 'Paragraph',
-                                                    format: {},
+                                                    format: { overflowWrap: 'break-word' },
                                                 },
                                             ],
                                         },
                                         {
-                                            isImplicit: true,
                                             segments: [
                                                 {
                                                     text: '■■■■■■■■■■■■■',
@@ -1865,10 +1860,11 @@ describe(ID, () => {
                                             ],
                                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                                             blockType: 'Paragraph',
-                                            format: {},
+                                            format: { overflowWrap: 'break-word' },
                                         },
                                     ],
                                     format: {
+                                        overflowWrap: 'break-word',
                                         borderTop: '1pt solid rgb(163, 163, 163)',
                                         borderRight: '1pt solid rgb(163, 163, 163)',
                                         borderBottom: '1pt solid rgb(163, 163, 163)',
@@ -1889,6 +1885,7 @@ describe(ID, () => {
                     ],
                     blockType: 'Table',
                     format: {
+                        overflowWrap: 'break-word',
                         marginRight: '6.75pt',
                         marginLeft: '6.75pt',
                         htmlAlign: 'start',
@@ -1911,7 +1908,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -1976,7 +1973,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -1987,7 +1984,7 @@ describe(ID, () => {
                         },
                     ],
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                     decorator: { tagName: 'h1', format: { fontSize: '2em', fontWeight: 'bold' } },
                 },
                 {
@@ -2000,7 +1997,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     formatHolder: {
@@ -2024,7 +2021,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text: '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
@@ -2034,7 +2030,7 @@ describe(ID, () => {
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -2048,7 +2044,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     formatHolder: {
@@ -2068,7 +2064,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text:
@@ -2079,7 +2074,7 @@ describe(ID, () => {
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -2093,7 +2088,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -2115,7 +2110,7 @@ describe(ID, () => {
                         },
                     ],
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                     decorator: { tagName: 'h1', format: { fontSize: '2em', fontWeight: 'bold' } },
                 },
                 {
@@ -2128,7 +2123,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     formatHolder: {
@@ -2152,7 +2147,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text:
@@ -2163,7 +2157,7 @@ describe(ID, () => {
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -2177,7 +2171,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     formatHolder: {
@@ -2197,7 +2191,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text:
@@ -2208,7 +2201,7 @@ describe(ID, () => {
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -2222,7 +2215,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -2233,7 +2226,7 @@ describe(ID, () => {
                         },
                     ],
                     blockType: 'Paragraph',
-                    format: { marginTop: '1em', marginBottom: '1em' },
+                    format: { overflowWrap: 'break-word', marginTop: '1em', marginBottom: '1em' },
                     decorator: { tagName: 'p', format: {} },
                 },
                 {
@@ -2246,7 +2239,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -2262,6 +2255,7 @@ describe(ID, () => {
                     ],
                     blockType: 'Paragraph',
                     format: {
+                        overflowWrap: 'break-word',
                         textAlign: 'center',
                         marginTop: '0in',
                         marginRight: '0in',
@@ -2280,7 +2274,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -2291,7 +2285,7 @@ describe(ID, () => {
                         },
                     ],
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                     decorator: { tagName: 'h1', format: { fontSize: '2em', fontWeight: 'bold' } },
                 },
                 {
@@ -2304,7 +2298,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -2367,7 +2361,7 @@ describe(ID, () => {
                         },
                     ],
                     blockType: 'Paragraph',
-                    format: { marginTop: '1em', marginBottom: '1em' },
+                    format: { overflowWrap: 'break-word', marginTop: '1em', marginBottom: '1em' },
                     decorator: { tagName: 'p', format: {} },
                 },
                 {
@@ -2380,7 +2374,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -2391,7 +2385,7 @@ describe(ID, () => {
                         },
                     ],
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                     decorator: { tagName: 'h2', format: { fontSize: '1.5em', fontWeight: 'bold' } },
                 },
                 {
@@ -2404,7 +2398,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -2416,7 +2410,7 @@ describe(ID, () => {
                         },
                     ],
                     blockType: 'Paragraph',
-                    format: { marginTop: '1em', marginBottom: '1em' },
+                    format: { overflowWrap: 'break-word', marginTop: '1em', marginBottom: '1em' },
                     decorator: { tagName: 'p', format: {} },
                 },
                 {
@@ -2429,7 +2423,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -2440,7 +2434,7 @@ describe(ID, () => {
                         },
                     ],
                     blockType: 'Paragraph',
-                    format: { marginTop: '1em', marginBottom: '1em' },
+                    format: { overflowWrap: 'break-word', marginTop: '1em', marginBottom: '1em' },
                     decorator: { tagName: 'p', format: {} },
                 },
                 {
@@ -2453,7 +2447,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     formatHolder: {
@@ -2477,7 +2471,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text:
@@ -2488,7 +2481,7 @@ describe(ID, () => {
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -2502,7 +2495,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     formatHolder: {
@@ -2522,7 +2515,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text:
@@ -2533,7 +2525,7 @@ describe(ID, () => {
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -2547,7 +2539,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     formatHolder: {
@@ -2567,7 +2559,6 @@ describe(ID, () => {
                     blockGroupType: 'ListItem',
                     blocks: [
                         {
-                            isImplicit: true,
                             segments: [
                                 {
                                     text: '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■',
@@ -2577,7 +2568,7 @@ describe(ID, () => {
                             ],
                             segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                             blockType: 'Paragraph',
-                            format: {},
+                            format: { overflowWrap: 'break-word' },
                         },
                     ],
                 },
@@ -2591,7 +2582,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -2602,7 +2593,7 @@ describe(ID, () => {
                         },
                     ],
                     blockType: 'Paragraph',
-                    format: { marginTop: '1em', marginBottom: '1em' },
+                    format: { overflowWrap: 'break-word', marginTop: '1em', marginBottom: '1em' },
                     decorator: { tagName: 'p', format: {} },
                 },
                 {
@@ -2615,7 +2606,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [
@@ -2627,7 +2618,7 @@ describe(ID, () => {
                         },
                     ],
                     blockType: 'Paragraph',
-                    format: { marginTop: '1em', marginBottom: '1em' },
+                    format: { overflowWrap: 'break-word', marginTop: '1em', marginBottom: '1em' },
                     decorator: { tagName: 'p', format: {} },
                 },
                 {
@@ -2640,7 +2631,7 @@ describe(ID, () => {
                     ],
                     segmentFormat: { textColor: 'rgb(0, 0, 0)' },
                     blockType: 'Paragraph',
-                    format: {},
+                    format: { overflowWrap: 'break-word' },
                 },
                 {
                     segments: [

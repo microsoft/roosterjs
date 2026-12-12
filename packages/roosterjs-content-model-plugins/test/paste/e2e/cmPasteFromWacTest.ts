@@ -285,6 +285,7 @@ describe(ID, () => {
                                                                     },
                                                                     blockType: 'Paragraph',
                                                                     format: {
+                                                                        overflowWrap: 'break-word',
                                                                         direction: 'ltr',
                                                                         textAlign: 'start',
                                                                         whiteSpace: 'pre-wrap',
@@ -366,6 +367,7 @@ describe(ID, () => {
                                                                     },
                                                                     blockType: 'Paragraph',
                                                                     format: {
+                                                                        overflowWrap: 'break-word',
                                                                         direction: 'ltr',
                                                                         textAlign: 'start',
                                                                         whiteSpace: 'pre-wrap',
@@ -457,6 +459,7 @@ describe(ID, () => {
                             segmentFormat: { lang: 'EN-US', textColor: 'rgb(0, 0, 0)' },
                             blockType: 'Paragraph',
                             format: {
+                                overflowWrap: 'break-word',
                                 direction: 'ltr',
                                 textAlign: 'start',
                                 whiteSpace: 'pre-wrap',
