@@ -363,10 +363,33 @@ describe('handleListItem without format handler', () => {
 
         handleListItem(document, parent, listItem, context, null);
 
-        // The LI carries bold as a style, but it can't show italic or underline, so the text keeps them
+        // The LI shows bold and italic as its own styles, so its text doesn't repeat them. Underline stays on the text
         expect(parent.outerHTML).toBe(
-            '<div><ul><li style="font-weight: bold;"><div role="presentation"><i><u>test</u></i></div></li></ul></div>'
+            '<div><ul><li style="font-style: italic; font-weight: bold;"><div role="presentation"><u>test</u></div></li></ul></div>'
         );
+    });
+
+    it('UL with underline on list but not on one segment', () => {
+        const listItem = createListItem([createListLevel('UL')], { underline: true });
+        const para = createParagraph();
+
+        para.segments.push(
+            createText('under', { underline: true }),
+            createText('lined', { underline: false })
+        );
+        listItem.blocks.push(para);
+
+        handleBlockGroupChildrenSpy.and.callThrough();
+
+        const parent = document.createElement('div');
+
+        handleListItem(document, parent, listItem, context, null);
+
+        // An underline on the LI would draw under all its text, so the text that turned it off must stay plain
+        expect(parent.outerHTML).toBe(
+            '<div><ul><li><div role="presentation"><u>under</u>lined</div></li></ul></div>'
+        );
+        expect(parent.querySelector('li')!.style.textDecoration).toBe('');
     });
 
     it('UL with italic turned off on list but on for segment, inside italic content', () => {

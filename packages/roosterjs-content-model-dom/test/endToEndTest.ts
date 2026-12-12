@@ -242,7 +242,7 @@ describe('End to end test for DOM => Model => DOM/TEXT', () => {
                 ],
             },
             'a\r\nb',
-            '<ul><li><i>a</i></li><li><u>b</u></li></ul>'
+            '<ul><li style="font-style: italic;">a</li><li><u>b</u></li></ul>'
         );
     });
 
@@ -2097,7 +2097,7 @@ describe('End to end test for DOM => Model => DOM/TEXT', () => {
                 ],
             },
             'test',
-            '<div style="font-weight: bold;"><i><u><s><s>test</s></s></u></i></div>'
+            '<div style="font-style: italic; font-weight: bold;"><u><s><s>test</s></s></u></div>'
         );
     });
 

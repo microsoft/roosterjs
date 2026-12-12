@@ -9,7 +9,6 @@ import { unwrap } from '../../domUtils/unwrap';
 import type {
     ContentModelBlockHandler,
     ContentModelListItem,
-    ContentModelSegmentFormat,
     ModelToDomContext,
     ModelToDomListStackItem,
 } from 'roosterjs-content-model-types';
@@ -82,7 +81,15 @@ export const handleListItem: ContentModelBlockHandler<ContentModelListItem> = (
         // Need to apply listItemElement formats after applying metadata since the list numbers value relies on the result of metadata handling
         applyFormat(li, context.formatAppliers.listItemElement, listItem.format, context);
 
-        stackFormat(context, getFormatShownByListItem(listItem), () => {
+        // The LI doesn't draw an underline itself: CSS doesn't let text cancel an underline its parent draws,
+        // so Ctrl+U couldn't remove it. Its text writes its own <u> instead, so don't pass underline: true down.
+        const formatForChildren = { ...listItem.formatHolder.format };
+
+        if (formatForChildren.underline) {
+            delete formatForChildren.underline;
+        }
+
+        stackFormat(context, formatForChildren, () => {
             stackFormat(
                 context,
                 listItem.format.direction ? { direction: listItem.format.direction } : null,
@@ -117,21 +124,3 @@ export const handleListItem: ContentModelBlockHandler<ContentModelListItem> = (
 
     return refNode;
 };
-
-// The LI shows its format holder's font, size, color, and weight through its own style, so its children
-// can skip them. Turning italic or underline on is different: that wraps text in I or U, and the LI has no
-// text of its own when it is formatted, so its children must still write them. Turning them off is a style
-// the LI writes itself when needed (font-style: normal or text-decoration: none), so false values stay.
-function getFormatShownByListItem(listItem: ContentModelListItem): ContentModelSegmentFormat {
-    const format = { ...listItem.formatHolder.format };
-
-    if (format.italic) {
-        delete format.italic;
-    }
-
-    if (format.underline) {
-        delete format.underline;
-    }
-
-    return format;
-}
