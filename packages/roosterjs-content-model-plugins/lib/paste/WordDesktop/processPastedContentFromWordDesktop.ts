@@ -2,6 +2,7 @@ import { addParser } from '../utils/addParser';
 import { adjustPercentileLineHeight } from '../parsers/adjustPercentileLineHeightParser';
 import { createWordBodyLinkColorProcessor } from './createWordBodyLinkColorProcessor';
 import { createWordImageSpacingParser } from './createWordImageSpacingParser';
+import { createWordRuleColorProcessor } from './createWordRuleColorProcessor';
 import { createWordProofingParser } from './createWordProofingParser';
 import { createWordDecorationProcessor } from './createWordDecorationProcessor';
 import { createWordDistributedAlignmentParser } from './createWordDistributedAlignmentParser';
@@ -48,18 +49,22 @@ export function processPastedContentFromWordDesktop(
     const metadataMap: Map<string, WordMetadata> = getStyleMetadata(htmlString);
     const underline = createWordDecorationProcessor(htmlString, domToModelOption, domCreator);
     const strike = createWordDecorationProcessor(htmlString, domToModelOption, domCreator, true);
+    const ruleColor = createWordRuleColorProcessor(domToModelOption, defaultOptions);
 
     setProcessor(
         domToModelOption,
         'element',
-        underline.wrap(
-            wordDesktopElementProcessor(
-                metadataMap,
-                createWordBodyLinkColorProcessor(htmlString, domToModelOption, domCreator),
-                domToModelOption
+        ruleColor.wrap(
+            underline.wrap(
+                wordDesktopElementProcessor(
+                    metadataMap,
+                    createWordBodyLinkColorProcessor(htmlString, domToModelOption, domCreator),
+                    domToModelOption
+                )
             )
         )
     );
+    addParser(domToModelOption, 'divider', ruleColor.parse);
     addParser(domToModelOption, 'block', adjustPercentileLineHeight);
     addParser(
         domToModelOption,

@@ -1,5 +1,6 @@
 import { getColor, setColor } from '../utils/color';
 import { shouldSetValue } from '../utils/shouldSetValue';
+import { isElementOfType } from '../../domUtils/isElementOfType';
 import type { BackgroundColorFormat, TextColorFormat } from 'roosterjs-content-model-types';
 import type { FormatHandler } from '../FormatHandler';
 
@@ -19,6 +20,7 @@ export const backgroundColorFormatHandler: FormatHandler<
             ) || defaultStyle.backgroundColor;
 
         if (
+            (isElementOfType(element, 'hr') && backgroundColor == 'transparent') ||
             shouldSetValue(
                 backgroundColor,
                 'transparent',

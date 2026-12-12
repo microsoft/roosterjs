@@ -9,6 +9,7 @@ import { datasetFormatHandler } from './common/datasetFormatHandler';
 import { dataValueFormatHandler } from './segment/dataValueFormatHandler';
 import { directionFormatHandler } from './block/directionFormatHandler';
 import { displayFormatHandler } from './block/displayFormatHandler';
+import { dividerBorderColorFormatHandler } from './common/dividerBorderColorFormatHandler';
 import { entityFormatHandler } from './entity/entityFormatHandler';
 import { floatFormatHandler } from './common/floatFormatHandler';
 import { fontFamilyFormatHandler } from './segment/fontFamilyFormatHandler';
@@ -72,6 +73,7 @@ type FormatHandlers = {
 };
 
 const defaultFormatHandlerMap: FormatHandlers = {
+    dividerBorderColor: dividerBorderColorFormatHandler,
     aria: ariaFormatHandler,
     backgroundColor: backgroundColorFormatHandler,
     bold: boldFormatHandler,
@@ -278,8 +280,10 @@ export const defaultFormatKeysPerCategory: {
     dataset: ['dataset'],
     divider: [
         'noShade',
+        'textColor',
         ...sharedBlockFormats,
         ...sharedContainerFormats,
+        'dividerBorderColor',
         'borderBox',
         'display',
         'size',
