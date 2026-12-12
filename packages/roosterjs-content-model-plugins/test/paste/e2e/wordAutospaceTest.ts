@@ -147,6 +147,37 @@ describe('Word East Asian autospace', () => {
             expect(root.textContent).toContain('漢A漢1');
         });
     }
+    for (const keyword of ['inherit', 'unset']) {
+        for (const word of [true, false]) {
+            it('preserves canonical ' + keyword + ' inheritance, Word ' + word, () => {
+                run(
+                    '<p style="text-autospace:normal">' +
+                        span(keyword, '漢A漢1漢') +
+                        '<span style="text-autospace:no-autospace">' +
+                        span(keyword, '漢B漢2') +
+                        '</span></p>',
+                    word
+                );
+                expect(policy()).toBe('normal');
+                expect(format().textAutospace).toBe('normal');
+                expect(policy('漢B漢2')).toBe('no-autospace');
+                const html = exportClean();
+                root.textContent = '';
+                run(html, false);
+                expect(policy()).toBe('normal');
+                expect(format('漢B漢2').textAutospace).toBe('no-autospace');
+            });
+        }
+        it('keeps canonical ' + keyword + ' authority over CSSOM-invalid native requests', () => {
+            run(
+                '<p style="text-autospace:normal"><span class="inherited" style="text-autospace:ideograph-numeric">漢A漢1</span></p>',
+                true,
+                '<style>.inherited{text-autospace:' + keyword + '}</style>'
+            );
+            expect(policy()).toBe('normal');
+            expect(format().textAutospace).toBe('normal');
+        });
+    }
     for (const source of [
         'ideograph-numeric',
         'ideograph-other',

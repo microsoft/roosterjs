@@ -11,7 +11,7 @@ import type {
 /**
  * @internal
  * Only the bare numeric-then-other native policy qualifies for enabled projection.
- * Other explicit requests use a lossy disabled barrier, never category expansion.
+ * Other explicit native requests use a lossy disabled barrier, never category expansion.
  */
 export function createWordAutospaceParser(
     html: string,
@@ -34,7 +34,10 @@ export function createWordAutospaceParser(
         probe.setAttribute('style', raw);
         const canonical = probe.style.getPropertyValue('text-autospace');
         const value =
-            canonical == 'normal' || canonical == 'no-autospace'
+            canonical == 'normal' ||
+            canonical == 'no-autospace' ||
+            canonical == 'inherit' ||
+            canonical == 'unset'
                 ? canonical
                 : getWordStyle(element, raw, 'text-autospace');
         return value === undefined
@@ -85,7 +88,7 @@ export function createWordAutospaceParser(
             resolved = value;
         } else if (value == 'ideograph-numeric ideograph-other') {
             resolved = scope(element).safe ? 'normal' : undefined;
-        } else if (value !== undefined) {
+        } else if (value !== undefined && value != 'inherit' && value != 'unset') {
             resolved = 'no-autospace';
         } else if (
             !format.textAutospace &&
