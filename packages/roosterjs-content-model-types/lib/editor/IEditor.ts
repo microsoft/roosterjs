@@ -1,4 +1,5 @@
 import type { AnnounceData } from '../parameter/AnnounceData';
+import type { LineBreakReset } from '../parameter/LineBreakReset';
 import type { DomToModelOptionForCreateModel } from '../context/DomToModelOption';
 import type { DOMHelper } from '../parameter/DOMHelper';
 import type { PluginEventData, PluginEventFromType } from '../event/PluginEventData';
@@ -24,6 +25,11 @@ import type { ExperimentalFeature } from './ExperimentalFeature';
  * An interface of Editor, built on top of Content Model
  */
 export interface IEditor {
+    /**
+     * Fresh, operation-scoped reset evidence. Undefined means the destination or
+     * its output authority cannot be established; it never means CSS auto.
+     */
+    getLineBreakReset?(): LineBreakReset | undefined;
     /**
      * @deprecated Use formatContentModel() instead
      */

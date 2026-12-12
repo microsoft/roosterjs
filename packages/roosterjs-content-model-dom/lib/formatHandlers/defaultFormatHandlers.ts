@@ -2,6 +2,7 @@ import { ariaFormatHandler } from './common/ariaFormatHandler';
 import { openTypeFormatHandler } from './segment/openTypeFormatHandler';
 import { kerningFormatHandler } from './segment/kerningFormatHandler';
 import { textAutospaceFormatHandler } from './segment/textAutospaceFormatHandler';
+import { lineBreakFormatHandler } from './segment/lineBreakFormatHandler';
 import { backgroundColorFormatHandler } from './common/backgroundColorFormatHandler';
 import { boldFormatHandler } from './segment/boldFormatHandler';
 import { borderBoxFormatHandler } from './common/borderBoxFormatHandler';
@@ -78,6 +79,7 @@ type FormatHandlers = {
 };
 
 const defaultFormatHandlerMap: FormatHandlers = {
+    lineBreak: lineBreakFormatHandler,
     textAutospace: textAutospaceFormatHandler,
     kerning: kerningFormatHandler,
     openType: openTypeFormatHandler,
@@ -144,6 +146,7 @@ const defaultFormatHandlerMap: FormatHandlers = {
 };
 
 const styleBasedSegmentFormats: (keyof FormatHandlerTypeMap)[] = [
+    'lineBreak',
     'textAutospace',
     'rubyAlign',
     'language',
@@ -310,6 +313,7 @@ export const defaultFormatKeysPerCategory: {
     container: [...sharedContainerFormats, 'htmlAlign', 'size', 'display', 'id', 'role', 'aria'],
     entity: ['entity'],
     general: [
+        'lineBreak',
         'textAutospace',
         'textColor',
         'backgroundColor',

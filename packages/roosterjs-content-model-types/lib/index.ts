@@ -535,3 +535,5 @@ export { OpenTypeFormat } from './contentModel/format/formatParts/OpenTypeFormat
 export { KerningFormat } from './contentModel/format/formatParts/KerningFormat';
 export { TextAutospaceFormat } from './contentModel/format/formatParts/TextAutospaceFormat';
 export { KerningProjection } from './context/ModelToDomFormatContext';
+export { LineBreakFormat, LineBreakValue } from './contentModel/format/formatParts/LineBreakFormat';
+export { LineBreakReset } from './parameter/LineBreakReset';

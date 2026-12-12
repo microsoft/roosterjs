@@ -30,6 +30,7 @@ function moveOpenTypeToContents(
         'nativeKerningThresholdPt',
         'fontKerning',
         'textAutospace',
+        'lineBreak',
     ] as const) {
         if (format[key] !== undefined) {
             Object.assign(contents, { [key]: format[key] });
@@ -60,6 +61,7 @@ const generalBlockProcessor: ElementProcessor<HTMLElement> = (group, element, co
     const isSelectedBefore = context.isInSelection;
     const lang = element.getAttribute('lang') ?? context.segmentFormat.lang;
     const textAutospace = context.segmentFormat.textAutospace;
+    const lineBreak = context.segmentFormat.lineBreak;
 
     stackFormat(
         context,
@@ -73,6 +75,9 @@ const generalBlockProcessor: ElementProcessor<HTMLElement> = (group, element, co
 
             if (textAutospace !== undefined) {
                 context.segmentFormat.textAutospace = textAutospace;
+            }
+            if (lineBreak !== undefined) {
+                context.segmentFormat.lineBreak = lineBreak;
             }
             parseFormat(element, context.formatParsers.general, block.format, context);
             moveOpenTypeToContents(block.format, context.segmentFormat);

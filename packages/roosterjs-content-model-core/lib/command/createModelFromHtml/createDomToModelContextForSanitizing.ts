@@ -2,6 +2,7 @@ import { containerSizeFormatParser } from '../../override/containerSizeFormatPar
 import { createPasteOpenTypeFormatParser } from '../../override/pasteOpenTypeFormatParser';
 import { createPasteKerningFormatParser } from '../../override/pasteKerningFormatParser';
 import { createPasteTextAutospaceFormatParser } from '../../override/pasteTextAutospaceFormatParser';
+import { createPasteLineBreakFormatParser } from '../../override/pasteLineBreakFormatParser';
 import { createDomToModelContext } from 'roosterjs-content-model-dom';
 import { createPasteBrProcessor } from '../../override/pasteBrProcessor';
 import { createPasteTableProcessor } from '../../override/pasteTableProcessor';
@@ -37,6 +38,7 @@ import type {
     DomToModelOption,
     DomToModelOptionForSanitizing,
     ExperimentalFeature,
+    LineBreakReset,
 } from 'roosterjs-content-model-types';
 
 const DefaultSanitizingOption: DomToModelOptionForSanitizing = {
@@ -59,7 +61,8 @@ export function createDomToModelContextForSanitizing(
     defaultOption?: DomToModelOption,
     additionalSanitizingOption?: Partial<DomToModelOptionForSanitizing>,
     domHelper?: DOMHelper,
-    experimentalFeatures?: ExperimentalFeature[]
+    experimentalFeatures?: ExperimentalFeature[],
+    lineBreakReset?: LineBreakReset
 ): DomToModelContext {
     const sanitizingOption: DomToModelOptionForSanitizing = {
         ...DefaultSanitizingOption,
@@ -68,6 +71,7 @@ export function createDomToModelContextForSanitizing(
 
     return createDomToModelContext(
         {
+            ...(lineBreakReset ? { lineBreakReset } : {}),
             defaultFormat,
             ...getRootComputedStyleForContext(document),
             experimentalFeatures: experimentalFeatures ?? [],
@@ -84,6 +88,10 @@ export function createDomToModelContextForSanitizing(
                 '*': createPasteGeneralProcessor(sanitizingOption),
             },
             formatParserOverride: {
+                lineBreak: createPasteLineBreakFormatParser(
+                    sanitizingOption,
+                    defaultOption?.formatParserOverride?.lineBreak
+                ),
                 textAutospace: createPasteTextAutospaceFormatParser(
                     sanitizingOption,
                     defaultOption?.formatParserOverride?.textAutospace

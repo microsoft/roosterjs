@@ -460,7 +460,8 @@ describe('mergePasteContent', () => {
             mockedDomToModelOptions,
             mockedDefaultDomToModelOptions,
             mockedDOMHelper,
-            []
+            [],
+            undefined
         );
         expect(mockedDomToModelContext.segmentFormat).toEqual({ lineHeight: '1pt' });
     });

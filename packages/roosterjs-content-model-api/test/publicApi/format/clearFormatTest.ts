@@ -10,7 +10,7 @@ import {
 
 describe('clearFormat', () => {
     it('Clear format', () => {
-        const model = ('Model' as any) as ContentModelDocument;
+        const model: ContentModelDocument = { blockGroupType: 'Document', blocks: [] };
         const formatContentModelSpy = jasmine
             .createSpy('formatContentModel')
             .and.callFake((callback: ContentModelFormatter, options: FormatContentModelOptions) => {
@@ -29,7 +29,13 @@ describe('clearFormat', () => {
         clearFormat(editor);
         expect(formatContentModelSpy).toHaveBeenCalledTimes(1);
         expect(clearModelFormat.clearModelFormat).toHaveBeenCalledTimes(1);
-        expect(clearModelFormat.clearModelFormat).toHaveBeenCalledWith(model, [], [], []);
+        expect(clearModelFormat.clearModelFormat).toHaveBeenCalledWith(
+            model,
+            [],
+            [],
+            [],
+            undefined
+        );
         expect(normalizeContentModel.normalizeContentModel).toHaveBeenCalledTimes(1);
         expect(normalizeContentModel.normalizeContentModel).toHaveBeenCalledWith(model);
     });

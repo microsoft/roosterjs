@@ -5,6 +5,7 @@ import type { StrikeFormat } from '../contentModel/format/formatParts/StrikeForm
 import type { UnderlineFormat } from '../contentModel/format/formatParts/UnderlineFormat';
 import type { OverflowWrapFormat } from '../contentModel/format/formatParts/OverflowWrapFormat';
 import type { TextAutospaceFormat } from '../contentModel/format/formatParts/TextAutospaceFormat';
+import type { LineBreakValue } from '../contentModel/format/formatParts/LineBreakFormat';
 
 /**
  * The format object state in Content Model
@@ -14,6 +15,14 @@ export interface ContentModelFormatState
         Pick<UnderlineFormat, 'underlineStyle' | 'underlineColor'>,
         OverflowWrapFormat,
         TextAutospaceFormat {
+    /**
+     * Supplied policy of a uniform selection.
+     */
+    lineBreak?: LineBreakValue;
+    /**
+     * Mixed supplied policy, including when the first selected run has no policy.
+     */
+    isLineBreakMixed?: boolean;
     /**
      * Selected HTML language, including an explicit empty (unknown) language.
      */

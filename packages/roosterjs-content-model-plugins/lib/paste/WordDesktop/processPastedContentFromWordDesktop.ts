@@ -2,6 +2,7 @@ import { addParser } from '../utils/addParser';
 import { createWordLigatureParser } from './createWordLigatureParser';
 import { createWordKerningParser } from './createWordKerningParser';
 import { createWordAutospaceParser } from './createWordAutospaceParser';
+import { createWordLineBreakInitializer } from './createWordLineBreakInitializer';
 import { adjustPercentileLineHeight } from '../parsers/adjustPercentileLineHeightParser';
 import { createWordBodyLinkColorProcessor } from './createWordBodyLinkColorProcessor';
 import { createWordImageSpacingParser } from './createWordImageSpacingParser';
@@ -113,6 +114,7 @@ export function processPastedContentFromWordDesktop(
                     ligatures,
                     kerning,
                     autospace,
+                    createWordLineBreakInitializer(htmlString, globalCssRules, domCreator),
                     markerParser,
                     domToModelOption
                 )
@@ -165,6 +167,7 @@ const wordDesktopElementProcessor = (
     processLigatures: FormatParser<ContentModelSegmentFormat>,
     processKerning: ReturnType<typeof createWordKerningParser>,
     processAutospace: ReturnType<typeof createWordAutospaceParser>,
+    initializeLineBreak: ReturnType<typeof createWordLineBreakInitializer>,
     markerParser: FormatParser<ContentModelSegmentFormat>,
     options: DomToModelOption &
         Partial<Pick<DomToModelOptionForSanitizing, 'attributeSanitizers' | 'styleSanitizers'>>
@@ -172,6 +175,7 @@ const wordDesktopElementProcessor = (
     return (group, element, context) => {
         processKerning.initializeBody(context);
         processAutospace.initializeBody(context, element);
+        initializeLineBreak(context, element);
         processBodyLinkColor(element);
         processRubyAlignment(element);
         const styles = getStyles(element);

@@ -14,6 +14,7 @@ export const EmptySegmentFormat: Readonly<
             | 'textFrames'
             | 'rubyAlign'
             | 'textAutospace'
+            | 'lineBreak'
             | keyof OpenTypeFormat
             | keyof KerningFormat
         >
@@ -23,6 +24,7 @@ export const EmptySegmentFormat: Readonly<
             | 'textFrames'
             | 'rubyAlign'
             | 'textAutospace'
+            | 'lineBreak'
             | keyof OpenTypeFormat
             | keyof KerningFormat
         >

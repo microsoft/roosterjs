@@ -227,6 +227,17 @@ function retrieveSegmentFormat(
     );
     mergeValue(result, 'fontKerning', mergedFormat.fontKerning, isFirst, conflictSolution);
     mergeValue(result, 'textAutospace', mergedFormat.textAutospace, isFirst, conflictSolution);
+    if (isFirst) {
+        if (mergedFormat.lineBreak !== undefined) {
+            result.lineBreak = mergedFormat.lineBreak;
+        } else {
+            delete result.lineBreak;
+        }
+        delete result.isLineBreakMixed;
+    } else if (result.isLineBreakMixed || result.lineBreak !== mergedFormat.lineBreak) {
+        delete result.lineBreak;
+        result.isLineBreakMixed = true;
+    }
     mergeValue(result, 'textFrames', mergedFormat.textFrames, isFirst, conflictSolution);
     mergeValue(result, 'fontVariantCaps', mergedFormat.fontVariantCaps, isFirst, conflictSolution);
     mergeValue(result, 'lang', mergedFormat.lang, isFirst, conflictSolution);

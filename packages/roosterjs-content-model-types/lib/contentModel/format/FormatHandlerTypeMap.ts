@@ -2,6 +2,7 @@ import type { AriaFormat } from './formatParts/AriaFormat';
 import type { OpenTypeFormat } from './formatParts/OpenTypeFormat';
 import type { KerningFormat } from './formatParts/KerningFormat';
 import type { TextAutospaceFormat } from './formatParts/TextAutospaceFormat';
+import type { LineBreakFormat } from './formatParts/LineBreakFormat';
 import type { BackgroundColorFormat } from './formatParts/BackgroundColorFormat';
 import type { BoldFormat } from './formatParts/BoldFormat';
 import type { BorderBoxFormat } from './formatParts/BorderBoxFormat';
@@ -59,6 +60,10 @@ import type { RubyAlignFormat } from './formatParts/RubyAlignFormat';
  * Represents a record of all format handlers
  */
 export interface FormatHandlerTypeMap {
+    /**
+     * Canonical authority for standard and bounded legacy line-breaking policy
+     */
+    lineBreak: LineBreakFormat;
     /**
      * Canonical inter-script spacing policy
      */

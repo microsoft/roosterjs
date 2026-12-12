@@ -28,6 +28,8 @@ export const handleGeneralBlock: ContentModelBlockHandler<ContentModelGeneralBlo
         refNode &&
         node.parentNode == parent &&
         !context.kerningScopes?.has(group) &&
+        !node.style.getPropertyValue('line-break') &&
+        !node.style.getPropertyValue('-webkit-line-break') &&
         !node.style.getPropertyValue('text-autospace')
     ) {
         refNode = reuseCachedElement(parent, node, refNode, context.rewriteFromModel);

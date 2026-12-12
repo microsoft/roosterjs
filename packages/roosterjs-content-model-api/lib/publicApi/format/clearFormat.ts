@@ -1,5 +1,8 @@
 import { clearModelFormat } from '../../modelApi/common/clearModelFormat';
-import { normalizeContentModel } from 'roosterjs-content-model-dom';
+import {
+    getSelectedSegmentsAndParagraphs,
+    normalizeContentModel,
+} from 'roosterjs-content-model-dom';
 import type {
     IEditor,
     ContentModelBlock,
@@ -16,9 +19,20 @@ const MAX_TRY = 3;
  */
 export function clearFormat(editor: IEditor) {
     editor.focus();
+    let accepted = true;
 
     editor.formatContentModel(
         model => {
+            const reset = editor.getLineBreakReset?.();
+            if (
+                !reset?.isCurrent() &&
+                getSelectedSegmentsAndParagraphs(model, true).some(
+                    ([segment]) => segment.format.lineBreak !== undefined
+                )
+            ) {
+                accepted = false;
+                return false;
+            }
             let changed = false;
             let needtoRun = true;
             let triedTimes = 0;
@@ -28,7 +42,13 @@ export function clearFormat(editor: IEditor) {
                 const segmentsToClear: ContentModelSegment[] = [];
                 const tablesToClear: [ContentModelTable, boolean][] = [];
 
-                needtoRun = clearModelFormat(model, blocksToClear, segmentsToClear, tablesToClear);
+                needtoRun = clearModelFormat(
+                    model,
+                    blocksToClear,
+                    segmentsToClear,
+                    tablesToClear,
+                    reset?.value
+                );
 
                 normalizeContentModel(model);
 
@@ -45,4 +65,5 @@ export function clearFormat(editor: IEditor) {
             apiName: 'clearFormat',
         }
     );
+    return accepted;
 }
