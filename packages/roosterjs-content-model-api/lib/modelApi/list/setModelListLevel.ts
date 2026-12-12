@@ -101,7 +101,7 @@ export function setModelListLevel(
                     : undefined
             );
 
-            setApplyListStyleFromLevel(newLevel);
+            setApplyListStyleFromLevel(newLevel, lastLevel?.listType == listType);
 
             // New level is totally new, no need to keep start number
             delete newLevel.format.startNumberOverride;
@@ -128,10 +128,13 @@ export function setModelListLevel(
     return true;
 }
 
-function setApplyListStyleFromLevel(level: ContentModelListLevel) {
+function setApplyListStyleFromLevel(
+    level: ContentModelListLevel,
+    preserveNumberless: boolean = false
+) {
     updateListMetadata(level, metadata =>
         Object.assign({}, metadata, {
-            applyListStyleFromLevel: true,
+            applyListStyleFromLevel: !preserveNumberless || level.format.listStyleType != 'none',
         })
     );
 }

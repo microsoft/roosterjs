@@ -52,7 +52,8 @@ export function processPastedContentFromWordDesktop(
         underline.wrap(
             wordDesktopElementProcessor(
                 metadataMap,
-                createWordBodyLinkColorProcessor(htmlString, domToModelOption, domCreator)
+                createWordBodyLinkColorProcessor(htmlString, domToModelOption, domCreator),
+                domToModelOption
             )
         )
     );
@@ -81,7 +82,9 @@ export function processPastedContentFromWordDesktop(
 
 const wordDesktopElementProcessor = (
     metadataKey: Map<string, WordMetadata>,
-    processBodyLinkColor: (element: HTMLElement) => void
+    processBodyLinkColor: (element: HTMLElement) => void,
+    options: DomToModelOption &
+        Partial<Pick<DomToModelOptionForSanitizing, 'attributeSanitizers' | 'styleSanitizers'>>
 ): ElementProcessor<HTMLElement> => {
     return (group, element, context) => {
         processBodyLinkColor(element);
@@ -89,7 +92,7 @@ const wordDesktopElementProcessor = (
         // Process Word Lists or Word Commands, otherwise use the default processor on this element.
         if (
             !(
-                processWordList(styles, group, element, context, metadataKey) ||
+                processWordList(styles, group, element, context, metadataKey, options) ||
                 processWordComments(styles, element)
             )
         ) {
