@@ -1,5 +1,6 @@
 import { isElementOfType } from '../../domUtils/isElementOfType';
 import { isUnsafeUrl } from '../../domUtils/isUnsafeUrl';
+import { linkTitleFormatHandler } from './linkTitleFormatHandler';
 import type { FormatHandler } from '../FormatHandler';
 import type { LinkFormat } from 'roosterjs-content-model-types';
 
@@ -7,7 +8,7 @@ import type { LinkFormat } from 'roosterjs-content-model-types';
  * @internal
  */
 export const linkFormatHandler: FormatHandler<LinkFormat> = {
-    parse: (format, element) => {
+    parse: (format, element, context, defaultStyle) => {
         if (isElementOfType(element, 'a')) {
             const name = element.name;
             const href = element.getAttribute('href'); // Use getAttribute to get original HREF but not the resolved absolute url
@@ -15,7 +16,6 @@ export const linkFormatHandler: FormatHandler<LinkFormat> = {
             const rel = element.rel;
             const id = element.id;
             const className = element.className;
-            const title = element.title;
 
             if (name) {
                 format.name = name;
@@ -37,16 +37,14 @@ export const linkFormatHandler: FormatHandler<LinkFormat> = {
                 format.relationship = rel;
             }
 
-            if (title) {
-                format.anchorTitle = title;
-            }
-
             if (className) {
                 format.anchorClass = className;
             }
         }
+
+        linkTitleFormatHandler.parse(format, element, context, defaultStyle);
     },
-    apply: (format, element) => {
+    apply: (format, element, context) => {
         if (isElementOfType(element, 'a') && (format.href || format.name)) {
             if (format.href && !isUnsafeUrl(format.href)) {
                 element.href = format.href;
@@ -68,9 +66,7 @@ export const linkFormatHandler: FormatHandler<LinkFormat> = {
                 element.className = format.anchorClass;
             }
 
-            if (format.anchorTitle) {
-                element.title = format.anchorTitle;
-            }
+            linkTitleFormatHandler.apply(format, element, context);
 
             if (format.relationship) {
                 element.rel = format.relationship;

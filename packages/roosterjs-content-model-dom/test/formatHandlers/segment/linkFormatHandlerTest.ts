@@ -70,6 +70,39 @@ describe('linkFormatHandler.parse', () => {
             name: 'name',
         });
     });
+
+    it('distinguishes empty from absent title', () => {
+        const a = document.createElement('a');
+        a.href = '/test';
+        a.setAttribute('title', '');
+        linkFormatHandler.parse(format, a, context, defaultHTMLStyleMap.a!);
+        expect(format).toEqual({ href: '/test', anchorTitle: '' });
+    });
+
+    it('isolates nested title parsing from anchor identity attributes', () => {
+        const span = document.createElement('span');
+        span.setAttribute('title', '');
+        span.setAttribute('href', '/wrong');
+        span.setAttribute('target', '_self');
+        format = { href: '/test', target: '_blank', name: 'original', anchorTitle: 'Outer' };
+        linkFormatHandler.parse(format, span, context, {});
+        expect(format).toEqual({
+            href: '/test',
+            target: '_blank',
+            name: 'original',
+            anchorTitle: '',
+        });
+        span.removeAttribute('title');
+        linkFormatHandler.parse(format, span, context, {});
+        expect(format.anchorTitle).toBe('');
+    });
+
+    it('does not turn a nonlink title into link metadata', () => {
+        const span = document.createElement('span');
+        span.title = 'Unlinked';
+        linkFormatHandler.parse(format, span, context, {});
+        expect(format).toEqual({});
+    });
 });
 
 describe('linkFormatHandler.apply', () => {
@@ -79,6 +112,15 @@ describe('linkFormatHandler.apply', () => {
     beforeEach(() => {
         format = {};
         context = createModelToDomContext();
+    });
+
+    it('emits an explicit empty title only on a real link', () => {
+        const a = document.createElement('a');
+        linkFormatHandler.apply({ href: '/test', anchorTitle: '' }, a, context);
+        expect(a.getAttribute('title')).toBe('');
+        const titleOnly = document.createElement('a');
+        linkFormatHandler.apply({ anchorTitle: '' }, titleOnly, context);
+        expect(titleOnly.hasAttribute('title')).toBeFalse();
     });
 
     it('Not a link', () => {
