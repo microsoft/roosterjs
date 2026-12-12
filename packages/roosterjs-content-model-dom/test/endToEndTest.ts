@@ -2042,7 +2042,7 @@ describe('End to end test for DOM => Model => DOM/TEXT', () => {
                 ],
             },
             'test',
-            '<div style="font-weight: bold;"><i><u><s><s>test</s></s></u></i></div>'
+            '<div style="font-style: italic; font-weight: bold;"><u><s><s>test</s></s></u></div>'
         );
     });
 

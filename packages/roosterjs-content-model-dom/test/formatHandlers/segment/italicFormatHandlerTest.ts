@@ -107,7 +107,7 @@ describe('italicFormatHandler.apply', () => {
 
         italicFormatHandler.apply(format, div, context);
 
-        expect(div.outerHTML).toEqual('<div><i></i></div>');
+        expect(div.outerHTML).toEqual('<div style="font-style: italic;"></div>');
     });
 
     it('Has italic with text', () => {
@@ -116,6 +116,39 @@ describe('italicFormatHandler.apply', () => {
 
         italicFormatHandler.apply(format, div, context);
 
-        expect(div.outerHTML).toEqual('<div><i>test</i></div>');
+        expect(div.outerHTML).toEqual('<div style="font-style: italic;">test</div>');
+    });
+
+    it('wraps inline text without changing its container style', () => {
+        const span = document.createElement('span');
+        span.textContent = 'test';
+
+        italicFormatHandler.apply({ italic: true }, span, context);
+
+        expect(span.outerHTML).toBe('<span><i>test</i></span>');
+    });
+
+    it('uses CSS for an inline element displayed as a list item before adding children', () => {
+        const span = document.createElement('span');
+        span.style.display = 'list-item';
+
+        italicFormatHandler.apply({ italic: true }, span, context);
+        span.appendChild(document.createTextNode('test'));
+
+        expect(span.outerHTML).toBe(
+            '<span style="display: list-item; font-style: italic;">test</span>'
+        );
+    });
+
+    it('resets inherited italic but leaves matching and unspecified formats alone', () => {
+        context.implicitFormat.italic = true;
+        div.textContent = 'test';
+
+        italicFormatHandler.apply({}, div, context);
+        italicFormatHandler.apply({ italic: true }, div, context);
+        expect(div.outerHTML).toBe('<div>test</div>');
+
+        italicFormatHandler.apply({ italic: false }, div, context);
+        expect(div.outerHTML).toBe('<div style="font-style: normal;">test</div>');
     });
 });
