@@ -205,9 +205,12 @@ export function processWordList(
         }
 
         const numberless = resolvedNumberFormat == 'none' && !listMetadata?.['mso-level-text'];
-        const leadingZero =
-            resolvedNumberFormat == 'arabic-leading-zero' && !listMetadata?.['mso-level-text'];
-        const nativeStyle = getListStyleFromMetadata(listMetadata, resolvedNumberFormat);
+        const { style: nativeStyle, isDefault } = getListStyleFromMetadata(
+            listMetadata,
+            resolvedNumberFormat,
+            wordLevel
+        );
+        const leadingZero = nativeStyle == 'decimal-leading-zero';
         const preset = getListStyleTypeFromString(listType, nativeStyle);
         const literalText =
             listType == 'UL' && preset === undefined && listMetadata?.['mso-level-text']
@@ -222,11 +225,12 @@ export function processWordList(
         // Standard CSS and policies are authoritative over native default presentation.
         // Legal templates use only existing dynamic presets, not a composite renderer.
         const hasStandardStyle = !!element.style.listStyleType;
-        const legalStyle = legal && preset !== undefined ? nativeStyle : undefined;
+        const nativePresetStyle =
+            (legal || isDefault) && preset !== undefined ? nativeStyle : undefined;
         const nativeFallback =
-            literal || legalStyle || (leadingZero ? 'decimal-leading-zero' : 'none');
+            literal || nativePresetStyle || (leadingZero ? 'decimal-leading-zero' : 'none');
         const usesStyle =
-            hasStandardStyle || numberless || leadingZero || !!legalStyle || !!literal;
+            hasStandardStyle || numberless || leadingZero || !!nativePresetStyle || !!literal;
         const styleEnabled = options.formatParserOverride?.listStyle !== null;
         if (usesStyle || !styleEnabled) {
             currentLevelFormat.listStyleType = styleEnabled
@@ -243,7 +247,7 @@ export function processWordList(
                 : undefined;
         }
         const bullet =
-            (leadingZero || legal) &&
+            (leadingZero || legal || isDefault) &&
             styleEnabled &&
             !hasStandardStyle &&
             !options.formatParserOverride?.listStyle &&
@@ -431,10 +435,21 @@ function resolveNumberFormat(listMetadata: WordMetadata | undefined, legalFormat
         : format;
 }
 
-function getListStyleFromMetadata(listMetadata: WordMetadata | undefined, templateType: string) {
+function getListStyleFromMetadata(
+    listMetadata: WordMetadata | undefined,
+    templateType: string,
+    wordLevel: number
+) {
     let templateFinal: string;
+    const template = listMetadata?.['mso-level-text']
+        ? decodeCssEscapes(listMetadata['mso-level-text'])
+        : '';
+    // Word normally omits this default, but an LFO can force its explicit export.
+    // Only the actual current Word counter is equivalent to the primitive.
+    const isDefault =
+        template == `%${wordLevel}.` && templateType != BULLET_METADATA && templateType != 'none';
 
-    if (listMetadata?.['mso-level-text']) {
+    if (listMetadata?.['mso-level-text'] && !isDefault) {
         let templateValue: string = '';
         switch (templateType) {
             case 'alpha-upper':
@@ -453,12 +468,9 @@ function getListStyleFromMetadata(listMetadata: WordMetadata | undefined, templa
                 templateValue = 'Number';
                 break;
         }
-        const template = decodeCssEscapes(listMetadata['mso-level-text']).replace(
-            TEMPLATE_VALUE_REGEX,
-            '${' + templateValue + '}'
-        );
+        const expandedTemplate = template.replace(TEMPLATE_VALUE_REGEX, '${' + templateValue + '}');
 
-        templateFinal = '"' + template + ' "';
+        templateFinal = '"' + expandedTemplate + ' "';
     } else {
         switch (templateType) {
             case 'arabic-leading-zero':
@@ -482,7 +494,7 @@ function getListStyleFromMetadata(listMetadata: WordMetadata | undefined, templa
         }
     }
 
-    return templateFinal;
+    return { style: templateFinal, isDefault };
 }
 
 function decodeCssEscapes(value: string): string {
