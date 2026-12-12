@@ -1,6 +1,7 @@
 import { addParser } from '../utils/addParser';
 import { adjustPercentileLineHeight } from '../parsers/adjustPercentileLineHeightParser';
 import { createWordBodyLinkColorProcessor } from './createWordBodyLinkColorProcessor';
+import { createWordImageSpacingParser } from './createWordImageSpacingParser';
 import { getStyleMetadata } from './getStyleMetadata';
 import { getStyles } from '../utils/getStyles';
 import { listLevelParser } from '../parsers/listLevelParser';
@@ -56,6 +57,7 @@ export function processPastedContentFromWordDesktop(
     addParser(domToModelOption, 'container', wordContainerParser);
     addParser(domToModelOption, 'table', wordTableParser);
     addParser(domToModelOption, 'tableBorder', wordBorderParser);
+    addParser(domToModelOption, 'image', createWordImageSpacingParser(domToModelOption));
 }
 
 const wordDesktopElementProcessor = (
