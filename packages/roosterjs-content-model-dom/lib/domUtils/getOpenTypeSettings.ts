@@ -7,9 +7,6 @@ import type { LetterSpacingFormat, OpenTypeFormat } from 'roosterjs-content-mode
  */
 export function getOpenTypeSettings(format: OpenTypeFormat & LetterSpacingFormat): string {
     const mask = format.nativeLigatures;
-    if (mask === undefined || !Number.isInteger(mask) || mask < 0 || mask > 15) {
-        return format.fontFeatureSettings || '';
-    }
     const settings: Record<string, number> = {};
     const variant = format.fontVariantLigatures || '';
     const spacing = format.letterSpacing;
@@ -22,10 +19,29 @@ export function getOpenTypeSettings(format: OpenTypeFormat & LetterSpacingFormat
         'discretionary-ligatures',
     ];
     tags.forEach((tag, index) => {
-        if (variant != 'none' && variant != 'normal' && !variant.includes(groups[index])) {
+        if (
+            mask !== undefined &&
+            Number.isInteger(mask) &&
+            mask >= 0 &&
+            mask <= 15 &&
+            variant != 'none' &&
+            variant != 'normal' &&
+            !variant.includes(groups[index])
+        ) {
             settings[tag] = enabled && mask & (1 << index) ? 1 : 0;
         }
     });
+    const form = format.nativeNumberForm;
+    const numeric = format.fontVariantNumeric || '';
+    if (
+        (form == 'default' || form == 'lining' || form == 'oldstyle') &&
+        numeric != 'normal' &&
+        !numeric.includes('lining-nums') &&
+        !numeric.includes('oldstyle-nums')
+    ) {
+        settings.lnum = form == 'lining' ? 1 : 0;
+        settings.onum = form == 'oldstyle' ? 1 : 0;
+    }
     const supplied = format.fontFeatureSettings || '';
     const defaults = Object.keys(settings)
         .sort()

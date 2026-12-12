@@ -29,7 +29,8 @@ const keywords = [
 
 /**
  * @internal
- * One native field only: FWriteCssLigatures / sprmCOl.
+ * Qualified native requests: FWriteCssLigatures / sprmCOl and
+ * FWriteCssNumForm / sprmCOnf. Other native OpenType fields are not translated.
  */
 export function createWordLigatureParser(
     html: string,
@@ -39,14 +40,17 @@ export function createWordLigatureParser(
     defaults?: DomToModelOption
 ): FormatParser<ContentModelSegmentFormat> {
     const lookup = createWordStyleLookup(html, 'mso-ligatures', domCreator);
+    const numberLookup = createWordStyleLookup(html, 'mso-number-form', domCreator);
     return (format, element) => {
         if (
             options.formatParserOverride?.openType !== undefined ||
             defaults?.formatParserOverride?.openType !== undefined
         ) {
             delete format.nativeLigatures;
+            delete format.nativeNumberForm;
             return;
         }
+        const normalizedCaps = normalizeWordCaps(element, options);
         const tag = element.tagName.toLowerCase();
         const raw =
             sanitizeWordValue(lookup(element), options.attributeSanitizers, 'style', tag) || '';
@@ -59,6 +63,7 @@ export function createWordLigatureParser(
             // A font shorthand's default normal is not an explicit feature
             // choice competing with this native field.
             if (
+                !normalizedCaps &&
                 format.fontVariantLigatures == 'normal' &&
                 !getWordStyle(element, raw, 'font-variant-ligatures') &&
                 !getWordStyle(element, raw, 'font-variant')
@@ -66,7 +71,20 @@ export function createWordLigatureParser(
                 delete format.fontVariantLigatures;
             }
         }
-        if (format.nativeLigatures === undefined) {
+        const numberRaw =
+            sanitizeWordValue(numberLookup(element), options.attributeSanitizers, 'style', tag) ||
+            '';
+        const numberValue = getWordStyle(element, numberRaw, 'mso-number-form');
+        const numberForm = (
+            numberValue &&
+            sanitizeWordValue(numberValue, options.styleSanitizers, 'mso-number-form', tag)
+        )
+            ?.trim()
+            .toLowerCase();
+        if (numberForm == 'default' || numberForm == 'lining' || numberForm == 'oldstyle') {
+            format.nativeNumberForm = numberForm;
+        }
+        if (format.nativeLigatures === undefined && format.nativeNumberForm === undefined) {
             return;
         }
         const projected = getOpenTypeSettings(format);
@@ -96,7 +114,47 @@ export function createWordLigatureParser(
             // Policy owns presented CSS. A rejected/transformed projection cannot
             // leave a hidden request which later edits would resurrect.
             delete format.nativeLigatures;
+            delete format.nativeNumberForm;
             format.fontFeatureSettings = probe.style.fontFeatureSettings || undefined;
         }
     };
+}
+
+function normalizeWordCaps(
+    element: HTMLElement,
+    options: Partial<Pick<DomToModelOptionForSanitizing, 'attributeSanitizers' | 'styleSanitizers'>>
+): boolean {
+    const raw = element.getAttribute('style') || '';
+    const legacy = /(^|;)\s*font-variant\s*:\s*(small-caps|normal)\s*(!important\s*)?(?=;|$)/gi;
+    if (!raw.match(legacy)) {
+        return false;
+    }
+    const tag = element.tagName.toLowerCase();
+    const accepted = sanitizeWordValue(raw, options.attributeSanitizers, 'style', tag) || '';
+    if (accepted != raw) {
+        // A custom whole-style transformation owns its output. Leave the source
+        // intact for the canonical parsers rather than applying that policy twice.
+        return false;
+    }
+    const probe = element.ownerDocument.createElement('span');
+    // Word's fSmallCaps writer uses these two legacy values for caps alone.
+    // Do not turn their CSSOM expansion into numeric/ligature resets. Explicit
+    // longhands and broader modern shorthands still go through normal parsing.
+    element.setAttribute(
+        'style',
+        accepted.replace(legacy, (_, prefix, value, priority) => {
+            probe.style.fontVariant = '';
+            probe.style.fontVariant =
+                sanitizeWordValue(value, options.styleSanitizers, 'font-variant', tag) || '';
+            const variant = probe.style.fontVariant;
+            const property =
+                variant == 'small-caps' || variant == 'normal'
+                    ? 'font-variant-caps'
+                    : 'font-variant';
+            return (
+                prefix + (variant ? property + ':' + variant + (priority ? '!important' : '') : '')
+            );
+        })
+    );
+    return true;
 }
