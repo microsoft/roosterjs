@@ -30,7 +30,8 @@ const keywords = [
 /**
  * @internal
  * Qualified native requests: FWriteCssLigatures / sprmCOl and
- * FWriteCssNumForm / sprmCOnf and FWriteCssNumSpace / sprmCOns.
+ * FWriteCssNumForm / sprmCOnf, FWriteCssNumSpace / sprmCOns and
+ * FWriteCssCntxtAlts / sprmCFOca.
  * Other native OpenType fields are not translated.
  */
 export function createWordLigatureParser(
@@ -43,6 +44,7 @@ export function createWordLigatureParser(
     const lookup = createWordStyleLookup(html, 'mso-ligatures', domCreator);
     const numberLookup = createWordStyleLookup(html, 'mso-number-form', domCreator);
     const spacingLookup = createWordStyleLookup(html, 'mso-number-spacing', domCreator);
+    const alternatesLookup = createWordStyleLookup(html, 'mso-contextual-alternates', domCreator);
     return (format, element) => {
         if (
             options.formatParserOverride?.openType !== undefined ||
@@ -51,9 +53,10 @@ export function createWordLigatureParser(
             delete format.nativeLigatures;
             delete format.nativeNumberForm;
             delete format.nativeNumberSpacing;
+            delete format.nativeContextualAlternates;
             return;
         }
-        const normalizedCaps = normalizeWordCaps(element, options);
+        normalizeWordCaps(element, options);
         const tag = element.tagName.toLowerCase();
         const raw =
             sanitizeWordValue(lookup(element), options.attributeSanitizers, 'style', tag) || '';
@@ -63,16 +66,6 @@ export function createWordLigatureParser(
         const mask = keywords.indexOf(accepted?.trim().toLowerCase() || '');
         if (mask >= 0) {
             format.nativeLigatures = mask;
-            // A font shorthand's default normal is not an explicit feature
-            // choice competing with this native field.
-            if (
-                !normalizedCaps &&
-                format.fontVariantLigatures == 'normal' &&
-                !getWordStyle(element, raw, 'font-variant-ligatures') &&
-                !getWordStyle(element, raw, 'font-variant')
-            ) {
-                delete format.fontVariantLigatures;
-            }
         }
         const numberRaw =
             sanitizeWordValue(numberLookup(element), options.attributeSanitizers, 'style', tag) ||
@@ -104,10 +97,33 @@ export function createWordLigatureParser(
         ) {
             format.nativeNumberSpacing = numberSpacing;
         }
+        const alternatesRaw =
+            sanitizeWordValue(
+                alternatesLookup(element),
+                options.attributeSanitizers,
+                'style',
+                tag
+            ) || '';
+        const alternatesValue = getWordStyle(element, alternatesRaw, 'mso-contextual-alternates');
+        const alternates = (
+            alternatesValue &&
+            sanitizeWordValue(
+                alternatesValue,
+                options.styleSanitizers,
+                'mso-contextual-alternates',
+                tag
+            )
+        )
+            ?.trim()
+            .toLowerCase();
+        if (alternates == 'yes' || alternates == 'no') {
+            format.nativeContextualAlternates = alternates == 'yes';
+        }
         if (
             format.nativeLigatures === undefined &&
             format.nativeNumberForm === undefined &&
-            format.nativeNumberSpacing === undefined
+            format.nativeNumberSpacing === undefined &&
+            format.nativeContextualAlternates === undefined
         ) {
             return;
         }
@@ -140,6 +156,7 @@ export function createWordLigatureParser(
             delete format.nativeLigatures;
             delete format.nativeNumberForm;
             delete format.nativeNumberSpacing;
+            delete format.nativeContextualAlternates;
             format.fontFeatureSettings = probe.style.fontFeatureSettings || undefined;
         }
     };

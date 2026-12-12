@@ -25,6 +25,7 @@ export function createSelectionMarker(
             'nativeLigatures',
             'nativeNumberForm',
             'nativeNumberSpacing',
+            'nativeContextualAlternates',
         ];
         keys.forEach(key => {
             if (key in format) {

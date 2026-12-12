@@ -177,9 +177,9 @@ describe('Word OpenType number form', () => {
         }
         expect(features()).toEqual({});
     });
-    it('does not translate native alternates or stylistic sets', () => {
+    it('preserves independent alternates without translating stylistic sets', () => {
         run(span('mso-contextual-alternates:no;mso-stylistic-set:8'));
-        expect(features()).toEqual({});
+        expect(features()).toEqual({ calt: 0 });
     });
     for (const numeric of ['lining-nums', 'oldstyle-nums', 'normal']) {
         it('honors explicit canonical numeric ' + numeric + ' over native form', () => {
