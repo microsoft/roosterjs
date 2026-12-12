@@ -109,4 +109,47 @@ describe('wordContainerParser', () => {
         expect(format.paddingLeft).toBe('-5px');
         expect(format.backgroundColor).toBe('red');
     });
+
+    [
+        { tag: 'p' },
+        { tag: 'h1' },
+        { tag: 'h2' },
+        { tag: 'h3' },
+        { tag: 'h4' },
+        { tag: 'h5' },
+        { tag: 'h6' },
+        { tag: 'p', list: ' NoNe ' },
+        { tag: 'p', margin: '-0.5pt' },
+    ].forEach(({ tag, list, margin = '-24pt' }) => {
+        it(`preserves ordinary ${tag} margin ${margin} with mso-list ${list}`, () => {
+            element = document.createElement(tag);
+            if (list) {
+                element.setAttribute('style', 'mso-list:' + list);
+            }
+            format.marginLeft = margin;
+
+            wordContainerParser(format, element, context, {});
+
+            expect(format.marginLeft).toBe(margin);
+        });
+    });
+
+    ['native list', 'synthesized list', 'container'].forEach(kind => {
+        it('retains negative margin cleanup for ' + kind, () => {
+            element = document.createElement(kind == 'container' ? 'blockquote' : 'p');
+            if (kind == 'native list') {
+                const item = document.createElement('li');
+                const wrapper = document.createElement('div');
+                item.appendChild(wrapper);
+                wrapper.appendChild(element);
+            } else if (kind == 'synthesized list') {
+                element.setAttribute('style', 'mso-list:l0 level1 lfo1');
+            }
+            format.marginLeft = '-24pt';
+
+            wordContainerParser(format, element, context, {});
+
+            expect(format.marginLeft).toBeUndefined();
+        });
+    });
 });
