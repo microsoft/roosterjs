@@ -1,0 +1,213 @@
+# rooster
+
+Drives the RoosterJS demo the way a user does, on the exact commits you name, in an installed Edge or Chrome, and reports what happened with evidence.
+
+It's built for agents checking their own work, so it answers in a way they can act on: JSON results, an exit code, and `blocked` instead of a guess when a run couldn't validly happen. People can run it too. The agent-facing guide is [`.claude/skills/verify-roosterjs/SKILL.md`](../../.claude/skills/verify-roosterjs/SKILL.md); the feature map next to it says what correct looks like.
+
+## Usage
+
+```
+yarn rooster doctor
+yarn rooster up --sha 69bbe67                  # keeps running; start it in the background
+yarn rooster paste tools/rooster/samples/paste/word-online-table.json --checks my-checks.json
+yarn rooster undo
+yarn rooster down
+
+yarn rooster diff --base c785db6 --candidate 69bbe67
+yarn rooster verify word-online-table-padding --base c785db6 --candidate 69bbe67
+yarn rooster verify --sample my-sample.json --checks my-checks.json --base c785db6 --candidate 69bbe67
+yarn rooster selftest --quick                  # after changing tools/rooster: the first drive, under a minute
+yarn rooster selftest
+```
+
+`yarn rooster` with no arguments prints every command and option, and `yarn rooster checks` prints every kind of check and its fields.
+
+-   **Sessions** explore one build step by step. `up` builds the commit's demo (or reuses the cached build), serves it on 127.0.0.1, and opens it in a fresh headless browser profile. It keeps running until `down`, Ctrl+C, or 30 idle minutes: agents start it as a background command and wait for the "ready" line, and in a terminal `--detach` starts it in the background. `paste`, `observe`, `undo`, `key`, `click`, and `screenshot` drive it; `--session <name>` picks one when several are running. `screenshot --selector <css> --scale <n>` crops to one element in the editor at n times the pixel density, and `--padding <px>` adds room around it (a list's markers sit outside its items). An `undo` check in `paste --checks` or `observe --checks` presses Ctrl+Z, so the session presses redo afterward and says whether the paste came back.
+-   **`key` and `click`** act like a user after a paste, then save what the editor shows, like `observe`. `key Control t` presses each key in order (Playwright key names; `Control,t` works as one argument too), and `click --text "(Ctrl)"`, `--title "Paste text (T)"`, or `--selector <css>` clicks one element on the page (`--nth` picks among several). That's how to reach the paste types other than `normal`: after a Ctrl+V, Control then P, T, M, or I picks the "(Ctrl)" paste option (Paste as is, Paste text, merge format, or Paste as image). Each reply says whether the editor pasted again, and with which paste type.
+-   **`run` and `verify`** check a kept case on one build, or on a base and a candidate. With `--sample <file> --checks <file>` instead of a case, they check any sample without keeping a case, for a one-off "does this fix work" answer. A plain list of checks lets `verify` count any failing check on the base; `{ "checks": [...], "expectedBaseFailures": ["<id>"] }` names the ones that must fail, like a case, and `"expectedBaseFailures": []` makes a control that must pass on both builds. Each check can say where its expectation comes from with `basis`; when every check the candidate fails is an `assumption`, `verify` says needs judgment instead of not fixed.
+-   **`diff`** pastes every sample into two builds and reports every difference.
+-   **`selftest`** runs the documented first drive through the command line, then re-proves every kept case, the wrong-build check, and a zero-difference diff. `selftest --quick` runs just the first drive, on the commit where the branch left `origin/master`.
+-   **`build`** and **`builds`** warm, list, or clear the build cache.
+
+Results go in `.personal/rooster/`, the repo's gitignored folder for local files and screenshots (see `.github/copilot-instructions.md`): session commands in `sessions/<name>/<NNN>-<command>/`, and the other commands in a new timestamped folder, or `--out` (a new or empty folder).
+
+You need Node 20+, Yarn 1, git, an installed Edge or Chrome, and network access: installs use the npm feed, and the demo loads React and Fluent UI from cdnjs. For clips, run `node node_modules/playwright-core/cli.js install ffmpeg` once; without it, runs still work but save no clip. `playwright-core` is an optional dependency because it needs Node 20: on older Node, such as CI's Node 18, `yarn` skips it, and `yarn rooster` stops with a message saying what to do. In a fresh checkout, `yarn install --frozen-lockfile --ignore-scripts` installs everything rooster needs; plain `yarn` also runs postinstall scripts, and if one of them fails, `yarn rooster doctor` still decides whether rooster is ready. `yarn rooster` is `node tools/rooster/rooster.js`, so in a checkout whose `package.json` doesn't have the `rooster` script, run that directly.
+
+## Builds
+
+Each commit is built once: a `git worktree add --detach` copy in the temp folder, installed with its own `yarn.lock` (`yarn install --frozen-lockfile --ignore-scripts`, one install at a time), and built with its own `webpack.config.js`, the config `yarn start` serves. `index.html` and `scripts/` go to `.personal/rooster/builds/<sha>/` with a `build.json` of every file's sha256. The build reports ready as soon as it's saved, and the copy is removed in the background. A cached build is rehashed before every use.
+
+An install takes minutes, and most builds don't change what's installed, so each install is kept in `.personal/rooster/installs/<key>` and moved into the next copy with the same key: the same `yarn.lock`, the same dependency lists in every `package.json`, and the same Node major version. Moving it keeps every path inside the copy, so the bundle is byte for byte what a fresh install gives. One build uses a kept install at a time, and the 4 most recently used are kept. A patched build of a commit that's been built before skips the install: about a minute, instead of 5 or 6.
+
+Set `ROOSTER_BUILD_CACHE` to a folder to keep builds and installs there instead (in its `builds/` and `installs/`), so every checkout that sets it shares them. A build made in one checkout is used as is in another, after the same digest check, and the lock files work across checkouts too. `doctor` says which cache is in use, and `builds --clear` clears that one.
+
+`--patch <file>` (or `--base-patch` and `--candidate-patch`) applies a patch to the disposable copy first, to try a fix or plant a bug for a self-test. The patch is never committed, and the build is cached under the commit plus the patch's digest. Every command names a patched build by both, such as `cc69e7f + fix.patch (sha256 1a2b3c4d5e6f)`, and the build log says when the patch was applied and which files it changed. A patch with a byte order mark, or saved as UTF-16 by Windows PowerShell's `>`, is read as the same text. When a patched build's bundle is byte-identical to the same commit's build without the patch, rooster warns that the patch changes nothing the demo runs, and `verify` and `diff` warn when their two builds have the same bundle.
+
+Lockfiles from before #3442 (2026-08-20) resolve packages from the public npm registry. For those commits, rooster points the copy's `yarn.lock` at the registry in this checkout's `.npmrc` for the install only, and restores it afterward; the lockfile's hashes still pin every package. Set `ROOSTER_NPM_REGISTRY` to use another npm registry instead. `build.json` records when this happened.
+
+Every page load proves which build it got: every response must carry the run's nonce, and the sha256 of every file the page loaded, including `scripts/demo.js`, must match the build. Otherwise the run is `blocked`.
+
+## Paste modes and the clipboard
+
+`browser` mode (the default) clicks into the editor, writes the sample to the clipboard with the async Clipboard API, and presses Ctrl+V; only it proves the user path. `synthetic-event` dispatches a `paste` event from script. Every result records its mode.
+
+-   Edge and Chrome keep Office markers through the clipboard: `<html>` attributes, `<meta name=ProgId>`, `<style>`, and conditional comments. A fragment comes back wrapped in `<html><head></head><body>`.
+-   Each headless browser has its own clipboard, so runs don't touch yours or each other's. With `--headed`, the browser uses the system clipboard.
+-   In browser mode, a paste is blocked unless the paste event is trusted and its `text/plain` matches the sample's, which catches anything else on the clipboard.
+
+## Samples
+
+A sample is one clipboard:
+
+-   `.html` or `.htm`: pasted as `text/html`. `text/plain` comes from a `.txt` file with the same name, or else from the HTML's text.
+-   `.json`: what the demo's Paste pane exports (**Export Clipboard Data**), a `ClipboardData` object. `rawHtml` is pasted as `text/html`, `text` as `text/plain`, and `imageDataUri` as `image/png`. `web …` custom types go on empty, but a Ctrl+V paste event doesn't carry them.
+
+[`samples/paste/`](samples/paste/README.md) has 46: 28 from the paste e2e tests and 18 synthetic ones. Its `index.json` gives each sample's app, origin, and expected paste source. `diff --samples <dir>` reads any folder recursively and skips names starting with `_` or `.`.
+
+## What a paste records
+
+`paste` reloads the demo first, so every paste starts from an empty editor with a fresh undo stack. It waits until the editor reports a finished paste (`contentChanged` from `Paste`) and stops changing, and until its images load. Then it saves:
+
+-   `observation.json`: the build, browser, mode, sample, paste event, the editor's `beforePaste` processors and parsers, the paste source inferred from them, page errors, and check results.
+-   `content-model.json`, `editor.html`, `text.txt`, `styles.json` (computed styles of every element in the editor, by tag path, plus each list item's `::marker`), `screenshot.png`, and `received-clipboard.html` (the HTML the paste event delivered).
+
+The paste source is inferred from the processors and parsers each source installs (`lib/pasteSource.js`), because `PastePlugin` doesn't report it. `paste` also applies rooster's copy of RoosterJS's detection rules (`getDocumentSource` and its validators, as of `cc69e7f`) twice: to what the editor got (its `beforePaste` inputs; needs the DevTools hook) and to the clipboard as the paste event delivered it (needs nothing). When they disagree, it says what was lost on the way: in the demo, the DOMPurify step drops Word's `xmlns:w`, Excel's `xmlns:x`, and `<google-sheets-html-origin>`. The rules also tell Excel desktop from Excel Online, which the processors can't. If the sample is in a library `index.json` and took another path, `paste` says so, and whether that's expected on the demo.
+
+Builds older than the DevTools hook (#3455) still paste and record HTML, text, styles, screenshots, and Undo. The Content Model and the paste path are reported as unavailable, and only checks that need them are blocked.
+
+## Checks
+
+`--checks <file>` takes a JSON list, or an object: `{ "about": "<what these checks are for>", "checks": [...], "expectedBaseFailures": ["<id>"] }`. `about` is recorded with the results, `expectedBaseFailures` only matters to `verify` (an empty list makes a control), and any other field is an error, so a misspelled one can't quietly change a verdict. A case uses the same list. Paste once without checks and read `editor.html` before writing selectors: the editor often writes the sample's text with different elements.
+
+Every check can say where its expectation comes from, with `"basis"`: `report` (the bug report asks for it), `map` (the feature map expects it; `undo` and `noPageErrors` checks are `map` unless they say otherwise), or `assumption` (nobody asked for it yet). An assumption can guard a fix but not reject one on its own: when every check the candidate fails is an assumption, `verify` says needs judgment.
+
+| Kind           | What it checks                                                                                                                                                                                                                                                                                                                                          | Example                                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `css`          | Computed styles of the first element matching `selector` (and `text`), of a pseudo-element with `pseudo`, or with `"effective": true`, of the text inside it (`piece` reads one part of that text)                                                                                                                                                      | `{ "kind": "css", "selector": "li", "text": "One", "pseudo": "::marker", "expect": { "color": "rgb(0, 0, 0)" } }` |
+| `text`         | The editor's (or an element's) text, whitespace collapsed                                                                                                                                                                                                                                                                                               | `{ "kind": "text", "expect": { "contains": ["Owner", "Plain cell"] } }`                                           |
+| `dom`          | How many elements match, and the first one's tag and attributes                                                                                                                                                                                                                                                                                         | `{ "kind": "dom", "selector": "h1", "expect": { "count": 1 } }`                                                   |
+| `list`         | Every `li` in order: `level`, `listType` (`OL` or `UL`), `text`, `marginLeft`, and `textOnMarkerLine`; with `markersMatchText`, every bullet or number must look like its own item's text; with `markersInside`, every marker's ink must stay inside its ancestor, such as `td`; with `textOnMarkerLine`, every item's text starts on its marker's line | `{ "kind": "list", "expect": { "markersInside": "td" } }`                                                         |
+| `table`        | A table's rows, columns, and cell text                                                                                                                                                                                                                                                                                                                  | `{ "kind": "table", "expect": { "rows": 1, "columns": 2 } }`                                                      |
+| `layout`       | Where an element sits in the editor's content box, or with `within`, inside its nearest matching ancestor: its left, right, and top gaps, its size, and whether it's centered (within `tolerance`, 1px by default)                                                                                                                                      | `{ "kind": "layout", "selector": "p", "expect": { "height": { "min": 1 } } }`                                     |
+| `model`        | The Content Model: nodes like `where`, or the value at `path`                                                                                                                                                                                                                                                                                           | `{ "kind": "model", "where": { "blockType": "Table" }, "expect": { "count": 1 } }`                                |
+| `image`        | An image's count, attributes, load state, and rendered and natural size                                                                                                                                                                                                                                                                                 | `{ "kind": "image", "expect": { "loaded": true, "width": "200px" } }`                                             |
+| `undo`         | One Ctrl+Z puts the editor back to how it was before the paste, or with `"expect": { "empty": true }`, leaves no text                                                                                                                                                                                                                                   | `{ "kind": "undo", "expect": { "empty": true } }`                                                                 |
+| `noPageErrors` | No uncaught page errors since the page loaded (add `"consoleErrors": true` for console errors)                                                                                                                                                                                                                                                          | `{ "kind": "noPageErrors" }`                                                                                      |
+| `pasteSource`  | The paste path the editor took, or with `"from": "editor"` or `"clipboard"`, what RoosterJS's detection rules give; `clipboard` works without the DevTools hook                                                                                                                                                                                         | `{ "kind": "pasteSource", "from": "clipboard", "expect": "wordDesktop" }`                                         |
+
+Selectors are searched inside the editor. `text` matches an element's whole text, and `textContains` part of it, with whitespace collapsed. Text is read as it shows, so a `<br>` or block boundary counts as a space: `First item<br>Wrapped line` reads "First item Wrapped line". The joined-up `textContent` form ("First itemWrapped line") still matches too, in locators, list items, and table cells. Text color and alignment are `css` checks, for example `{ "color": "rgb(0, 0, 0)", "textAlign": "center" }`. In a `model` `matches`, an object matches when every listed field matches, and `null` means the field must be absent. Undo checks run last, after the evidence is saved, and share one Ctrl+Z.
+
+`css` reads the matched element's own style. RoosterJS writes bold, italic, and underline as `<b>`, `<i>`, and `<u>` inside a span, so a span can read `fontWeight` `400` while its text is bold. Add `"effective": true` to read what every piece of text inside the element shows, including underlines, highlights, and `<sup>`/`<sub>` from the elements around it; pieces that differ read `mixed: ...`, and `"piece": "Plain body"` reads just that part of the text. A `model` check on the segment's format works too.
+
+Any expected number or px value can be a range, `{ "min": 1 }` or `{ "min": "13px", "max": "16px" }`, and any expected value can be a list of acceptable values, such as `"fontFamily": ["Calibri", "Aptos"]`. A failure prints the range or the list.
+
+Every field, as `yarn rooster checks` prints it:
+
+```text
+Every check is { "kind": ..., "id": optional name used in results, "basis": where
+its expectation comes from }, plus:
+
+css           selector, text | textContains, nth, pseudo ("::marker") | effective (true),
+              piece ("<part of the element's text>"; reads only that part, effective implied)
+              expect: { <camelCase CSS property>: "<computed value>" }
+text          selector (default: the editor), text | textContains, nth
+              expect: { equals | contains: [...] | notContains: [...] }
+dom           selector, text | textContains, nth
+              expect: { count | min | max | tagName | attributes: { <name>: "<value>" | null } }
+list          selector (default: the editor)
+              expect: { items: [{ level, listType: "OL" | "UL", text, marginLeft, textOnMarkerLine }],
+                        markersMatchText: ["fontSize", "fontFamily", "fontWeight", "fontStyle", "color"],
+                        markersInside: "<ancestor, such as td>",
+                        textOnMarkerLine: true }
+table         nth
+              expect: { rows | columns | cells: [["a", "b"], ...] }
+layout        selector, text | textContains, nth, tolerance (px, default 1), within ("<ancestor>")
+              expect: { leftGap | rightGap | topGap | width | height (px) | centered: true | false }
+model         path ("blocks[0].format") | where ({ "blockType": "Table" })
+              expect: { equals | matches | count | exists }
+image         selector (default "img"), nth
+              expect: { count | loaded | src | alt | width | height | naturalWidth | naturalHeight |
+                        attributes }
+undo          expect: { empty: true } (optional; default: back to how it was before the paste)
+noPageErrors  consoleErrors: true (optional)
+pasteSource   from: "path" (default) | "editor" | "clipboard"
+              expect: "wordDesktop" | "wacComponents" | "excel" | "powerPointDesktop" |
+                      "oneNoteDesktop" | "googleSheets" | "default" (from editor or clipboard:
+                      "excelDesktop" | "excelOnline" | "excelNonNativeEvent" instead of "excel")
+
+basis: "report" (the bug report asks for it), "map" (the feature map expects it, including the
+house rules: undo and noPageErrors checks are "map" unless they say otherwise), or "assumption"
+(nobody asked for it yet). verify prints each failure with its basis, and when every check the
+candidate fails is an assumption, it says needs judgment instead of not fixed.
+
+Values: any expected number or px value can be a range, { "min": 1 } or { "min": "13px", "max":
+"16px" }, and any expected value can be a list of acceptable values, such as
+"fontFamily": ["Calibri", "Aptos"]. A layout tolerance applies to exact numbers only.
+
+css reads the element's own style. RoosterJS writes bold, italic, and underline as <b>, <i>, and
+<u> inside a span, so the span alone can read fontWeight "400" while its text is bold. effective:
+true reads what the text inside shows instead, including lines, highlights, and <sup>/<sub> from
+around it; if pieces of the text differ, it reads "mixed: ...". piece reads just one part.
+
+layout within measures from the nearest matching ancestor's inner border edge (inside its border,
+padding included). list markersInside measures each marker's ink from a screenshot against that
+same edge, since a ::marker has no box. textOnMarkerLine: an item's text starts less than one
+font size below the item's top, like the Word Online e2e test.
+
+pasteSource from "editor" applies rooster's copy of RoosterJS's detection rules to what the
+editor got; from "clipboard", to the clipboard as received, which needs no DevTools hook but only
+says which path a build with those rules would take.
+
+Text is read as it shows: a <br> or block boundary counts as a space, and whitespace is collapsed.
+text matches an element's whole text and textContains part of it (the joined-up textContent works
+too). Selectors are searched inside the editor. In model matches, null means the field must be
+absent.
+```
+
+## Results
+
+| Verdict | Meaning                                                                                                                                                                               | `run`, `paste`, `observe` exit code |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| pass    | Every check passed (or, with no checks, the command did what it says).                                                                                                                | 0                                   |
+| fail    | A check ran and a value was wrong or missing.                                                                                                                                         | 1                                   |
+| blocked | The run couldn't validly happen: the build, browser, or clipboard failed, the wrong build was served, the paste took the wrong path, or a check needs something the build can't give. | 2                                   |
+
+| `verify` outcome | Meaning                                                                                                                                                                                       | Exit code |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| verified         | The base fails exactly the case's `expectedBaseFailures` (ad hoc without them: at least one check), and the candidate passes. With `"expectedBaseFailures": []`, a control: both builds pass. | 0         |
+| not fixed        | The candidate fails a check whose basis isn't `assumption`.                                                                                                                                   | 1         |
+| needs judgment   | It would be verified, but the candidate fails checks whose basis is `assumption`. Nobody asked for those, so they can't reject a fix on their own; `verify.json` names them.                  | 2         |
+| inconclusive     | Anything else, including a blocked run or a base that passes too. It names only the difference: the expected failures that passed and the failures nobody expected.                           | 2         |
+
+| `diff` outcome | Meaning                                                                                                                                          | Exit code |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
+| same           | No differences, and every sample kept the house rules on both builds: the paste was handled, no page errors, and one Ctrl+Z restored the editor. | 0         |
+| different      | At least one difference in the Content Model, HTML, computed styles, text, or paste path, or a broken house rule.                                | 1         |
+| blocked        | A build failed or a sample couldn't run.                                                                                                         | 2         |
+
+`run` writes `result.json`, screenshots before and after annotation, `paste.webm`, `content-model.json`, `editor.html`, and `received-clipboard.html`. Every run also records the house rules, whatever its checks: the paste was handled, no page errors, and one Ctrl+Z puts the editor back (without an `undo` check, rooster presses Ctrl+Z once after everything is measured). They count toward the verdict only through an `undo` or `noPageErrors` check. `run` and `verify` print each build's house rules, and when a run fails, every check's value, with each failure's basis.
+
+`verify` adds `verify.json` and a folder per side. `verify.json` has the outcome and its `exitCode`, the checks that need judgment, each side's checks with their basis and its house rules, and `warnings`: a patch that leaves the bundle as it was, two builds with the same bundle, or a house rule the candidate breaks that no check covers.
+
+`diff` writes `diff.json`, `diff.md`, and a folder per sample with each side's evidence and a `side-by-side.png` for changed samples. Besides each element's own computed styles, it compares the style every piece of visible text shows, with the words lined up, so a `<b>` that's gone from around a word shows as `Text "Subsection": fontWeight 700 → 400` even though no element is left to compare. It treats empty-string Content Model values as unset, folds a border color that only follows a changed text color into that color change, leaves out text that only moved to another line, says "unavailable" for the paste path on builds without the DevTools hook, and notes, without failing, a sample whose paste source differs from `index.json` when the demo can't reach that source. Missing or malformed output is never a pass.
+
+Results name the harness by the git tree of `tools/rooster` as it was on disk (`harness.tree`), so they stay comparable across commits that don't change the tool: `git rev-parse <commit>:tools/rooster` gives the same hash.
+
+## Cases
+
+A case is a kept check that proves rooster can see one kind of problem in a real browser: it fails on a known-bad build for the named reason and passes on a known-good one. Cases test the tool, not RoosterJS. A fix keeps its regression test in the package tests, and one-off repros and screenshots stay in `.personal/`. Add a case only for a new kind of check.
+
+Each case is `cases/<id>/case.js`: the sample, an optional required `pasteSource`, the checks, the `expectedBaseFailures`, and a `proof` (base, candidate, and any planted patch) that `selftest` re-runs.
+
+| Case                        | Calibrates                                           | Known bad → known good                                                          |
+| --------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `word-online-table-padding` | `css`                                                | `c785db6` → `69bbe67` (#3485)                                                   |
+| `word-desktop-nested-list`  | `list`, `model`, `layout`                            | `7a998cc` → `c9e400c` (#3469)                                                   |
+| `word-heading-bold-leak`    | `dom`, `css` on `::marker`, `css` with `effective`   | `5da4980` → `c785db6` (#3484)                                                   |
+| `oversized-image`           | `image`                                              | `80e65b7` → `84d11b0` (#3199), DOM only: these builds predate the DevTools hook |
+| `pasted-table-rows`         | `table`, `text`                                      | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+| `undo-restores`             | `undo`, both ways                                    | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+| `no-page-errors`            | `noPageErrors`                                       | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+| `markers-inside-cell`       | `list` with `markersInside` (marker ink from pixels) | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+
+The three Word cases also require the paste to take the `wordDesktop` or `wacComponents` path, so a run that takes another path is blocked, not failed.

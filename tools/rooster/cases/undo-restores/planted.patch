@@ -1,0 +1,24 @@
+diff --git a/packages/roosterjs-content-model-core/lib/command/paste/paste.ts b/packages/roosterjs-content-model-core/lib/command/paste/paste.ts
+index d4e26a64598..e73b4195c06 100644
+--- a/packages/roosterjs-content-model-core/lib/command/paste/paste.ts
++++ b/packages/roosterjs-content-model-core/lib/command/paste/paste.ts
+@@ -1,5 +1,5 @@
+ import { cleanHtmlComments } from './cleanHtmlComments';
+-import { cloneModelForPaste, createPasteFragment } from 'roosterjs-content-model-dom';
++import { cloneModelForPaste, createParagraph, createPasteFragment } from 'roosterjs-content-model-dom';
+ import { convertInlineCss } from '../createModelFromHtml/convertInlineCss';
+ import { generatePasteOptionFromPlugins } from './generatePasteOptionFromPlugins';
+ import { mergePasteContent } from './mergePasteContent';
+@@ -80,6 +80,12 @@ export function paste(
+ 
+     // 6. Merge pasted content into main Content Model
+     mergePasteContent(editor, eventResult, isFirstPaste);
++
++    // Planted bug for the rooster self-test: a second edit with its own undo snapshot.
++    editor.formatContentModel(model => {
++        model.blocks.push(createParagraph());
++        return true;
++    });
+ }
+ 
+ function createDOMFromHtml(

@@ -1,0 +1,139 @@
+# RoosterJS feature map
+
+A behavior-level map of RoosterJS: what people do in the editor, how to reach each feature, what correct looks like, and what can fool you. Agents read it first, to decide what to drive and what evidence counts. Maintainers can walk it as a regression checklist. [`../SKILL.md`](../SKILL.md) says how to drive a feature and prove a result with `yarn rooster`.
+
+The RoosterJS maintainers own expected behavior. A page states an expected result only when an existing test asserts it, and marks anything else "needs maintainer confirmation".
+
+## Status legend
+
+-   ✅ proven: a check drove the user path and read the expected result. Give the date and commit.
+-   🟡 drafted: the page exists, but no check has run yet.
+-   ⬜ not started: listed here, with no page yet.
+
+## Baseline preconditions
+
+-   Drive the demo site. The public demo, <https://microsoft.github.io/roosterjs/index.html>, tracks `master`, so it isn't evidence about any particular commit. For a known commit, run `yarn` and `yarn start`, then open <http://localhost:3000> (`webpack.config.js`; `tools/start.js` picks another port if 3000 is taken).
+-   The demo needs network access: `index.html` loads React and Fluent UI from cdnjs.
+-   The demo isn't a default host. It turns on every built-in plugin, Markdown auto-conversion on paste, and the experimental features `FilterInvisibleUnicode` and `HandleDropInternalContent` (`controlsV2/sidePane/editorOptions/EditorOptionsPlugin.ts`).
+-   A URL hash opens the side pane: `#<pane>/<path>`, where `<pane>` is `format`, `options`, `event`, `api`, `Snapshot`, `contentModel`, `Preset`, `plainText`, or `textUtilities` (`controlsV2/sidePane/SidePane.tsx`). Without a hash, the side pane starts hidden.
+-   `?preset=<id>` loads starting content, such as `wipe`, `sTable`, or `sList` (`controlsV2/sidePane/presets/allPresets/`).
+-   Record the browser and version, OS, demo URL or commit, and every option you changed.
+
+## Driving conventions
+
+-   Act like a user: real clicks, keys, and clipboard, through the ribbon, menus, and shortcuts a person would use.
+-   Read editor state only after the user action: the DOM and its computed styles, the Content Model pane, or Format State.
+-   Never create the symptom by calling editor APIs. API Playground panes replay fixtures; they don't prove the user path.
+-   Keep fixtures public-safe: no customer content, credentials, or internal links.
+-   Put temporary files, captured clipboard data, and screenshots in the repo-root `.personal/` folder, which is gitignored (`.github/copilot-instructions.md`).
+
+## Proof and skip rules
+
+-   ✅ needs a check that drove the user path and read the expected result.
+-   A run that couldn't validly happen (blocked CDN, no clipboard permission, the wrong paste source detected, an unsupported browser) is "couldn't run", never a pass. `yarn rooster` reports it as `blocked`.
+-   A skipped test isn't a pass. `itChromeOnly` tests turn into `xit` outside Chrome, Edge included (`packages/roosterjs-content-model-dom/test/testUtils.ts`).
+-   Tie every expected result to the test that asserts it, or mark it "needs maintainer confirmation".
+
+## Areas
+
+Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/` = `packages/roosterjs-content-model-core/lib/`, `api/` = `packages/roosterjs-content-model-api/lib/publicApi/`, `dom/` = `packages/roosterjs-content-model-dom/lib/`, `types/` = `packages/roosterjs-content-model-types/lib/`, `markdown/` = `packages/roosterjs-content-model-markdown/lib/`, `react/` = `packages/roosterjs-react/lib/`, `controlsV2/` = `demo/scripts/controlsV2/`. Paths starting with `packages/` or `demo/` are literal. "Platform" marks code that branches by browser or device: check those on a matching device, and expect some manual steps.
+
+### Typing and editing
+
+-   ⬜ typing: Type text and press Enter, Backspace, Delete, or Tab in paragraphs, lists, and tables. `plugins/edit/`. Platform: Android, Mac.
+-   ⬜ shortcuts: Ctrl+B, I, and U, clear format, undo and redo, bullets and numbering, font size, list indent. `plugins/shortcut/`. Platform: Mac (Cmd).
+-   ⬜ undo-redo: Undo and redo edits (the demo's Undo Snapshots pane shows the stack). `core/corePlugin/undo/`, `core/command/undo/`, `core/command/redo/`. Platform: Mac.
+-   ⬜ selection: Select text, table cells, and images with the mouse and keyboard. `core/corePlugin/selection/`. Platform: Safari.
+-   ⬜ pending-format: Turn on bold or pick a font with nothing selected, then type; new text uses the default format. `core/corePlugin/format/`. Platform: Android IME.
+-   ⬜ ime: Compose text with an IME, such as CJK input or a mobile keyboard. `core/corePlugin/domEvent/DOMEventPlugin.ts`. Platform: Android; partly manual.
+-   ⬜ touch: Tap to place the caret; double-tap to select a word. `plugins/touch/`. Platform: touch devices; partly manual.
+
+### Clipboard, Markdown, and export
+
+-   🟡 [paste](paste.md), eight cases ✅: Paste with Ctrl+V, the ribbon, or the paste-options button; content from Word, Excel, PowerPoint, OneNote, Google Sheets, and Word Online is cleaned up for its source. `core/command/paste/`, `plugins/paste/`, `react/pasteOptions/`. Platform: Android, Safari.
+-   ⬜ copy-cut: Copy and cut selected content. `core/corePlugin/copyPaste/`, `core/command/cutCopy/`. Platform: Safari.
+-   ⬜ drag-drop: Drag content into or within the editor; dropped HTML is sanitized. `plugins/dragAndDrop/`. Partly manual for files dragged from the OS.
+-   ⬜ markdown-typing: Type `*bold*`, `_italic_`, `~strike~`, or `` `code` `` and get the formatting. `plugins/markdown/`.
+-   ⬜ markdown-convert: Turn Markdown into editor content and back (the demo's Markdown Editor pane). `markdown/`.
+-   ⬜ export: Export content as HTML or plain text (title bar Export). `core/command/exportContent/`.
+
+### Text formatting (Text tab)
+
+-   ⬜ text-style: Bold, italic, underline, strikethrough, superscript, subscript, and change case. `api/segment/`.
+-   ⬜ font-and-color: Font, font size (set, grow, shrink), text color, and highlight color. `api/segment/`.
+-   ⬜ clear-format: Remove formatting from the selection. `api/format/clearFormat.ts`.
+-   ⬜ format-painter: Copy formatting onto other text (demo sample). `controlsV2/plugins/FormatPainterPlugin.ts`.
+
+### Paragraphs and lists (Paragraph tab)
+
+-   ⬜ paragraph-layout: Alignment, LTR or RTL direction, indent and outdent, line spacing, and space before and after. `api/block/`.
+-   ⬜ block-styles: Headings, block quote, and code. `api/block/`, `api/segment/toggleCode.ts`.
+-   ⬜ lists: Bulleted and numbered lists, list styles, list level, and start number. `api/list/`.
+
+### Links, images, tables, and other inserted content
+
+-   ⬜ links: Insert and remove links; hover shows a tooltip; Ctrl+click (Cmd+click on Mac) opens the link. `api/link/`, `plugins/hyperlink/`. Platform: Mac.
+-   ⬜ images: Insert and change images; set size, text wrap, border, shadow, and alt text. `api/image/`.
+-   ⬜ image-edit: Resize, rotate, crop, and flip an image. `plugins/imageEdit/`. Platform: touch, Safari.
+-   ⬜ tables: Insert and format tables, including a total row and last column; shade, border, merge, split, insert and delete rows and columns, set cell size, distribute rows and columns, and align. `api/table/`.
+-   ⬜ table-edit: Use hover handles to insert rows and columns, resize, move, and select rows or columns. `plugins/tableEdit/`. Platform: touch.
+-   ⬜ horizontal-lines: Insert a horizontal line (Insert tab), then click it and resize it with its handles or the arrow keys. `api/block/insertHorizontalLine.ts`, `plugins/horizontalLineEdit/`.
+-   ⬜ entities: Embedded content the editor treats as one unit (demo SampleEntity plugin; API Playground Insert Entity). `api/entity/`, `core/corePlugin/entity/`.
+
+### Automatic formatting and pickers
+
+-   ⬜ auto-format: As you type, get bullets, numbering, links, phone and email links, hyphens, fractions, ordinals, horizontal lines, and text direction. `plugins/autoFormat/`.
+-   ⬜ custom-replace: Replace typed strings, such as `;)` with an emoji. `plugins/customReplace/`.
+-   ⬜ picker: A trigger character opens a picker (demo sample: `@`). `plugins/picker/`, `controlsV2/plugins/SamplePickerPlugin.tsx`.
+-   ⬜ emoji: Typing `:` opens an emoji picker, built on the picker plugin. `react/emoji/`.
+
+### Find, menus, and editor UI
+
+-   ⬜ find-replace: Find and replace text (API Playground Find and Replace). `plugins/findReplace/`.
+-   ⬜ context-menus: Right-click menus for lists, tables, and images. `react/contextMenu/`, `plugins/contextMenuBase/`, `core/corePlugin/contextMenu/`.
+-   ⬜ ribbon-ui: Ribbon buttons, color picker, and input dialogs. `react/ribbon/`, `react/colorPicker/`, `react/inputDialog/`.
+-   ⬜ watermark: Placeholder text in an empty editor. `plugins/watermark/`.
+
+### Editor-wide behavior
+
+-   ⬜ dark-mode: Switch to dark mode and back (title bar Dark Mode). `core/editor/Editor.ts` (`setDarkModeState`), `packages/roosterjs-color-utils/`.
+-   ⬜ zoom: Zoom the editor (title bar Zoom scales it and fires `zoomChanged`). `controlsV2/demoButtons/zoomButton.ts`.
+-   ⬜ announcements: Screen reader announcements, such as table selection and list auto-correct. `plugins/announce/`, `core/coreApi/announce/`.
+-   ⬜ hidden-properties: Hidden properties, such as undeletable links, survive a reset from HTML (demo Undeleteable Text preset). `plugins/hiddenProperty/`.
+-   ⬜ logical-root: Edit inside a logical root or a shadow root (demo Logical Root preset). `core/coreApi/setLogicalRoot/`, experimental `ShadowDom`.
+-   ⬜ popout: Keep editing in a separate window (title bar Open in a separate window; demo). `controlsV2/demoButtons/popoutButton.ts`.
+-   ⬜ legacy-adapter: Run legacy plugins through `EditorAdapter`. `packages/roosterjs-editor-adapter/`.
+
+### Experimental features (off unless the host turns them on)
+
+Each one changes an area above. Toggle them in the demo under Editor Options → Experimental features, and record which were on. Graduated flags (`GraduatedExperimentalFeature`) remain only for backward compatibility and aren't listed.
+
+-   ⬜ `KeepSelectionMarkerWhenEnteringTextNode`: Keeps a pending bold, italic, or underline when CJK typing on mobile starts on an empty line.
+-   ⬜ `ShadowDom`: Selection, focus, and inserts work inside a shadow root.
+-   ⬜ `FilterInvisibleUnicode`: Strips invisible Unicode tag characters (U+E0000 to U+E007F). On in the demo.
+-   ⬜ `HandleDropInternalContent`: Handles content dragged within the same editor. On in the demo.
+-   ⬜ `WordLikeStyles`: Word-like list spacing; images without a vertical alignment default to middle (#3482).
+
+## How this list was built
+
+Read from `master` at `be9e310` (2026-11-16), then updated for the 15 commits up to `cc69e7f` (2026-12-08):
+
+-   Plugins: `packages/roosterjs-content-model-plugins/lib/index.ts` and its folders.
+-   Core: `packages/roosterjs-content-model-core/lib/corePlugin/` and `lib/command/`.
+-   APIs: folders under `packages/roosterjs-content-model-api/lib/publicApi/`.
+-   Markdown and React UI: `packages/roosterjs-content-model-markdown/lib/index.ts` and folders under `packages/roosterjs-react/lib/`.
+-   Flags: `packages/roosterjs-content-model-types/lib/editor/ExperimentalFeature.ts`. Platform notes come from `isMac`, `isAndroid`, `isSafari`, and `isMobileOrTablet` checks in package `lib/` code.
+-   Demo: ribbon tabs and buttons (`controlsV2/tabs/ribbonButtons.ts`), title bar and wired plugins (`controlsV2/mainPane/MainPane.tsx`), plugin toggles and defaults (`controlsV2/sidePane/editorOptions/`), presets, and API Playground entries (`controlsV2/sidePane/apiPlayground/apiEntries.ts`).
+
+Internal plumbing with no user-visible behavior (caching, core API wiring, DOM conversion) isn't listed. To update the list, re-read the same sources, add new folders or exports as ⬜ lines, and remove lines whose code is gone.
+
+## Entry contract
+
+Each feature page is `features/<area>.md`, named after its area id above. It opens with a short paragraph on what the feature does from the user's point of view, then uses exactly these four H2s, in order:
+
+1. `Sub-features`: entry points and variants, with the code behind each.
+2. `How to get to it (user POV)`: steps from opening the demo to using the feature, with the labels a user sees.
+3. `Driving it with rooster`: how to drive the feature with `yarn rooster` (`tools/rooster/`): its samples, useful checks, and kept cases, each case with the date, commit, and browser it was proven on, plus the manual route for anything rooster can't drive yet.
+4. `Gotchas`: what can fool you, such as detection rules, browser differences, demo-only defaults, and skipped tests.
+
+State expected results inside those sections, each tied to the test that asserts it or marked "needs maintainer confirmation".

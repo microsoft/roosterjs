@@ -1,0 +1,490 @@
+{
+    "samples": [
+        {
+            "id": "word-desktop-list-fonts",
+            "app": "Word Desktop",
+            "description": "Hand-written Word markup: numbered headings, a bullet with a bold lead-in, and a table, with Aptos body text between them.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromWordTest.ts",
+                "tests": ["E2E isolate Word list fonts from following paragraphs and tables"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "word-desktop-numbered-headings",
+            "app": "Word Desktop",
+            "description": "Hand-written Word markup: numbered headings (1, 2.1, 3.1) with top spacing, then an ordinary bullet.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromWordTest.ts",
+                "tests": ["E2E preserve Word numbered heading labels and spacing"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "word-desktop-two-paragraphs",
+            "app": "Word Desktop",
+            "description": "Two short paragraphs with Word's full style sheet.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromWordTest.ts",
+                "tests": ["E2E"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "word-desktop-table-windowtext",
+            "app": "Word Desktop",
+            "description": "A bordered two-cell table and text colored windowtext.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromWordTest.ts",
+                "tests": ["E2E Content with Table, borders and text using windowtext"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            },
+            "notes": "text comes from another test's clipboard and doesn't match this HTML."
+        },
+        {
+            "id": "word-desktop-numbered-lists",
+            "app": "Word Desktop",
+            "description": "Numbered lists and bold text from a Word document, with the text masked as ■.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromWordTest.ts",
+                "tests": ["E2E Word Content "],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "word-desktop-colored-numbered-list",
+            "app": "Word Desktop",
+            "description": "A numbered list with lettered sub-items in colored text, plus Word's picture of it.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromWordTest.ts",
+                "tests": ["E2E bullet with font color"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "word-desktop-bullets-cm-margins",
+            "app": "Word Desktop",
+            "description": "Bullet lists with margins in cm and a one-cell table, with the text masked as ■.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromWordTest.ts",
+                "tests": ["E2E remove bullet padding if margin is in cm units"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "word-desktop-headings-as-list",
+            "app": "Word Desktop",
+            "description": "Headings and paragraphs that Word marks as list items, with extra Word styles and the text masked as ■.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromWordTest.ts",
+                "tests": ["E2E paragraphs that are handled as list and with unneeded styles"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "word-desktop-nested-bullets",
+            "app": "Word Desktop",
+            "description": "Hand-written Word markup: a bullet list three levels deep.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/wordNestedListMarginTest.ts",
+                "tests": ["does not add top margins to nested Word list levels"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "word-online-outline-headings",
+            "app": "Word Online",
+            "description": "Hand-written Word Online markup: colored numbered headings three levels deep (2.1.1), then plain body text.",
+            "pasteSource": "wacComponents",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromWacTest.ts",
+                "tests": [
+                    "Preserve Word Online outline labels, alignment, and heading marker fonts"
+                ],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "word-online-table-padding-superscript",
+            "app": "Word Online",
+            "description": "Hand-written Word Online markup: an indented bullet, 8pt superscript and subscript, and a two-cell table where one cell has zero padding.",
+            "pasteSource": "wacComponents",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromWacTest.ts",
+                "tests": [
+                    "Preserve Word Online table padding and explicitly sized superscripts and subscripts"
+                ],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "word-online-empty-paragraphs-after-tables",
+            "app": "Word Online",
+            "description": "Hand-written Word Online markup: tables followed by empty paragraphs that carry the selection highlight.",
+            "pasteSource": "wacComponents",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromWacTest.ts",
+                "tests": [
+                    "Preserve empty Word Online paragraphs after tables without adding lines to populated paragraphs"
+                ],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "word-online-paragraph-and-bullet",
+            "app": "Word Online",
+            "description": "A paragraph and a one-item bullet list.",
+            "pasteSource": "wacComponents",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromWacTest.ts",
+                "tests": ["E2E"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "word-online-table",
+            "app": "Word Online",
+            "description": "A bordered one-row, two-cell table and the paragraph after it.",
+            "pasteSource": "wacComponents",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromWacTest.ts",
+                "tests": ["Content from Word Online with table"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            },
+            "notes": "text comes from another test's clipboard and doesn't match this HTML. The three Â characters in the HTML are a mis-decoded no-break space from the original capture."
+        },
+        {
+            "id": "excel-desktop-two-cells",
+            "app": "Excel Desktop",
+            "description": "Two cells that both say \"Test\".",
+            "pasteSource": "excelDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromExcelTest.ts",
+                "tests": ["E2E", "E2E paste as image"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            },
+            "notes": "imageDataUri is a placeholder URL from the test, not image data. The \"E2E paste as image\" test pastes this as asImage."
+        },
+        {
+            "id": "excel-desktop-table-text-color",
+            "app": "Excel Desktop",
+            "description": "An eight-row work item table (No., ID, Work Item Type) with link cells and colored text.",
+            "pasteSource": "excelDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromExcelTest.ts",
+                "tests": ["Copy Table with text color in cell"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "excel-online-two-cells",
+            "app": "Excel Online",
+            "description": "Two cells that both say \"Test\".",
+            "pasteSource": "excelOnline",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromExcelOnlineTest.ts",
+                "tests": ["E2E"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "excel-online-table-text-color",
+            "app": "Excel Online",
+            "description": "The same eight-row work item table as excel-desktop-table-text-color, with link cells and colored text.",
+            "pasteSource": "excelOnline",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromExcelOnlineTest.ts",
+                "tests": ["E2E Table with table cells with text color"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "excel-non-native-empty-row",
+            "app": "Excel (non-native)",
+            "description": "One empty two-cell row with a web data/shadow-workbook file on the clipboard and no Office markup in the HTML.",
+            "pasteSource": "excelNonNativeEvent",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromExcelNonNativeTest.ts",
+                "tests": ["E2E"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "powerpoint-list-styles",
+            "app": "PowerPoint Desktop",
+            "description": "PowerPoint's bullet styles (circle, square, arrow, check mark) and numbering styles side by side, in several colors, plus PowerPoint's picture of them.",
+            "pasteSource": "powerPointDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromPowerPointDesktopTest.ts",
+                "tests": ["PowerPoint 1"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            },
+            "notes": "The test forces this source with a getDocumentSource spy, but detection without the spy returns it too."
+        },
+        {
+            "id": "powerpoint-bulleted-titles",
+            "app": "PowerPoint Desktop",
+            "description": "A bulleted list of five slide titles about meditation.",
+            "pasteSource": "powerPointDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromPowerPointDesktopTest.ts",
+                "tests": ["PowerPoint 2"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            },
+            "notes": "The test forces this source with a getDocumentSource spy, but detection without the spy returns it too."
+        },
+        {
+            "id": "powerpoint-bullets-with-paragraphs",
+            "app": "PowerPoint Desktop",
+            "description": "Three bullet headings, each followed by an arrow-bulleted paragraph.",
+            "pasteSource": "powerPointDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromPowerPointDesktopTest.ts",
+                "tests": ["PowerPoint 3"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            },
+            "notes": "The test forces this source with a getDocumentSource spy, but detection without the spy returns it too."
+        },
+        {
+            "id": "powerpoint-mixed-numbering",
+            "app": "PowerPoint Desktop",
+            "description": "An outline that mixes 1., a), 1), I., a., and i. numbering, with bold headings and body paragraphs.",
+            "pasteSource": "powerPointDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromPowerPointDesktopTest.ts",
+                "tests": ["PowerPoint 4"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            },
+            "notes": "The test forces this source with a getDocumentSource spy, but detection without the spy returns it too."
+        },
+        {
+            "id": "onenote-numbering-styles",
+            "app": "OneNote Desktop",
+            "description": "One-item numbered lists in 19 OneNote numbering styles (1., 1st., a., (A), One., and more), then a three-item list.",
+            "pasteSource": "oneNoteDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromOneNoteTest.ts",
+                "tests": ["OneNote"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            },
+            "notes": "The test forces this source with a getDocumentSource spy, but detection without the spy returns it too."
+        },
+        {
+            "id": "onenote-meeting-notes",
+            "app": "OneNote Desktop",
+            "description": "OneNote's meeting notes template: labels, then an agenda numbered 1), a., i. three levels deep.",
+            "pasteSource": "oneNoteDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromOneNoteTest.ts",
+                "tests": ["OneNote 2"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            },
+            "notes": "The test forces this source with a getDocumentSource spy, but detection without the spy returns it too."
+        },
+        {
+            "id": "onenote-bullet-styles",
+            "app": "OneNote Desktop",
+            "description": "One-item bullet lists in 34 OneNote bullet styles, from dots and squares to arrows and symbols.",
+            "pasteSource": "oneNoteDesktop",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromOneNoteTest.ts",
+                "tests": ["OneNote 3"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            },
+            "notes": "The test forces this source with a getDocumentSource spy, but detection without the spy returns it too."
+        },
+        {
+            "id": "google-sheets-table",
+            "app": "Google Sheets",
+            "description": "A 45-cell table inside its google-sheets-html-origin wrapper, with the text masked as ■.",
+            "pasteSource": "googleSheets",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteFromGoggleSheetsTest.ts",
+                "tests": ["E2E"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "web-outlook-table-borders",
+            "app": "Web page",
+            "description": "A one-row, three-cell bordered table (No., ID, Work Item Type) copied in the browser from Outlook on the web, with inline computed styles.",
+            "pasteSource": "default",
+            "from": {
+                "file": "packages/roosterjs-content-model-plugins/test/paste/e2e/cmPasteTest.ts",
+                "tests": ["Paste Table and keep borders"],
+                "commit": "cc69e7f357dc61f523eb000944aed67c1cb8281d"
+            }
+        },
+        {
+            "id": "web-page-snippet",
+            "app": "Web page",
+            "description": "A made-up trail guide snippet with two headings, bold and italic text, a link, and a bullet list, in the markup a browser copies.",
+            "pasteSource": "default",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "web-page-table",
+            "app": "Web page",
+            "description": "A made-up opening hours table with a shaded header row and bordered cells, in the markup a browser copies.",
+            "pasteSource": "default",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "text-plain-notes",
+            "app": "Plain text",
+            "description": "Made-up notes as plain text only: a blank line, tab-indented lines, a double space, an email address, and a URL.",
+            "pasteSource": "default",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "image-png-only",
+            "app": "Image",
+            "description": "Only a 24x16 PNG on the clipboard (a dark blue square on light blue), as a screenshot tool would copy it.",
+            "pasteSource": "default",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "word-desktop-percent-line-height",
+            "app": "Word Desktop",
+            "description": "Made-up Word body text and a bullet list where paragraphs and their runs carry percentage line heights (107% and 115%).",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "word-desktop-list-inline-margins",
+            "app": "Word Desktop",
+            "description": "Made-up Word lists that mix List Paragraph and Normal-style items, some with Word's default indent inline: .5in in one list, 36pt in the other, which starts with a Normal-style item.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "word-desktop-classed-list-add-space",
+            "app": "Word Desktop",
+            "description": "A made-up two-level Word numbered list where every item is a List Paragraph (CxSpFirst, CxSpMiddle, CxSpLast) with its indent and mso-add-space inline.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "web-stylesheet-specificity",
+            "app": "Web page",
+            "description": "Made-up HTML with its own style sheet, where ID, class, and descendant rules set color and font style, and a later, less specific p rule sets them too.",
+            "pasteSource": "default",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "word-desktop-class-vs-later-p-rule",
+            "app": "Word Desktop",
+            "description": "Made-up Word paragraphs whose font comes only from the MsoNormal rule (Calibri 11pt), which Word's style sheet follows with its Normal (Web) p rule (Times New Roman 12pt); one paragraph really is Normal (Web).",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "word-desktop-bold-list-heading",
+            "app": "Word Desktop",
+            "description": "Made-up Word notes with numbered headings, 1 bold from a <b> and 1.1 bold from its heading style, then a bulleted list in li markup with one bold item and one bold lead-in.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "powerpoint-table-bulleted-cell",
+            "app": "PowerPoint Desktop",
+            "description": "A made-up 2x2 PowerPoint table in 18pt with gray 1pt borders, whose Status cell holds two bullets.",
+            "pasteSource": "powerPointDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "powerpoint-table-numbered-cell",
+            "app": "PowerPoint Desktop",
+            "description": "The same kind of made-up PowerPoint table with a numbered list (1, 2) in its Steps cell.",
+            "pasteSource": "powerPointDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "powerpoint-table-big-numbers",
+            "app": "PowerPoint Desktop",
+            "description": "A made-up one-row PowerPoint table whose narrow cell holds a 28pt numbered list that starts at 9, so the wide numbers 10 and 11 need room inside the cell.",
+            "pasteSource": "powerPointDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "powerpoint-bullets-outside-table",
+            "app": "PowerPoint Desktop",
+            "description": "Two made-up 18pt PowerPoint bullets with no table, whose paragraphs set their own font size: the control for the table samples.",
+            "pasteSource": "powerPointDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "word-desktop-list-italic-underline",
+            "app": "Word Desktop",
+            "description": "A made-up Word packing list whose items carry their own italic and underline, on and off: an italic item, an underlined item, an item that turns italic off with one italic word, an item that turns underline off with one underlined word, and a plain item.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "word-desktop-italic-style-list",
+            "app": "Word Desktop",
+            "description": "Made-up Word trail notes: a numbered list in an italic paragraph style with one item that turns italic off and has one italic word again, then a numbered Heading 4, which Word's style makes italic, and a plain Heading 4.",
+            "pasteSource": "wordDesktop",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "web-italic-container-list",
+            "app": "Web page",
+            "description": "A made-up ranger note in an italic block, in the markup a browser copies, with a bullet list that keeps one italic item and has one item that turns italic off with one italic word again.",
+            "pasteSource": "default",
+            "from": {
+                "synthetic": true
+            }
+        },
+        {
+            "id": "web-italic-item-table-list",
+            "app": "Web page",
+            "description": "A made-up gear checklist in the markup a browser copies: an italic bullet holds a small table, and the bullet list in its cell has one item that turns italic off with one italic word again.",
+            "pasteSource": "default",
+            "from": {
+                "synthetic": true
+            }
+        }
+    ]
+}

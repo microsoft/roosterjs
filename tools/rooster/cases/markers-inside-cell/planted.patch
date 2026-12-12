@@ -1,0 +1,18 @@
+diff --git a/packages/roosterjs-content-model-dom/lib/modelToDom/handlers/handleList.ts b/packages/roosterjs-content-model-dom/lib/modelToDom/handlers/handleList.ts
+index ae6f190ac7b..5501e1046b6 100644
+--- a/packages/roosterjs-content-model-dom/lib/modelToDom/handlers/handleList.ts
++++ b/packages/roosterjs-content-model-dom/lib/modelToDom/handlers/handleList.ts
+@@ -118,6 +118,13 @@ export const handleList: ContentModelBlockHandler<ContentModelListItem> = (
+         applyFormat(newList, context.formatAppliers.listLevel, level.format, context);
+         applyFormat(newList, context.formatAppliers.dataset, level.dataset, context);
+ 
++        // Planted bug for the rooster self-test: lists in table cells lose their indent, so
++        // their numbers hang outside the cell while each list item's own box stays inside it.
++        if (newList.closest('td')) {
++            newList.style.paddingLeft = '0px';
++            newList.style.marginLeft = '0px';
++        }
++
+         if (isNewlyCreated) {
+             context.onNodeCreated?.(level, newList);
+         }

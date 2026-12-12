@@ -24,6 +24,7 @@
         "buildtest": "node tools/build.js normalize buildtest",
         "build:ci": "node --max-old-space-size=8192 tools/build.js --noProgressBar clean checkdep normalize eslint buildcommonjs buildamd buildmjs buildtest dts pack packprod builddemo builddoc",
         "start": "node tools/start.js",
+        "rooster": "node tools/rooster/rooster.js",
         "test": "node tools/build.js normalize & karma start --chrome",
         "test:chrome": "node tools/build.js normalize & karma start --chrome",
         "test:firefox": "node tools/build.js normalize & karma start --firefox",
@@ -91,6 +92,9 @@
     "dependencies": {
         "roosterjs-editor-types": "^8.62.0",
         "roosterjs-editor-dom": "^8.62.0"
+    },
+    "optionalDependencies": {
+        "playwright-core": "1.65.1"
     },
     "husky": {
         "hooks": {

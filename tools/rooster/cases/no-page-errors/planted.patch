@@ -1,0 +1,16 @@
+diff --git a/packages/roosterjs-content-model-core/lib/command/paste/paste.ts b/packages/roosterjs-content-model-core/lib/command/paste/paste.ts
+index d4e26a64598..3791bab1165 100644
+--- a/packages/roosterjs-content-model-core/lib/command/paste/paste.ts
++++ b/packages/roosterjs-content-model-core/lib/command/paste/paste.ts
+@@ -80,6 +80,11 @@ export function paste(
+ 
+     // 6. Merge pasted content into main Content Model
+     mergePasteContent(editor, eventResult, isFirstPaste);
++
++    // Planted bug for the rooster self-test: an uncaught error after every paste.
++    setTimeout(() => {
++        throw new Error('Planted paste error for the rooster self-test');
++    });
+ }
+ 
+ function createDOMFromHtml(

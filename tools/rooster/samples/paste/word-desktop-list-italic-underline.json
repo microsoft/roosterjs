@@ -1,0 +1,9 @@
+{
+    "types": ["text/plain", "text/html"],
+    "text": "Packing list for the lake trip:\r\n1.\tTent poles, in the blue bag\r\n2.\tSleeping bags for everyone\r\n3.\tCamp stove and one spare lighter\r\n4.\tLantern and fresh batteries\r\n5.\tWater filter\r\nPack the night before.",
+    "image": null,
+    "files": [],
+    "rawHtml": "<html xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:w=\"urn:schemas-microsoft-com:office:word\" xmlns:m=\"http://schemas.microsoft.com/office/2004/12/omml\" xmlns=\"http://www.w3.org/TR/REC-html40\">\n<head>\n<meta http-equiv=Content-Type content=\"text/html; charset=utf-8\">\n<meta name=ProgId content=Word.Document>\n<meta name=Generator content=\"Microsoft Word 15\">\n<meta name=Originator content=\"Microsoft Word 15\">\n<style>\n<!--\np.MsoNormal, li.MsoNormal, div.MsoNormal\n\t{margin:0in;\n\tfont-size:11.0pt;\n\tfont-family:\"Aptos\",sans-serif;}\n@list l0\n\t{mso-list-id:1;\n\tmso-list-type:hybrid;}\n@list l0:level1\n\t{mso-level-tab-stop:none;\n\tmso-level-number-position:left;\n\ttext-indent:-.25in;}\n-->\n</style>\n</head>\n<body lang=EN-US style='tab-interval:.5in;word-wrap:break-word'>\n<!--StartFragment-->\n<p class=MsoNormal>Packing list for the lake trip:</p>\n<ol style='margin-top:0in' start=1 type=1>\n <li class=MsoNormal style='mso-list:l0 level1 lfo1;font-style:italic'>Tent poles, in the blue bag</li>\n <li class=MsoNormal style='mso-list:l0 level1 lfo1;text-decoration:underline'>Sleeping bags for everyone</li>\n <li class=MsoNormal style='mso-list:l0 level1 lfo1;font-style:normal'>Camp stove and one <i>spare</i> lighter</li>\n <li class=MsoNormal style='mso-list:l0 level1 lfo1;text-decoration:none'>Lantern and <u>fresh</u> batteries</li>\n <li class=MsoNormal style='mso-list:l0 level1 lfo1'>Water filter</li>\n</ol>\n<p class=MsoNormal>Pack the night before.</p>\n<!--EndFragment-->\n</body>\n</html>",
+    "customValues": {},
+    "pasteNativeEvent": true
+}
