@@ -189,6 +189,11 @@ export interface FormatHandlerTypeMap {
     link: LinkFormat;
 
     /**
+     * Title overrides within an existing hyperlink, without reparsing its identity
+     */
+    linkTitle: LinkFormat;
+
+    /**
      * Format for TextAlignFormat under list item
      */
     listItemAlign: TextAlignFormat;

@@ -24,6 +24,7 @@ import { legacyTableBorderFormatHandler } from './table/legacyTableBorderFormatH
 import { letterSpacingFormatHandler } from './segment/letterSpacingFormatHandler';
 import { lineHeightFormatHandler } from './block/lineHeightFormatHandler';
 import { linkFormatHandler } from './segment/linkFormatHandler';
+import { linkTitleFormatHandler } from './segment/linkTitleFormatHandler';
 import { listItemAlignFormatHandler } from './list/listItemAlignFormatHandler';
 import { listItemThreadFormatHandler } from './list/listItemThreadFormatHandler';
 import { listLevelThreadFormatHandler } from './list/listLevelThreadFormatHandler';
@@ -90,6 +91,7 @@ const defaultFormatHandlerMap: FormatHandlers = {
     letterSpacing: letterSpacingFormatHandler,
     lineHeight: lineHeightFormatHandler,
     link: linkFormatHandler,
+    linkTitle: linkTitleFormatHandler,
     listItemAlign: listItemAlignFormatHandler,
     listItemThread: listItemThreadFormatHandler,
     listLevelThread: listLevelThreadFormatHandler,
@@ -241,7 +243,7 @@ export const defaultFormatKeysPerCategory: {
         'textAlign',
         'undeletableLink',
     ],
-    segmentUnderLink: ['textColor'],
+    segmentUnderLink: ['textColor', 'linkTitle'],
     code: ['fontFamily', 'display'],
     data: ['dataValue'],
     dataset: ['dataset'],

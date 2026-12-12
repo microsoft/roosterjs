@@ -28,7 +28,7 @@ export type LinkFormat = {
     anchorClass?: string;
 
     /**
-     * Title attribute of anchor element
+     * Title attribute of anchor element. Empty suppresses inherited titles; undefined leaves it absent.
      */
     anchorTitle?: string;
 

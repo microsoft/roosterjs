@@ -3,6 +3,7 @@ import { createDomToModelContext } from 'roosterjs-content-model-dom';
 import { createPasteBrProcessor } from '../../override/pasteBrProcessor';
 import { createPasteEntityProcessor } from '../../override/pasteEntityProcessor';
 import { createPasteGeneralProcessor } from '../../override/pasteGeneralProcessor';
+import { createPasteLinkFormatParser } from '../../override/pasteLinkFormatParser';
 import { createPasteTableRowHeightParser } from '../../override/pasteTableRowHeightParser';
 import { createPasteWordBreakFormatParser } from '../../override/pasteWordBreakFormatParser';
 import { createPasteSpellCheckFormatParser } from '../../override/pasteSpellCheckFormatParser';
@@ -68,6 +69,16 @@ export function createDomToModelContextForSanitizing(
             formatParserOverride: {
                 display: createPasteDisplayFormatParser(sanitizingOption),
                 hidden: createPasteHiddenFormatParser(sanitizingOption),
+                link: createPasteLinkFormatParser(
+                    sanitizingOption,
+                    'link',
+                    defaultOption?.formatParserOverride?.link
+                ),
+                linkTitle: createPasteLinkFormatParser(
+                    sanitizingOption,
+                    'linkTitle',
+                    defaultOption?.formatParserOverride?.linkTitle
+                ),
                 whiteSpace: pasteWhiteSpaceFormatParser,
                 tableRowHeight: createPasteTableRowHeightParser(sanitizingOption),
                 wordBreak: createPasteWordBreakFormatParser(sanitizingOption),
