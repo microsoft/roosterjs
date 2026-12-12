@@ -88,6 +88,14 @@ class SnapshotsManagerImpl implements SnapshotsManager {
         } else if (isSameSnapshot) {
             // replace the currentSnapshot's metadata so the selection is updated
             this.snapshots.snapshots.splice(this.snapshots.currentIndex, 1, snapshot);
+        } else if (snapshot.selection) {
+            // A deduplicated stateful snapshot still supplies the latest selection.
+            // Keep the stored HTML's state and color mode, including state omitted by the caller.
+            this.snapshots.snapshots.splice(this.snapshots.currentIndex, 1, {
+                ...currentSnapshot,
+                selection: snapshot.selection,
+                logicalRootPath: snapshot.logicalRootPath,
+            });
         }
 
         this.snapshots.onChanged?.('add');

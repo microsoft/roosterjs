@@ -584,6 +584,183 @@ describe('SnapshotsManagerImpl.addSnapshot', () => {
 
         expect(onChanged).toHaveBeenCalledWith('add');
     });
+
+    describe('same-content selection metadata', () => {
+        const oldSelection: Snapshot['selection'] = {
+            type: 'range',
+            start: [0, 0],
+            end: [0, 0],
+            isReverted: false,
+        };
+        const newSelection: Snapshot['selection'] = {
+            type: 'range',
+            start: [3, 0, 0],
+            end: [6, 0, 0],
+            isReverted: true,
+        };
+
+        const cases: {
+            name: string;
+            current: Partial<Snapshot>;
+            candidate: Partial<Snapshot>;
+        }[] = [
+            { name: 'missing state', current: {}, candidate: {} },
+            {
+                name: 'empty state',
+                current: { additionalState: {} },
+                candidate: { additionalState: {} },
+            },
+            { name: 'omitted empty state', current: { additionalState: {} }, candidate: {} },
+            {
+                name: 'equal custom state',
+                current: { additionalState: { custom: 'value' } },
+                candidate: { additionalState: { custom: 'value' } },
+            },
+            {
+                name: 'omitted custom and entity state',
+                current: {
+                    additionalState: { custom: 'value' },
+                    entityStates: [{ type: 'test', id: 'entity', state: 'value' }],
+                },
+                candidate: {},
+            },
+        ];
+
+        cases.forEach(({ name, current, candidate }) => {
+            it('refreshes ' + name + ' without changing history or authoritative state', () => {
+                const original: Snapshot = {
+                    html: '<div>text</div>',
+                    isDarkMode: true,
+                    selection: oldSelection,
+                    logicalRootPath: [0, 1],
+                    ...current,
+                };
+                const redo: Snapshot = { html: '<div>next</div>', isDarkMode: true };
+                service.addSnapshot(original, true);
+                service.addSnapshot(redo, false);
+                snapshots.currentIndex = 0;
+                const totalSize = snapshots.totalSize;
+                const onChanged = jasmine.createSpy('onChanged');
+                snapshots.onChanged = onChanged;
+
+                service.addSnapshot(
+                    {
+                        html: original.html,
+                        isDarkMode: true,
+                        selection: newSelection,
+                        logicalRootPath: undefined,
+                        ...candidate,
+                    },
+                    true
+                );
+
+                expect(snapshots.snapshots).toEqual([
+                    {
+                        ...original,
+                        selection: newSelection,
+                        logicalRootPath: undefined,
+                    },
+                    redo,
+                ]);
+                expect(snapshots.currentIndex).toBe(0);
+                expect(snapshots.totalSize).toBe(totalSize);
+                expect(snapshots.autoCompleteIndex).toBe(0);
+                expect(service.canMove(-1)).toBeFalse();
+                expect(service.canMove(1)).toBeTrue();
+                expect(onChanged.calls.allArgs()).toEqual([['add']]);
+                expect(service.move(1)).toBe(redo);
+            });
+        });
+
+        it('keeps entity identity and dark HTML metadata while refreshing the logical selection root', () => {
+            const entityStates: Snapshot['entityStates'] = [
+                { type: 'test', id: 'entity', state: 'value' },
+            ];
+            const original: Snapshot = {
+                html: '<div>text</div>',
+                isDarkMode: true,
+                additionalState: {},
+                entityStates,
+                selection: oldSelection,
+            };
+            service.addSnapshot(original, true);
+            service.addSnapshot(
+                {
+                    ...original,
+                    isDarkMode: false,
+                    selection: newSelection,
+                    logicalRootPath: [0, 0],
+                },
+                false
+            );
+            expect(snapshots.snapshots).toEqual([
+                { ...original, selection: newSelection, logicalRootPath: [0, 0] },
+            ]);
+            expect(snapshots.snapshots[0].entityStates).toBe(entityStates);
+            service.addSnapshot({ html: 'next', isDarkMode: true }, false);
+            expect(service.canUndoAutoComplete()).toBeTrue();
+        });
+
+        it('does not erase a stateful selection when the candidate supplies none', () => {
+            const original: Snapshot = {
+                html: 'text',
+                isDarkMode: true,
+                additionalState: {},
+                selection: oldSelection,
+                logicalRootPath: [0, 0],
+            };
+            service.addSnapshot(original, false);
+            service.addSnapshot({ html: 'text', isDarkMode: false, additionalState: {} }, false);
+            expect(snapshots.snapshots).toEqual([original]);
+        });
+
+        const changedStates: {
+            name: string;
+            current: Partial<Snapshot>;
+            candidate: Partial<Snapshot>;
+        }[] = [
+            { name: 'missing to empty state', current: {}, candidate: { additionalState: {} } },
+            {
+                name: 'custom to empty state',
+                current: { additionalState: { custom: 'value' } },
+                candidate: { additionalState: {} },
+            },
+            {
+                name: 'changed custom state',
+                current: { additionalState: { custom: 'value' } },
+                candidate: { additionalState: { custom: 'next' } },
+            },
+            {
+                name: 'distinct entity arrays',
+                current: { entityStates: [] },
+                candidate: { entityStates: [] },
+            },
+        ];
+        changedStates.forEach(({ name, current, candidate }) => {
+            it('preserves the existing admission policy for ' + name, () => {
+                const original: Snapshot = {
+                    html: 'text',
+                    isDarkMode: false,
+                    selection: oldSelection,
+                    ...current,
+                };
+                const next: Snapshot = {
+                    html: 'text',
+                    isDarkMode: false,
+                    selection: newSelection,
+                    ...candidate,
+                };
+                service.addSnapshot(original, true);
+                service.addSnapshot({ html: 'redo', isDarkMode: false }, false);
+                snapshots.currentIndex = 0;
+                service.addSnapshot(next, false);
+                expect(snapshots.snapshots).toEqual([original, next]);
+                expect(snapshots.currentIndex).toBe(1);
+                expect(snapshots.totalSize).toBe(8);
+                expect(service.canMove(1)).toBeFalse();
+            });
+        });
+    });
 });
 
 describe('SnapshotsManagerImpl.canMove', () => {
