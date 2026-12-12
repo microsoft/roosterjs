@@ -191,7 +191,7 @@ describe('paste with content model & paste plugin', () => {
 
         paste(editor!, clipboardData);
 
-        expect(setProcessorF.setProcessor).toHaveBeenCalledTimes(2);
+        expect(setProcessorF.setProcessor).toHaveBeenCalledTimes(3);
         expect(addParserF.addParser).toHaveBeenCalledTimes(DEFAULT_TIMES_ADD_PARSER_CALLED + 7);
         expect(WordDesktopFile.processPastedContentFromWordDesktop).toHaveBeenCalledTimes(1);
     });
@@ -247,7 +247,7 @@ describe('paste with content model & paste plugin', () => {
 
         paste(editor!, clipboardData, 'asPlainText');
 
-        expect(setProcessorF.setProcessor).toHaveBeenCalledTimes(2);
+        expect(setProcessorF.setProcessor).toHaveBeenCalledTimes(3);
         expect(addParserF.addParser).toHaveBeenCalledTimes(13);
         expect(WordDesktopFile.processPastedContentFromWordDesktop).toHaveBeenCalledTimes(1);
     });
