@@ -266,10 +266,10 @@ function getBulletFromMetadata(listMetadata: WordMetadata | undefined, listType:
                 templateValue = 'Number';
                 break;
         }
-        const template = (listMetadata['mso-level-text'] || '')
-            .replace('\\', '')
-            .replace('"', '')
-            .replace(TEMPLATE_VALUE_REGEX, '${' + templateValue + '}');
+        const template = decodeCssEscapes(listMetadata['mso-level-text']).replace(
+            TEMPLATE_VALUE_REGEX,
+            '${' + templateValue + '}'
+        );
 
         templateFinal = '"' + template + ' "';
     } else {
@@ -293,6 +293,24 @@ function getBulletFromMetadata(listMetadata: WordMetadata | undefined, listType:
     }
 
     return getListStyleTypeFromString(listType, templateFinal);
+}
+
+function decodeCssEscapes(value: string): string {
+    return value.replace(
+        /\\(?:([0-9a-f]{1,6})(?:\r\n|[ \t\n\r\f])?|\r\n|[\n\r\f]|([\s\S]))/gi,
+        (_match, hex: string | undefined, character: string | undefined) => {
+            if (!hex) {
+                return character || '';
+            }
+
+            const codePoint = parseInt(hex, 16);
+            return codePoint == 0 ||
+                codePoint > 0x10ffff ||
+                (codePoint >= 0xd800 && codePoint <= 0xdfff)
+                ? '\uFFFD'
+                : String.fromCodePoint(codePoint);
+        }
+    );
 }
 
 function setStartNumber(
