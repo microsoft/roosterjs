@@ -2,6 +2,28 @@ import { BeforePasteEvent } from 'roosterjs-content-model-types';
 import { getStyleMetadata } from '../../../lib/paste/WordDesktop/getStyleMetadata';
 
 describe('getStyleMetadata', () => {
+    it('preserves marker escapes and interior quotes while removing only surrounding quotes', () => {
+        const templates = [
+            String.raw`\(%1\)`,
+            String.raw`\\(%1)`,
+            String.raw`(%1)\"`,
+            "(%1)'",
+            '\\28\t%1\\29\r\n',
+            '(%1\\\n)',
+        ];
+        templates.forEach(template => {
+            const metadata = getStyleMetadata(
+                `<style>@list l0:level1 {mso-level-text:"${template}";}</style>`
+            );
+            expect(metadata.get('l0:level1')?.['mso-level-text']).toBe(template);
+        });
+        expect(
+            getStyleMetadata("<style>@list l0:level1 {mso-level-text:'(%1)'}</style>").get(
+                'l0:level1'
+            )?.['mso-level-text']
+        ).toBe('(%1)');
+    });
+
     it('keeps partial LFO overrides distinct from base defaults', () => {
         const metadata = getStyleMetadata(`<style>
             @list l0:level1 {mso-level-number-format:alpha-upper;mso-level-text:"%1)";}

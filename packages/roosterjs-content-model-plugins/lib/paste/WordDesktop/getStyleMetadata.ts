@@ -93,7 +93,15 @@ export function getStyleMetadata(htmlString: string) {
                 const [key, value] = entry.split(':');
                 if (key && value) {
                     const formatedKey = key.replace(FORMATING_REGEX, '').trimRight().trimLeft();
-                    const formatedValue = value.replace(FORMATING_REGEX, '').trimRight().trimLeft();
+                    // Marker strings need their literal quotes and escape terminators intact.
+                    const formatedValue =
+                        formatedKey == 'mso-level-text'
+                            ? value
+                                  .trim()
+                                  .replace(/\}$/, '')
+                                  .trim()
+                                  .replace(/^(['"])([\s\S]*)\1$/, '$2')
+                            : value.replace(FORMATING_REGEX, '').trimRight().trimLeft();
                     // 5.
                     record[formatedKey] = formatedValue;
                 }
