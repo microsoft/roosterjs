@@ -318,8 +318,9 @@ describe('Word native table layout', () => {
     it('projects nested tables before measuring their outer rows and transforms each once', () => {
         let options: DomToModelOptionForSanitizing | undefined;
         const transform = jasmine.createSpy('transform').and.callFake((value: string) => value);
-        configure({ 'table-layout': transform }, {}, event => {
+        configure({}, {}, event => {
             if (event.eventType == 'beforePaste') {
+                event.domToModelOption.styleSanitizers['table-layout'] = transform;
                 options = event.domToModelOption;
             }
         });
@@ -328,13 +329,21 @@ describe('Word native table layout', () => {
         source.innerHTML =
             '<table style="width:260px;table-layout:fixed"><tr><td>' +
             '<table style="width:240px;mso-table-layout-alt:fixed"><tr>' +
-            '<td style="width:120px">Short</td>' +
+            '<td style="width:120px">LongUnbrokenReference</td>' +
             '<td style="width:120px;word-break:break-all">LongUnbrokenReferenceIdentifier</td>' +
             '</tr></table></td></tr></table>';
         document.body.appendChild(source);
+        const reference = source.cloneNode(true) as HTMLDivElement;
+        const referenceOuter = reference.querySelector('table')!;
+        referenceOuter.querySelector('table')!.style.tableLayout = 'fixed';
+        document.body.appendChild(reference);
         try {
             const outer = source.querySelector('table')!;
             const inner = outer.querySelector('table')!;
+            const expectedHeight = referenceOuter.rows[0].getBoundingClientRect().height;
+
+            expect(outer.rows[0].getBoundingClientRect().height).not.toBe(expectedHeight);
+
             const model = domToContentModel(
                 source,
                 createDomToModelContext({ recalculateTableSize: true }, options)
@@ -343,7 +352,8 @@ describe('Word native table layout', () => {
             expect(transform).toHaveBeenCalledTimes(2);
             const table = model.blocks[0];
             if (table.blockType == 'Table') {
-                expect(table.rows[0].height).toBe(outer.rows[0].getBoundingClientRect().height);
+                expect(table.rows[0].height).toBe(expectedHeight);
+                expect(outer.rows[0].getBoundingClientRect().height).toBe(expectedHeight);
                 const nested = table.rows[0].cells[0].blocks.find(b => b.blockType == 'Table');
                 expect(nested?.blockType).toBe('Table');
                 if (nested?.blockType == 'Table') {
@@ -357,6 +367,7 @@ describe('Word native table layout', () => {
             }
         } finally {
             source.remove();
+            reference.remove();
         }
     });
 
