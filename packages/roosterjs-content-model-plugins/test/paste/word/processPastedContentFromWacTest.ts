@@ -2958,6 +2958,7 @@ describe('wordOnlineHandler', () => {
                                         src: 'http://www.microsoft.com',
                                         format: {
                                             textTransform: 'none',
+                                            fontVariantCaps: 'normal',
                                             fontFamily:
                                                 '"Segoe UI", "Segoe UI Web", Arial, Verdana, sans-serif',
                                             fontSize: '12px',
@@ -3428,6 +3429,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '20pt',
@@ -3445,6 +3448,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     'WordVisiCarriageReturn_MSFontService, "Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '20pt',
@@ -3462,6 +3467,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     'WordVisiCarriageReturn_MSFontService, "Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '20pt',
@@ -3480,6 +3487,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '20pt',
@@ -3497,6 +3506,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '20pt',
@@ -3583,6 +3594,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '21.5pt',
@@ -3600,6 +3613,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '21.5pt',
@@ -3691,6 +3706,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     'Aptos_MSFontService, Aptos_MSFontService_EmbeddedFont, Aptos_MSFontService_MSFontService, sans-serif',
                                                                                 fontSize: '14pt',
@@ -3708,6 +3725,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     'Aptos_MSFontService, Aptos_MSFontService_EmbeddedFont, Aptos_MSFontService_MSFontService, sans-serif',
                                                                                 fontSize: '14pt',
@@ -3823,6 +3842,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -3841,6 +3862,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -3883,6 +3906,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -3926,6 +3951,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -3944,6 +3971,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     'WordVisiCarriageReturn_MSFontService, "Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -3961,6 +3990,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     'WordVisiCarriageReturn_MSFontService, "Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -3979,6 +4010,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4022,6 +4055,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4040,6 +4075,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4058,6 +4095,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4076,6 +4115,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4094,6 +4135,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4112,6 +4155,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4154,6 +4199,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4196,6 +4243,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4213,6 +4262,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4254,6 +4305,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4296,6 +4349,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4313,6 +4368,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     'WordVisiCarriageReturn_MSFontService, "Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4329,6 +4386,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     'WordVisiCarriageReturn_MSFontService, "Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4346,6 +4405,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4363,6 +4424,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4405,6 +4468,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4423,6 +4488,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     'WordVisiCarriageReturn_MSFontService, "Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4440,6 +4507,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     'WordVisiCarriageReturn_MSFontService, "Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4458,6 +4527,8 @@ describe('wordOnlineHandler', () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 fontFamily:
                                                                                     '"Segoe UI", "Segoe UI_EmbeddedFont", "Segoe UI_MSFontService", sans-serif',
                                                                                 fontSize: '12pt',
@@ -4690,6 +4761,7 @@ describe('wordOnlineHandler', () => {
                         if (paragraph.blockType == 'Paragraph') {
                             paragraph.segments.forEach(segment => {
                                 segment.format.textTransform = 'none';
+                                segment.format.fontVariantCaps = 'normal';
                             });
                         }
                     });

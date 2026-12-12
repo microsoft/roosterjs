@@ -2,6 +2,7 @@ import type { BackgroundColorFormat } from './formatParts/BackgroundColorFormat'
 import type { BoldFormat } from './formatParts/BoldFormat';
 import type { FontFamilyFormat } from './formatParts/FontFamilyFormat';
 import type { FontSizeFormat } from './formatParts/FontSizeFormat';
+import type { FontVariantCapsFormat } from './formatParts/FontVariantCapsFormat';
 import type { HiddenFormat } from './formatParts/HiddenFormat';
 import type { ItalicFormat } from './formatParts/ItalicFormat';
 import type { LetterSpacingFormat } from './formatParts/LetterSpacingFormat';
@@ -18,6 +19,7 @@ import type { UnderlineFormat } from './formatParts/UnderlineFormat';
  */
 export type ContentModelSegmentFormat = TextColorFormat &
     TextTransformFormat &
+    FontVariantCapsFormat &
     BackgroundColorFormat &
     LetterSpacingFormat &
     FontSizeFormat &

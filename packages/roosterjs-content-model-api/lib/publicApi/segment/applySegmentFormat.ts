@@ -5,6 +5,7 @@ import type { ContentModelSegmentFormat, IEditor } from 'roosterjs-content-model
  * Bulk apply supplied segment attributes to all selected content, preserving omitted attributes.
  * Supplying underline also resets omitted underline pattern/color, as needed by format painter.
  * Supply textTransform: 'none' to reset case presentation without changing stored characters.
+ * Supply fontVariantCaps: 'normal' to reset caps glyph presentation independently.
  * @param editor The editor to operate on
  * @param newFormat The segment format to apply
  */
@@ -26,6 +27,7 @@ export function applySegmentFormat(
                 'superOrSubScriptSequence',
                 'textColor',
                 'textTransform',
+                'fontVariantCaps',
                 'underline',
             ];
             keys.forEach(key => {

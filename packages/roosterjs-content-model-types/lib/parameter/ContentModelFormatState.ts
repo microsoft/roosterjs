@@ -127,6 +127,11 @@ export interface ContentModelFormatState {
     textTransform?: string;
 
     /**
+     * Selected font caps presentation, independent of textTransform.
+     */
+    fontVariantCaps?: string;
+
+    /**
      * Line height
      */
     lineHeight?: string;

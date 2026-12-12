@@ -12,6 +12,7 @@ import type { EntityInfoFormat } from './formatParts/EntityInfoFormat';
 import type { FloatFormat } from './formatParts/FloatFormat';
 import type { FontFamilyFormat } from './formatParts/FontFamilyFormat';
 import type { FontSizeFormat } from './formatParts/FontSizeFormat';
+import type { FontVariantCapsFormat } from './formatParts/FontVariantCapsFormat';
 import type { HiddenFormat } from './formatParts/HiddenFormat';
 import type { HtmlAlignFormat } from './formatParts/HtmlAlignFormat';
 import type { IdFormat } from './formatParts/IdFormat';
@@ -49,6 +50,11 @@ import type { WordBreakFormat } from './formatParts/WordBreakFormat';
  * Represents a record of all format handlers
  */
 export interface FormatHandlerTypeMap {
+    /**
+     * Caps glyph presentation, independent of case conversion and other font variants
+     */
+    fontVariantCaps: FontVariantCapsFormat;
+
     /**
      * Case presentation, independent of stored text and language metadata
      */
