@@ -18,6 +18,7 @@ export const EmptySegmentFormat: Readonly<Required<ContentModelSegmentFormat>> =
     superOrSubScriptSequence: '',
     textColor: '',
     textTransform: '',
+    fontVariantCaps: '',
     underline: false,
     underlineStyle: '',
     underlineColor: '',

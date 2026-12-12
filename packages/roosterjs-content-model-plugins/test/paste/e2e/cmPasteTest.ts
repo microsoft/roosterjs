@@ -60,6 +60,7 @@ describe(ID, () => {
                                                     segmentType: 'Text',
                                                     format: {
                                                         textTransform: 'none',
+                                                        fontVariantCaps: 'normal',
                                                         textColor: 'black',
                                                         fontFamily: 'Calibri, sans-serif',
                                                         fontSize: '11pt',
@@ -113,6 +114,7 @@ describe(ID, () => {
                                                     segmentType: 'Text',
                                                     format: {
                                                         textTransform: 'none',
+                                                        fontVariantCaps: 'normal',
                                                         textColor: 'black',
                                                         fontFamily: 'Calibri, sans-serif',
                                                         fontSize: '11pt',
@@ -164,6 +166,7 @@ describe(ID, () => {
                                                     segmentType: 'Text',
                                                     format: {
                                                         textTransform: 'none',
+                                                        fontVariantCaps: 'normal',
                                                         textColor: 'black',
                                                         fontFamily: 'Calibri, sans-serif',
                                                         fontSize: '11pt',
@@ -228,6 +231,7 @@ describe(ID, () => {
                                 italic: false,
                                 letterSpacing: '',
                                 textTransform: '',
+                                fontVariantCaps: '',
                                 lineHeight: '',
                                 strikethrough: false,
                                 spellCheck: '',

@@ -20,6 +20,7 @@ export function getSegmentTextFormat(
         fontSize: format.fontSize,
         textColor: format.textColor,
         textTransform: format.textTransform,
+        fontVariantCaps: format.fontVariantCaps,
         backgroundColor: format.backgroundColor,
         letterSpacing: format.letterSpacing,
         lineHeight: format.lineHeight,

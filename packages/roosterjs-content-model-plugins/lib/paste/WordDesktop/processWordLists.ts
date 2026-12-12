@@ -206,6 +206,12 @@ export function processWordList(
                         // A marker's case presentation must not become the ordinary body's.
                         context.segmentFormat.textTransform = 'none';
                     }
+                    if (
+                        context.segmentFormat.fontVariantCaps === undefined &&
+                        listItem.formatHolder.format.fontVariantCaps
+                    ) {
+                        context.segmentFormat.fontVariantCaps = 'normal';
+                    }
 
                     if (isHeading && listType == 'OL') {
                         listItem.format.marginLeft = '0px';

@@ -266,6 +266,8 @@ describe(ID, () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 textColor:
                                                                                     'rgb(0, 0, 0)',
                                                                                 fontFamily:
@@ -343,6 +345,8 @@ describe(ID, () => {
                                                                             format: {
                                                                                 textTransform:
                                                                                     'none',
+                                                                                fontVariantCaps:
+                                                                                    'normal',
                                                                                 textColor:
                                                                                     'rgb(0, 0, 0)',
                                                                                 fontFamily:
@@ -436,6 +440,7 @@ describe(ID, () => {
                                     segmentType: 'Text',
                                     format: {
                                         textTransform: 'none',
+                                        fontVariantCaps: 'normal',
                                         textColor: 'rgb(0, 0, 0)',
                                         fontFamily:
                                             'Aptos, Aptos_EmbeddedFont, Aptos_MSFontService, sans-serif',
@@ -475,6 +480,7 @@ describe(ID, () => {
                                 italic: false,
                                 letterSpacing: '',
                                 textTransform: '',
+                                fontVariantCaps: '',
                                 lineHeight: '',
                                 strikethrough: false,
                                 spellCheck: '',

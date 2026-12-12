@@ -13,6 +13,7 @@ import { entityFormatHandler } from './entity/entityFormatHandler';
 import { floatFormatHandler } from './common/floatFormatHandler';
 import { fontFamilyFormatHandler } from './segment/fontFamilyFormatHandler';
 import { fontSizeFormatHandler } from './segment/fontSizeFormatHandler';
+import { fontVariantCapsFormatHandler } from './segment/fontVariantCapsFormatHandler';
 import { getObjectKeys } from '../domUtils/getObjectKeys';
 import { hiddenFormatHandler } from './segment/hiddenFormatHandler';
 import { htmlAlignFormatHandler } from './block/htmlAlignFormatHandler';
@@ -81,6 +82,7 @@ const defaultFormatHandlerMap: FormatHandlers = {
     float: floatFormatHandler,
     fontFamily: fontFamilyFormatHandler,
     fontSize: fontSizeFormatHandler,
+    fontVariantCaps: fontVariantCapsFormatHandler,
     hidden: hiddenFormatHandler,
     entity: entityFormatHandler,
     htmlAlign: htmlAlignFormatHandler,
@@ -122,6 +124,7 @@ const defaultFormatHandlerMap: FormatHandlers = {
 };
 
 const styleBasedSegmentFormats: (keyof FormatHandlerTypeMap)[] = [
+    'fontVariantCaps',
     'textTransform',
     'letterSpacing',
     'fontFamily',
