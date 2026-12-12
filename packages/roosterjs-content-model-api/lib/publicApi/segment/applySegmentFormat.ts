@@ -2,7 +2,8 @@ import { formatSegmentWithContentModel } from '../utils/formatSegmentWithContent
 import type { ContentModelSegmentFormat, IEditor } from 'roosterjs-content-model-types';
 
 /**
- * Bulk apply segment format to all selected content. This is usually used for format painter.
+ * Bulk apply supplied segment attributes to all selected content, preserving omitted attributes.
+ * Supplying underline also resets omitted underline pattern/color, as needed by format painter.
  * @param editor The editor to operate on
  * @param newFormat The segment format to apply
  */
@@ -14,26 +15,41 @@ export function applySegmentFormat(
         editor,
         'applySegmentFormat',
         (format, _, segment) => {
-            format.backgroundColor = newFormat.backgroundColor;
-            format.fontFamily = newFormat.fontFamily;
-            format.fontSize = newFormat.fontSize;
-            format.fontWeight = newFormat.fontWeight;
-            format.italic = newFormat.italic;
-            format.strikethrough = newFormat.strikethrough;
-            format.superOrSubScriptSequence = newFormat.superOrSubScriptSequence;
-            format.textColor = newFormat.textColor;
-            format.underline = newFormat.underline;
-            if (newFormat.underline && newFormat.underlineStyle) {
-                format.underlineStyle = newFormat.underlineStyle;
-            } else {
-                delete format.underlineStyle;
-            }
-            if (segment?.link) {
-                if (format.underlineStyle) {
-                    segment.link.format.underlineStyle = format.underlineStyle;
-                } else {
-                    delete segment.link.format.underlineStyle;
+            const keys: (keyof ContentModelSegmentFormat)[] = [
+                'backgroundColor',
+                'fontFamily',
+                'fontSize',
+                'fontWeight',
+                'italic',
+                'strikethrough',
+                'superOrSubScriptSequence',
+                'textColor',
+                'underline',
+            ];
+            keys.forEach(key => {
+                if (key in newFormat) {
+                    Object.assign(format, { [key]: newFormat[key] });
                 }
+            });
+            for (const key of ['underlineStyle', 'underlineColor'] as const) {
+                if (key in newFormat || 'underline' in newFormat) {
+                    if (newFormat.underline !== false && newFormat[key]) {
+                        Object.assign(format, { [key]: newFormat[key] });
+                    } else {
+                        delete format[key];
+                    }
+                    if (segment?.link) {
+                        if (format[key]) {
+                            Object.assign(segment.link.format, { [key]: format[key] });
+                        } else {
+                            delete segment.link.format[key];
+                        }
+                    }
+                }
+            }
+            if ('strikethroughColor' in newFormat || 'strikethrough' in newFormat) {
+                format.strikethroughColor =
+                    newFormat.strikethrough === false ? undefined : newFormat.strikethroughColor;
             }
         },
         undefined /* segmentHasStyleCallback*/,

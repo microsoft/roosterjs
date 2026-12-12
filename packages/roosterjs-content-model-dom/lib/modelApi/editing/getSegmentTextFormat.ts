@@ -14,6 +14,7 @@ export function getSegmentTextFormat(
     includingBIU?: boolean
 ): ContentModelSegmentFormat {
     const format = segment.format ?? {};
+    const underline = format.underline ?? segment.link?.format.underline;
     const textFormat: ContentModelSegmentFormat = {
         fontFamily: format.fontFamily,
         fontSize: format.fontSize,
@@ -24,8 +25,18 @@ export function getSegmentTextFormat(
         spellCheck: format.spellCheck,
         fontWeight: includingBIU ? format.fontWeight : undefined,
         italic: includingBIU ? format.italic : undefined,
-        underline: includingBIU ? format.underline : undefined,
-        underlineStyle: includingBIU && format.underline ? format.underlineStyle : undefined,
+        underline: includingBIU ? underline : undefined,
+        underlineStyle:
+            includingBIU && underline
+                ? format.underlineStyle ?? segment.link?.format.underlineStyle
+                : undefined,
+        underlineColor:
+            includingBIU && underline
+                ? format.underlineColor ?? segment.link?.format.underlineColor
+                : undefined,
+        strikethrough: includingBIU ? format.strikethrough : undefined,
+        strikethroughColor:
+            includingBIU && format.strikethrough ? format.strikethroughColor : undefined,
     };
 
     return removeUndefinedValues(textFormat);

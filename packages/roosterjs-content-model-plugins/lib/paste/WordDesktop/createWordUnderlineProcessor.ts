@@ -11,7 +11,8 @@ import type {
 
 /**
  * @internal
- * Import verified scalar kul patterns. Word coverage becomes editable text runs, not a typing mode.
+ * Import verified scalar kul patterns or cvUl colors, never guessed compound values.
+ * Word coverage becomes editable text runs, not a typing mode.
  */
 export function createWordUnderlineProcessor(
     html: string,
@@ -59,6 +60,28 @@ export function createWordUnderlineProcessor(
             : undefined;
         const line = source.style.textDecorationLine;
         const explicitStyle = source.style.textDecorationStyle;
+        const colorProbe = element.ownerDocument.createElement('span');
+        if (
+            native &&
+            /^(#[0-9a-f]{6}|[a-z]+)$/i.test(native) &&
+            !/^(inherit|initial|unset|revert|currentcolor|transparent)$/i.test(native)
+        ) {
+            colorProbe.style.color = native;
+        }
+        const nativeColor = colorProbe.style.color;
+        const rawSource = element.ownerDocument.createElement('span');
+        rawSource.setAttribute('style', raw);
+        const hasColor = !!(
+            getWordStyle(element, raw, 'text-decoration-color') ||
+            (rawSource.style.textDecorationColor &&
+                (!/^(currentcolor|initial)$/i.test(rawSource.style.textDecorationColor) ||
+                    /\b(currentcolor|initial)\b/i.test(
+                        getWordStyle(element, raw, 'text-decoration') || ''
+                    )))
+        );
+        let color = hasColor
+            ? source.style.textDecorationColor || 'currentColor'
+            : nativeColor || format.underlineColor || '';
         // A bare "underline" is Word's standard fallback, not an explicit stroke override.
         const shorthand = getWordStyle(source, accepted ?? '', 'text-decoration') || '';
         const hasPattern =
@@ -76,6 +99,7 @@ export function createWordUnderlineProcessor(
             native == 'none';
         if (
             !supported &&
+            !nativeColor &&
             !line.includes('underline') &&
             line != 'none' &&
             element.tagName != 'U' &&
@@ -113,17 +137,20 @@ export function createWordUnderlineProcessor(
                     'text-decoration-line:' +
                         (underline ? 'underline' : 'none') +
                         ';text-decoration-style:' +
-                        style,
+                        style +
+                        (color ? ';text-decoration-color:' + color : ''),
                     options.attributeSanitizers,
                     'style',
                     tag
                 );
                 if (outputStyle === null) {
                     style = 'solid';
+                    color = '';
                     break;
                 }
                 output.setAttribute('style', outputStyle);
                 style = output.style.textDecorationStyle || 'solid';
+                color = output.style.textDecorationColor;
                 if (output.style.textDecorationLine) {
                     underline = underline && output.style.textDecorationLine.includes('underline');
                 }
@@ -138,6 +165,13 @@ export function createWordUnderlineProcessor(
             probe.style.textDecoration = decoration || 'none';
             if (decoration && /\b(solid|double|dotted|dashed|wavy)\b/.test(decoration)) {
                 style = probe.style.textDecorationStyle || 'solid';
+            }
+            if (
+                probe.style.textDecorationColor &&
+                (!/^(currentcolor|initial)$/i.test(probe.style.textDecorationColor) ||
+                    /\b(currentcolor|initial)\b/i.test(decoration || ''))
+            ) {
+                color = probe.style.textDecorationColor;
             }
             decoration = sanitizeWordValue(
                 probe.style.textDecorationLine || 'none',
@@ -155,11 +189,21 @@ export function createWordUnderlineProcessor(
                 tag
             );
             style = transformed || 'solid';
+            if (color) {
+                color =
+                    sanitizeWordValue(
+                        color,
+                        options.styleSanitizers,
+                        'text-decoration-color',
+                        tag
+                    ) || '';
+            }
         }
         words = words && underline;
         if (accepted === null && nativeSource) {
             style = 'solid';
             words = false;
+            color = '';
         }
         modes.set(element, words);
         if (underline || format.underline !== undefined) {
@@ -171,6 +215,19 @@ export function createWordUnderlineProcessor(
             }
         } else {
             delete format.underlineStyle;
+        }
+        if (color && (underline || nativeColor)) {
+            const probe = element.ownerDocument.createElement('span');
+            probe.style.color = color;
+            if (probe.style.color) {
+                format.underlineColor = /^(currentcolor|initial|unset|revert|revert-layer)$/i.test(
+                    color
+                )
+                    ? source.style.color || context.segmentFormat.textColor || 'currentColor'
+                    : color;
+            }
+        } else if (nativeSource || hasColor || !underline) {
+            delete format.underlineColor;
         }
     };
 
@@ -186,8 +243,10 @@ export function createWordUnderlineProcessor(
         if (format.underline !== undefined) {
             context.segmentFormat.underline = format.underline;
             context.segmentFormat.underlineStyle = format.underlineStyle;
+            context.segmentFormat.underlineColor = format.underlineColor;
             delete format.underline;
             delete format.underlineStyle;
+            delete format.underlineColor;
         }
     };
 

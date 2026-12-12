@@ -119,13 +119,8 @@ describe('applySegmentFormat', () => {
                             {
                                 segmentType: 'SelectionMarker',
                                 format: {
-                                    backgroundColor: undefined,
-                                    fontFamily: undefined,
                                     fontSize: '10px',
-                                    fontWeight: undefined,
                                     italic: true,
-                                    strikethrough: undefined,
-                                    superOrSubScriptSequence: undefined,
                                     textColor: 'red',
                                     underline: false,
                                 },
@@ -169,13 +164,8 @@ describe('applySegmentFormat', () => {
                                 segmentType: 'Text',
                                 text: 'test',
                                 format: {
-                                    backgroundColor: undefined,
-                                    fontFamily: undefined,
                                     fontSize: '10px',
-                                    fontWeight: undefined,
                                     italic: true,
-                                    strikethrough: undefined,
-                                    superOrSubScriptSequence: undefined,
                                     textColor: 'red',
                                     underline: false,
                                 },
@@ -219,13 +209,8 @@ describe('applySegmentFormat', () => {
                                 segmentType: 'Text',
                                 text: 'test',
                                 format: {
-                                    backgroundColor: undefined,
-                                    fontFamily: undefined,
                                     fontSize: '10px',
-                                    fontWeight: undefined,
                                     italic: true,
-                                    strikethrough: undefined,
-                                    superOrSubScriptSequence: undefined,
                                     textColor: 'red',
                                     underline: false,
                                 },
@@ -277,13 +262,8 @@ describe('applySegmentFormat', () => {
                                 segmentType: 'Text',
                                 text: 'testtest',
                                 format: {
-                                    backgroundColor: undefined,
-                                    fontFamily: undefined,
                                     fontSize: '10px',
-                                    fontWeight: undefined,
                                     italic: true,
-                                    strikethrough: undefined,
-                                    superOrSubScriptSequence: undefined,
                                     textColor: 'red',
                                     underline: false,
                                 },
@@ -338,13 +318,8 @@ describe('applySegmentFormat', () => {
                                 segmentType: 'Text',
                                 text: 'test',
                                 format: {
-                                    backgroundColor: undefined,
-                                    fontFamily: undefined,
                                     fontSize: '10px',
-                                    fontWeight: undefined,
                                     italic: true,
-                                    strikethrough: undefined,
-                                    superOrSubScriptSequence: undefined,
                                     textColor: 'red',
                                     underline: false,
                                 },
@@ -359,13 +334,8 @@ describe('applySegmentFormat', () => {
                                 segmentType: 'Text',
                                 text: 'test',
                                 format: {
-                                    backgroundColor: undefined,
-                                    fontFamily: undefined,
                                     fontSize: '10px',
-                                    fontWeight: undefined,
                                     italic: true,
-                                    strikethrough: undefined,
-                                    superOrSubScriptSequence: undefined,
                                     textColor: 'red',
                                     underline: false,
                                 },
@@ -379,7 +349,7 @@ describe('applySegmentFormat', () => {
         );
     });
 
-    it('With existing format', () => {
+    it('preserves existing format when all attributes are omitted', () => {
         runTest(
             {
                 blockGroupType: 'Document',
@@ -409,15 +379,8 @@ describe('applySegmentFormat', () => {
                                 segmentType: 'Text',
                                 text: 'test',
                                 format: {
-                                    backgroundColor: undefined,
-                                    fontFamily: undefined,
-                                    fontSize: undefined,
-                                    fontWeight: undefined,
-                                    italic: undefined,
-                                    strikethrough: undefined,
-                                    superOrSubScriptSequence: undefined,
-                                    textColor: undefined,
-                                    underline: undefined,
+                                    fontSize: '8pt',
+                                    underline: true,
                                 },
                                 isSelected: true,
                             },

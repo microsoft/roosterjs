@@ -89,6 +89,18 @@ export function mergePasteContent(
                 ) {
                     delete context.newPendingFormat.underlineStyle;
                 }
+                if (
+                    !context.newPendingFormat.underline ||
+                    !context.newPendingFormat.underlineColor
+                ) {
+                    delete context.newPendingFormat.underlineColor;
+                }
+                if (
+                    !context.newPendingFormat.strikethrough ||
+                    !context.newPendingFormat.strikethroughColor
+                ) {
+                    delete context.newPendingFormat.strikethroughColor;
+                }
             }
 
             return true;

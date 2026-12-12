@@ -82,6 +82,21 @@ describe('underlineFormatHandler.parse', () => {
 
         expect(format).toEqual({});
     });
+
+    it('does not erase owner fields when an ordinary descendant omits decoration attributes', () => {
+        format = { underline: true, underlineStyle: 'wavy', underlineColor: 'red' };
+        div.style.color = 'green';
+        underlineFormatHandler.parse(format, div, context, {});
+        expect(format).toEqual({ underline: true, underlineStyle: 'wavy', underlineColor: 'red' });
+    });
+
+    it('recovers the light color from a dark-mode decoration variable', () => {
+        div.style.textDecorationLine = 'underline';
+        div.style.textDecorationColor = 'var(--darkColor_red, red)';
+        context.isDarkMode = true;
+        underlineFormatHandler.parse(format, div, context, {});
+        expect(format.underlineColor).toBe('red');
+    });
 });
 
 describe('underlineFormatHandler.apply', () => {

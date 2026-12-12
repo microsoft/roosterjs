@@ -137,6 +137,7 @@ function clearSegmentsFormat(
         if (x.link) {
             delete x.link.format.textColor;
             delete x.link.format.underlineStyle;
+            delete x.link.format.underlineColor;
         }
 
         delete x.code;
