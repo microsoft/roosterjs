@@ -1,4 +1,6 @@
 import type { BackgroundColorFormat } from './formatParts/BackgroundColorFormat';
+import type { AriaFormat } from './formatParts/AriaFormat';
+import type { RoleFormat } from './formatParts/RoleFormat';
 import type { BorderFormat } from './formatParts/BorderFormat';
 import type { DirectionFormat } from './formatParts/DirectionFormat';
 import type { HtmlAlignFormat } from './formatParts/HtmlAlignFormat';
@@ -16,6 +18,8 @@ import type { OverflowWrapFormat } from './formatParts/OverflowWrapFormat';
  * The format object for a paragraph in Content Model
  */
 export type ContentModelBlockFormat = BackgroundColorFormat &
+    AriaFormat &
+    RoleFormat &
     DirectionFormat &
     TextAlignFormat &
     HtmlAlignFormat &

@@ -6,6 +6,7 @@ import { createWordRuleColorProcessor } from './createWordRuleColorProcessor';
 import { createWordProofingParser } from './createWordProofingParser';
 import { createWordDecorationProcessor } from './createWordDecorationProcessor';
 import { createWordDistributedAlignmentParser } from './createWordDistributedAlignmentParser';
+import { createWordOutlineHeadingParser } from './createWordOutlineHeadingParser';
 import { getStyleMetadata } from './getStyleMetadata';
 import { getStyles } from '../utils/getStyles';
 import { listLevelParser } from '../parsers/listLevelParser';
@@ -80,6 +81,11 @@ export function processPastedContentFromWordDesktop(
     addParser(domToModelOption, 'listItemElement', adjustWordListMarginParser);
     addParser(domToModelOption, 'listLevel', listLevelParser);
     addParser(domToModelOption, 'container', wordContainerParser);
+    addParser(
+        domToModelOption,
+        'container',
+        createWordOutlineHeadingParser(htmlString, domToModelOption, domCreator, defaultOptions)
+    );
     addParser(domToModelOption, 'table', wordTableParser);
     addParser(domToModelOption, 'tableBorder', wordBorderParser);
     addParser(domToModelOption, 'image', createWordImageSpacingParser(domToModelOption));

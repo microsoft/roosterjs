@@ -289,7 +289,8 @@ export const defaultFormatKeysPerCategory: {
         'size',
         'htmlAlign',
     ],
-    container: [...sharedContainerFormats, 'htmlAlign', 'size', 'display', 'id'],
+    // Element semantics belong to the container, not the inherited block context or list item.
+    container: [...sharedContainerFormats, 'htmlAlign', 'size', 'display', 'id', 'role', 'aria'],
     entity: ['entity'],
     general: ['textColor', 'backgroundColor'], // General model still need to do color transformation in dark mode
 };

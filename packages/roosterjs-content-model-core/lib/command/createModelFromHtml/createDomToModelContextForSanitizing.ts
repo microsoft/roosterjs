@@ -16,6 +16,7 @@ import { createPasteTextAlignFormatParser } from '../../override/pasteTextAlignF
 import { createPasteWordBreakFormatParser } from '../../override/pasteWordBreakFormatParser';
 import { createPasteOverflowWrapFormatParser } from '../../override/pasteOverflowWrapFormatParser';
 import { createPasteSpellCheckFormatParser } from '../../override/pasteSpellCheckFormatParser';
+import { createPasteSemanticFormatParser } from '../../override/pasteSemanticFormatParser';
 import { getRootComputedStyleForContext } from '../../coreApi/createEditorContext/getRootComputedStyleForContext';
 import { pasteBlockEntityParser } from '../../override/pasteCopyBlockEntityParser';
 import {
@@ -78,6 +79,16 @@ export function createDomToModelContextForSanitizing(
                 '*': createPasteGeneralProcessor(sanitizingOption),
             },
             formatParserOverride: {
+                role: createPasteSemanticFormatParser(
+                    sanitizingOption,
+                    'role',
+                    defaultOption?.formatParserOverride?.role
+                ),
+                aria: createPasteSemanticFormatParser(
+                    sanitizingOption,
+                    'aria',
+                    defaultOption?.formatParserOverride?.aria
+                ),
                 display: createPasteDisplayFormatParser(sanitizingOption),
                 hidden: createPasteHiddenFormatParser(sanitizingOption),
                 link: createPasteLinkFormatParser(
