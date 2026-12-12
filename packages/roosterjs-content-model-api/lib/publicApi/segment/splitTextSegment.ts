@@ -44,7 +44,12 @@ export function splitTextSegment(
         );
     }
 
-    newSegments.forEach(segment => (segment.isSelected = textSegment.isSelected));
+    newSegments.forEach(segment => {
+        segment.isSelected = textSegment.isSelected;
+        if (textSegment.preserveSpaces) {
+            segment.preserveSpaces = true;
+        }
+    });
     parent.segments.splice(index, 1, ...newSegments);
 
     return middleSegment;

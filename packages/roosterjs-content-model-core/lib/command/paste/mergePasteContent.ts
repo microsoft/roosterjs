@@ -83,6 +83,12 @@ export function mergePasteContent(
                 };
                 // A hidden trailing run is retained content, not a typing format.
                 delete context.newPendingFormat.isHidden;
+                if (
+                    !context.newPendingFormat.underline ||
+                    !context.newPendingFormat.underlineStyle
+                ) {
+                    delete context.newPendingFormat.underlineStyle;
+                }
             }
 
             return true;

@@ -3,6 +3,7 @@ import { adjustPercentileLineHeight } from '../parsers/adjustPercentileLineHeigh
 import { createWordBodyLinkColorProcessor } from './createWordBodyLinkColorProcessor';
 import { createWordImageSpacingParser } from './createWordImageSpacingParser';
 import { createWordProofingParser } from './createWordProofingParser';
+import { createWordUnderlineProcessor } from './createWordUnderlineProcessor';
 import { getStyleMetadata } from './getStyleMetadata';
 import { getStyles } from '../utils/getStyles';
 import { listLevelParser } from '../parsers/listLevelParser';
@@ -42,13 +43,16 @@ export function processPastedContentFromWordDesktop(
     removeListParagraphMargins(globalCssRules);
 
     const metadataMap: Map<string, WordMetadata> = getStyleMetadata(htmlString);
+    const underline = createWordUnderlineProcessor(htmlString, domToModelOption, domCreator);
 
     setProcessor(
         domToModelOption,
         'element',
-        wordDesktopElementProcessor(
-            metadataMap,
-            createWordBodyLinkColorProcessor(htmlString, domToModelOption, domCreator)
+        underline.wrap(
+            wordDesktopElementProcessor(
+                metadataMap,
+                createWordBodyLinkColorProcessor(htmlString, domToModelOption, domCreator)
+            )
         )
     );
     addParser(domToModelOption, 'block', adjustPercentileLineHeight);
@@ -63,6 +67,11 @@ export function processPastedContentFromWordDesktop(
     addParser(domToModelOption, 'segment', proofingParser);
     addParser(domToModelOption, 'segmentOnBlock', proofingParser);
     addParser(domToModelOption, 'segmentOnTableCell', proofingParser);
+    addParser(domToModelOption, 'segment', underline.parse);
+    addParser(domToModelOption, 'segmentOnBlock', underline.parseOnBlock);
+    addParser(domToModelOption, 'segmentOnTableCell', underline.parse);
+    addParser(domToModelOption, 'link', underline.parse);
+    addParser(domToModelOption, 'segmentUnderLink', underline.parse);
 }
 
 const wordDesktopElementProcessor = (

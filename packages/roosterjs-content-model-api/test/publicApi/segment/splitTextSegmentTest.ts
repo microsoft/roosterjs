@@ -2,6 +2,31 @@ import { ContentModelParagraph, ContentModelText } from 'roosterjs-content-model
 import { splitTextSegment } from '../../../lib/publicApi/segment/splitTextSegment';
 
 describe('splitTextSegment', () => {
+    it('keeps literal whitespace ownership on all pieces of an imported run', () => {
+        const segment: ContentModelText = {
+            text: 'A\u00a0  B',
+            format: { underline: true, underlineStyle: 'double' },
+            segmentType: 'Text',
+            preserveSpaces: true,
+        };
+        const parent: ContentModelParagraph = {
+            segments: [segment],
+            blockType: 'Paragraph',
+            format: {},
+        };
+        splitTextSegment(segment, parent, 1, 4);
+        expect(
+            parent.segments.map(
+                item => item.segmentType == 'Text' && [item.text, item.preserveSpaces]
+            )
+        ).toEqual([
+            ['A', true],
+            ['\u00a0  ', true],
+            ['B', true],
+        ]);
+        expect(parent.segments.every(item => item.format.underlineStyle == 'double')).toBeTrue();
+    });
+
     function runTest(
         textSegment: ContentModelText,
         parent: ContentModelParagraph,

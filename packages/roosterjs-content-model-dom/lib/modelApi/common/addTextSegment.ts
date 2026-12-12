@@ -16,12 +16,14 @@ import type {
  * @param group Current BlockGroup that the paragraph belong to
  * @param text Text content of the text segment
  * @param context Current DOM to Model context
+ * @param preserveSpaces Keep literal whitespace in this imported text run
  * @returns A new Text segment, or undefined if the input text is empty
  */
 export function addTextSegment(
     group: ContentModelBlockGroup,
     text: string,
-    context: DomToModelContext
+    context: DomToModelContext,
+    preserveSpaces?: boolean
 ): ContentModelText | undefined {
     let textModel: ContentModelText | undefined;
 
@@ -29,6 +31,7 @@ export function addTextSegment(
         const paragraph = ensureParagraph(group, context.blockFormat);
 
         if (
+            preserveSpaces ||
             !hasSpacesOnly(text) ||
             (paragraph?.segments.length ?? 0) > 0 ||
             isWhiteSpacePreserved(paragraph?.format.whiteSpace)
@@ -40,6 +43,9 @@ export function addTextSegment(
                     : text;
 
             textModel = createText(filteredText, context.segmentFormat);
+            if (preserveSpaces) {
+                textModel.preserveSpaces = true;
+            }
 
             if (context.isInSelection) {
                 textModel.isSelected = true;

@@ -13,7 +13,7 @@ export function applySegmentFormat(
     formatSegmentWithContentModel(
         editor,
         'applySegmentFormat',
-        format => {
+        (format, _, segment) => {
             format.backgroundColor = newFormat.backgroundColor;
             format.fontFamily = newFormat.fontFamily;
             format.fontSize = newFormat.fontSize;
@@ -23,6 +23,18 @@ export function applySegmentFormat(
             format.superOrSubScriptSequence = newFormat.superOrSubScriptSequence;
             format.textColor = newFormat.textColor;
             format.underline = newFormat.underline;
+            if (newFormat.underline && newFormat.underlineStyle) {
+                format.underlineStyle = newFormat.underlineStyle;
+            } else {
+                delete format.underlineStyle;
+            }
+            if (segment?.link) {
+                if (format.underlineStyle) {
+                    segment.link.format.underlineStyle = format.underlineStyle;
+                } else {
+                    delete segment.link.format.underlineStyle;
+                }
+            }
         },
         undefined /* segmentHasStyleCallback*/,
         true /*includingFormatHandler*/

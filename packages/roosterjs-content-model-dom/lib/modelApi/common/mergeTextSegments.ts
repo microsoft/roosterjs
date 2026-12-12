@@ -20,7 +20,11 @@ export function mergeTextSegments(block: ShallowMutableContentModelParagraph) {
 
         if (segment.segmentType != 'Text') {
             lastText = null;
-        } else if (!lastText || !segmentsWithSameFormat(lastText, segment)) {
+        } else if (
+            !lastText ||
+            !!lastText.preserveSpaces != !!segment.preserveSpaces ||
+            !segmentsWithSameFormat(lastText, segment)
+        ) {
             lastText = segment;
         } else {
             lastText.text += segment.text;
