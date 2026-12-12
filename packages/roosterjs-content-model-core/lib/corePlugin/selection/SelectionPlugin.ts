@@ -582,7 +582,10 @@ class SelectionPlugin implements PluginWithState<SelectionPluginState> {
                         }
                         const cell = parsedTable[row][col];
 
-                        if (typeof cell != 'string') {
+                        if (
+                            typeof cell != 'string' &&
+                            cell.parentElement?.style.display != 'none'
+                        ) {
                             tabMove = true;
                             this.setRangeSelectionInTable(
                                 cell,

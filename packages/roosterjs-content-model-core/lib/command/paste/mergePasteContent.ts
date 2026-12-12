@@ -81,6 +81,8 @@ export function mergePasteContent(
                         ? getLastSegmentFormat(pasteModel)
                         : insertPoint.marker.format),
                 };
+                // A hidden trailing run is retained content, not a typing format.
+                delete context.newPendingFormat.isHidden;
             }
 
             return true;

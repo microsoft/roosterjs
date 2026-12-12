@@ -9,6 +9,7 @@ export const EmptySegmentFormat: Readonly<Required<ContentModelSegmentFormat>> =
     fontSize: '',
     fontWeight: '',
     italic: false,
+    isHidden: false,
     letterSpacing: '',
     lineHeight: '',
     strikethrough: false,
