@@ -2,6 +2,7 @@ import { addParser } from './utils/addParser';
 import { blockElementParser } from './parsers/blockElementParser';
 import { chainSanitizerCallback } from './utils/chainSanitizerCallback';
 import { createTableSpacingParser } from './parsers/tableSpacingParser';
+import { createWordTableLayoutProcessor } from './WordDesktop/createWordTableLayoutProcessor';
 import { DefaultSanitizers } from '../pluginUtils/Sanitizers/DefaultSanitizers';
 import { deprecatedBorderColorParser } from './parsers/deprecatedColorParser';
 import { getDocumentSource } from './pasteSourceValidations/getDocumentSource';
@@ -115,6 +116,11 @@ export class PastePlugin implements EditorPlugin {
                     event.domToModelOption,
                     event.htmlBefore || event.clipboardData.rawHtml || '',
                     event.globalCssRules
+                );
+                setProcessor(
+                    event.domToModelOption,
+                    'table',
+                    createWordTableLayoutProcessor(event.domToModelOption)
                 );
                 break;
             case 'wacComponents':

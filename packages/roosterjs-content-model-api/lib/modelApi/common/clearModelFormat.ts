@@ -114,6 +114,7 @@ function createTablesFormat(tablesToClear: [ContentModelTable, boolean][]) {
                 'borderSeparate',
                 'borderSpacing',
                 'cellSpacing',
+                'tableLayout',
             ]);
         }
 
