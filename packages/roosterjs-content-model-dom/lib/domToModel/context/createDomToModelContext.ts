@@ -94,12 +94,18 @@ function createDomToModelDecoratorContext(): DomToModelDecoratorContext {
 export function createDomToModelConfig(
     options: (DomToModelOption | undefined)[]
 ): DomToModelSettings {
+    const elementProcessors: DomToModelSettings['elementProcessors'] = Object.assign(
+        {},
+        defaultProcessorMap,
+        ...options.map(x => x?.processorOverride)
+    );
+    (['#text', 'textWithSelection', 'span', 'child'] as const).forEach(key => {
+        if (elementProcessors[key] === null) {
+            Object.assign(elementProcessors, { [key]: () => {} });
+        }
+    });
     return {
-        elementProcessors: Object.assign(
-            {},
-            defaultProcessorMap,
-            ...options.map(x => x?.processorOverride)
-        ),
+        elementProcessors,
         formatParsers: buildFormatParsers(
             options.map(x => x?.formatParserOverride),
             options.map(x => x?.additionalFormatParsers)

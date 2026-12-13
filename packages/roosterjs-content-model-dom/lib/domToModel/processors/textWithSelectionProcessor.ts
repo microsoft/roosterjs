@@ -7,9 +7,13 @@ import type { ElementProcessor } from 'roosterjs-content-model-types';
  * @internal
  */
 export const textWithSelectionProcessor: ElementProcessor<Text> = (group, textNode, context) => {
-    let txt = textNode.nodeValue || '';
-    const preserveSpaces =
-        textNode.parentElement?.closest('[data-rooster-preserve-spaces="true"]') != null;
+    const literal = context.getPreservedText
+        ? context.getPreservedText(textNode, context)
+        : textNode.parentElement?.closest('[data-rooster-preserve-spaces="true"]')
+        ? textNode.nodeValue || ''
+        : undefined;
+    let txt = literal ?? textNode.nodeValue ?? '';
+    const preserveSpaces = literal !== undefined;
     const addText = (text: string) => addTextSegment(group, text, context, preserveSpaces);
     const offsets = getRegularSelectionOffsets(context, textNode);
     const txtStartOffset = offsets[0];

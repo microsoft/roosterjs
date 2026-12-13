@@ -119,7 +119,8 @@ export class PastePlugin implements EditorPlugin {
                     event.globalCssRules,
                     this.editor.getDOMCreator(),
                     this.editor.getEnvironment().domToModelSettings.customized,
-                    event.fragment
+                    event.fragment,
+                    event.clipboardData.rawHtml || undefined
                 );
                 break;
             case 'wacComponents':

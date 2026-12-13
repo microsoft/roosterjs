@@ -20,6 +20,22 @@ Please see [here](https://github.com/microsoft/roosterjs/wiki/RoosterJs-9).
 
 ## Features
 
+### Word Desktop logical spaces
+
+For a complete interior inline `SPAN` with an unambiguous inline
+`mso-spacerun:yes`, the paste plugin reconstructs ASCII/NBSP-only runs as the
+same number of ASCII spaces, using `ContentModelText.preserveSpaces` and
+`white-space:pre-wrap`. This deliberately chooses logical text over NBSP
+simulation; ordinary wrapping can differ, and native Word pixel parity is not
+claimed. Partial, nested, leading/trailing, hidden/noneditable, incompatible
+white-space, fullwidth-space, and tab/stop/leader cases retain existing fallback.
+Source and emitted-representation policies must permit reconstruction.
+
+External canonical literal-text paste and native word-only underline use the
+same policy admission, including marker/style sanitizers and the effective
+`whiteSpace` parser. Custom processors retain ownership. Trusted editor hydration
+and explicitly created literal model text remain separate from external paste.
+
 ### Packages
 
 Rooster contains 6 basic packages.

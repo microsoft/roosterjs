@@ -13,6 +13,7 @@ import { createWordImageSpacingParser } from './createWordImageSpacingParser';
 import { createWordRuleColorProcessor } from './createWordRuleColorProcessor';
 import { createWordProofingParser } from './createWordProofingParser';
 import { createWordDecorationProcessor } from './createWordDecorationProcessor';
+import { createWordPreservedText } from './createWordPreservedText';
 import { createWordDistributedAlignmentParser } from './createWordDistributedAlignmentParser';
 import { createWordOutlineHeadingParser } from './createWordOutlineHeadingParser';
 import { createWordRubyAlignmentProcessor } from './createWordRubyAlignmentProcessor';
@@ -48,6 +49,8 @@ import type {
  * @param globalCssRules Global CSS rules extracted from the pasted document
  * @param domCreator Editor-provided parser for document-level HTML defaults
  * @param defaultOptions Editor defaults for parser policy
+ * @param fragment Unmodified supplied fragment for inline source ownership
+ * @param rawHtml Complete clipboard HTML for fragment-boundary qualification
  */
 export function processPastedContentFromWordDesktop(
     domToModelOption: DomToModelOption &
@@ -56,7 +59,8 @@ export function processPastedContentFromWordDesktop(
     globalCssRules: CssRule[] = [],
     domCreator?: DOMCreator,
     defaultOptions?: DomToModelOption,
-    fragment?: DocumentFragment
+    fragment?: DocumentFragment,
+    rawHtml?: string
 ) {
     removeListParagraphMargins(globalCssRules);
     const owned: Partial<ElementProcessorMap> = {};
@@ -67,7 +71,20 @@ export function processPastedContentFromWordDesktop(
             : domToModelOption.processorOverride.element;
 
     const metadataMap: Map<string, WordMetadata> = getStyleMetadata(htmlString);
-    const underline = createWordDecorationProcessor(htmlString, domToModelOption, domCreator);
+    const preservedText = createWordPreservedText(
+        rawHtml || htmlString,
+        domToModelOption,
+        defaultOptions,
+        fragment,
+        domCreator
+    );
+    const underline = createWordDecorationProcessor(
+        htmlString,
+        domToModelOption,
+        domCreator,
+        false,
+        preservedText.ownsText
+    );
     const strike = createWordDecorationProcessor(htmlString, domToModelOption, domCreator, true);
     const ruleColor = createWordRuleColorProcessor(domToModelOption, defaultOptions);
     const ligatures = createWordLigatureParser(
@@ -123,27 +140,29 @@ export function processPastedContentFromWordDesktop(
     setProcessor(
         domToModelOption,
         'element',
-        ruleColor.wrap(
-            underline.wrap(
-                wordDesktopElementProcessor(
-                    metadataMap,
-                    createWordBodyLinkColorProcessor(htmlString, domToModelOption, domCreator),
-                    createWordRubyAlignmentProcessor(htmlString, domToModelOption, domCreator),
-                    ligatures,
-                    kerning,
-                    autospace,
-                    createWordLineBreakInitializer(htmlString, globalCssRules, domCreator),
-                    initializeHyphens,
-                    markerParser,
-                    domToModelOption,
-                    processFrame,
-                    createWordSectionColumnsInitializer(
-                        htmlString,
+        preservedText.wrap(
+            ruleColor.wrap(
+                underline.wrap(
+                    wordDesktopElementProcessor(
+                        metadataMap,
+                        createWordBodyLinkColorProcessor(htmlString, domToModelOption, domCreator),
+                        createWordRubyAlignmentProcessor(htmlString, domToModelOption, domCreator),
+                        ligatures,
+                        kerning,
+                        autospace,
+                        createWordLineBreakInitializer(htmlString, globalCssRules, domCreator),
+                        initializeHyphens,
+                        markerParser,
                         domToModelOption,
-                        domCreator,
-                        fragment
-                    ),
-                    processElement
+                        processFrame,
+                        createWordSectionColumnsInitializer(
+                            htmlString,
+                            domToModelOption,
+                            domCreator,
+                            fragment
+                        ),
+                        processElement
+                    )
                 )
             )
         )

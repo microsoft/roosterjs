@@ -37,6 +37,7 @@ import {
     createPasteHiddenFormatParser,
 } from '../../override/pasteDisplayFormatParser';
 import { pasteTextProcessor } from '../../override/pasteTextProcessor';
+import { createPastePreservedText } from '../../override/createPastePreservedText';
 import { pasteWhiteSpaceFormatParser } from '../../override/pasteWhiteSpaceFormatParser';
 import type {
     ContentModelSegmentFormat,
@@ -136,7 +137,10 @@ export function createDomToModelContextForSanitizing(
                 br: createPasteBrProcessor(sanitizingOption),
                 hr: createPasteHrProcessor(sanitizingOption, defaultOption?.processorOverride?.hr),
                 table: createPasteTableProcessor(sanitizingOption),
-                '#text': pasteTextProcessor,
+                '#text':
+                    defaultOption?.processorOverride?.['#text'] === undefined
+                        ? pasteTextProcessor
+                        : defaultOption.processorOverride['#text'],
                 entity: createPasteEntityProcessor(sanitizingOption),
                 '*': createPasteGeneralProcessor(sanitizingOption, fragmentation.mapSource),
             },
@@ -262,5 +266,20 @@ export function createDomToModelContextForSanitizing(
         sectionColumnsParser === null
     );
     context.finalizeContainerFormat = finalizeContainerSize;
+    context.getPreservedText = createPastePreservedText(
+        sanitizingOption,
+        sanitizingOption.formatParserOverride.whiteSpace === undefined
+            ? defaultOption?.formatParserOverride?.whiteSpace
+            : sanitizingOption.formatParserOverride.whiteSpace
+    );
+    for (const key of ['#text', 'textWithSelection', 'span', 'child'] as const) {
+        const selected =
+            additionalSanitizingOption?.processorOverride?.[key] === undefined
+                ? defaultOption?.processorOverride?.[key]
+                : additionalSanitizingOption.processorOverride[key];
+        if (selected === null) {
+            context.elementProcessors[key] = () => {};
+        }
+    }
     return context;
 }

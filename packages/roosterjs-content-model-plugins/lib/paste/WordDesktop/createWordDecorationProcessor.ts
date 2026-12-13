@@ -20,7 +20,8 @@ export function createWordDecorationProcessor(
     options: DomToModelOption &
         Partial<Pick<DomToModelOptionForSanitizing, 'attributeSanitizers' | 'styleSanitizers'>>,
     domCreator?: DOMCreator,
-    strike: boolean = false
+    strike: boolean = false,
+    ownsText: () => boolean = () => false
 ) {
     const property = strike ? 'text-line-through' : 'text-underline';
     const lineName = strike ? 'line-through' : 'underline';
@@ -33,6 +34,13 @@ export function createWordDecorationProcessor(
     let fallback: ElementProcessor<Text> | undefined;
     const wordMode = (element: HTMLElement | null): boolean =>
         element ? modes.get(element) ?? wordMode(element.parentElement) : false;
+    const wordSource = (element: HTMLElement | null): boolean => {
+        if (!element) {
+            return false;
+        }
+        const value = getWordStyle(element, rawStyles(element), property);
+        return value ? value.trim().toLowerCase() == 'words' : wordSource(element.parentElement);
+    };
 
     const parse: FormatParser<UnderlineFormat & StrikeFormat> = (format, element, context) => {
         if (options.formatParserOverride?.[strike ? 'strike' : 'underline'] === null) {
@@ -263,11 +271,27 @@ export function createWordDecorationProcessor(
     };
 
     const textProcessor: ElementProcessor<Text> = (group, node, context) => {
-        if (!wordMode(node.parentElement)) {
+        if (ownsText() || !wordMode(node.parentElement)) {
+            if (
+                !ownsText() &&
+                /^ +$/.test(node.nodeValue || '') &&
+                wordSource(node.parentElement)
+            ) {
+                node.nodeValue = '\u00a0' + (node.nodeValue || '').slice(1);
+            }
             (fallback || context.defaultElementProcessors['#text'])(group, node, context);
             return;
         }
-        for (const text of (node.nodeValue || '').match(/\s+|\S+/gu) || []) {
+        const literal = context.getPreservedText
+            ? context.getPreservedText(node, context, true)
+            : node.nodeValue || '';
+        if (literal === undefined) {
+            node.nodeValue =
+                node.nodeValue?.replace(/^ +$/, spaces => '\u00a0' + spaces.slice(1)) ?? '';
+            (fallback || context.defaultElementProcessors['#text'])(group, node, context);
+            return;
+        }
+        for (const text of literal.match(/\s+|\S+/gu) || []) {
             const underline = /\S/u.test(text);
             const local = {
                 ...context,

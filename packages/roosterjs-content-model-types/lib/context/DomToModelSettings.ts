@@ -156,6 +156,17 @@ export interface DomToModelSettings {
     processNonVisibleElements?: boolean;
 
     /**
+     * @internal Resolve policy-authorized literal text during external conversion.
+     * Undefined declines preservation; absence of this hook is trusted hydration.
+     * Requested is used by native adapters that create literal text without a DOM marker.
+     */
+    getPreservedText?: (
+        node: Text,
+        context: DomToModelContext,
+        requested?: boolean
+    ) => string | undefined;
+
+    /**
      * When set to true, if a container element could be represented by a FormatContainer, always keep the
      * FormatContainer and never fall back to a paragraph, even when it only has a single child.
      * Set this when the intermediate FormatContainer is persisted during DOM to Content Model conversion
