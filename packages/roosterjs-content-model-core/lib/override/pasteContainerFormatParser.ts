@@ -3,6 +3,11 @@ import {
     pasteDisplayFormatParser,
 } from './pasteDisplayFormatParser';
 import { createPasteTextAlignFormatParser } from './pasteTextAlignFormatParser';
+import {
+    hasSectionColumns,
+    normalizeSectionColumnCount,
+    normalizeSectionColumnGap,
+} from 'roosterjs-content-model-dom';
 import type {
     ContentModelFormatContainerFormat,
     DomToModelOptionForSanitizing,
@@ -167,7 +172,8 @@ export function createPasteContainerFormatParser(
  */
 export function createContainerFormatAuthorizer(
     document: Document,
-    options: DomToModelOptionForSanitizing
+    options: DomToModelOptionForSanitizing,
+    disableSectionColumns: boolean = false
 ) {
     const layoutFields = ([] as [keyof ContentModelFormatContainerFormat, string][]).concat(
         fields.size,
@@ -176,7 +182,11 @@ export function createContainerFormatAuthorizer(
         fields.display,
         fields.padding,
         fields.border,
-        fields.textAlign
+        fields.textAlign,
+        [
+            ['columnCount', 'column-count'],
+            ['columnGap', 'column-gap'],
+        ]
     );
     return (
         format: ContentModelFormatContainerFormat,
@@ -184,10 +194,15 @@ export function createContainerFormatAuthorizer(
         requiresAuthorization = false
     ) => {
         const tag = tagName.toLowerCase();
+        if (disableSectionColumns) {
+            delete format.columnCount;
+            delete format.columnGap;
+        }
         if (
-            tag != 'div' ||
+            (tag != 'div' && !hasSectionColumns(format) && !requiresAuthorization) ||
             !(
                 requiresAuthorization ||
+                hasSectionColumns(format) ||
                 format.float ||
                 format.display == 'flow-root' ||
                 format.minWidth == 'min-content' ||
@@ -196,7 +211,7 @@ export function createContainerFormatAuthorizer(
         ) {
             return;
         }
-        const output = document.createElement('div');
+        const output = document.createElement(tag);
         const present = layoutFields.filter(([field]) => format[field] !== undefined);
         present.forEach(([field, property]) => {
             output.style.setProperty(
@@ -212,7 +227,7 @@ export function createContainerFormatAuthorizer(
             'style',
             sanitize(output.style.cssText, options.attributeSanitizers, 'style', tag)
         );
-        for (const shorthand of ['padding', 'border']) {
+        for (const shorthand of ['padding', 'border', 'columns']) {
             const value = output.style.getPropertyValue(shorthand);
             if (
                 value ||
@@ -237,9 +252,17 @@ export function createContainerFormatAuthorizer(
             const accepted = output.style.getPropertyValue(property);
             delete format[field];
             if (accepted) {
-                Object.assign(format, {
-                    [field]: field == 'useBorderBox' ? accepted == 'border-box' : accepted,
-                });
+                const normalized =
+                    field == 'columnCount'
+                        ? normalizeSectionColumnCount(accepted)
+                        : field == 'columnGap'
+                        ? normalizeSectionColumnGap(accepted)
+                        : field == 'useBorderBox'
+                        ? accepted == 'border-box'
+                        : accepted;
+                if (normalized !== undefined) {
+                    Object.assign(format, { [field]: normalized });
+                }
             }
         });
     };

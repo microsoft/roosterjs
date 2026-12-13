@@ -15,6 +15,7 @@ import {
     createTableCell,
     createText,
     deleteSelection,
+    normalizeContentModel,
 } from 'roosterjs-content-model-dom';
 import {
     ContentModelEntity,
@@ -24,6 +25,58 @@ import {
 
 const forwardDeleteCollapsedSelection = getDeleteCollapsedSelection('forward', {});
 const backwardDeleteCollapsedSelection = getDeleteCollapsedSelection('backward', {});
+
+describe('deleteSelection - section ownership', () => {
+    for (const forward of [false, true]) {
+        for (const separate of [false, true]) {
+            it('joins only within the same column owner: ' + forward + '/' + separate, () => {
+                const model = createContentModelDocument();
+                const first = createFormatContainer('div');
+                const second = separate ? createFormatContainer('div') : first;
+                Object.assign(first.format, { columnCount: 2, columnGap: '36pt' });
+                Object.assign(second.format, { columnCount: 2, columnGap: '36pt' });
+                const before = createParagraph();
+                const after = createParagraph();
+                const marker = createSelectionMarker();
+                before.segments.push(createText('Before'));
+                after.segments.push(createText('After'));
+                if (forward) {
+                    before.segments.push(marker);
+                } else {
+                    after.segments.unshift(marker);
+                }
+                first.blocks.push(before);
+                second.blocks.push(after);
+                model.blocks.push(first);
+                if (separate) {
+                    model.blocks.push(second);
+                }
+                const result = deleteSelection(model, [
+                    forward ? forwardDeleteCollapsedSelection : backwardDeleteCollapsedSelection,
+                ]);
+                normalizeContentModel(model);
+                expect(result.deleteResult).toBe(separate ? 'nothingToDelete' : 'range');
+                expect(first.blocks.length).toBe(1);
+                if (separate) {
+                    expect(second.blocks).toEqual([after]);
+                    expect(
+                        before.segments.filter(segment => segment.segmentType == 'Text')
+                    ).toEqual([createText('Before')]);
+                    expect(
+                        after.segments.filter(segment => segment.segmentType == 'Text')
+                    ).toEqual([createText('After')]);
+                } else {
+                    expect(
+                        before.segments
+                            .filter(segment => segment.segmentType == 'Text')
+                            .map(segment => (segment.segmentType == 'Text' ? segment.text : ''))
+                            .join('')
+                    ).toBe('BeforeAfter');
+                }
+            });
+        }
+    }
+});
 
 describe('deleteSelection - forward', () => {
     let normalizeContentModelSpy: jasmine.Spy;

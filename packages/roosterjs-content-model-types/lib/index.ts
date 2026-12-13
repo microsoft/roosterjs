@@ -1,5 +1,6 @@
 export { ContentModelSegmentFormat } from './contentModel/format/ContentModelSegmentFormat';
 export { FragmentationFormat } from './contentModel/format/formatParts/FragmentationFormat';
+export { SectionColumnsFormat } from './contentModel/format/formatParts/SectionColumnsFormat';
 export { HyphensFormat, HyphensValue } from './contentModel/format/formatParts/HyphensFormat';
 export { InheritedFormatReset } from './parameter/InheritedFormatReset';
 export {

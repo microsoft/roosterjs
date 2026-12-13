@@ -1,4 +1,7 @@
 import { addBlock } from '../../modelApi/common/addBlock';
+import { blockProcessor } from './blockProcessor';
+import { canUseSectionColumns } from '../utils/canUseSectionColumns';
+import { hasSectionColumns } from '../../modelApi/common/hasSectionColumns';
 import { createFormatContainer } from '../../modelApi/creators/createFormatContainer';
 import { createParagraph } from '../../modelApi/creators/createParagraph';
 import { getDefaultStyle } from '../utils/getDefaultStyle';
@@ -14,6 +17,7 @@ import type {
     ElementProcessor,
     MarginFormat,
     PaddingFormat,
+    SectionColumnsFormat,
 } from 'roosterjs-content-model-types';
 
 /**
@@ -53,13 +57,22 @@ export const forceFormatContainerProcessor: ElementProcessor<HTMLElement> = (
     formatContainerProcessorInternal(group, element, context, true /* forceFormatContainer */);
 };
 
-const formatContainerProcessorInternal = (
+/**
+ * @internal Reuse the candidate parsed for dispatch instead of invoking configured parsers twice.
+ */
+export const formatContainerProcessorInternal = (
     group: ContentModelBlockGroup,
     element: HTMLElement,
     context: DomToModelContext,
-    forceFormatContainer: boolean
+    forceFormatContainer: boolean,
+    preparedColumns?: SectionColumnsFormat,
+    retainWithoutColumns = true,
+    sourceRequiresAuthorization = false
 ) => {
-    const requiresAuthorization = requiresContainerFormatAuthorization(element);
+    const requiresAuthorization =
+        requiresContainerFormatAuthorization(element) ||
+        sourceRequiresAuthorization ||
+        (!!preparedColumns && hasSectionColumns(preparedColumns));
     stackFormat(context, { segment: 'shallowCloneForBlock', paragraph: 'shallowClone' }, () => {
         if (context.containerProjection?.target !== element) {
             parseFormat(element, context.formatParsers.block, context.blockFormat, context);
@@ -73,14 +86,31 @@ const formatContainerProcessorInternal = (
 
         const format: ContentModelFormatContainerFormat = {
             ...context.blockFormat,
+            ...preparedColumns,
         };
 
+        if (!preparedColumns) {
+            parseFormat(element, context.formatParsers.sectionColumns, format, context);
+        }
         parseFormat(element, context.formatParsers.container, format, context);
+        if (!canUseSectionColumns(element, context, format)) {
+            delete format.columnCount;
+            delete format.columnGap;
+        }
 
         const tagName =
             getDefaultStyle(element).display == 'block' ? element.tagName.toLowerCase() : 'div';
         context.authorizeContainerFormat?.(format, tagName, requiresAuthorization);
         context.finalizeContainerFormat?.(format, tagName);
+        if (
+            !retainWithoutColumns &&
+            !hasSectionColumns(format) &&
+            (!format.float || format.float == 'none') &&
+            format.display != 'flow-root'
+        ) {
+            blockProcessor(group, element, context, context.segmentFormat, format);
+            return;
+        }
         const formatContainer = createFormatContainer(tagName, format);
 
         // It is possible to inherit margin left/right styles from parent DIV or other containers,
@@ -127,8 +157,10 @@ const formatContainerProcessorInternal = (
  */
 export function requiresContainerFormatAuthorization(element: HTMLElement): boolean {
     return (
-        element.tagName == 'DIV' &&
+        ['DIV', 'SECTION', 'BLOCKQUOTE', 'PRE'].indexOf(element.tagName) >= 0 &&
         !!(
+            element.style.columnCount ||
+            element.style.columnGap ||
             element.style.float ||
             element.style.display == 'flow-root' ||
             element.style.minWidth == 'min-content' ||
@@ -142,6 +174,7 @@ function shouldFallbackToParagraph(formatContainer: ContentModelFormatContainer)
 
     return (
         formatContainer.tagName == 'div' &&
+        !hasSectionColumns(formatContainer.format) &&
         formatContainer.format.display != 'flow-root' &&
         (!formatContainer.format.float || formatContainer.format.float == 'none') &&
         formatContainer.blocks.length == 1 &&

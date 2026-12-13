@@ -9,6 +9,7 @@ import type {
     ContentModelBlockGroup,
     ContentModelSegment,
     ContentModelTable,
+    ReadonlyContentModelBlock,
 } from 'roosterjs-content-model-types';
 
 const MAX_TRY = 3;
@@ -38,6 +39,8 @@ export function clearFormat(editor: IEditor) {
             let changed = false;
             let needtoRun = true;
             let triedTimes = 0;
+            // List cleanup can repeat; retain the semantic shells from column extraction.
+            const clearedColumnBlocks = new Set<ReadonlyContentModelBlock>();
 
             while (needtoRun && triedTimes++ < MAX_TRY) {
                 const blocksToClear: [ContentModelBlockGroup[], ContentModelBlock][] = [];
@@ -50,7 +53,8 @@ export function clearFormat(editor: IEditor) {
                     segmentsToClear,
                     tablesToClear,
                     reset?.value,
-                    hyphensReset?.value
+                    hyphensReset?.value,
+                    clearedColumnBlocks
                 );
 
                 normalizeContentModel(model);

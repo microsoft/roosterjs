@@ -27,6 +27,7 @@ describe('createDomToModelContextForSanitizing', () => {
                 border: jasmine.any(Function),
                 htmlAlign: jasmine.any(Function),
                 textAlign: jasmine.any(Function),
+                sectionColumns: jasmine.any(Function),
             }
         ),
     };

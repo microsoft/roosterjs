@@ -1,8 +1,10 @@
 import { addBlock } from '../../modelApi/common/addBlock';
 import { blockProcessor } from './blockProcessor';
 import { createParagraph } from '../../modelApi/creators/createParagraph';
+import { canUseSectionColumns } from '../utils/canUseSectionColumns';
 import { getDefaultStyle } from '../utils/getDefaultStyle';
 import { hasInlineBidiScope } from '../../domUtils/hasInlineBidiScope';
+import { hasSectionColumns } from '../../modelApi/common/hasSectionColumns';
 import { isBlockElement } from '../utils/isBlockElement';
 import { isBlockEntityContainer } from '../../domUtils/entityUtils';
 import { parseFormat } from '../utils/parseFormat';
@@ -10,11 +12,13 @@ import { stackFormat } from '../utils/stackFormat';
 import {
     forceFormatContainerProcessor,
     formatContainerProcessor,
+    formatContainerProcessorInternal,
 } from './formatContainerProcessor';
 import type {
     ContentModelSegmentFormat,
     DomToModelContext,
     ElementProcessor,
+    SectionColumnsFormat,
 } from 'roosterjs-content-model-types';
 
 const FormatContainerTriggerStyles: (keyof CSSStyleDeclaration)[] = [
@@ -46,19 +50,50 @@ export const knownElementProcessor: ElementProcessor<HTMLElement> = (group, elem
     const isBlock = isBlockElement(element);
     const isBlockContainer = isBlock || element.style.display == 'inline-block';
     const isWritingModeScope = !isBlock && !!element.style.writingMode;
+    const columns: SectionColumnsFormat = {};
+    const columnCarrier =
+        isBlock &&
+        !isBlockEntityContainer(element) &&
+        canUseSectionColumns(element, context) &&
+        (element.tagName == 'DIV' || element.tagName == 'SECTION');
+    const requiresColumnsAuthorization =
+        !!(element.style.columnCount || element.style.columnGap) ||
+        context.sectionColumnsProjection?.target === element;
+    if (columnCarrier) {
+        parseFormat(element, context.formatParsers.sectionColumns, columns, context);
+    }
 
-    if (
+    if (columnCarrier && (hasSectionColumns(columns) || requiresColumnsAuthorization)) {
+        const force = shouldForceUseFormatContainer(element, context);
+        formatContainerProcessorInternal(
+            group,
+            element,
+            context,
+            force,
+            columns,
+            force || shouldUseFormatContainer(element, context),
+            requiresColumnsAuthorization
+        );
+    } else if (
         isBlockContainer && // For inline-block here, we will also check if it should be represented as Format Container
         !isWritingModeScope &&
         shouldForceUseFormatContainer(element, context)
     ) {
-        forceFormatContainerProcessor(group, element, context);
+        if (columnCarrier) {
+            formatContainerProcessorInternal(group, element, context, true, columns);
+        } else {
+            forceFormatContainerProcessor(group, element, context);
+        }
     } else if (
         isBlockContainer &&
         !isWritingModeScope &&
         shouldUseFormatContainer(element, context)
     ) {
-        formatContainerProcessor(group, element, context);
+        if (columnCarrier) {
+            formatContainerProcessorInternal(group, element, context, false, columns);
+        } else {
+            formatContainerProcessor(group, element, context);
+        }
     } else if (isBlockEntityContainer(element)) {
         context.elementProcessors.child(group, element, context);
     } else if (isBlock) {

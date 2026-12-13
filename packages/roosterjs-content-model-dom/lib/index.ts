@@ -1,5 +1,11 @@
 export { domToContentModel } from './domToModel/domToContentModel';
 export { transferFragmentationBoundaries } from './modelApi/block/transferFragmentationBoundaries';
+export { hasSectionColumns } from './modelApi/common/hasSectionColumns';
+export { extractSelectedBlocks } from './modelApi/editing/extractSelectedBlocks';
+export {
+    normalizeSectionColumnCount,
+    normalizeSectionColumnGap,
+} from './formatHandlers/container/sectionColumnsFormatHandler';
 export {
     getFragmentationKeys,
     normalizeFragmentation,

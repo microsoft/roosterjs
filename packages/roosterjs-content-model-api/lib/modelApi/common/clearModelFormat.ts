@@ -1,6 +1,8 @@
 import { adjustWordSelection } from '../selection/adjustWordSelection';
 import {
     applyTableFormat,
+    extractSelectedBlocks,
+    hasSectionColumns,
     copyFormat,
     createFormatContainer,
     getClosestAncestorBlockGroupIndex,
@@ -37,10 +39,12 @@ export function clearModelFormat(
     segmentsToClear: ShallowMutableContentModelSegment[],
     tablesToClear: [ContentModelTable, boolean][],
     lineBreakDefault?: LineBreakValue,
-    hyphensDefault?: HyphensValue
+    hyphensDefault?: HyphensValue,
+    clearedColumnBlocks: Set<ReadonlyContentModelBlock> = new Set()
 ): boolean {
     let pendingStructureChange = false;
     const kerningResets = new Set<ShallowMutableContentModelSegment>();
+    const selectedColumnBlocks = new Set<ReadonlyContentModelBlock>();
 
     iterateSelections(
         model,
@@ -104,6 +108,9 @@ export function clearModelFormat(
                 blocksToClear.push([path, mutateBlock(block)]);
             } else if (tableContext) {
                 clearTableCellFormat(tableContext, tablesToClear);
+                if (tableContext.isWholeTableSelected && hasColumnScope(path)) {
+                    selectedColumnBlocks.add(tableContext.table);
+                }
             }
         },
         {
@@ -132,8 +139,18 @@ export function clearModelFormat(
 
             clearBlockFormat(path, block);
             pendingStructureChange = clearListFormat(path) || pendingStructureChange;
-            clearContainerFormat(path, block);
+            if (hasColumnScope(path)) {
+                selectedColumnBlocks.add(block);
+                clearedColumnBlocks.add(block);
+            } else if (!clearedColumnBlocks.has(block)) {
+                clearContainerFormat(path, block);
+            }
         }
+    }
+    if (selectedColumnBlocks.size) {
+        extractSelectedBlocks(model, selectedColumnBlocks, container =>
+            hasSectionColumns(container.format)
+        );
     }
 
     // 3. Finally clear format for segments
@@ -149,6 +166,13 @@ export function clearModelFormat(
     createTablesFormat(tablesToClear);
 
     return pendingStructureChange;
+}
+
+function hasColumnScope(path: ReadonlyContentModelBlockGroup[]) {
+    const cell = path.findIndex(group => group.blockGroupType == 'TableCell');
+    return (cell < 0 ? path : path.slice(0, cell)).some(
+        group => group.blockGroupType == 'FormatContainer' && hasSectionColumns(group.format)
+    );
 }
 
 function createTablesFormat(tablesToClear: [ContentModelTable, boolean][]) {

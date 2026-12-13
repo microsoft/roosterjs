@@ -48,6 +48,12 @@ export const handleFormatContainer: ContentModelBlockHandler<ContentModelFormatC
             applyFormat(containerNode, context.formatAppliers.container, container.format, context);
             applyFormat(
                 containerNode,
+                context.formatAppliers.sectionColumns,
+                container.format,
+                context
+            );
+            applyFormat(
+                containerNode,
                 context.formatAppliers.segmentOnBlock,
                 container.format,
                 context

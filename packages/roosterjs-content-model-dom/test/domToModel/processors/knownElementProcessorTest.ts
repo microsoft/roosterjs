@@ -39,7 +39,13 @@ describe('knownElementProcessor', () => {
             ],
         });
 
-        expect(parseFormat.parseFormat).toHaveBeenCalledTimes(3);
+        expect(parseFormat.parseFormat).toHaveBeenCalledTimes(4);
+        expect(parseFormat.parseFormat).toHaveBeenCalledWith(
+            div,
+            (context.formatParsers as any).sectionColumns,
+            {},
+            context
+        );
         expect(parseFormat.parseFormat).toHaveBeenCalledWith(
             div,
             context.formatParsers.block,
@@ -660,7 +666,7 @@ describe('knownElementProcessor', () => {
         expect(blockProcessorSpy).not.toHaveBeenCalled();
     });
 
-    it('div with id attribute should use forceFormatContainerProcessor', () => {
+    it('div with id attribute should force a container with the prepared group format', () => {
         const group = createContentModelDocument();
         const div = document.createElement('div');
 
@@ -668,13 +674,13 @@ describe('knownElementProcessor', () => {
         div.appendChild(document.createTextNode('test'));
 
         const forceFormatContainerSpy = spyOn(
-            formatContainerProcessor,
-            'forceFormatContainerProcessor'
+            formatContainerProcessor as any,
+            'formatContainerProcessorInternal'
         ).and.callThrough();
 
         knownElementProcessor(group, div, context);
 
-        expect(forceFormatContainerSpy).toHaveBeenCalledWith(group, div, context);
+        expect(forceFormatContainerSpy).toHaveBeenCalledWith(group, div, context, true, {});
         expect(group).toEqual({
             blockGroupType: 'Document',
             blocks: [
@@ -699,7 +705,7 @@ describe('knownElementProcessor', () => {
         });
     });
 
-    it('div with id attribute and multiple children should use forceFormatContainerProcessor', () => {
+    it('div with id and multiple children should force a container with the prepared group format', () => {
         const group = createContentModelDocument();
         const div = document.createElement('div');
         const child = document.createElement('div');
@@ -710,13 +716,13 @@ describe('knownElementProcessor', () => {
         child.appendChild(document.createTextNode('test2'));
 
         const forceFormatContainerSpy = spyOn(
-            formatContainerProcessor,
-            'forceFormatContainerProcessor'
+            formatContainerProcessor as any,
+            'formatContainerProcessorInternal'
         ).and.callThrough();
 
         knownElementProcessor(group, div, context);
 
-        expect(forceFormatContainerSpy).toHaveBeenCalledWith(group, div, context);
+        expect(forceFormatContainerSpy).toHaveBeenCalledWith(group, div, context, true, {});
         expect(group).toEqual({
             blockGroupType: 'Document',
             blocks: [

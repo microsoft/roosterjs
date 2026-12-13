@@ -1,3 +1,4 @@
+import { sectionColumnsFormatHandler } from './container/sectionColumnsFormatHandler';
 import { ariaFormatHandler } from './common/ariaFormatHandler';
 import { fragmentationFormatHandler } from './block/fragmentationFormatHandler';
 import { openTypeFormatHandler } from './segment/openTypeFormatHandler';
@@ -81,6 +82,7 @@ type FormatHandlers = {
 };
 
 const defaultFormatHandlerMap: FormatHandlers = {
+    sectionColumns: sectionColumnsFormatHandler,
     fragmentation: fragmentationFormatHandler,
     lineBreak: lineBreakFormatHandler,
     hyphens: hyphensFormatHandler,
@@ -199,6 +201,7 @@ const sharedContainerFormats: (keyof FormatHandlerTypeMap)[] = [
 export const defaultFormatKeysPerCategory: {
     [key in keyof ContentModelFormatMap]: (keyof FormatHandlerTypeMap)[];
 } = {
+    sectionColumns: ['sectionColumns'],
     textFrame: ['textFrame'],
     block: sharedBlockFormats,
     listItemThread: ['listItemThread'],

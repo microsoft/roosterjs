@@ -2,6 +2,7 @@ import type { ContentModelSegmentFormat } from '../contentModel/format/ContentMo
 import type { ContentModelFormatBase } from '../contentModel/format/ContentModelFormatBase';
 import type { ContentModelFormatContainerFormat } from '../contentModel/format/ContentModelFormatContainerFormat';
 import type { ContentModelFormatMap } from '../contentModel/format/ContentModelFormatMap';
+import type { SectionColumnsFormat } from '../contentModel/format/formatParts/SectionColumnsFormat';
 import type { DomToModelContext } from './DomToModelContext';
 import type { ElementProcessor } from './ElementProcessor';
 import type { FormatHandlerTypeMap, FormatKey } from '../contentModel/format/FormatHandlerTypeMap';
@@ -181,6 +182,15 @@ export interface DomToModelSettings {
     /**
      * @internal Conversion-local source and output owners for a structural projection.
      * Source formatting is authorized before it is moved to the output owner.
+     */
+    sectionColumnsProjection?: {
+        target: HTMLElement;
+        format: Readonly<SectionColumnsFormat>;
+        style: string;
+    };
+
+    /**
+     * @internal Source and output owners of a frame projection.
      */
     containerProjection?: {
         sources: readonly HTMLElement[];

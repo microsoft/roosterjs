@@ -6,6 +6,7 @@ import {
     deleteBlock,
     deleteSegment,
     getClosestAncestorBlockGroupIndex,
+    hasSectionColumns,
     isGeneralSegment,
     mutateBlock,
     setParagraphNotImplicit,
@@ -64,6 +65,19 @@ export function getDeleteCollapsedSelection(
             setModelIndentation(root, 'outdent');
             context.deleteResult = 'range';
         } else if ((blockToDelete = getLeafSiblingBlock(path, paragraph, isForward))) {
+            const owner = (groups: ReadonlyContentModelBlockGroup[]) =>
+                groups.find(
+                    group =>
+                        group.blockGroupType == 'FormatContainer' && hasSectionColumns(group.format)
+                );
+            const targetPath =
+                blockToDelete.block.blockType == 'BlockGroup'
+                    ? [blockToDelete.block, ...blockToDelete.path]
+                    : blockToDelete.path;
+            if (owner(context.insertPoint.path) !== owner(targetPath)) {
+                context.deleteResult = 'nothingToDelete';
+                return;
+            }
             const { block: readonlyBlock, path, siblingSegment } = blockToDelete;
 
             if (readonlyBlock.blockType == 'Paragraph') {

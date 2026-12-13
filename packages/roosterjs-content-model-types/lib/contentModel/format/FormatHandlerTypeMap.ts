@@ -1,4 +1,5 @@
 import type { AriaFormat } from './formatParts/AriaFormat';
+import type { SectionColumnsFormat } from './formatParts/SectionColumnsFormat';
 import type { FragmentationFormat } from './formatParts/FragmentationFormat';
 import type { OpenTypeFormat } from './formatParts/OpenTypeFormat';
 import type { KerningFormat } from './formatParts/KerningFormat';
@@ -62,6 +63,10 @@ import type { RubyAlignFormat } from './formatParts/RubyAlignFormat';
  * Represents a record of all format handlers
  */
 export interface FormatHandlerTypeMap {
+    /**
+     * Equal-column flow owned by an editable FormatContainer.
+     */
+    sectionColumns: SectionColumnsFormat;
     /**
      * Non-inherited block boundaries and table row fragmentation.
      */

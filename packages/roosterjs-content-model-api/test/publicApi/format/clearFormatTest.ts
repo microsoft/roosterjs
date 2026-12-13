@@ -23,19 +23,20 @@ describe('clearFormat', () => {
             formatContentModel: formatContentModelSpy,
         } as any) as IEditor;
 
-        spyOn(clearModelFormat, 'clearModelFormat');
+        const clearModelFormatSpy: jasmine.Spy = spyOn(clearModelFormat, 'clearModelFormat');
         spyOn(normalizeContentModel, 'normalizeContentModel');
 
         clearFormat(editor);
         expect(formatContentModelSpy).toHaveBeenCalledTimes(1);
         expect(clearModelFormat.clearModelFormat).toHaveBeenCalledTimes(1);
-        expect(clearModelFormat.clearModelFormat).toHaveBeenCalledWith(
+        expect(clearModelFormatSpy).toHaveBeenCalledWith(
             model,
             [],
             [],
             [],
             undefined,
-            undefined
+            undefined,
+            new Set()
         );
         expect(normalizeContentModel.normalizeContentModel).toHaveBeenCalledTimes(1);
         expect(normalizeContentModel.normalizeContentModel).toHaveBeenCalledWith(model);

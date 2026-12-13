@@ -5,6 +5,7 @@ import { createWordAutospaceParser } from './createWordAutospaceParser';
 import { createWordLineBreakInitializer } from './createWordLineBreakInitializer';
 import { createWordHyphensParser } from './createWordHyphensParser';
 import { createWordFrameProcessor } from './createWordFrameProcessor';
+import { createWordSectionColumnsInitializer } from './createWordSectionColumnsInitializer';
 import { createWordTableLayoutProcessor } from './createWordTableLayoutProcessor';
 import { adjustPercentileLineHeight } from '../parsers/adjustPercentileLineHeightParser';
 import { createWordBodyLinkColorProcessor } from './createWordBodyLinkColorProcessor';
@@ -54,7 +55,8 @@ export function processPastedContentFromWordDesktop(
     htmlString: string,
     globalCssRules: CssRule[] = [],
     domCreator?: DOMCreator,
-    defaultOptions?: DomToModelOption
+    defaultOptions?: DomToModelOption,
+    fragment?: DocumentFragment
 ) {
     removeListParagraphMargins(globalCssRules);
     const owned: Partial<ElementProcessorMap> = {};
@@ -135,6 +137,12 @@ export function processPastedContentFromWordDesktop(
                     markerParser,
                     domToModelOption,
                     processFrame,
+                    createWordSectionColumnsInitializer(
+                        htmlString,
+                        domToModelOption,
+                        domCreator,
+                        fragment
+                    ),
                     processElement
                 )
             )
@@ -199,9 +207,12 @@ const wordDesktopElementProcessor = (
     options: DomToModelOption &
         Partial<Pick<DomToModelOptionForSanitizing, 'attributeSanitizers' | 'styleSanitizers'>>,
     processFrame: ReturnType<typeof createWordFrameProcessor>,
+    initializeColumns: ReturnType<typeof createWordSectionColumnsInitializer>,
     processElement?: ElementProcessor<HTMLElement>
 ): ElementProcessor<HTMLElement> => {
     return (group, element, context) => {
+        const previousColumns = context.sectionColumnsProjection;
+        context.sectionColumnsProjection = initializeColumns(element);
         initializeHyphens(element);
         processKerning.initializeBody(context);
         processAutospace.initializeBody(context, element);
@@ -239,6 +250,7 @@ const wordDesktopElementProcessor = (
             }
         } finally {
             context.segmentFormat = inheritedFormat;
+            context.sectionColumnsProjection = previousColumns;
         }
     };
 };

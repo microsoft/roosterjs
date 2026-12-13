@@ -1,4 +1,5 @@
 import { finalizeContainerSize } from '../../override/containerSizeFormatParser';
+import { createPasteSectionColumnsFormatParser } from '../../override/pasteSectionColumnsFormatParser';
 import {
     createContainerFormatAuthorizer,
     createPasteContainerFormatParser,
@@ -86,9 +87,17 @@ export function createDomToModelContextForSanitizing(
         sourceBody,
         getInsertParagraph
     );
+    const sectionColumnsParser =
+        sanitizingOption.formatParserOverride.sectionColumns === undefined
+            ? defaultOption?.formatParserOverride?.sectionColumns
+            : sanitizingOption.formatParserOverride.sectionColumns;
     sanitizingOption.formatParserOverride = {
         ...sanitizingOption.formatParserOverride,
         fragmentation: fragmentation.parse,
+        sectionColumns: createPasteSectionColumnsFormatParser(
+            sanitizingOption,
+            sectionColumnsParser
+        ),
     };
     sanitizingOption.processorOverride = {
         ...sanitizingOption.processorOverride,
@@ -247,7 +256,11 @@ export function createDomToModelContextForSanitizing(
               }
             : sanitizingOption
     );
-    context.authorizeContainerFormat = createContainerFormatAuthorizer(document, sanitizingOption);
+    context.authorizeContainerFormat = createContainerFormatAuthorizer(
+        document,
+        sanitizingOption,
+        sectionColumnsParser === null
+    );
     context.finalizeContainerFormat = finalizeContainerSize;
     return context;
 }
