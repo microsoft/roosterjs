@@ -67,4 +67,74 @@ describe('stackFormat', () => {
         expect(callback).toHaveBeenCalled();
         expect(context.listFormat.nodeStack).toEqual(['testNode'] as any);
     });
+
+    it('block format leaves out decorations that are turned on, without changing the format', () => {
+        const context = createModelToDomContext();
+        const format = {
+            underline: true,
+            strikethrough: true,
+            italic: true,
+            fontWeight: 'bold',
+            textColor: 'red',
+        };
+        const callback = jasmine.createSpy().and.callFake(() => {
+            expect(context.implicitFormat).toEqual({
+                fontSize: '10px',
+                italic: true,
+                fontWeight: 'bold',
+                textColor: 'red',
+            });
+        });
+
+        context.implicitFormat = { fontSize: '10px' };
+
+        stackFormat(context, format, callback, true /*isBlock*/);
+
+        expect(callback).toHaveBeenCalled();
+        expect(context.implicitFormat).toEqual({ fontSize: '10px' });
+        expect(format).toEqual({
+            underline: true,
+            strikethrough: true,
+            italic: true,
+            fontWeight: 'bold',
+            textColor: 'red',
+        });
+    });
+
+    it('block format keeps decorations that are turned off', () => {
+        const context = createModelToDomContext();
+        const callback = jasmine.createSpy().and.callFake(() => {
+            expect(context.implicitFormat).toEqual({
+                underline: false,
+                strikethrough: false,
+            });
+        });
+
+        context.implicitFormat = { underline: true, strikethrough: true };
+
+        stackFormat(
+            context,
+            { underline: false, strikethrough: false },
+            callback,
+            true /*isBlock*/
+        );
+
+        expect(callback).toHaveBeenCalled();
+        expect(context.implicitFormat).toEqual({ underline: true, strikethrough: true });
+    });
+
+    it('format that is not for a block keeps its decorations', () => {
+        const context = createModelToDomContext();
+        const callback = jasmine.createSpy().and.callFake(() => {
+            expect(context.implicitFormat).toEqual({
+                underline: true,
+                strikethrough: true,
+            });
+        });
+
+        stackFormat(context, { underline: true, strikethrough: true }, callback);
+
+        expect(callback).toHaveBeenCalled();
+        expect(context.implicitFormat).toEqual({});
+    });
 });

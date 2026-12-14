@@ -81,23 +81,20 @@ export const handleListItem: ContentModelBlockHandler<ContentModelListItem> = (
         // Need to apply listItemElement formats after applying metadata since the list numbers value relies on the result of metadata handling
         applyFormat(li, context.formatAppliers.listItemElement, listItem.format, context);
 
-        // The LI doesn't draw an underline itself: CSS doesn't let text cancel an underline its parent draws,
-        // so Ctrl+U couldn't remove it. Its text writes its own <u> instead, so don't pass underline: true down.
-        const formatForChildren = { ...listItem.formatHolder.format };
-
-        if (formatForChildren.underline) {
-            delete formatForChildren.underline;
-        }
-
-        stackFormat(context, formatForChildren, () => {
-            stackFormat(
-                context,
-                listItem.format.direction ? { direction: listItem.format.direction } : null,
-                () => {
-                    context.modelHandlers.blockGroupChildren(doc, li, listItem, context);
-                }
-            );
-        });
+        stackFormat(
+            context,
+            listItem.formatHolder.format,
+            () => {
+                stackFormat(
+                    context,
+                    listItem.format.direction ? { direction: listItem.format.direction } : null,
+                    () => {
+                        context.modelHandlers.blockGroupChildren(doc, li, listItem, context);
+                    }
+                );
+            },
+            true /*isBlock*/
+        );
     } else {
         // There is no level for this list item, that means it should be moved out of the list
         // For each paragraph, make it not implicit so it will have a DIV around it, to avoid more paragraphs connected together
