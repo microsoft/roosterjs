@@ -1,0 +1,9 @@
+{
+    "types": ["text/html"],
+    "text": "",
+    "image": null,
+    "files": [],
+    "rawHtml": "<html><body><table><tr><td><div class=\"TableHoverRowHandle\"></div>Cell</td></tr></table><p class=\"Paragraph\" style=\"margin:0;font-size:10pt;line-height:17.6px\"><span class=\"TextRun\"><span class=\"NormalTextRun\"></span></span><span class=\"Selected EOP\" style=\"background-color:rgb(96,96,96)!important;border-color:rgb(96,96,96)!important\">&nbsp;</span></p><p class=\"Paragraph\" style=\"margin:0;font-size:10pt;line-height:17.6px\"><span class=\"TextRun\"><span class=\"NormalTextRun\"></span></span><span class=\"Selected EOP\" style=\"background-color:rgb(96,96,96)!important;border-color:rgb(96,96,96)!important\">&nbsp;</span></p><p style=\"margin:0;font-size:10pt;line-height:17.6px\">Next section<span class=\"Selected EOP\">&nbsp;</span></p><table><tr><td><div class=\"TableHoverRowHandle\"></div>Cell</td></tr></table><p class=\"Paragraph\" style=\"margin:0;font-size:10pt;line-height:17.6px\"><span class=\"TextRun\"><span class=\"NormalTextRun\"></span></span><span class=\"Selected EOP\" style=\"background-color:rgb(96,96,96)!important;border-color:rgb(96,96,96)!important\">&nbsp;</span></p><p style=\"margin:0;font-size:10pt;line-height:17.6px\"><br><span class=\"Selected EOP\">&nbsp;</span></p></body></html>",
+    "customValues": {},
+    "pasteNativeEvent": false
+}

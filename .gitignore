@@ -14,3 +14,5 @@ dist/
 # Mac files
 .DS_Store
 
+# Local working files
+/.personal/
