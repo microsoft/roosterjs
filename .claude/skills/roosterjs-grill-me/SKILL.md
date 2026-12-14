@@ -128,7 +128,7 @@ yarn eslint
 yarn b
 ```
 
-Use `--testNamePattern=<regex>` when further narrowing is useful. Run tests only with `yarn test:fast`; never substitute `yarn test` or a direct Karma command. Browser checks supplement unit tests. Do not claim a planned check has passed.
+Use `--testNamePattern=<regex>` when further narrowing is useful. Follow the validation commands in [AGENTS.md](../../../AGENTS.md), including the Safari exception when real Safari coverage is required. Browser checks supplement unit tests. Do not claim a planned check has passed.
 
 ## 5. Conclude when the design is actionable
 
