@@ -1,0 +1,9 @@
+{
+    "types": ["text/plain", "text/html"],
+    "text": "Gear check, in italics\r\nHeadlamp with a spare battery, tested twice\r\n",
+    "image": null,
+    "files": [],
+    "rawHtml": "<html>\n<body>\n<!--StartFragment--><ul style=\"font-family: Arial, Helvetica, sans-serif; color: rgb(33, 37, 41); font-size: 15px; margin: 0px 0px 12px; padding-left: 24px;\"><li style=\"font-style: italic;\">Gear check, in italics<table style=\"border-collapse: collapse; margin: 6px 0px;\"><tbody><tr><td style=\"border: 1px solid rgb(206, 212, 218); padding: 6px 12px;\"><ul style=\"margin: 0px; padding-left: 20px;\"><li style=\"font-style: normal;\">Headlamp with a spare battery, <em>tested</em> twice</li></ul></td></tr></tbody></table></li></ul><!--EndFragment-->\n</body>\n</html>",
+    "customValues": {},
+    "pasteNativeEvent": true
+}

@@ -1,0 +1,9 @@
+{
+    "types": ["text/html"],
+    "text": "",
+    "image": null,
+    "files": [],
+    "rawHtml": "<html><head>\n                <meta name=\"ProgId\" content=\"Word.Document\">\n                <style>\n                    p { font-family: Aptos, sans-serif; font-size: 10pt; }\n                    h1 { font: 14pt Aptos, sans-serif; color: #17294a; }\n                    h3 { font-family: Calibri, sans-serif; font-size: 10pt; color: #1f3864; }\n                    @list l0:level1 { mso-level-text: %1; }\n                    @list l0:level3 { mso-level-text: \"%1\\.%2\\.%3\"; }\n                    @list l1:level1 { mso-level-number-format: bullet; }\n                </style>\n                </head><body><!--StartFragment-->\n                <p>Introduction</p>\n                <h1 style=\"mso-list:l0 level1 lfo1\"><span style=\"mso-list:Ignore\">1</span>Section</h1>\n                <p><b>Lead:</b> Plain body</p>\n                <p style=\"mso-list:l1 level1 lfo2\"><span style=\"mso-list:Ignore\">x</span><b>Bold lead:</b> Plain bullet</p>\n                <h3 style=\"mso-list:l0 level3 lfo1\"><span style=\"mso-list:Ignore\">1.1.1</span>Subsection<span style=\"font-weight:normal\">Normal inline</span></h3>\n                <p>Body after subsection</p>\n                <table><tr><td><p><b>Owner</b></p></td><td><p>Table body</p></td></tr></table>\n                <p>Body after table</p>\n                <!--EndFragment--></body></html>",
+    "customValues": {},
+    "pasteNativeEvent": false
+}

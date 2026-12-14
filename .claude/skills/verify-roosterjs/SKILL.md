@@ -1,0 +1,125 @@
+---
+name: verify-roosterjs
+description: Check RoosterJS editor behavior the way a user hits it, in a real browser on exact commits, with `yarn rooster`. Use to verify a paste fix, compare two builds, reproduce a paste bug, or check a change before a PR. Paste is the first mapped area.
+---
+
+# Verify RoosterJS
+
+`yarn rooster` drives the RoosterJS demo in an installed Edge or Chrome, on the commits you name, and answers with evidence and a verdict an agent can act on: JSON results, an exit code, and **blocked** instead of a guess when a run couldn't validly happen. The feature map in [`features/`](features/README.md) says what each area does, how to reach it, and what correct looks like. Paste is the first mapped area: [`features/paste.md`](features/paste.md).
+
+`yarn rooster` with no arguments lists every command. [`tools/rooster/README.md`](../../../tools/rooster/README.md) has the details: check kinds, sample formats, and result files. `yarn rooster` runs `node tools/rooster/rooster.js`, so in a checkout whose `package.json` doesn't have the `rooster` script, run that instead.
+
+## Launch
+
+0. In a fresh checkout, install first: `yarn install --frozen-lockfile --ignore-scripts` is enough for rooster. Plain `yarn` also runs postinstall scripts, and one of them (phantomjs-prebuilt's) can fail and make `yarn` exit 1 even though rooster is ready. Either way, `doctor` decides: if it's healthy, other install errors don't matter to rooster.
+1. `yarn rooster doctor` checks Node 20+, `playwright-core`, git, Edge and Chrome, cdnjs (the demo loads React and Fluent UI from it), and every running session.
+2. `yarn rooster up --sha <sha>` builds that commit's demo, or reuses its cached build in `.personal/rooster/builds/`. It serves the build on 127.0.0.1 and opens it in a fresh headless browser profile. A first build takes about 4 minutes; a cached one starts in seconds, and a new build whose `yarn.lock` an earlier build already installed, like a patched build of the same commit, takes about a minute. Older commits work too: lockfiles from before #3442 install through the registry in this checkout's `.npmrc` (or `ROOSTER_NPM_REGISTRY`), and builds from before the DevTools hook (#3455) keep every DOM check.
+3. `up` keeps running until `down`. Start it as a background command and wait for the "ready" line. In a terminal, add `--detach`. To compare two commits, start both `up`s at once: their installs take turns, so the second first-build is ready about 2 minutes after the first.
+
+## Doctor
+
+Run `yarn rooster doctor` before every drive and again after anything surprising. It takes about 4 seconds with a session running, so it's cheap. It proves the session serves the requested build: the sha256 of `index.html` and `scripts/demo.js` must match the build's manifest, and every response carries the session's nonce. It also confirms the editor is ready, clipboard permission is granted, and no page errors happened since the last load. Don't drive an unhealthy session: a result from the wrong build or a stuck page isn't evidence.
+
+## Drive
+
+-   `yarn rooster paste <sample> [--checks <file>]` reloads the demo (a fresh editor and undo stack), clicks into the editor, puts the sample on the clipboard, presses Ctrl+V, and waits for the editor to settle. It prints the paste path the editor took and saves what happened. Paste once without checks and read the `editor.html` it saves before you write selectors: the editor often writes the same text with different elements than the sample (a heading's text straight in its `li`, or "Lead:" as a `<b>` inside a span it shares with the next words).
+-   `yarn rooster undo` presses Ctrl+Z and says whether the editor went back to how it was before the paste. An `undo` check in `paste --checks` or `observe --checks` presses Ctrl+Z too, and the session then presses redo, so the paste is back for your next step; the reply says whether redo worked.
+-   `yarn rooster observe [--checks <file>]` saves what the editor shows now. `yarn rooster screenshot [<file>]` saves a screenshot; `--selector <css> --scale 4` crops to one element in the editor at 4 times the pixel density, so a 1px difference is easy to see. A list's bullets and numbers sit outside its items, so crop to the list (`ul`, `ol`, or its cell), or add `--padding 24`.
+-   `yarn rooster key <key> [<key> ...] [--checks <file>]` presses keys in order like a user, and `yarn rooster click --text <text> | --title <title> | --selector <css> [--checks <file>]` clicks one element on the page; both then save what the editor shows. After a paste, `key Control t` picks the "(Ctrl)" paste option Paste text (`asPlainText`), and Control then M, I, or P picks merge format, Paste as image, or Paste as is; `click --text "(Ctrl)"` then `click --title "Paste text (T)"` is the mouse way. The reply says whether the editor pasted again, and with which paste type.
+-   Samples are `.html` files (pasted as `text/html`) or the JSON the demo's Paste pane exports. The library is [`tools/rooster/samples/paste/`](../../../tools/rooster/samples/paste/README.md); its `index.json` says where each sample came from and which paste source it should take.
+-   Checks are a JSON list of typed expectations: `css` (add `"pseudo": "::marker"` for list markers), `text`, `dom`, `list` (with `"markersMatchText": ["fontSize", "fontFamily"]`, every bullet or number must look like its own item's text), `table`, `layout` (where an element sits in the editor, and whether it's centered), `model`, `image`, `undo` (add `"expect": { "empty": true }` to require an empty editor), `noPageErrors`, and `pasteSource`. Text color and alignment are `css` checks. `yarn rooster checks` lists every field. Prefer relational expectations and selectors that don't depend on markup: a fixed build may write the same text with different elements. Give every check a `basis` (see [Where correct comes from](#where-correct-comes-from)). For example, `[{ "kind": "list", "basis": "report", "expect": { "items": [{ "level": 1, "text": "One" }, { "level": 2, "text": "Two" }] } }, { "kind": "undo" }]`.
+-   A checks file can also be `{ "about": "<what these checks are for>", "checks": [...], "expectedBaseFailures": ["<id>"] }`. Sessions run its `checks` and record its `about`; `verify` also uses `expectedBaseFailures`. Any other field is an error, so a typo can't quietly change a verdict.
+-   `css` reads the matched element's own style, and RoosterJS writes bold, italic, and underline as `<b>`, `<i>`, and `<u>` inside a span. To check how text looks, add `"effective": true`, which reads what the text itself shows, or `"piece": "<part of the text>"` for one part of it, or use a `model` check. Text is read as it shows: a `<br>` or block boundary counts as a space.
+-   Expected numbers and px values can be ranges, `{ "min": 1 }`, and any expected value can be a list of acceptable values. `layout` with `"within": "td"` measures inside the nearest cell instead of the editor; `list` with `"markersInside": "td"` measures each bullet or number's ink from pixels, since a marker has no box; and `list` with `"textOnMarkerLine": true` requires each item's text to start on its marker's line.
+-   `paste` also says which source RoosterJS's own detection rules give for the clipboard and for what the editor got, and what was lost in between when they disagree. On builds before the DevTools hook, a `pasteSource` check with `"from": "clipboard"` still runs; it says which path a build with those rules would take, not which path this build took.
+
+## Compare two builds
+
+-   `yarn rooster diff --base <sha> --candidate <sha>` pastes every sample into both builds and reports every difference in the Content Model, rendered HTML, computed styles, the style each piece of text shows, and text, with side-by-side screenshots of changed samples. On every sample it also checks the house rules: the paste was handled, no page errors, and one Ctrl+Z restores the editor. Exit 0: the same. 1: different, or a house rule broke. 2: couldn't run.
+-   `yarn rooster verify <case> --base <sha> --candidate <sha>` runs a kept case: it must fail on the base for the case's named reason and pass on the candidate.
+-   `yarn rooster verify --sample <file> --checks <file> --base <sha> --candidate <sha>` gives the same verdict for any sample and checks, with no kept case. Use it for a fix's before and after, instead of comparing session pastes by hand. With a plain list of checks, any check failing on the base counts; `{ "checks": [...], "expectedBaseFailures": ["<id>"] }` names the ones that must fail, and `"expectedBaseFailures": []` makes a control that must pass on both builds (verified when it does). `run --sample <file> --checks <file> --sha <sha>` checks one build.
+-   `run` and `verify` print each build's house rules (the paste was handled, no page errors, and one Ctrl+Z puts the editor back), and when a run fails, every check's value, with each failure's basis. The house rules are reported on every run; a check of kind `undo` or `noPageErrors` makes them count. When a patch leaves the demo's bundle byte-identical to the build without it, rooster warns that the patch changes nothing the demo runs.
+
+## Where correct comes from
+
+Every check says where its expectation comes from, with `"basis"`:
+
+-   `report`: the bug report asks for it.
+-   `map`: the feature map expects it, including the house rules. `undo` and `noPageErrors` checks are `map` unless they say otherwise.
+-   `assumption`: nobody asked for it yet. You think users need it.
+
+Set a basis on every check you write. An assumption can guard a fix, but it can't reject one by itself: when every check the candidate fails is an assumption, `verify` says **needs judgment** (exit 2) and names those checks, instead of not fixed. Then decide whether users need it, or ask a maintainer. An assumption becomes `map` once a maintainer confirms it and the feature's page gets the expectation.
+
+When you write checks for a bug:
+
+-   Measure what the report asks, not a stand-in. For "the numbers stay inside the cell", use `list` with `markersInside`, not an item's position with a range worked out from how wide the numbers were on the base: a fix that shrinks the numbers fails the position and still does what the report asks.
+-   Pin what the user sees in the control sample, too: its text color, weight, and size, with `css` and `"effective": true`. A bad fix that turned pasted text red passed every frozen check, and only `diff` caught it.
+-   When the bug is about list or text formatting, make sure a sample has a bold item, and items that turn a format off as well as on. A fix to list fonts can drop bold: one real fix did, on a bold Word list heading, until a later fix restored it.
+
+## Fixing a bug
+
+-   Try a fix as a patch on a throwaway copy, without committing anything: `yarn rooster verify --sample <file> --checks <file> --base <sha> --candidate <sha> --candidate-patch fix.patch`, or `yarn rooster build --sha <sha> --patch fix.patch` to build it first. Every variant is cached by its digest, and builds with the same `yarn.lock` share one install, so each new variant is ready in about a minute. Write the patch with `git diff --output=fix.patch`; rooster also reads one PowerShell wrote, with a byte order mark or as UTF-16.
+-   Run the unit tests near the change with `yarn test:fast --testPathPattern=<part of the test file's path>`. It runs Chrome, the only browser where `itChromeOnly` tests run.
+-   Lint only the files you changed. In `packages/`, where the lint config finds its `tsconfig.json`, run `node ../node_modules/eslint/bin/eslint.js -c ../.eslintrc.js <files>` (about a minute, mostly loading the project), then `node node_modules/prettier/bin-prettier.js --check <files>` from the root. `yarn eslint` lints every package.
+
+Before you call a fix done, sweep its edges:
+
+1. Read the code around each line you changed: its callers, and sibling code that does the same job. For a list item's italic, that's the bold, italic, underline, and strikethrough handlers. If sibling code already solved the same problem, start from its fix instead of special-casing the caller. Then sweep it anyway, because a precedent can fail on a sibling:
+    - #3484 fixed bold on list items by setting `font-weight` on the `<li>` itself, in `boldFormatHandler`. The same move works for italic, since a child can still turn it off with `font-style: normal`.
+    - It doesn't work for underline. An underline is a decoration the element draws across everything inside it, and [CSS doesn't let a child remove it](https://developer.mozilla.org/en-US/docs/Web/CSS/text-decoration).
+    - So with the underline on the `<li>`, Ctrl+U on part of the item's text couldn't take it off, and the fix for list items' own underline keeps it on the text.
+2. List every value that goes through each changed line: on, off, and unset, both inside something that already has the format and outside it.
+3. Test each one before and after the fix: with a sample and `verify` where a paste can reach it, and with a unit test where it can't.
+4. Say why the existing tests missed the bug.
+
+For example, a fix stopped a list item from passing `italic` to its text as already shown, since the `<li>` couldn't show `italic: true`. It dropped `italic: false` too, which the `<li>` does show, as `font-style: normal`. So where the surroundings already imply italic, an item that turns italic off, with one italic word, shows that word upright. No sample, frozen check, or unit test covered the off side, and with that fix in, no paste in the demo builds that context, so only a unit test can catch it.
+
+Every miss becomes a test. When a reviewer finds something a fix broke, add the sample that would have shown it, or a unit test when no paste can reach it.
+
+## Checking a fix
+
+Do your own sweep. Don't rely on the fixer's.
+
+-   Run `verify` with the reproducer's checks, and `diff` the base and the candidate across every sample.
+-   Read the patch. For each changed line, ask what else goes through it, not only whether it fixes the report: sweep its values and contexts as in [Fixing a bug](#fixing-a-bug), and test the ones no sample covers.
+-   Explain every behavior change beyond what the report asks for: intended and why, or a bug. A change nobody can explain sends the fix back.
+
+## Evidence
+
+Everything goes in `.personal/rooster/`, the repo's gitignored folder for local files. Session commands write `sessions/<name>/<NNN>-<command>/`: `observation.json`, `content-model.json`, `editor.html`, `text.txt`, `styles.json`, `screenshot.png`, and `received-clipboard.html`. `run`, `verify`, `diff`, and `selftest` write a fresh timestamped folder, or `--out`. Read `observation.json`, `result.json`, `verify.json`, or `diff.md`, not just the exit code, and quote the paths you used. Results name the harness by the git tree of `tools/rooster` (`harness.tree`), so a result stays comparable across commits that don't change the tool.
+
+## Proof bar
+
+-   Paste through the user path. `--mode browser` (Ctrl+V) is the default and the only mode that proves it; every result records its mode.
+-   A result counts only after a healthy doctor, and only if it records the requested commit, the bundle digest the page loaded, the paste mode, the browser and version, and the paste path.
+-   Blocked means couldn't run, never a pass. Missing or malformed output is never a pass.
+-   Trust a kind of check only after it has failed on a known bug and passed on its fix. The kept cases in `tools/rooster/cases/` do that, one per kind of check. Cases test the tool, not RoosterJS: a fix keeps its regression test in the package tests (`yarn test:fast`), and one-off repros and screenshots stay in `.personal/`. Add a case only for a new kind of check.
+-   `yarn rooster selftest` first runs the documented first drive through the command line (`up`, `doctor`, `paste` with and without checks, `observe`, `screenshot`, `undo`, `down`, `run`, and a control `verify`), then re-proves every kept case, the wrong-build check, and a zero-difference diff. On a cold build cache it builds about a dozen commits and takes over half an hour, so start it in the background early. Its zero-difference diff builds whatever `HEAD` is when it gets there; pass `--sha` to pin it.
+-   After changing `tools/rooster/`, run `yarn rooster selftest --quick`: just the first drive, on the commit where your branch left `origin/master`, in under a minute with a cached build. Run the full `selftest` before you push.
+
+## Cleanup
+
+`yarn rooster down` closes the session, and `down --all` closes every session. Sessions also close after 30 idle minutes. Close only the sessions you started. Evidence stays in `.personal/`. `yarn rooster builds` lists cached builds; `builds --clear` removes them. To share builds and installs between checkouts, set `ROOSTER_BUILD_CACHE` to the same folder in each.
+
+## Stop rules
+
+-   Doctor still isn't healthy after one fix and retry: stop and report what's failing.
+-   Blocked twice for the same reason: stop and report it. Don't switch to `synthetic-event` mode to get a result.
+-   Two builds behave the same when they shouldn't: check the paste path, the mode, and the build identity first. Never weaken a check or copy a fix into the base.
+-   Never edit product code to make a check pass. A product regression goes to the user, not into the map.
+
+## Command surface
+
+-   Session: `up`, `doctor`, `paste`, `observe`, `undo`, `key`, `click`, `screenshot`, `down`.
+-   One-shot: `run`, `verify` (a kept case, or `--sample` with `--checks`), `diff`, `selftest`.
+-   Builds: `build`, `builds`. Reference: `checks`.
+-   Exit codes: 0 pass, verified, or the same; 1 fail, not fixed, or different; 2 blocked, needs judgment, inconclusive, or not healthy.
+
+## Keeping the map true
+
+A feature map rots as soon as the editor changes, so the map and the tool get upkeep on four rhythms:
+
+-   **Every PR that changes paste behavior** updates [`features/paste.md`](features/paste.md) and runs `yarn rooster diff --base <merge-base> --candidate <head>`. Each difference is either intended (say so in the PR) or a bug.
+-   **Every drive** starts with `yarn rooster doctor`.
+-   **Every real use ends with a tune-up.** If the tool or the map slowed you down, made you guess, or gave a false result, write down what happened and what would have helped. A small fix to this folder or `tools/rooster/` can land with the work. Anything bigger goes to the next maintain pass. If `diff` couldn't see a change you know about, that's a missing sample: add one.
+-   **A periodic maintain pass**, for example before a release: re-read each mapped feature's code for drift, run `selftest` and a `diff` of `master` against the last release (the tip of the `release` branch, where version bumps land), fix doc or harness drift, and report product regressions without papering over them. It ends with one outcome: **clean** (nothing to change), **changed** (one PR of proven corrections), or **blocked** (say exactly what blocked it). It edits only this folder and `tools/rooster/`, never product code.
