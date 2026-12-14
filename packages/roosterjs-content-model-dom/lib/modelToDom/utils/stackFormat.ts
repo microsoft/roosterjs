@@ -4,16 +4,12 @@ import type {
     ModelToDomContext,
 } from 'roosterjs-content-model-types';
 
-// CSS draws a block's decoration under all of its text, and the text can't remove it. So when a block has
-// these turned on, its text draws its own instead of treating them as already shown.
-const DecorationsDrawnByText: (keyof ContentModelSegmentFormat)[] = ['underline', 'strikethrough'];
-
 /**
  * @internal
  * @param context The Model to DOM context
  * @param tagNameOrFormat A tag name to stack the default format of, or the format to stack
  * @param callback The callback to run with the stacked format
- * @param isBlock True when the format belongs to a block element, to leave out the decorations its text draws itself
+ * @param isBlock True when the format belongs to a block element, so an underline it turns on is left for its text to draw
  */
 export function stackFormat(
     context: ModelToDomContext,
@@ -29,11 +25,18 @@ export function stackFormat(
     if (newFormat) {
         const implicitFormat = context.implicitFormat;
         const nodeStack = context.listFormat.nodeStack;
+        let format: ContentModelSegmentFormat & ContentModelBlockFormat = newFormat;
+
+        if (isBlock && format.underline) {
+            // Text can't remove an underline its block draws, so the text draws its own instead
+            format = { ...format };
+            delete format.underline;
+        }
 
         try {
             context.implicitFormat = {
                 ...implicitFormat,
-                ...(isBlock ? omitDecorationsDrawnByText(newFormat) : newFormat),
+                ...format,
             };
             context.listFormat.nodeStack = [];
 
@@ -45,18 +48,4 @@ export function stackFormat(
     } else {
         callback();
     }
-}
-
-function omitDecorationsDrawnByText(
-    format: ContentModelSegmentFormat & ContentModelBlockFormat
-): ContentModelSegmentFormat & ContentModelBlockFormat {
-    const result = { ...format };
-
-    DecorationsDrawnByText.forEach(key => {
-        if (result[key]) {
-            delete result[key];
-        }
-    });
-
-    return result;
 }

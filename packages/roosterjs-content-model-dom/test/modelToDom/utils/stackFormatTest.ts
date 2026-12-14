@@ -68,7 +68,7 @@ describe('stackFormat', () => {
         expect(context.listFormat.nodeStack).toEqual(['testNode'] as any);
     });
 
-    it('block format leaves out decorations that are turned on, without changing the format', () => {
+    it('block format leaves out underline when it is turned on, without changing the format', () => {
         const context = createModelToDomContext();
         const format = {
             underline: true,
@@ -80,6 +80,7 @@ describe('stackFormat', () => {
         const callback = jasmine.createSpy().and.callFake(() => {
             expect(context.implicitFormat).toEqual({
                 fontSize: '10px',
+                strikethrough: true,
                 italic: true,
                 fontWeight: 'bold',
                 textColor: 'red',
@@ -101,38 +102,31 @@ describe('stackFormat', () => {
         });
     });
 
-    it('block format keeps decorations that are turned off', () => {
+    it('block format keeps underline when it is turned off', () => {
         const context = createModelToDomContext();
         const callback = jasmine.createSpy().and.callFake(() => {
             expect(context.implicitFormat).toEqual({
                 underline: false,
-                strikethrough: false,
             });
         });
 
-        context.implicitFormat = { underline: true, strikethrough: true };
+        context.implicitFormat = { underline: true };
 
-        stackFormat(
-            context,
-            { underline: false, strikethrough: false },
-            callback,
-            true /*isBlock*/
-        );
+        stackFormat(context, { underline: false }, callback, true /*isBlock*/);
 
         expect(callback).toHaveBeenCalled();
-        expect(context.implicitFormat).toEqual({ underline: true, strikethrough: true });
+        expect(context.implicitFormat).toEqual({ underline: true });
     });
 
-    it('format that is not for a block keeps its decorations', () => {
+    it('format that is not for a block keeps its underline', () => {
         const context = createModelToDomContext();
         const callback = jasmine.createSpy().and.callFake(() => {
             expect(context.implicitFormat).toEqual({
                 underline: true,
-                strikethrough: true,
             });
         });
 
-        stackFormat(context, { underline: true, strikethrough: true }, callback);
+        stackFormat(context, { underline: true }, callback);
 
         expect(callback).toHaveBeenCalled();
         expect(context.implicitFormat).toEqual({});
