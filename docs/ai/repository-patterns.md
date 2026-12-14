@@ -1,5 +1,9 @@
 # Repository patterns and reuse map
 
+Read the relevant sections before implementation or review, as directed by
+[AGENTS.md](../../AGENTS.md). This reference owns technical patterns and source
+navigation, not workflow policy or validation command requirements.
+
 This is a representative source-backed survey, not an exhaustive audit or a frozen
 API catalog. Paths below are repository-relative. Re-read sources at the reviewed
 revision; line numbers are navigation hints and will drift.
@@ -47,8 +51,7 @@ mutable paragraphs, preserves pending format, and reports whether a paragraph wa
 formatted:
 `packages\roosterjs-content-model-api\lib\publicApi\utils\formatParagraphWithContentModel.ts:11-35`.
 `apiName` is the established logging convention, not a substitute for correctness.
-Do not move UI input validation into editing APIs; follow the repository review
-guidelines on that boundary.
+Follow the shared policy's UI/API input-validation boundary.
 
 ### Ownership, mutation, and caches
 
@@ -187,7 +190,8 @@ Fast Karma tests use transpilation without type checking
 (`karma.fast.conf.js:29-39`); `yarn buildtest` separately compiles test sources
 (`tools\buildTools\buildTest.js:6-16`). Production compilation uses
 `packages\tsconfig.json`; test compilation uses `packages\tsconfig.test.json`.
-Run checks against the reviewed revision, not an unrelated current checkout.
+See [AGENTS.md](../../AGENTS.md) for required validation commands and the
+[review policy](review-policy.md) for review validation.
 
 `yarn normalize` writes distribution package manifests, not source barrel files:
 `tools\buildTools\normalize.js:30-72`. Review new public exports in source
