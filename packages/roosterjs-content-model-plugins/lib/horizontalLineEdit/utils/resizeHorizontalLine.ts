@@ -1,5 +1,4 @@
 import type { DragAndDropHandler } from '../../pluginUtils/DragAndDrop/DragAndDropHandler';
-import type { ContentModelDividerFormat } from 'roosterjs-content-model-types';
 import type {
     HorizontalLineDimensions,
     HorizontalLineResizeContext,
@@ -38,10 +37,15 @@ export function resizeHorizontalLine(
               context.widthAdjustment,
               initial.width + deltaX * horizontal
           )
-        : initial.width;
+        : Math.max(context.widthAdjustment, initial.width);
     context.dimensions.height = vertical
-        ? Math.max(options.minHeight ?? 2, 2, initial.height + deltaY * vertical)
-        : initial.height;
+        ? Math.max(
+              options.minHeight ?? 2,
+              2,
+              context.heightAdjustment,
+              initial.height + deltaY * vertical
+          )
+        : Math.max(context.heightAdjustment, initial.height);
     updateHorizontalLinePreview(context);
 }
 
@@ -49,37 +53,19 @@ export function resizeHorizontalLine(
  * @internal
  */
 export function updateHorizontalLinePreview(context: HorizontalLineResizeContext) {
-    const { wrapper, preview, dimensions, originalDimensions, originalVerticalFormat } = context;
+    const { wrapper, preview, line, dimensions, originalDimensions, defaultBorderFormat } = context;
+    const resized =
+        dimensions.width !== originalDimensions.width ||
+        dimensions.height !== originalDimensions.height;
     wrapper.style.width = dimensions.width + 'px';
     wrapper.style.height = dimensions.height + 'px';
-    Object.assign(
-        preview.style,
-        originalVerticalFormat,
-        dimensions.height !== originalDimensions.height
-            ? {
-                  ...getHorizontalLineHeightFormat(context),
-                  height: dimensions.height + 'px',
-              }
-            : { height: '100%' }
-    );
-}
-
-/**
- * @internal
- * Use a gray outline with a transparent center for a vertically resized divider.
- */
-export function getHorizontalLineHeightFormat({
-    dimensions,
-    useBorderBox,
-}: HorizontalLineResizeContext): ContentModelDividerFormat {
-    return {
-        borderTop: '1px solid gray',
-        borderBottom: '1px solid gray',
-        borderLeft: '1px solid gray',
-        borderRight: '1px solid gray',
-        backgroundColor: 'transparent',
-        height: dimensions.height - (useBorderBox ? 0 : 2) + 'px',
-        paddingTop: '0px',
-        paddingBottom: '0px',
-    };
+    (['borderTop', 'borderRight', 'borderBottom', 'borderLeft'] as const).forEach(key => {
+        const value = defaultBorderFormat[key];
+        if (value) {
+            const styleKey = `${key}Style` as const;
+            preview.style[key] = resized
+                ? value
+                : line.style[key] || (line.style[styleKey] == 'none' ? 'none' : '');
+        }
+    });
 }

@@ -1,4 +1,3 @@
-import { getHorizontalLineHeightFormat } from './resizeHorizontalLine';
 import { isElementOfType, isNodeOfType, mutateBlock } from 'roosterjs-content-model-dom';
 import type { HorizontalLineResizeContext } from '../types/HorizontalLineResizeContext';
 import type {
@@ -10,7 +9,7 @@ import type {
 /**
  * @internal
  * Update divider dimensions in the content model for the default renderer, and resolve the next
- * line if rendering replaces its DOM node. Preserve height constraints when height is unchanged.
+ * line if rendering replaces its DOM node. Preserve appearance and unchanged height constraints.
  */
 export function applyHorizontalLineResize(
     editor: IEditor,
@@ -22,7 +21,8 @@ export function applyHorizontalLineResize(
         dimensions,
         originalDimensions,
         widthAdjustment,
-        horizontalBorderWidth,
+        heightAdjustment,
+        defaultBorderFormat,
         useBorderBox,
     } = context;
     let nextDivider: ReadonlyContentModelDivider | undefined;
@@ -34,13 +34,6 @@ export function applyHorizontalLineResize(
         (dimensions.width !== originalDimensions.width ||
             dimensions.height !== originalDimensions.height)
     ) {
-        const heightFormat =
-            dimensions.height !== originalDimensions.height
-                ? getHorizontalLineHeightFormat(context)
-                : null;
-        const resizedWidthAdjustment = heightFormat
-            ? widthAdjustment - horizontalBorderWidth + 2
-            : widthAdjustment;
         editor.formatContentModel(
             model => {
                 nextDivider = nextLine ? findDivider(model, nextLine) : undefined;
@@ -51,14 +44,22 @@ export function applyHorizontalLineResize(
                 }
 
                 const divider = mutateBlock(target);
+                Object.assign(divider.format, defaultBorderFormat);
                 divider.format.display = 'table';
                 divider.format.useBorderBox = useBorderBox;
                 divider.format.width =
-                    dimensions.width - (useBorderBox ? 0 : resizedWidthAdjustment) + 'px';
+                    dimensions.width - (useBorderBox ? 0 : widthAdjustment) + 'px';
                 divider.format.minWidth = '0';
                 divider.format.maxWidth = 'none';
-                if (heightFormat) {
-                    Object.assign(divider.format, heightFormat);
+                if (
+                    dimensions.height !== originalDimensions.height ||
+                    defaultBorderFormat.borderTop ||
+                    defaultBorderFormat.borderBottom
+                ) {
+                    divider.format.height =
+                        dimensions.height - (useBorderBox ? 0 : heightAdjustment) + 'px';
+                }
+                if (dimensions.height !== originalDimensions.height) {
                     divider.format.minHeight = '0';
                     divider.format.maxHeight = 'none';
                 }
