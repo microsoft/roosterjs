@@ -245,14 +245,14 @@ describe(ID, () => {
             '<font size=1 face="Times New Roman"><span style="font:7.0pt &quot;Times New Roman&quot;">&nbsp;&nbsp;&nbsp;</span></font>';
         const heading = (tag: string, level: number, wrap: string, number: string, text: string) =>
             `<${tag} style="mso-list:l0 level${level} lfo1"><![if !supportLists]>${wrap.replace(
-                '%',
+                /%/g,
                 `<span style="mso-list:Ignore">${number}${spacer}</span>`
             )}<![endif]>${text}</${tag}>`;
         const item = (wrap: string, number: string, text: string) =>
             `<p style="mso-list:l1 level1 lfo2"><![if !supportLists]>${wrap.replace(
-                '%',
+                /%/g,
                 `<font size=3 face=Aptos><span style="font-size:12.0pt"><span style="mso-list:Ignore">${number}${spacer}</span></span></font>`
-            )}<![endif]>${wrap.replace('%', text)}</p>`;
+            )}<![endif]>${wrap.replace(/%/g, text)}</p>`;
 
         paste(editor, {
             types: ['text/html'],
