@@ -7,6 +7,7 @@ import {
     createDomToModelContext,
     domToContentModel,
     moveChildNodes,
+    NumberingListType,
 } from 'roosterjs-content-model-dom';
 import type { CssRule } from 'roosterjs-content-model-types';
 
@@ -101,6 +102,8 @@ describe('processPastedContentFromWordDesktopTest', () => {
                 expect(model).toEqual(expectedModel);
             }
         }
+
+        return model;
     }
 
     it('Remove Comment | mso-element:comment-list', () => {
@@ -5309,6 +5312,134 @@ describe('processPastedContentFromWordDesktopTest', () => {
                 expect(findText('Bold paragraph').holderFormat?.fontWeight).toBe('bold');
                 expect(findText('Bold paragraph').textFormat.fontWeight).toBe('bold');
                 expect(findText('After the list').textFormat.fontWeight).toBeUndefined();
+            });
+        });
+
+        describe('Numbered headings', () => {
+            const spacer =
+                '<span style="font:7.0pt &quot;Times New Roman&quot;">&nbsp;&nbsp;&nbsp;</span>';
+            // Word's headings aren't bold, so a <b> that reached the number would show
+            const h1 = '<h1 style="mso-list:l0 level1 lfo1;font-weight:normal">';
+            const h2 = '<h2 style="mso-list:l0 level2 lfo1;font-weight:normal">';
+            let getStyleMetadataSpy: jasmine.Spy;
+
+            beforeEach(() => {
+                // Word's heading numbering, 1 and 1.1, which has no matching list style
+                getStyleMetadataSpy = spyOn(getStyleMetadata, 'getStyleMetadata').and.returnValue(
+                    new Map<string, WordMetadata>()
+                        .set('l0:level1', { 'mso-level-text': '%1' })
+                        .set('l0:level2', { 'mso-level-text': '%1\\.%2' })
+                );
+            });
+
+            function getListItem(html: string) {
+                const item = runTest(html).blocks[0];
+
+                if (item.blockType != 'BlockGroup' || item.blockGroupType != 'ListItem') {
+                    throw new Error('Expected a list item, got ' + item.blockType);
+                }
+
+                return item;
+            }
+
+            [
+                {
+                    name:
+                        'with <font> around it, as Word writes when it does not use CSS for fonts',
+                    html: `${h1}<![if !supportLists]><font size="5" color="#0f4761" face="Aptos Display"><span style="font-size:16pt"><span style="mso-list:Ignore">1${spacer}</span></span></font><![endif]>One</h1>`,
+                    text: 'One',
+                    label: '"1 "',
+                    holder: { fontSize: '2em', fontWeight: 'normal' },
+                },
+                {
+                    name: 'with <i> and <font> around it, as Word writes for an italic number',
+                    html: `${h2}<![if !supportLists]><i><font size="4" color="#0f4761" face="Aptos Display"><span style="font-size:13pt"><span style="mso-list:Ignore">1.1${spacer}</span></span></font></i><![endif]>Two</h2>`,
+                    text: 'Two',
+                    label: '"1.1 "',
+                    holder: { fontSize: '1.5em', fontWeight: 'normal' },
+                },
+                {
+                    name: 'with <b> and two <span>s around it, in the comment form',
+                    html: `${h2}<!--[if !supportLists]--><b><span><span style="font-size:13pt"><span style="mso-list:Ignore">1.1${spacer}</span></span></span></b><!--[endif]-->Two</h2>`,
+                    text: 'Two',
+                    label: '"1.1 "',
+                    holder: { fontSize: '1.5em', fontWeight: 'normal' },
+                },
+                {
+                    name: 'in a table-of-contents bookmark around the number and the text',
+                    html: `${h2}<a name="_Toc1"><![if !supportLists]><span style="font-size:13pt"><span style="mso-list:Ignore">1.1${spacer}</span></span><![endif]>Two</a></h2>`,
+                    text: 'Two',
+                    label: '"1.1 "',
+                    holder: { fontSize: '1.5em', fontWeight: 'normal' },
+                },
+                {
+                    name: 'after an empty bookmark and whitespace',
+                    html: `${h2}<a name="_GoBack"></a>\n <![if !supportLists]><font face="Aptos Display"><span style="font-size:13pt"><span style="mso-list:Ignore">1.1${spacer}</span></span></font><![endif]>Two</h2>`,
+                    text: 'Two',
+                    label: '"1.1 "',
+                    holder: { fontSize: '1.5em', fontWeight: 'normal' },
+                },
+                {
+                    name: 'in the same element as the text',
+                    html: `${h2}<span style="font-size:13pt"><span style="mso-list:Ignore">1.1${spacer}</span>Two</span></h2>`,
+                    text: 'Two',
+                    label: '"1.1 "',
+                    holder: { fontSize: '13pt', fontWeight: 'normal' },
+                },
+            ].forEach(({ name, html, text, label, holder }) => {
+                it('keeps Word number ' + name, () => {
+                    const item = getListItem(html);
+                    const paragraph = item.blocks[0];
+                    const segments = paragraph.blockType == 'Paragraph' ? paragraph.segments : [];
+
+                    expect(item.format.listStyleType).toBe(label);
+                    // Word's number is the label only, not part of the text
+                    expect(
+                        segments
+                            .map(segment => (segment.segmentType == 'Text' ? segment.text : ''))
+                            .join('')
+                            .trim()
+                    ).toBe(text);
+                    // The number's format comes from the heading and getBulletElement's element only,
+                    // so a deeper <i> or <b> around it doesn't reach it
+                    expect(item.formatHolder.format).toEqual(holder);
+                });
+            });
+
+            it('adds no label without a number element, or with one after text in the same wrapper', () => {
+                const noNumber =
+                    '<h2 style="mso-list:l0 level2 lfo1"><font face="Aptos Display"><span>2024</span></font></h2>';
+                const numberAfterTextInWrapper =
+                    '<h2 style="mso-list:l0 level2 lfo1"><font face="Aptos Display"><span>Two</span><span style="mso-list:Ignore">1.1</span></font></h2>';
+
+                expect(getListItem(noNumber).format.listStyleType).toBeUndefined();
+                expect(getListItem(numberAfterTextInWrapper).format.listStyleType).toBeUndefined();
+            });
+
+            it('adds no label when the numbering has a matching list style', () => {
+                // Word's "1)" numbering has a matching list style, which shows the number,
+                // so the heading gets no label even with a number element to read it from
+                getStyleMetadataSpy.and.returnValue(
+                    new Map<string, WordMetadata>().set('l0:level1', { 'mso-level-text': '%1\\)' })
+                );
+                const item = getListItem(
+                    `${h1}<![if !supportLists]><font face="Aptos Display"><span style="font-size:16pt"><span style="mso-list:Ignore">1)${spacer}</span></span></font><![endif]>One</h1>`
+                );
+
+                expect(item.format.listStyleType).toBeUndefined();
+                expect(item.levels[0].dataset.editingInfo).toBe(
+                    JSON.stringify({ orderedStyleType: NumberingListType.DecimalParenthesis })
+                );
+            });
+
+            it('reads the number from the bullet element first', () => {
+                // Not Word's markup: a number element after the heading's text, and a number split
+                // across two number elements. The bullet element reads each number whole.
+                const numberAfterText = `${h1}One<span style="mso-list:Ignore">1</span></h1>`;
+                const splitNumber = `${h2}<span><span style="mso-list:Ignore">1</span><span style="mso-list:Ignore">.1</span></span>Two</h2>`;
+
+                expect(getListItem(numberAfterText).format.listStyleType).toBe('"1 "');
+                expect(getListItem(splitNumber).format.listStyleType).toBe('"1.1 "');
             });
         });
     });

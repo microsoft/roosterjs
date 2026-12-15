@@ -22,6 +22,7 @@ const MSO_LIST = 'mso-list';
 const MSO_LIST_IGNORE = 'ignore';
 const WORD_FIRST_LIST = 'l0';
 const TEMPLATE_VALUE_REGEX = /%[0-9a-zA-Z]+/g;
+const OUTLINE_NUMBER_REGEX = /^\d+(?:\.\d+)*[.)]?$/;
 const BULLET_METADATA = 'bullet';
 
 interface WordDesktopListFormat extends DomToModelListFormat {
@@ -127,9 +128,19 @@ export function processWordList(
                         listItem.format.listStylePosition = 'inside';
 
                         // Preserve Word's rendered number when its outline template is unsupported.
-                        const number = bulletElement?.textContent?.trim();
-                        if (bullet === undefined && number && /^\d+(?:\.\d+)*[.)]?$/.test(number)) {
-                            listItem.format.listStyleType = '"' + number + ' "';
+                        if (bullet === undefined) {
+                            // Read the bullet element first, so every heading it labels keeps that label even where the number
+                            // element's text differs. When its text isn't a number, for example when Word's number is nested
+                            // deeper or shares a wrapper with the heading's text, read the number element itself
+                            let number = bulletElement?.textContent?.trim();
+
+                            if (!isOutlineNumber(number)) {
+                                number = getNumberElement(element)?.textContent?.trim();
+                            }
+
+                            if (isOutlineNumber(number)) {
+                                listItem.format.listStyleType = '"' + number + ' "';
+                            }
                         }
                     } else if (wordLevel > 1 && !isHeading) {
                         delete listItem.format.marginLeft;
@@ -295,27 +306,70 @@ function getBulletElement(element: HTMLElement): HTMLElement | undefined {
     const firstChild = element.firstElementChild;
     let isBulletElement = false;
 
-    if (
-        isNodeOfType(firstChild, 'ELEMENT_NODE') &&
-        getStyles(firstChild)[MSO_LIST]?.toLowerCase() === MSO_LIST_IGNORE
-    ) {
+    if (isNodeOfType(firstChild, 'ELEMENT_NODE') && isWordListMarker(firstChild)) {
         return firstChild;
     }
 
     if (firstChild) {
         for (let i = 0; i < firstChild.childNodes.length; i++) {
             const child = firstChild.childNodes[i];
-            if (isNodeOfType(child, 'ELEMENT_NODE')) {
-                const styles = getStyles(child);
-                const wordListStyle = styles[MSO_LIST] || '';
 
-                if (wordListStyle.toLowerCase() === MSO_LIST_IGNORE) {
-                    isBulletElement = true;
-                    break;
-                }
+            if (isNodeOfType(child, 'ELEMENT_NODE') && isWordListMarker(child)) {
+                isBulletElement = true;
+                break;
             }
         }
     }
 
     return firstChild && isBulletElement ? (firstChild as HTMLElement) : undefined;
+}
+
+/**
+ * Whether element holds Word's list number or bullet, which Word marks with mso-list:Ignore
+ */
+function isWordListMarker(element: HTMLElement): boolean {
+    return getStyles(element)[MSO_LIST]?.toLowerCase() === MSO_LIST_IGNORE;
+}
+
+function isOutlineNumber(text: string | undefined): text is string {
+    return !!text && OUTLINE_NUMBER_REGEX.test(text);
+}
+
+/**
+ * Get Word's number in a list paragraph: the element with mso-list:Ignore around the paragraph's first
+ * non-whitespace text. Unlike getBulletElement, this looks through any number of wrappers, since Word can write
+ * <font><span><span style='mso-list:Ignore'>1.1</span></span></font>, with an <i> or a bookmark <a> around it.
+ * getBulletElement still looks only two levels deep: its element also sets the number's format, which the item's
+ * text inherits, so a deeper <i> or <b> around the number would change how the item's text looks.
+ */
+function getNumberElement(element: HTMLElement): HTMLElement | undefined {
+    for (
+        let node = getFirstNonWhitespaceText(element)?.parentElement;
+        node && node != element;
+        node = node.parentElement
+    ) {
+        if (isWordListMarker(node)) {
+            return node;
+        }
+    }
+
+    return undefined;
+}
+
+function getFirstNonWhitespaceText(node: Node): Text | undefined {
+    for (let child = node.firstChild; child; child = child.nextSibling) {
+        if (isNodeOfType(child, 'TEXT_NODE')) {
+            if (child.nodeValue?.trim()) {
+                return child;
+            }
+        } else if (isNodeOfType(child, 'ELEMENT_NODE')) {
+            const text = getFirstNonWhitespaceText(child);
+
+            if (text) {
+                return text;
+            }
+        }
+    }
+
+    return undefined;
 }
