@@ -2,11 +2,67 @@
 
 const { UsageError } = require('./common');
 
+// What a step can do, like a user: click one element, press keys, type text, or drag the mouse
+// from one element to another, such as across table cells to select them.
+const STEP_ACTIONS = ['click', 'key', 'type', 'drag'];
+
 // The ways to name one element: its visible text, its exact title, its exact accessible label
 // (aria-label: the ribbon's buttons show only an icon), a CSS selector on the page, or a table cell
 // in the editor as [<row>, <cell>]: the row's index in the table and the cell's index in that row,
 // from 0, as the DOM has them, so a merged cell counts once.
 const TARGET_KINDS = ['text', 'title', 'label', 'selector', 'cell'];
+
+/**
+ * Check a scenario's steps and return them as given. Anything unknown is an error, so a typo
+ * can't quietly skip a step.
+ */
+function normalizeSteps(steps, origin) {
+    if (!Array.isArray(steps) || !steps.length) {
+        throw new UsageError(`${origin}: steps must be a list of at least one step.`);
+    }
+
+    return steps.map((step, index) => {
+        const where = `${origin}, step ${index + 1}`;
+        const keys = step && typeof step == 'object' ? Object.keys(step) : [];
+
+        if (keys.length != 1 || !STEP_ACTIONS.includes(keys[0])) {
+            throw new UsageError(
+                `${where}: a step is one of { "click": <target> }, { "key": "<key>" | ["<key>", ...] }, { "type": "<text>" }, or { "drag": { "from": <target>, "to": <target> } }.`
+            );
+        }
+
+        switch (keys[0]) {
+            case 'click':
+                normalizeTarget(step.click, `${where}, click`);
+                break;
+            case 'key': {
+                const list = Array.isArray(step.key) ? step.key : [step.key];
+
+                if (!list.length || !list.every(key => typeof key == 'string' && key)) {
+                    throw new UsageError(`${where}: key is a key name, or a list of them.`);
+                }
+                break;
+            }
+            case 'type':
+                if (typeof step.type != 'string' || !step.type) {
+                    throw new UsageError(`${where}: type is the text to type.`);
+                }
+                break;
+            default: {
+                const drag = step.drag;
+                const dragKeys = drag && typeof drag == 'object' ? Object.keys(drag).sort() : [];
+
+                if (dragKeys.join() != 'from,to') {
+                    throw new UsageError(`${where}: drag is { "from": <target>, "to": <target> }.`);
+                }
+                normalizeTarget(drag.from, `${where}, drag from`);
+                normalizeTarget(drag.to, `${where}, drag to`);
+            }
+        }
+
+        return step;
+    });
+}
 
 /**
  * Check one target: exactly one of text, title, label, selector, or cell, plus nth for the first
@@ -59,4 +115,16 @@ function describeTarget(target) {
     return target.nth !== undefined ? `${label} (match ${target.nth})` : label;
 }
 
-module.exports = { normalizeTarget, describeTarget };
+function describeStep(step) {
+    if (step.click) {
+        return `click ${describeTarget(step.click)}`;
+    } else if (step.key !== undefined) {
+        return `press ${[].concat(step.key).join(', ')}`;
+    } else if (step.type !== undefined) {
+        return `type "${step.type}"`;
+    }
+
+    return `drag from ${describeTarget(step.drag.from)} to ${describeTarget(step.drag.to)}`;
+}
+
+module.exports = { normalizeSteps, normalizeTarget, describeTarget, describeStep };

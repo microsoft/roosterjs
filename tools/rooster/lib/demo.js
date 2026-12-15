@@ -9,7 +9,7 @@ const { BUNDLE_FILE, describeBuild } = require('./builds');
 const { inferPasteSource, describePasteSource, WAC_IDENTIFY_SELECTOR } = require('./pasteSource');
 const { sampleDigests } = require('./samples');
 const { startServer } = require('./server');
-const { describeTarget } = require('./steps');
+const { describeStep, describeTarget } = require('./steps');
 const { Blocked, firstLine, sha256, short, sleep, writeJson } = require('./common');
 
 const EDITOR_SELECTOR = '#RoosterJsContentDiv';
@@ -166,6 +166,7 @@ class Demo {
         this.consoleErrors.length = 0;
         this.prePaste = null;
         this.lastPaste = null;
+        this.lastChange = null;
         this.stateNote = null;
 
         try {
@@ -227,6 +228,8 @@ class Demo {
             record.contentChanged.length = 0;
         });
         this.prePaste = await this.readState({ styles: false });
+        // One Ctrl+Z should undo the last change, and this paste is it until a step changes more.
+        this.lastChange = { before: this.prePaste, label: 'the paste' };
 
         const input = {
             selector: EDITOR_SELECTOR,
@@ -375,6 +378,31 @@ class Demo {
     }
 
     /**
+     * Whether two editor HTML strings make the same DOM. Attribute order doesn't count: the editor
+     * can write a table's id before or after its style, depending on how it last rendered it.
+     */
+    async sameHtml(first, second) {
+        if (first == second) {
+            return true;
+        }
+
+        const scratch = await this.scratchPage();
+
+        return scratch.evaluate(
+            ([a, b]) => {
+                const parse = html => {
+                    const template = document.createElement('template');
+                    template.innerHTML = html;
+                    return template.content;
+                };
+
+                return parse(a).isEqualNode(parse(b));
+            },
+            [first || '', second || '']
+        );
+    }
+
+    /**
      * For a list check with markersInside: each list item's marker ink, from pixels, against the
      * inner edge of the nearest ancestor matching markersInside. Scroll positions are put back.
      */
@@ -472,14 +500,7 @@ class Demo {
         const page = this.page;
         const before = await this.pasteCount();
         const optionsBefore = await page.evaluate(scripts.pasteOptionsState);
-        const focusedEditor = await page.evaluate(selector => {
-            const active = document.activeElement;
-            if (!active || active == document.body) {
-                document.querySelector(selector).focus();
-                return true;
-            }
-            return false;
-        }, EDITOR_SELECTOR);
+        const focusedEditor = await this.focusEditorIfNothingIs();
 
         for (const key of keys) {
             await page.keyboard.press(key);
@@ -495,6 +516,30 @@ class Demo {
                 after: await page.evaluate(scripts.pasteOptionsState),
             },
         };
+    }
+
+    /**
+     * Type text like a user, one key at a time, into whatever has focus; with nothing focused, the
+     * editor.
+     */
+    async typeText(text) {
+        const focusedEditor = await this.focusEditorIfNothingIs();
+
+        await this.page.keyboard.type(text);
+        await this.waitForSettle();
+
+        return { typed: text, focusedEditor };
+    }
+
+    focusEditorIfNothingIs() {
+        return this.page.evaluate(selector => {
+            const active = document.activeElement;
+            if (!active || active == document.body) {
+                document.querySelector(selector).focus();
+                return true;
+            }
+            return false;
+        }, EDITOR_SELECTOR);
     }
 
     /**
@@ -520,6 +565,37 @@ class Demo {
                 after: await this.page.evaluate(scripts.pasteOptionsState),
             },
         };
+    }
+
+    /**
+     * Drag the mouse like a user, from the middle of one target to the middle of another, such as
+     * across table cells to select them.
+     */
+    async drag(from, to) {
+        const page = this.page;
+        const start = await this.findTarget(from);
+        const end = await this.findTarget(to);
+
+        await start.element.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});
+
+        const points = [];
+
+        for (const found of [start, end]) {
+            const box = await found.element.boundingBox();
+
+            if (!box) {
+                throw new Blocked('target-hidden', `${found.label} isn't on screen.`);
+            }
+            points.push({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
+        }
+
+        await page.mouse.move(points[0].x, points[0].y);
+        await page.mouse.down();
+        await page.mouse.move(points[1].x, points[1].y, { steps: 10 });
+        await page.mouse.up();
+        await this.waitForSettle();
+
+        return { from: start.label, to: end.label };
     }
 
     /**
@@ -596,6 +672,86 @@ class Demo {
         return { element, label, matched };
     }
 
+    /**
+     * Play a sample like a user: paste a clipboard sample, or for a scenario, paste its clipboard
+     * if it names one and then take its steps in order. Returns { paste, steps }: paste is null
+     * when nothing was pasted, and steps is null for a clipboard sample.
+     */
+    async play(sample, { mode = 'browser' } = {}) {
+        if (sample.format != 'scenario') {
+            return { paste: await this.paste(sample, { mode }), steps: null };
+        }
+
+        const paste = sample.paste ? await this.paste(sample.paste, { mode }) : null;
+        const steps = [];
+
+        for (const step of sample.steps) {
+            steps.push(await this.takeStep(step, steps.length + 1));
+        }
+
+        return { paste, steps };
+    }
+
+    /**
+     * Take one step of a scenario and say what it did: whether the editor's HTML changed, the
+     * sources of the content changes the editor reported (null without the DevTools hook), and
+     * the paste types of any pastes.
+     */
+    async takeStep(step, number) {
+        const changes = await this.contentChangedCount();
+        const action = await this.act(`step ${number} (${describeStep(step)})`, () =>
+            step.click
+                ? this.clickTarget(step.click)
+                : step.key !== undefined
+                ? this.pressKeys([].concat(step.key))
+                : step.type !== undefined
+                ? this.typeText(step.type)
+                : this.drag(step.drag.from, step.drag.to)
+        );
+
+        return {
+            step: describeStep(step),
+            changed: action.changed,
+            contentChanged: this.hasHook ? await this.contentChangedSince(changes) : null,
+            pastes: action.pastes || [],
+        };
+    }
+
+    /**
+     * Run one user action and say whether it changed the editor's HTML. An action that changes it
+     * becomes the last change, the one a Ctrl+Z should undo, even one that pastes again, such as a
+     * "(Ctrl)" paste option, since the editor makes each paste its own undo step; selecting table
+     * cells counts, since it gives the table an id.
+     */
+    async act(label, action) {
+        const before = await this.readState({ styles: false });
+        const result = await action();
+        const after = await this.readState({ styles: false });
+        const changed = after.html != before.html;
+
+        if (changed) {
+            this.lastChange = { before, label, isStep: true };
+        }
+
+        return { ...result, changed };
+    }
+
+    contentChangedCount() {
+        return this.page.evaluate(() =>
+            window.__rooster ? window.__rooster.contentChanged.length : 0
+        );
+    }
+
+    contentChangedSince(count) {
+        return this.page.evaluate(
+            from =>
+                window.__rooster
+                    ? window.__rooster.contentChanged.slice(from).map(event => event.source)
+                    : [],
+            count
+        );
+    }
+
     pasteCount() {
         return this.page.evaluate(() =>
             window.__rooster ? window.__rooster.beforePaste.length : 0
@@ -664,7 +820,8 @@ class Demo {
     }
 
     /**
-     * Press Ctrl+Z like a user and compare the editor with how it was right before the paste.
+     * Press Ctrl+Z like a user and compare the editor with how it was right before the last
+     * change: the paste, or a later action that changed the editor (see act).
      */
     async undo() {
         const page = this.page;
@@ -674,17 +831,30 @@ class Demo {
         await this.waitForSettle();
 
         const after = await this.readState({ styles: false });
-        const before = this.prePaste;
+        const change = this.lastChange;
 
-        if (!before) {
-            return { compared: false, restored: null, after, reason: 'Nothing was pasted yet.' };
+        if (!change) {
+            return {
+                compared: false,
+                restored: null,
+                after,
+                reason: 'Nothing was pasted or changed yet.',
+            };
         }
 
-        const htmlRestored = after.html == before.html;
+        const before = change.before;
+        const htmlRestored = await this.sameHtml(before.html, after.html);
+        const hasModels = !!(before.model && after.model);
+        const sameModel = hasModels
+            ? JSON.stringify(before.model) == JSON.stringify(after.model)
+            : null;
+        // After a step, Ctrl+Z puts the selection back as the editor's last undo snapshot had it,
+        // and selecting alone doesn't take a snapshot, so a step compares content only.
         const modelRestored =
-            before.model && after.model
-                ? JSON.stringify(before.model) == JSON.stringify(after.model)
-                : null;
+            hasModels && change.isStep
+                ? JSON.stringify(withoutSelection(before.model)) ==
+                  JSON.stringify(withoutSelection(after.model))
+                : sameModel;
         const restored = htmlRestored && modelRestored !== false;
 
         return {
@@ -694,9 +864,14 @@ class Demo {
             modelRestored,
             after,
             before,
+            change: change.label,
             reason: restored
-                ? 'One Ctrl+Z put the editor back to how it was before the paste.'
-                : `After one Ctrl+Z the editor still differs from before the paste (${
+                ? `One Ctrl+Z put the editor back to how it was before ${change.label}.${
+                      sameModel === false
+                          ? " The selection came back as the editor's last undo snapshot had it."
+                          : ''
+                  }`
+                : `After one Ctrl+Z the editor still differs from before ${change.label} (${
                       htmlRestored ? 'same HTML' : 'different HTML'
                   }${modelRestored === false ? ', different Content Model' : ''}). It shows: "${(
                       after.text || ''
@@ -721,9 +896,10 @@ class Demo {
     /**
      * After an undo check in a session: press redo like a user (Ctrl+Shift+Z, then Ctrl+Y for
      * builds that only have that) and say whether the editor shows expectedHtml again. If it
-     * doesn't, later commands say why the editor is empty.
+     * doesn't, later commands say why the editor looks as it did before the last change.
      */
     async redo(expectedHtml) {
+        const change = this.lastChange ? this.lastChange.label : 'the last change';
         let after = null;
 
         for (const keys of ['ControlOrMeta+Shift+Z', 'Control+Y']) {
@@ -732,14 +908,13 @@ class Demo {
             await this.waitForSettle();
             after = await this.readState({ styles: false });
 
-            if (after.html == expectedHtml) {
+            if (await this.sameHtml(after.html, expectedHtml)) {
                 this.stateNote = null;
-                return { restored: true, keys, reason: `${keys} put the paste back.` };
+                return { restored: true, keys, reason: `${keys} redid ${change}.` };
             }
         }
 
-        this.stateNote =
-            "The undo check pressed Ctrl+Z and redo didn't bring the paste back, so the editor still shows how it was before the paste. Paste again to keep going.";
+        this.stateNote = `The undo check pressed Ctrl+Z and redo didn't redo ${change}, so the editor still shows how it was before it. Paste or play again to keep going.`;
         return { restored: false, reason: this.stateNote };
     }
 
@@ -972,6 +1147,45 @@ function saveContentModels(outDir, state, artifacts) {
     artifacts.liveContentModel = 'content-model-live.json';
 
     return `${reparsed} content-model-live.json is the editor's own cached model, which its next command, such as Ctrl+I, starts from; it can hold formats the page doesn't show.`;
+}
+
+/**
+ * A copy of a Content Model without its selection: no isSelected flags and no selection markers,
+ * and the text a marker split joined back up.
+ */
+function withoutSelection(value) {
+    if (Array.isArray(value)) {
+        return value
+            .filter(item => !(item && item.segmentType == 'SelectionMarker'))
+            .map(withoutSelection)
+            .reduce((joined, item) => {
+                const last = joined[joined.length - 1];
+                const sameButText = (a, b) =>
+                    JSON.stringify({ ...a, text: '' }) == JSON.stringify({ ...b, text: '' });
+
+                if (
+                    last &&
+                    item &&
+                    last.segmentType == 'Text' &&
+                    item.segmentType == 'Text' &&
+                    sameButText(last, item)
+                ) {
+                    last.text += item.text;
+                } else {
+                    joined.push(item);
+                }
+                return joined;
+            }, []);
+    } else if (value && typeof value == 'object') {
+        const copy = {};
+
+        Object.keys(value)
+            .filter(key => key != 'isSelected' && key != 'hasRevertedRangeSelection')
+            .forEach(key => (copy[key] = withoutSelection(value[key])));
+        return copy;
+    }
+
+    return value;
 }
 
 module.exports = { Demo, EDITOR_SELECTOR, STYLE_PROPS, NO_HOOK_NOTE, saveContentModels };

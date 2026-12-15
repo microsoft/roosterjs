@@ -39,8 +39,14 @@ Explore in a session (one build, one browser, driven step by step):
                                                       add --detach in a terminal
   doctor [--session <name>]                           Check the setup and the session
   paste <sample> [--checks <file>] [--out <dir>]      Paste a sample like a user and save what happened
+  play <sample> [--checks <file>] [--out <dir>]       Play a sample: a clipboard is pasted, a scenario's
+                                                      steps are taken like a user, then save what
+                                                      happened
   observe [--checks <file>] [--out <dir>]             Save what the editor shows now
-  undo [--out <dir>]                                  Press Ctrl+Z and compare with before the paste
+  undo [--out <dir>]                                  Press Ctrl+Z and compare with before the last
+                                                      change (the paste, or a later step, click, or
+                                                      key press that changed the editor without
+                                                      pasting)
   key <key> [<key> ...] [--checks <file>]             Press keys in order (Control, t, Enter, Control+Z),
                                                       then save what the editor shows
   click --text <text> | --title <title> | --label <label> | --selector <css> [--nth <n>]
@@ -64,8 +70,9 @@ Check and compare (one command, fresh browser):
                                                       checks file names expectedBaseFailures; [] means
                                                       every check passes on both)
   diff --base <sha> --candidate <sha> [--samples <dir>]
-                                                      Paste every sample into both builds and report
-                                                      every difference
+                                                      Play every sample in both builds (paste each
+                                                      clipboard, take each scenario's steps) and
+                                                      report every difference
   selftest [--sha <sha>] [--quick]                    Re-prove every case, the wrong-build check, and a
                                                       zero-difference diff, after a smoke test of the
                                                       documented first drive (--quick: only that, about
@@ -104,6 +111,7 @@ const COMMANDS = {
     },
     doctor: { values: ['session'] },
     paste: { positional: 'sample', values: ['session', 'mode', 'out', 'checks'] },
+    play: { positional: 'sample', values: ['session', 'mode', 'out', 'checks'] },
     observe: { values: ['session', 'out', 'checks'] },
     undo: { values: ['session', 'out'] },
     key: { positional: 'keys', variadic: true, values: ['session', 'out', 'checks'] },
@@ -291,6 +299,8 @@ function parseArgs(argv) {
         options.sample = path.resolve(options.sample);
         options.caseDir = path.dirname(options.sample);
         options.adHocCase = adHocCase(options.sample, options.checks);
+        // A malformed sample or scenario fails now, not after a build.
+        loadSample(options.sample, repoRoot);
     }
 
     if (options.case) {
@@ -429,7 +439,7 @@ async function runOrVerify(options) {
             const isFaulty = options.injectWrongBuild && role == 'base';
             const runDir = options.command == 'verify' ? path.join(out, role) : out;
 
-            log(`${role}: running ${caseDef.id} (${options.mode} paste, ${options.browser})`);
+            log(`${role}: running ${caseDef.id} (${options.mode} mode, ${options.browser})`);
             await runCase({
                 role,
                 caseDef,
@@ -613,7 +623,9 @@ function compareRuns(caseDef, base, candidate) {
         };
     } else if (
         base.mode != candidate.mode ||
-        base.sample.clipboardSha256 != candidate.sample.clipboardSha256
+        base.sample.clipboardSha256 != candidate.sample.clipboardSha256 ||
+        // A scenario's steps are in its file, not its clipboard.
+        base.sample.fileSha256 != candidate.sample.fileSha256
     ) {
         return {
             outcome: 'inconclusive',

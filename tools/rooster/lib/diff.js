@@ -196,10 +196,10 @@ async function runSide(side, build, knownBuilds, samples, options, out, log) {
             await demo.open();
             result.observedBuild = demo.buildCheck.reason;
 
-            let paste = null;
+            let played = null;
 
             try {
-                paste = await demo.paste(sample, { mode: 'browser' });
+                played = await demo.play(sample, { mode: 'browser' });
             } catch (error) {
                 if (!(error instanceof Blocked) || error.code != 'paste-not-handled') {
                     throw error;
@@ -207,6 +207,7 @@ async function runSide(side, build, knownBuilds, samples, options, out, log) {
                 result.houseRules.pasteHandled = { ok: false, detail: error.message };
             }
 
+            const paste = played && played.paste;
             const state = await demo.readState({ styles: true });
             await demo.screenshot(path.join(dir, 'editor.png'), { editorOnly: true });
             fs.writeFileSync(path.join(dir, 'editor.html'), state.html || '');
@@ -244,7 +245,14 @@ async function runSide(side, build, knownBuilds, samples, options, out, log) {
                         matches: paste.pasteSource.source == wanted,
                     };
                 }
+            }
 
+            if (played && played.steps) {
+                writeJson(path.join(dir, 'steps.json'), played.steps);
+            }
+
+            // Nothing to undo when the sample changed nothing (a scenario whose steps only select).
+            if (played && demo.lastChange) {
                 const undo = await demo.undo();
                 result.houseRules.undoRestores = { ok: undo.restored, detail: undo.reason };
             }
@@ -267,7 +275,7 @@ async function runSide(side, build, knownBuilds, samples, options, out, log) {
         log(
             `${side}: ${sample.name}: ${
                 result.status == 'ok'
-                    ? houseRuleLine(result.houseRules)
+                    ? houseRuleLine(result.houseRules, sample)
                     : `couldn't run: ${result.reason}`
             }`
         );
@@ -277,9 +285,11 @@ async function runSide(side, build, knownBuilds, samples, options, out, log) {
     return { demo, results, browser: demo.browserInfo };
 }
 
-function houseRuleLine(rules) {
+function houseRuleLine(rules, sample) {
     const broken = Object.keys(rules).filter(name => !rules[name].ok);
-    return broken.length ? `house rules broken: ${broken.join(', ')}` : 'pasted; house rules held';
+    return broken.length
+        ? `house rules broken: ${broken.join(', ')}`
+        : `${sample.format == 'scenario' ? 'played' : 'pasted'}; house rules held`;
 }
 
 function compareSample(sample, base, candidate) {
@@ -288,6 +298,7 @@ function compareSample(sample, base, candidate) {
         file: path.relative(repoRoot, sample.file).replace(/\\/g, '/'),
         ...sampleDigests(sample),
         status: null,
+        pastes: sample.format != 'scenario' || !!sample.paste,
         pasteSource: {
             base: base.pasteSource ? base.pasteSource.source : null,
             candidate: candidate.pasteSource ? candidate.pasteSource.source : null,
@@ -918,7 +929,9 @@ function finish(report, out, log, started) {
 function toMarkdown(report) {
     const side = name => describeBuild(report[name]);
     const pastePath = item =>
-        item.pasteSource.base === null && item.pasteSource.candidate === null
+        !item.pastes
+            ? 'no paste (steps only)'
+            : item.pasteSource.base === null && item.pasteSource.candidate === null
             ? 'unavailable (no DevTools hook)'
             : `${item.pasteSource.base || 'unavailable'} → ${
                   item.pasteSource.candidate || 'unavailable'
@@ -929,7 +942,9 @@ function toMarkdown(report) {
         `${report.outcome.toUpperCase()}: ${report.summary}`,
         '',
         ...(report.warnings || []).map(text => `Warning: ${text}\n`),
-        `Samples from \`${report.samplesDir}\`, pasted with Ctrl+V in ${
+        `Samples from \`${
+            report.samplesDir
+        }\`: clipboards pasted with Ctrl+V, and scenarios' steps taken like a user, in ${
             report.browser ? `${report.browser.name} ${report.browser.version}` : 'the browser'
         }. Harness: tools/rooster tree \`${short(report.harness.tree)}\`${
             report.harness.uncommittedChanges ? ' (with uncommitted changes)' : ''

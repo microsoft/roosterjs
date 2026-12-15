@@ -29,8 +29,9 @@ const NO_CSS_WORD_SAMPLE = wordCopy('<o:DoNotRelyOnCSS/><o:PixelsPerInch>120</o:
  * the session must redo the paste), one-shot run and verify --sample, and what agents ran into in
  * real use: the sample's two digests, the editor's live Content Model, list marker text, css
  * checks without a selector, the items that can't fail markersMatchText, the "(Ctrl)" paste
- * options after a key, verify with one build on both sides, and the warning and note for Word
- * copies that look script-made or have "Rely on CSS" off. Only a failed up stops the steps after it.
+ * options after a key, an undo check after one pastes again, verify with one build on both
+ * sides, and the warning and note for Word copies that look script-made or have "Rely on CSS"
+ * off. Only a failed up stops the steps after it.
  */
 async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const started = Date.now();
@@ -45,6 +46,7 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const markerChecksFile = path.join(out, 'marker-checks.json');
     const cssChecksFile = path.join(out, 'css-checks.json');
     const pseudoChecksFile = path.join(out, 'css-pseudo-checks.json');
+    const undoChecksFile = path.join(out, 'undo-checks.json');
     const checks = [
         { id: 'has-list', kind: 'dom', selector: 'li', expect: { min: 1 } },
         { id: 'no-errors', kind: 'noPageErrors' },
@@ -105,6 +107,11 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
                 expect: { fontSize: '16px' },
             },
         ],
+    });
+
+    writeJson(undoChecksFile, {
+        about: 'rooster smoke test: undo only',
+        checks: [{ id: 'undo', kind: 'undo' }],
     });
 
     const at = name => path.join(out, name);
@@ -202,6 +209,23 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
         {
             args: ['key', 'Escape', '--session', session, '--out', at('key-close')],
             check: () => pasteOptionsProblem(at('key-close'), 'options', 'none', /closed them/),
+        },
+        // Paste text from the "(Ctrl)" options pastes again, and the editor undoes each paste on
+        // its own, so one Ctrl+Z leaves the first paste.
+        { args: ['paste', listSample, '--session', session, '--out', at('paste-again')] },
+        {
+            args: [
+                'key',
+                'Control',
+                't',
+                '--session',
+                session,
+                '--checks',
+                undoChecksFile,
+                '--out',
+                at('key-paste-text'),
+            ],
+            check: () => pastedAgainProblem(at('key-paste-text')),
         },
         // A Word copy with a script-started Word's settings warns, masked or not; Rely on CSS off,
         // at 120 pixels per inch, only notes.
@@ -426,6 +450,21 @@ function pasteOptionsProblem(dir, before, after, saying) {
     return options.before === before && options.after === after && saying.test(record.reason)
         ? null
         : `the "(Ctrl)" paste options went ${options.before} → ${options.after}, expected ${before} → ${after}, and it said: ${record.reason}`;
+}
+
+// The keys pasted again, one Ctrl+Z left the paste before them, and redo brought them back.
+function pastedAgainProblem(dir) {
+    const record = common.readJson(path.join(dir, 'observation.json'));
+    const undo = (record.checks || []).find(check => check.kind == 'undo') || {};
+
+    if (!((record.step && record.step.pastes) || []).length) {
+        return `the keys didn't paste again: ${record.reason}`;
+    } else if (undo.passed !== true) {
+        return `one Ctrl+Z didn't leave the paste before them: ${undo.summary}`;
+    } else if (!(record.redo && record.redo.restored)) {
+        return `redo didn't paste them again: ${record.redo && record.redo.reason}`;
+    }
+    return null;
 }
 
 function verifyProblem(dir, outcome, saying) {
