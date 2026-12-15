@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const { spawn, spawnSync } = require('child_process');
 const common = require('./common');
 const { ensureBuild, isProcessAlive, describeBuild, describeCache } = require('./builds');
-const { Demo } = require('./demo');
+const { Demo, saveContentModels } = require('./demo');
 const { loadSample, indexEntryFor } = require('./samples');
 const { INFERRED_SOURCE, UNREACHABLE_SOURCES } = require('./pasteSource');
 const {
@@ -468,12 +468,9 @@ async function observe(demo, session, request, count) {
     }
 
     const results = checks.length ? await startChecks(demo, checks) : [];
-    const state = await demo.readState({ styles: true });
+    const state = await demo.readState({ styles: true, liveModel: true });
 
-    if (state.model) {
-        writeJson(path.join(outDir, 'content-model.json'), state.model);
-        record.artifacts.contentModel = 'content-model.json';
-    }
+    record.contentModels = saveContentModels(outDir, state, record.artifacts);
     fs.writeFileSync(path.join(outDir, 'editor.html'), state.html || '');
     fs.writeFileSync(path.join(outDir, 'text.txt'), state.text || '');
     writeJson(path.join(outDir, 'styles.json'), state.styles);
@@ -938,7 +935,35 @@ function describeStep(step) {
         pastes.length
             ? `The editor pasted again: ${pastes.join(', ')}.`
             : 'The editor made no new paste.'
-    }`;
+    }${describePasteOptions(step)}`;
+}
+
+/**
+ * What a key or click step did to the paste-options "(Ctrl)" button. While it shows, Control
+ * opens its options, even as part of a shortcut such as Ctrl+I that still reaches the editor, and
+ * while they're open, the next P, T, M, or I, or Enter, pastes again.
+ */
+function describePasteOptions(step) {
+    const { before, after } = step.pasteOptions || {};
+
+    if (after == 'options') {
+        const how =
+            before == 'options'
+                ? 'are still open'
+                : before == 'button'
+                ? `are open: ${step.keys ? 'Control' : 'the click'} opened them`
+                : 'are open';
+
+        return ` The "(Ctrl)" paste options ${how}, so the next P, T, M, or I, or Enter, pastes again. key Escape closes them.`;
+    } else if (after == 'button') {
+        return ' The "(Ctrl)" paste-options button is showing, so the next Control, even in a shortcut such as Ctrl+I, opens its options.';
+    } else if (before == 'options') {
+        return ' The "(Ctrl)" paste options were open, and this step closed them.';
+    } else if (before == 'button') {
+        return ' The "(Ctrl)" paste-options button was showing, and this step closed it.';
+    }
+
+    return '';
 }
 
 module.exports = { runSessionCommand, listSessions };

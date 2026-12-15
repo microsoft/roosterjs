@@ -21,7 +21,8 @@ function loadSample(file, root) {
     }
 
     const extension = path.extname(fullPath).toLowerCase();
-    const raw = fs.readFileSync(fullPath, 'utf8').replace(/^\uFEFF/, '');
+    const fileBytes = fs.readFileSync(fullPath);
+    const raw = fileBytes.toString('utf8').replace(/^\uFEFF/, '');
     const sample = {
         name: path.relative(root || path.dirname(fullPath), fullPath).replace(/\\/g, '/'),
         file: fullPath,
@@ -75,9 +76,14 @@ function loadSample(file, root) {
         throw new UsageError(`${file} has nothing to paste.`);
     }
 
-    sample.sha256 = sha256(
+    // What goes on the clipboard: the HTML, text, and image rooster pastes. Line endings don't
+    // change it, so a CRLF checkout of a sample pastes the same clipboard, and the text from a
+    // .txt file beside an .html sample is part of it.
+    sample.clipboardSha256 = sha256(
         JSON.stringify({ html: sample.html, text: sample.text, image: sample.imageDataUri })
     );
+    // The file's bytes as they are on disk, the digest sha256sum gives.
+    sample.fileSha256 = sha256(fileBytes);
     sample.bytes = Buffer.byteLength(raw);
 
     return sample;
@@ -184,4 +190,17 @@ function indexEntryFor(file) {
     );
 }
 
-module.exports = { loadSample, findSamples, indexEntryFor, htmlToText };
+/**
+ * How results name what a sample holds: fileSha256 is the file on disk, as sha256sum gives it, and
+ * clipboardSha256 is what goes on the clipboard. sha256 is clipboardSha256 under the name results
+ * used before, kept for readers that still use it; it isn't the file's digest.
+ */
+function sampleDigests(sample) {
+    return {
+        fileSha256: sample.fileSha256,
+        clipboardSha256: sample.clipboardSha256,
+        sha256: sample.clipboardSha256,
+    };
+}
+
+module.exports = { loadSample, findSamples, indexEntryFor, htmlToText, sampleDigests };

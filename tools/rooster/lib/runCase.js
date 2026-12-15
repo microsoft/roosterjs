@@ -2,8 +2,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { Demo } = require('./demo');
-const { loadSample } = require('./samples');
+const { Demo, saveContentModels } = require('./demo');
+const { loadSample, sampleDigests } = require('./samples');
 const {
     normalizeChecks,
     readChecksFile,
@@ -77,7 +77,7 @@ async function runCase(options) {
         sample: {
             file: sample.name,
             format: sample.format,
-            sha256: sample.sha256,
+            ...sampleDigests(sample),
             bytes: sample.bytes,
         },
         mode,
@@ -94,6 +94,7 @@ async function runCase(options) {
         houseRules: null,
         observed: {},
         artifacts: {},
+        contentModels: null,
         notes: [],
         startedAt: new Date(startTime).toISOString(),
     };
@@ -181,12 +182,9 @@ async function drive(demo, result, { caseDef, sample, mode, outDir }) {
     }
 
     const results = await startChecks(demo, caseDef.checks);
-    const state = await demo.readState({ styles: false });
+    const state = await demo.readState({ styles: false, liveModel: true });
 
-    if (state.model) {
-        writeJson(path.join(outDir, 'content-model.json'), state.model);
-        result.artifacts.contentModel = 'content-model.json';
-    }
+    result.contentModels = saveContentModels(outDir, state, result.artifacts);
     fs.writeFileSync(path.join(outDir, 'editor.html'), state.html || '');
     result.artifacts.editorHtml = 'editor.html';
 

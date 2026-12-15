@@ -7,8 +7,9 @@ const { chromium } = require('playwright-core');
 const scripts = require('./pageScripts');
 const { BUNDLE_FILE, describeBuild } = require('./builds');
 const { inferPasteSource, describePasteSource, WAC_IDENTIFY_SELECTOR } = require('./pasteSource');
+const { sampleDigests } = require('./samples');
 const { startServer } = require('./server');
-const { Blocked, firstLine, sha256, short, sleep } = require('./common');
+const { Blocked, firstLine, sha256, short, sleep, writeJson } = require('./common');
 
 const EDITOR_SELECTOR = '#RoosterJsContentDiv';
 const REQUIRED_FILES = ['index.html', BUNDLE_FILE];
@@ -34,6 +35,7 @@ const STYLE_PROPS = [
     'white-space',
     'direction',
     'list-style-type',
+    'list-style-position',
     'margin-top',
     'margin-right',
     'margin-bottom',
@@ -299,7 +301,7 @@ class Demo {
                 name: sample.name,
                 file: sample.file,
                 format: sample.format,
-                sha256: sample.sha256,
+                ...sampleDigests(sample),
             },
             pasteEvent: {
                 isTrusted: pasteEvent.isTrusted,
@@ -411,13 +413,63 @@ class Demo {
     }
 
     /**
+     * Each of the editor's li elements' bullet or number as the browser renders it, trimmed, such
+     * as "1.", "2.1", "a)", or "•", in document order: "" for an item that shows none, and null
+     * for an li the browser doesn't take for a list item, such as one with role="none". A
+     * ::marker's text isn't in the DOM, so this reads Chromium's accessibility tree, which
+     * resolves the list's counters and list-style-type the way the page shows them.
+     */
+    async readMarkerTexts() {
+        const client = await this.page.context().newCDPSession(this.page);
+
+        try {
+            const { root } = await client.send('DOM.getDocument', { depth: 0 });
+            const { nodeId: editorId } = await client.send('DOM.querySelector', {
+                nodeId: root.nodeId,
+                selector: EDITOR_SELECTOR,
+            });
+            const { nodeIds: itemIds } = await client.send('DOM.querySelectorAll', {
+                nodeId: editorId,
+                selector: 'li',
+            });
+            const query = role =>
+                client.send('Accessibility.queryAXTree', { nodeId: editorId, role });
+            const { nodes: items } = await query('listitem');
+            const { nodes: markers } = await query('ListMarker');
+            const { nodeIds: itemNodeIds } = await client.send(
+                'DOM.pushNodesByBackendIdsToFrontend',
+                {
+                    backendNodeIds: items.map(item => item.backendDOMNodeId),
+                }
+            );
+            const texts = itemIds.map(() => null);
+
+            items.forEach((item, index) => {
+                const marker = markers.find(node => node.parentId == item.nodeId);
+                const at = itemIds.indexOf(itemNodeIds[index]);
+
+                if (at >= 0) {
+                    texts[at] = marker
+                        ? String((marker.name && marker.name.value) || '').trim()
+                        : '';
+                }
+            });
+            return texts;
+        } finally {
+            await client.detach().catch(() => {});
+        }
+    }
+
+    /**
      * Press keys like a user, in order. Each is a Playwright key name or chord, such as Control,
      * t, Enter, or Control+Z. Keys go to whatever has focus; with nothing focused, the editor.
-     * Returns the paste types of any pastes the editor made meanwhile, such as a "(Ctrl)" option.
+     * Returns the paste types of any pastes the editor made meanwhile, such as a "(Ctrl)" option,
+     * and the "(Ctrl)" paste options before and after (see pasteOptionsState).
      */
     async pressKeys(keys) {
         const page = this.page;
         const before = await this.pasteCount();
+        const optionsBefore = await page.evaluate(scripts.pasteOptionsState);
         const focusedEditor = await page.evaluate(selector => {
             const active = document.activeElement;
             if (!active || active == document.body) {
@@ -432,13 +484,22 @@ class Demo {
         }
         await this.waitForSettle();
 
-        return { keys, focusedEditor, pastes: await this.pastesSince(before) };
+        return {
+            keys,
+            focusedEditor,
+            pastes: await this.pastesSince(before),
+            pasteOptions: {
+                before: optionsBefore,
+                after: await page.evaluate(scripts.pasteOptionsState),
+            },
+        };
     }
 
     /**
      * Click one element on the page like a user: the element whose visible text contains text, the
      * one with exactly that title, or a CSS selector. More than one match is blocked unless nth
-     * picks one (0 is the first).
+     * picks one (0 is the first). Returns the pastes the editor made meanwhile, like pressKeys,
+     * and the "(Ctrl)" paste options before and after.
      */
     async clickTarget(target) {
         const page = this.page;
@@ -472,10 +533,19 @@ class Demo {
         }
 
         const before = await this.pasteCount();
+        const optionsBefore = await page.evaluate(scripts.pasteOptionsState);
         await locator.nth(target.nth || 0).click({ timeout: 5000 });
         await this.waitForSettle();
 
-        return { target: label, matched: count, pastes: await this.pastesSince(before) };
+        return {
+            target: label,
+            matched: count,
+            pastes: await this.pastesSince(before),
+            pasteOptions: {
+                before: optionsBefore,
+                after: await page.evaluate(scripts.pasteOptionsState),
+            },
+        };
     }
 
     pasteCount() {
@@ -530,12 +600,14 @@ class Demo {
 
     /**
      * What the editor shows now: HTML, text, the Content Model (null without the DevTools hook),
-     * and optionally the computed styles of every element.
+     * and optionally the computed styles of every element and the editor's own cached model (see
+     * readEditorState).
      */
-    readState({ styles = true } = {}) {
+    readState({ styles = true, liveModel = false } = {}) {
         return this.page.evaluate(scripts.readEditorState, {
             selector: EDITOR_SELECTOR,
             styleProps: styles ? STYLE_PROPS : null,
+            liveModel,
         });
     }
 
@@ -825,4 +897,33 @@ function normalizeNewlines(text) {
     return (text || '').replace(/\r\n/g, '\n');
 }
 
-module.exports = { Demo, EDITOR_SELECTOR, STYLE_PROPS, NO_HOOK_NOTE };
+/**
+ * Save the editor's Content Models from readState({ liveModel: true }) into outDir, name them in
+ * artifacts, and return what they are, for result.json and observation.json; null without the
+ * DevTools hook. They can differ: the live model can hold a format the page doesn't show, and the
+ * editor's next command acts on it.
+ */
+function saveContentModels(outDir, state, artifacts) {
+    if (!state.model) {
+        return null;
+    }
+
+    writeJson(path.join(outDir, 'content-model.json'), state.model);
+    artifacts.contentModel = 'content-model.json';
+
+    const reparsed =
+        "content-model.json is the page re-parsed into a Content Model (getContentModelCopy('disconnected'), which skips the editor's cache), which model checks and diff read.";
+
+    if (state.liveModelError) {
+        return `${reparsed} rooster couldn't read the editor's cached model (${state.liveModelError}), so there's no content-model-live.json.`;
+    } else if (!state.liveModel) {
+        return `${reparsed} The editor had no cached model, so its next command re-parses the page too.`;
+    }
+
+    writeJson(path.join(outDir, 'content-model-live.json'), state.liveModel);
+    artifacts.liveContentModel = 'content-model-live.json';
+
+    return `${reparsed} content-model-live.json is the editor's own cached model, which its next command, such as Ctrl+I, starts from; it can hold formats the page doesn't show.`;
+}
+
+module.exports = { Demo, EDITOR_SELECTOR, STYLE_PROPS, NO_HOOK_NOTE, saveContentModels };
