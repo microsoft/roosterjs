@@ -1,0 +1,14 @@
+{
+    "about": "Align table, Align center centers the table in the editor (alignTableAndDividerTest.ts 'Align table to center').",
+    "checks": [
+        {
+            "id": "table-centered",
+            "kind": "layout",
+            "basis": "map",
+            "selector": "table",
+            "expect": { "centered": true }
+        },
+        { "id": "one-undo-uncenters", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,27 @@
+{
+    "about": "Split horizontally on A1: A1 becomes two cells side by side and the cell below spans both (splitTableCellHorizontallyTest.ts 'single cell selection').",
+    "checks": [
+        {
+            "id": "a1-split-in-two",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 2,
+                "columns": 3,
+                "cells": [
+                    ["A1", "", "B1"],
+                    ["", ""]
+                ]
+            }
+        },
+        {
+            "id": "cell-below-spans-both",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "td[colspan=\"2\"]",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-unsplits", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
