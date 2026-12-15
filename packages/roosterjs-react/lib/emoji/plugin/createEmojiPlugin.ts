@@ -205,7 +205,11 @@ class EmojiPlugin implements ReactEditorPlugin, PickerHandler {
         paragraph.segments.push(createText(emoji.codePoint), createSelectionMarker());
         model.blocks.push(paragraph);
 
-        this.pickerHelper.replaceQueryString(model, undefined /*options*/, true /*canUndoByBackspace*/);
+        this.pickerHelper.replaceQueryString(
+            model,
+            undefined /*options*/,
+            true /*canUndoByBackspace*/
+        );
         this.pickerHelper.closePicker();
     }
 }

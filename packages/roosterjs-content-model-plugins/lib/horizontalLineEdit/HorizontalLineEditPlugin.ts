@@ -17,6 +17,7 @@ const HORIZONTAL_LINE_EDIT_CLASS_CARET = 'horizontalLineEditCaretColor';
 
 /**
  * Adds drag handles to resize a horizontal line when clicked.
+ * Selects the editing line so formatting commands target it, and hides the text caret.
  */
 export class HorizontalLineEditPlugin implements EditorPlugin {
     private editor: IEditor | null = null;
@@ -200,6 +201,9 @@ export class HorizontalLineEditPlugin implements EditorPlugin {
         this.resizeContext = context;
         editor.setEditorStyle(HORIZONTAL_LINE_EDIT_CLASS_CARET, 'caret-color: transparent;');
         createHorizontalLineResizeHandles(context, editor, this.options, zoomScale);
+        const range = line.ownerDocument.createRange();
+        range.selectNode(context.host);
+        editor.setDOMSelection({ type: 'range', range, isReverted: false });
     }
 
     private onFocusOut = (event: Event) => {
