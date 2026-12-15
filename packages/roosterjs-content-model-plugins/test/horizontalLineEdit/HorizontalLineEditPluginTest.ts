@@ -7,7 +7,7 @@ import {
     domToContentModel,
 } from 'roosterjs-content-model-dom';
 import { redo, undo } from 'roosterjs-content-model-core';
-import { formatHorizontalLine, setAlignment } from 'roosterjs-content-model-api';
+import { setAlignment } from 'roosterjs-content-model-api';
 import type { HorizontalLineEditOptions } from '../../lib/horizontalLineEdit/HorizontalLineEditOptions';
 import type { ContentModelDivider, EditorPlugin, IEditor } from 'roosterjs-content-model-types';
 
@@ -327,6 +327,7 @@ describe('HorizontalLineEditPlugin', () => {
             finish: () => plugin.onPluginEvent({ eventType: 'beforeSetContent', newContent: '' }),
         },
         { name: 'taking a snapshot', finish: () => editor.takeSnapshot() },
+        { name: 'formatting the line', finish: () => setAlignment(editor, 'center') },
         {
             name: 'changing logical root',
             finish: () => editor.setLogicalRoot(root.querySelector('div')!),
@@ -508,6 +509,65 @@ describe('HorizontalLineEditPlugin', () => {
         expect(preview.style.paddingBottom).toBe('');
     });
 
+    it('selects only the line whose editing UI is open', () => {
+        initialize();
+        selectLine(1);
+
+        const model = editor.getContentModelCopy('disconnected');
+        const dividers = model.blocks.filter(
+            (block): block is ContentModelDivider => block.blockType == 'Divider'
+        );
+
+        expect(dividers.length).toBe(2);
+        expect(dividers[0].isSelected).not.toBeTrue();
+        expect(dividers[1].isSelected).toBeTrue();
+        expect(model.blocks.some(block => block.blockType == 'Paragraph')).toBeTrue();
+    });
+
+    it('moves selection when editing another line', () => {
+        initialize();
+        selectLine();
+        selectLine(1);
+
+        const dividers = editor
+            .getContentModelCopy('disconnected')
+            .blocks.filter((block): block is ContentModelDivider => block.blockType == 'Divider');
+
+        expect(dividers[0].isSelected).not.toBeTrue();
+        expect(dividers[1].isSelected).toBeTrue();
+    });
+
+    it('keeps the editing line selected when a resize handle receives focus', () => {
+        initialize();
+        selectLine();
+        getHandle().focus();
+
+        const divider = editor
+            .getContentModelCopy('disconnected')
+            .blocks.find((block): block is ContentModelDivider => block.blockType == 'Divider')!;
+
+        expect(getHost()).not.toBeNull();
+        expect(divider.isSelected).toBeTrue();
+    });
+
+    it('aligns the editing line without changing another line', () => {
+        initialize();
+        selectLine();
+
+        setAlignment(editor, 'right');
+
+        const lines = root.querySelectorAll('hr');
+        expect(lines[0].style.marginLeft).toBe('auto');
+        expect(lines[0].style.marginRight).toBe('0px');
+        expect(lines[1].style.marginLeft).toBe('');
+        expect(lines[1].style.marginRight).toBe('');
+        expect(getHost()).toBeNull();
+        const divider = editor
+            .getContentModelCopy('disconnected')
+            .blocks.find((block): block is ContentModelDivider => block.blockType == 'Divider')!;
+        expect(divider.isSelected).toBeTrue();
+    });
+
     it('preserves custom inline appearance in the preview', () => {
         initialize();
         const line = root.querySelector('hr')!;
@@ -586,6 +646,54 @@ describe('HorizontalLineEditPlugin', () => {
         key('Enter');
         expect(root.querySelector('hr')!.style.width).toBe('230px');
         expectThickness(root.querySelector('hr')!, 26);
+    });
+
+    ['block', 'table'].forEach(display => {
+        [
+            { name: 'width', deltaX: 30, deltaY: 0 },
+            { name: 'height', deltaX: 0, deltaY: 20 },
+            { name: 'width and height', deltaX: 30, deltaY: 20 },
+        ].forEach(({ name, deltaX, deltaY }) => {
+            it('preserves ' + display + ' display when resizing ' + name, () => {
+                initialize();
+                root.querySelector('hr')!.style.display = display;
+                const before = root.querySelector('hr')!.getBoundingClientRect();
+                selectLine();
+                drag(deltaX, deltaY);
+                key('Enter');
+
+                const line = root.querySelector('hr')!;
+                expect(line.style.display).toBe(display);
+                expect(line.getBoundingClientRect().width).toBe(before.width + deltaX);
+                expect(line.getBoundingClientRect().height).toBe(before.height + deltaY);
+                const divider = editor
+                    .getContentModelCopy('clean')
+                    .blocks.find(
+                        (block): block is ContentModelDivider => block.blockType == 'Divider'
+                    )!;
+                expect(divider.format.display).toBe(display);
+            });
+        });
+    });
+
+    it('keeps the preview visible inside a table with collapsed borders', () => {
+        initialize();
+        root.innerHTML =
+            '<table style="border-collapse:collapse"><tbody><tr><td style="width:200px">' +
+            '<hr style="display:block;width:98%;height:1px;border:1px solid black">' +
+            '</td></tr></tbody></table>';
+        selectLine();
+
+        const preview = getHost().shadowRoot!.querySelector('hr')!;
+        expect(getComputedStyle(preview).borderCollapse).toBe('collapse');
+        expect(getComputedStyle(preview).display).toBe('block');
+        expect(getComputedStyle(preview).borderTopWidth).toBe('1px');
+        expect(preview.getBoundingClientRect().height).toBe(3);
+
+        drag(0, 10, 's');
+        expect(getComputedStyle(preview).display).toBe('block');
+        key('Enter');
+        expect(root.querySelector('hr')!.style.display).toBe('block');
     });
 
     it('preserves custom colors when resizing only the width', () => {
@@ -726,7 +834,7 @@ describe('HorizontalLineEditPlugin', () => {
         const selection = editor.getDOMSelection();
         expect(selection?.type).toBe('range');
         if (selection?.type == 'range') {
-            expect(selection.range.toString()).toBe('ex');
+            expect(selection.range.cloneContents().querySelector('hr')?.style.width).toBe('220px');
         }
     });
 
