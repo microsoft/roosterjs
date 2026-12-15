@@ -68,6 +68,7 @@ When you write checks for a bug:
 -   Try a fix as a patch on a throwaway copy, without committing anything: `yarn rooster verify --sample <file> --checks <file> --base <sha> --candidate <sha> --candidate-patch fix.patch`, or `yarn rooster build --sha <sha> --patch fix.patch` to build it first. Every variant is cached by its digest, and builds with the same `yarn.lock` share one install, so each new variant is ready in about a minute. Write the patch with `git diff --output=fix.patch`; rooster also reads one PowerShell wrote, with a byte order mark or as UTF-16.
 -   Run the unit tests near the change with `yarn test:fast --testPathPattern=<part of the test file's path>`. It runs Chrome, the only browser where `itChromeOnly` tests run.
 -   Lint only the files you changed. In `packages/`, where the lint config finds its `tsconfig.json`, run `node ../node_modules/eslint/bin/eslint.js -c ../.eslintrc.js <files>` (about a minute, mostly loading the project), then `node node_modules/prettier/bin-prettier.js --check <files>` from the root. `yarn eslint` lints every package.
+-   Open the PR with what [The PR for a bug](#the-pr-for-a-bug) lists.
 
 Before you call a fix done, sweep its edges:
 
@@ -92,6 +93,38 @@ Do your own sweep. Don't rely on the fixer's.
 -   Read the patch. For each changed line, ask what else goes through it, not only whether it fixes the report: sweep its values and contexts as in [Fixing a bug](#fixing-a-bug), and test the ones no sample covers.
 -   Explain every behavior change beyond what the report asks for: intended and why, or a bug. A change nobody can explain sends the fix back.
 
+## The PR for a bug
+
+A maintainer should be able to see the bug and the fix without asking for anything. An agent's PR for a bug includes:
+
+-   **Evidence:** before-and-after screenshots, or a short video, of the bug on the public demo or the base build, and of the fix. `yarn rooster screenshot` takes them on any build, and `run` records `paste.webm`. `gh pr create` and `gh pr edit` upload them with `--attach <file>`, images and videos only, and point the body's `![…](<file>)` at the upload.
+-   **Try it yourself:**
+    -   The sample the bug reproduces from, as the Paste pane's `clipboardData.json`, added to `tools/rooster/samples/paste/` in the same PR with its `provenance` (see [Add a sample](../../../tools/rooster/samples/paste/README.md#add-a-sample)), and linked by a permalink to its file at the PR's head commit (refresh it after a force-push), whose page has a download button. Replace the user name in its file paths with `<USER>`.
+    -   The steps to import it on the public demo, which shows the bug, and on the PR's preview, which shows the fix. **Paste** calls `paste()` directly, skipping the browser's paste event, so a bug that needs Ctrl+V may not show this way.
+    -   What each one shows.
+    -   The steps in the real app, like Word's, when a person can follow them.
+-   **A bug that isn't about paste:** the same, with its starting content in the form its map's samples use, then the keys or clicks that show the bug.
+
+The public demo, <https://microsoft.github.io/roosterjs/index.html>, is deployed from `master` when master's tests pass, so it can lag. Check that it shows the bug before using it as the "before", or show the base build instead. A PR's preview, which the PR Preview bot links in a comment, is `https://microsoft.github.io/roosterjs/pr-preview/pr-<number>/` until the PR closes. A PR from a fork gets none.
+
+```markdown
+## Evidence
+
+| Before                                    | After                                      |
+| ----------------------------------------- | ------------------------------------------ |
+| ![The bug on the public demo](before.png) | ![The fix on this PR's preview](after.png) |
+
+## Try it yourself
+
+Sample: [`<id>.json`](https://github.com/microsoft/roosterjs/blob/<commit>/tools/rooster/samples/paste/<id>.json), <how it was made, such as "copied from Word 16.0.20810, opened normally">
+
+1. Open the [public demo's Paste pane](https://microsoft.github.io/roosterjs/index.html#api/paste), click **Import Clipboard Data**, choose the file, and click **Paste**. <What shows the bug.>
+2. Do the same on [this PR's preview](https://microsoft.github.io/roosterjs/pr-preview/pr-<number>/#api/paste). <What shows the fix.>
+3. In <the app>: <what a person does>, then paste into each with Ctrl+V. <What each shows.>
+```
+
+Once the PR is up and the PR Preview bot has commented, follow its Try it yourself steps, headless, on the public demo and the preview, and fix any step that doesn't show what it says.
+
 ## Evidence
 
 Everything goes in `.personal/rooster/`, the repo's gitignored folder for local files. Session commands write `sessions/<name>/<NNN>-<command>/`: `observation.json`, `content-model.json`, `content-model-live.json`, `editor.html`, `text.txt`, `styles.json`, `screenshot.png`, and `received-clipboard.html`. `content-model.json` is the page re-parsed into a Content Model, which `model` checks and `diff` read. `content-model-live.json` is the editor's own cached model, which its next command starts from, and it can hold a format the page doesn't show (see the Gotchas in [`features/paste.md`](features/paste.md)). A sample's `fileSha256` is the file's digest, as `sha256sum` gives it, and its `clipboardSha256` (also `sha256`, the old name) is what went on the clipboard. `run`, `verify`, `diff`, and `selftest` write a fresh timestamped folder, or `--out`. Read `observation.json`, `result.json`, `verify.json`, or `diff.md`, not just the exit code, and quote the paths you used. Results name the harness by the git tree of `tools/rooster` (`harness.tree`), so a result stays comparable across commits that don't change the tool.
@@ -101,7 +134,7 @@ Everything goes in `.personal/rooster/`, the repo's gitignored folder for local 
 -   Paste through the user path. `--mode browser` (Ctrl+V) is the default and the only mode that proves it; every result records its mode.
 -   A result counts only after a healthy doctor, and only if it records the requested commit, the bundle digest the page loaded, the paste mode, the browser and version, and the paste path.
 -   Blocked means couldn't run, never a pass. Missing or malformed output is never a pass.
--   Trust a kind of check only after it has failed on a known bug and passed on its fix. The kept cases in `tools/rooster/cases/` do that, one per kind of check. Cases test the tool, not RoosterJS: a fix keeps its regression test in the package tests (`yarn test:fast`), and one-off repros and screenshots stay in `.personal/`. Add a case only for a new kind of check.
+-   Trust a kind of check only after it has failed on a known bug and passed on its fix. The kept cases in `tools/rooster/cases/` do that, one per kind of check. Cases test the tool, not RoosterJS: a fix keeps its regression test in the package tests (`yarn test:fast`), and one-off repros and screenshots stay in `.personal/`, except the sample its PR links (see [The PR for a bug](#the-pr-for-a-bug)). Add a case only for a new kind of check.
 -   `yarn rooster selftest` first runs the documented first drive through the command line (`up`, `doctor`, `paste` with and without checks, `observe`, `screenshot`, `key`, `click`, `undo`, `down`, `run`, a control `verify`, and a `verify` with one build on both sides, which must be inconclusive), checking what the steps save and say, then re-proves every kept case, the wrong-build check, and a zero-difference diff. On a cold build cache it builds about a dozen commits and takes over half an hour, so start it in the background early. Its zero-difference diff builds whatever `HEAD` is when it gets there; pass `--sha` to pin it.
 -   After changing `tools/rooster/`, run `yarn rooster selftest --quick`: just the first drive, on the commit where your branch left `origin/master`, in about 3 minutes with a cached build. Run the full `selftest` before you push.
 

@@ -2,7 +2,7 @@
 
 Clipboard snapshots for `yarn rooster diff`, which pastes each one into two RoosterJS builds and reports every difference. A sample doesn't say what the result should be.
 
-Each `<id>.json` is one clipboard in the shape the demo saves from **API Playground** → **Paste** → **Export Clipboard Data**: a `ClipboardData` object (`packages/roosterjs-content-model-types/lib/parameter/ClipboardData.ts`) passed through `JSON.stringify`. An image file becomes `{}` there, so the image itself survives only as `imageDataUri`. To try one by hand, open that pane, on the [public demo](https://microsoft.github.io/roosterjs/index.html#api/paste) or after `yarn start`, click **Import Clipboard Data**, choose the file, and click **Paste**, which calls `paste()` directly rather than going through Ctrl+V.
+Each `<id>.json` is one clipboard in the shape the demo saves from **API Playground** → **Paste** → **Export Clipboard Data**: a `ClipboardData` object (`packages/roosterjs-content-model-types/lib/parameter/ClipboardData.ts`) passed through `JSON.stringify`. An image file becomes `{}` there, so the image itself survives only as `imageDataUri`. To try one by hand, open that pane, on the [public demo](https://microsoft.github.io/roosterjs/index.html#api/paste) or after `yarn start`, click **Import Clipboard Data**, choose the file, and click **Paste**, which calls `paste()` directly rather than going through Ctrl+V. An agent's PR for a bug links its sample with these steps ([The PR for a bug](../../../../.claude/skills/verify-roosterjs/SKILL.md#the-pr-for-a-bug)).
 
 [`index.json`](index.json) lists every sample: its `id`, the source `app`, how it was made (`provenance`), the app's version (`appVersion`) when it's known, a one-line `description`, the `pasteSource` RoosterJS detects for it (`KnownPasteSourceType` in `packages/roosterjs-content-model-plugins/lib/paste/pasteSourceValidations/getDocumentSource.ts`), where it came `from`, and any `notes`.
 
@@ -34,4 +34,4 @@ The harvested inputs were changed to match a fresh export:
 2. If the content isn't public, open **Advanced actions** in the Paste pane and tick **Should mask the text content in clipboard**. It replaces the text with ■ but leaves attributes, links, and images alone.
 3. Click **Export Clipboard Data** and save the file here as `<id>.json`.
 4. Delete `modelBeforePaste` from the file. The mask doesn't cover it, and it holds whatever was in the editor before the paste.
-5. Add the sample to `index.json`, with its `provenance`, its `appVersion` when you know it, and in `notes` any setting changed from the app's defaults.
+5. Add the sample to `index.json`, with its `provenance`, its `appVersion` when you know it, and in `notes` any setting changed from the app's defaults. Then add it to the counts in [Where they came from](#where-they-came-from).

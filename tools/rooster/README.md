@@ -62,7 +62,7 @@ A sample is one clipboard:
 -   `.html` or `.htm`: pasted as `text/html`. `text/plain` comes from a `.txt` file with the same name, or else from the HTML's text.
 -   `.json`: what the demo's Paste pane exports (**Export Clipboard Data**), a `ClipboardData` object. `rawHtml` is pasted as `text/html`, `text` as `text/plain`, and `imageDataUri` as `image/png`. `web …` custom types go on empty, but a Ctrl+V paste event doesn't carry them.
 
-[`samples/paste/`](samples/paste/README.md) has 48: 28 from the paste e2e tests, 18 synthetic ones, and 2 copies from a normally opened Word. Its `index.json` gives each sample's app, origin, how it was made (`provenance`: a normally opened app, a script-driven app, hand-written, or unknown), and expected paste source. `diff --samples <dir>` reads any folder recursively and skips names starting with `_` or `.`.
+[`samples/paste/`](samples/paste/README.md) has the paste e2e tests' clipboards, synthetic ones, and copies from a normally opened Word. Its `index.json` gives each sample's app, origin, how it was made (`provenance`: a normally opened app, a script-driven app, hand-written, or unknown), and expected paste source. `diff --samples <dir>` reads any folder recursively and skips names starting with `_` or `.`.
 
 Every command that pastes a sample flags a Word copy that looks script-made, since a bug it shows may not reproduce for a person: `<o:PixelsPerInch>0</o:PixelsPerInch>`, or `■` in a masked export, means a Word that a script started without showing it. `<o:DoNotRelyOnCSS/>` alone, Word's "Rely on CSS for font formatting" turned off, gets a softer note, since a person can choose it. Both point to a copy from a normally opened Word, and neither changes a verdict. `paste` prints them as `Warning:` and `Note:` lines, and `run` and `verify` log them; they're in `sample.warnings` (each with a `level` of `warning` or `note`) in `observation.json` and `result.json`, in `verify.json`'s `warnings`, and in `diff`'s notes for the sample.
 
@@ -210,7 +210,7 @@ Results name the harness by the git tree of `tools/rooster` as it was on disk (`
 
 ## Cases
 
-A case is a kept check that proves rooster can see one kind of problem in a real browser: it fails on a known-bad build for the named reason and passes on a known-good one. Cases test the tool, not RoosterJS. A fix keeps its regression test in the package tests, and one-off repros and screenshots stay in `.personal/`. Add a case only for a new kind of check.
+A case is a kept check that proves rooster can see one kind of problem in a real browser: it fails on a known-bad build for the named reason and passes on a known-good one. Cases test the tool, not RoosterJS. A fix keeps its regression test in the package tests, and one-off repros and screenshots stay in `.personal/`, except the sample its PR links ([The PR for a bug](../../.claude/skills/verify-roosterjs/SKILL.md#the-pr-for-a-bug)). Add a case only for a new kind of check.
 
 Each case is `cases/<id>/case.js`: the sample, an optional required `pasteSource`, the checks, the `expectedBaseFailures`, and a `proof` (base, candidate, and any planted patch) that `selftest` re-runs.
 
