@@ -5266,6 +5266,11 @@ describe('processPastedContentFromWordDesktopTest', () => {
                             '<i>',
                             '</i>'
                         )}Italic paragraph</p>` +
+                        `<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1;font-style:normal">${number(
+                            4,
+                            '<i>',
+                            '</i>'
+                        )}Paragraph says normal</p>` +
                         '<p class="MsoNormal">After the list</p>'
                 );
 
@@ -5273,6 +5278,8 @@ describe('processPastedContentFromWordDesktopTest', () => {
                 expect(findText('Upright text').textFormat.italic).toBe(false);
                 expect(findText('Italic text').textFormat.italic).toBe(true);
                 expect(findText('Italic paragraph').textFormat.italic).toBe(true);
+                expect(findText('Paragraph says normal').holderFormat?.italic).toBe(true);
+                expect(findText('Paragraph says normal').textFormat.italic).toBe(false);
                 expect(findText('After the list').textFormat.italic).toBeUndefined();
             });
 
@@ -5288,12 +5295,19 @@ describe('processPastedContentFromWordDesktopTest', () => {
                             '<b>',
                             '</b>'
                         )}<b>Bold text</b></p>` +
+                        `<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1;font-weight:bold">${number(
+                            3,
+                            '<b>',
+                            '</b>'
+                        )}Bold paragraph</p>` +
                         '<p class="MsoNormal">After the list</p>'
                 );
 
                 expect(findText('Regular text').holderFormat?.fontWeight).toBe('bold');
                 expect(findText('Regular text').textFormat.fontWeight).toBe('normal');
                 expect(findText('Bold text').textFormat.fontWeight).toBe('bold');
+                expect(findText('Bold paragraph').holderFormat?.fontWeight).toBe('bold');
+                expect(findText('Bold paragraph').textFormat.fontWeight).toBe('bold');
                 expect(findText('After the list').textFormat.fontWeight).toBeUndefined();
             });
         });
