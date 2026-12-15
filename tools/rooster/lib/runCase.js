@@ -292,7 +292,10 @@ async function readHouseRules(demo, results, pasted) {
 
     const undoCheck = results.find(item => item.kind == 'undo' && item.undo);
 
-    if (undoCheck) {
+    if (undoCheck && undoCheck.blocked) {
+        // The undo check couldn't compare, such as after an undo or redo key.
+        rules.undoRestores = { ok: null, detail: undoCheck.summary };
+    } else if (undoCheck) {
         const restored = undoCheck.undo.htmlRestored && undoCheck.undo.modelRestored !== false;
 
         rules.undoRestores = {

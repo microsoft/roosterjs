@@ -17,9 +17,10 @@ const SCENARIO_FIELDS = ['about', 'paste', 'steps'];
  *   one, or else from the HTML's text.
  * - .json: what the demo's Paste pane exports (Export Clipboard Data), a ClipboardData object.
  *   rawHtml is pasted as text/html, text as text/plain, and imageDataUri as an image.
- * - .json with a steps list: a scenario, steps a user takes (see loadScenario).
+ * - .json with a steps list: a scenario, steps a user takes (see loadScenario). With clipboardOnly,
+ *   as for a scenario's own paste, a scenario is an error.
  */
-function loadSample(file, root) {
+function loadSample(file, root, { clipboardOnly = false } = {}) {
     const fullPath = path.resolve(file);
 
     if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
@@ -48,6 +49,11 @@ function loadSample(file, root) {
         }
 
         if (data && typeof data == 'object' && data.steps !== undefined) {
+            if (clipboardOnly) {
+                throw new UsageError(
+                    `${file} is a scenario, but a scenario can only paste a clipboard.`
+                );
+            }
             return loadScenario(
                 data,
                 { ...sample, bytes: Buffer.byteLength(raw), fileSha256: sha256(fileBytes) },
@@ -144,11 +150,11 @@ function wordCopyWarnings(html) {
 }
 
 /**
- * A scenario: { "about": "<what it does>", "paste": "<clipboard sample>", "steps": [...] }. It
- * pastes the clipboard sample first, if it names one (a path relative to the scenario), then takes
- * the steps like a user: click, key, type, and drag (see steps.js). Results name it by its file
- * (fileSha256) and by the clipboard it pastes (clipboardSha256, null when it pastes nothing), and
- * its warnings are the pasted sample's.
+ * A scenario: { "about": "<what it does, for people reading it>", "paste": "<clipboard sample>",
+ * "steps": [...] }. It pastes the clipboard sample first, if it names one (a path relative to the
+ * scenario), then takes the steps like a user: click, key, type, and drag (see steps.js). Results
+ * name it by its file (fileSha256) and by the clipboard it pastes (clipboardSha256, null when it
+ * pastes nothing), and its warnings are the pasted sample's.
  */
 function loadScenario(data, sample, root) {
     const unknown = Object.keys(data).filter(key => !SCENARIO_FIELDS.includes(key));
@@ -167,17 +173,14 @@ function loadScenario(data, sample, root) {
 
     const steps = normalizeSteps(data.steps, sample.file);
     const paste = data.paste
-        ? loadSample(path.resolve(path.dirname(sample.file), data.paste), root)
+        ? loadSample(path.resolve(path.dirname(sample.file), data.paste), root, {
+              clipboardOnly: true,
+          })
         : null;
-
-    if (paste && paste.format == 'scenario') {
-        throw new UsageError(`${sample.file}: paste names ${data.paste}, which is a scenario.`);
-    }
 
     return {
         ...sample,
         format: 'scenario',
-        about: data.about || null,
         steps,
         paste,
         clipboardSha256: paste ? paste.clipboardSha256 : null,

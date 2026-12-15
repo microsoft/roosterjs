@@ -13,9 +13,10 @@ const DIFF_SCHEMA = 1;
 const MAX_LISTED = 12;
 
 /**
- * rooster diff: paste every sample into the base and the candidate builds, then report every
- * difference in the Content Model, rendered HTML, computed styles, and text, plus the house
- * rules on each side: the paste was handled, no page errors, and one Ctrl+Z restores the editor.
+ * rooster diff: play every sample in the base and the candidate builds (paste each clipboard, take
+ * each scenario's steps), then report every difference in the Content Model, rendered HTML,
+ * computed styles, and text, plus the house rules on each side: a paste was handled, no page
+ * errors, and one Ctrl+Z undoes the last change.
  */
 async function runDiff(options) {
     const started = Date.now();
@@ -251,10 +252,14 @@ async function runSide(side, build, knownBuilds, samples, options, out, log) {
                 writeJson(path.join(dir, 'steps.json'), played.steps);
             }
 
-            // Nothing to undo when the sample changed nothing (a scenario whose steps only select).
-            if (played && demo.lastChange) {
+            // Nothing to undo when the sample changed nothing, such as a scenario that only selects
+            // text. After an undo or redo key the last change is unknown, so the undo house rule
+            // can't be checked; compareSample notes that.
+            if (played && demo.lastChange && demo.lastChange.before) {
                 const undo = await demo.undo();
                 result.houseRules.undoRestores = { ok: undo.restored, detail: undo.reason };
+            } else if (played && demo.lastChange) {
+                result.undoNotChecked = demo.lastChange.unknown;
             }
 
             result.houseRules.noPageErrors = {
@@ -275,7 +280,7 @@ async function runSide(side, build, knownBuilds, samples, options, out, log) {
         log(
             `${side}: ${sample.name}: ${
                 result.status == 'ok'
-                    ? houseRuleLine(result.houseRules, sample)
+                    ? houseRuleLine(result, sample)
                     : `couldn't run: ${result.reason}`
             }`
         );
@@ -285,11 +290,14 @@ async function runSide(side, build, knownBuilds, samples, options, out, log) {
     return { demo, results, browser: demo.browserInfo };
 }
 
-function houseRuleLine(rules, sample) {
+function houseRuleLine(result, sample) {
+    const rules = result.houseRules;
     const broken = Object.keys(rules).filter(name => !rules[name].ok);
     return broken.length
         ? `house rules broken: ${broken.join(', ')}`
-        : `${sample.format == 'scenario' ? 'played' : 'pasted'}; house rules held`;
+        : `${sample.format == 'scenario' ? 'played' : 'pasted'}; house rules held${
+              result.undoNotChecked ? ', but undo not checked' : ''
+          }`;
 }
 
 function compareSample(sample, base, candidate) {
@@ -330,6 +338,10 @@ function compareSample(sample, base, candidate) {
                 item.houseRuleFailures.push(`${side}: ${name}: ${rules[name].detail}`);
             }
         });
+
+        if (result.undoNotChecked) {
+            item.warnings.push(`${side}: undoRestores not checked: ${result.undoNotChecked}`);
+        }
 
         const source = result.expectedPasteSource;
 

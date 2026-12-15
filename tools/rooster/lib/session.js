@@ -476,15 +476,19 @@ async function observe(demo, session, request, count) {
             }
         }
     } else if (request.command == 'key') {
-        record.step = await demo.act(`the keys ${request.keys.join(', ')}`, () =>
-            demo.pressKeys(request.keys)
-        );
+        record.step = await demo.pressEach(`the keys ${request.keys.join(', ')}`, request.keys);
     } else if (request.command == 'click') {
         record.step = await demo.act(`the click on ${describeTarget(request.target)}`, () =>
             demo.clickTarget(request.target)
         );
     } else if (request.command == 'undo') {
         const undo = await demo.undo();
+        // Like an undo key: after this Ctrl+Z, rooster can't tell what one more Ctrl+Z undoes.
+        demo.lastChange = {
+            label: 'the undo command',
+            unknown:
+                "The undo command pressed Ctrl+Z, so rooster can't tell what one more Ctrl+Z undoes.",
+        };
         record.undo = {
             compared: undo.compared,
             restored: undo.restored,
@@ -513,7 +517,7 @@ async function observe(demo, session, request, count) {
         await finishChecks(demo, checks, results);
 
         if (checks.some(check => check.kind == 'undo')) {
-            // The undo check pressed Ctrl+Z; put the paste back so the session can keep going.
+            // The undo check pressed Ctrl+Z; redo the last change so the session can keep going.
             const redo = await demo.redo(state.html || '');
             record.redo = { restored: redo.restored, keys: redo.keys || null, reason: redo.reason };
         }

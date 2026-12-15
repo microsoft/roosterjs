@@ -99,8 +99,8 @@ Options:
   --keep-copies                 Keep the disposable copies of the commits
   --inject-wrong-build          Self-test for verify: serve the candidate's build for the base run
 
-Exit codes: run, paste, and observe 0 pass, 1 fail, 2 blocked. verify 0 verified, 1 not fixed,
-2 needs judgment (the candidate fails only checks whose basis is assumption) or inconclusive.
+Exit codes: run, paste, play, and observe 0 pass, 1 fail, 2 blocked. verify 0 verified, 1 not
+fixed, 2 needs judgment (the candidate fails only checks whose basis is assumption) or inconclusive.
 diff 0 no differences, 1 differences or broken house rules, 2 blocked. Session commands and
 doctor 0 ok, 2 not.`;
 

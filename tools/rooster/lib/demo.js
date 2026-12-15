@@ -379,9 +379,11 @@ class Demo {
 
     /**
      * Whether two editor HTML strings make the same DOM. Attribute order doesn't count: the editor
-     * can write a table's id before or after its style, depending on how it last rendered it.
+     * can write a table's id before or after its style, depending on how it last rendered it. With
+     * ignoreSelectionIds, neither do tables' and images' ids: selecting table cells or an image
+     * gives it an id (ensureUniqueId in roosterjs-content-model-core) without an undo snapshot.
      */
-    async sameHtml(first, second) {
+    async sameHtml(first, second, { ignoreSelectionIds = false } = {}) {
         if (first == second) {
             return true;
         }
@@ -389,16 +391,21 @@ class Demo {
         const scratch = await this.scratchPage();
 
         return scratch.evaluate(
-            ([a, b]) => {
+            ([a, b, ignoreIds]) => {
                 const parse = html => {
                     const template = document.createElement('template');
                     template.innerHTML = html;
+                    if (ignoreIds) {
+                        template.content
+                            .querySelectorAll('table[id], img[id]')
+                            .forEach(element => element.removeAttribute('id'));
+                    }
                     return template.content;
                 };
 
                 return parse(a).isEqualNode(parse(b));
             },
-            [first || '', second || '']
+            [first || '', second || '', ignoreSelectionIds]
         );
     }
 
@@ -523,12 +530,24 @@ class Demo {
      * editor.
      */
     async typeText(text) {
-        const focusedEditor = await this.focusEditorIfNothingIs();
-
+        await this.focusEditorIfNothingIs();
         await this.page.keyboard.type(text);
         await this.waitForSettle();
+    }
 
-        return { typed: text, focusedEditor };
+    /**
+     * Whether keys and typing go to the editor: it has focus, or nothing does (see
+     * focusEditorIfNothingIs).
+     */
+    focusIsInEditor() {
+        return this.page.evaluate(selector => {
+            const active = document.activeElement;
+            return (
+                !active ||
+                active == document.body ||
+                document.querySelector(selector).contains(active)
+            );
+        }, EDITOR_SELECTOR);
     }
 
     focusEditorIfNothingIs() {
@@ -594,8 +613,6 @@ class Demo {
         await page.mouse.move(points[1].x, points[1].y, { steps: 10 });
         await page.mouse.up();
         await this.waitForSettle();
-
-        return { from: start.label, to: end.label };
     }
 
     /**
@@ -699,15 +716,14 @@ class Demo {
      */
     async takeStep(step, number) {
         const changes = await this.contentChangedCount();
-        const action = await this.act(`step ${number} (${describeStep(step)})`, () =>
-            step.click
-                ? this.clickTarget(step.click)
-                : step.key !== undefined
-                ? this.pressKeys([].concat(step.key))
-                : step.type !== undefined
-                ? this.typeText(step.type)
-                : this.drag(step.drag.from, step.drag.to)
-        );
+        const label = `step ${number} (${describeStep(step)})`;
+        const action = step.click
+            ? await this.act(label, () => this.clickTarget(step.click))
+            : step.key !== undefined
+            ? await this.pressEach(label, [].concat(step.key))
+            : step.type !== undefined
+            ? await this.typeEach(label, step.type)
+            : await this.act(label, () => this.drag(step.drag.from, step.drag.to));
 
         return {
             step: describeStep(step),
@@ -718,18 +734,75 @@ class Demo {
     }
 
     /**
-     * Run one user action and say whether it changed the editor's HTML. An action that changes it
-     * becomes the last change, the one a Ctrl+Z should undo, even one that pastes again, such as a
-     * "(Ctrl)" paste option, since the editor makes each paste its own undo step; selecting table
-     * cells counts, since it gives the table an id.
+     * Press keys in parts, each its own action (see act), where the editor's undo would split them,
+     * so the last part is the change one Ctrl+Z undoes (see splitKeys): the editor makes an undo
+     * step of a key like Enter. Outside the editor, such as in a size box, each key is a part.
+     * Returns { keys, focusedEditor, changed, pastes, pasteOptions }, with the "(Ctrl)" paste
+     * options before the first key and after the last (see pressKeys).
      */
-    async act(label, action) {
+    async pressEach(label, keys) {
+        const result = { keys, focusedEditor: false, changed: false, pastes: [] };
+        const parts = (await this.focusIsInEditor()) ? splitKeys(keys) : keys.map(key => [key]);
+
+        for (const [index, part] of parts.entries()) {
+            const partLabel =
+                parts.length > 1 ? `${part.join(', ')}, part ${index + 1} of ${label}` : label;
+            const one = await this.act(partLabel, () => this.pressKeys(part), {
+                undoesOrRedoes: part.some(isUndoOrRedoKey),
+            });
+
+            result.focusedEditor = result.focusedEditor || one.focusedEditor;
+            result.changed = result.changed || one.changed;
+            result.pastes.push(...one.pastes);
+            result.pasteOptions = {
+                before: result.pasteOptions ? result.pasteOptions.before : one.pasteOptions.before,
+                after: one.pasteOptions.after,
+            };
+        }
+
+        return result;
+    }
+
+    /**
+     * Type text in parts, each its own action (see act), where the editor's undo would split it,
+     * so the last part is the change one Ctrl+Z undoes (see splitTyping).
+     */
+    async typeEach(label, text) {
+        const parts = splitTyping(text, await this.focusIsInEditor());
+        let changed = false;
+
+        for (const [index, part] of parts.entries()) {
+            const partLabel =
+                parts.length > 1 ? `${JSON.stringify(part)}, part ${index + 1} of ${label}` : label;
+            changed = (await this.act(partLabel, () => this.typeText(part))).changed || changed;
+        }
+
+        return { changed };
+    }
+
+    /**
+     * Run one user action and say whether it changed the editor's HTML. An action that changes it
+     * becomes the last change, the one a Ctrl+Z should undo, unless all it changed is a table's
+     * or an image's id, which selecting it adds without an undo snapshot (see sameHtml). An
+     * action that pastes again, such as a "(Ctrl)" paste option, counts too: the editor makes
+     * each paste its own undo step. After an undo or redo key, rooster can't tell what one more
+     * Ctrl+Z undoes, so the last change is unknown.
+     */
+    async act(label, action, { undoesOrRedoes = false } = {}) {
         const before = await this.readState({ styles: false });
-        const result = await action();
+        const result = (await action()) || {};
         const after = await this.readState({ styles: false });
         const changed = after.html != before.html;
 
-        if (changed) {
+        if (undoesOrRedoes) {
+            this.lastChange = {
+                label,
+                unknown: `${label} pressed undo or redo, so rooster can't tell what one more Ctrl+Z undoes.`,
+            };
+        } else if (
+            changed &&
+            !(await this.sameHtml(before.html, after.html, { ignoreSelectionIds: true }))
+        ) {
             this.lastChange = { before, label, isStep: true };
         }
 
@@ -833,23 +906,28 @@ class Demo {
         const after = await this.readState({ styles: false });
         const change = this.lastChange;
 
-        if (!change) {
+        if (!change || !change.before) {
             return {
                 compared: false,
                 restored: null,
                 after,
-                reason: 'Nothing was pasted or changed yet.',
+                change: change ? change.label : null,
+                reason: change ? change.unknown : 'Nothing was pasted or changed yet.',
             };
         }
 
         const before = change.before;
-        const htmlRestored = await this.sameHtml(before.html, after.html);
+        // After a step, Ctrl+Z puts the selection back as the editor's last undo snapshot had it,
+        // and selecting alone doesn't take a snapshot, so a step compares content only:
+        // the HTML without the ids selecting adds (see sameHtml), and the model without its
+        // selection.
+        const htmlRestored = await this.sameHtml(before.html, after.html, {
+            ignoreSelectionIds: !!change.isStep,
+        });
         const hasModels = !!(before.model && after.model);
         const sameModel = hasModels
             ? JSON.stringify(before.model) == JSON.stringify(after.model)
             : null;
-        // After a step, Ctrl+Z puts the selection back as the editor's last undo snapshot had it,
-        // and selecting alone doesn't take a snapshot, so a step compares content only.
         const modelRestored =
             hasModels && change.isStep
                 ? JSON.stringify(withoutSelection(before.model)) ==
@@ -899,7 +977,8 @@ class Demo {
      * doesn't, later commands say why the editor looks as it did before the last change.
      */
     async redo(expectedHtml) {
-        const change = this.lastChange ? this.lastChange.label : 'the last change';
+        const change =
+            this.lastChange && this.lastChange.before ? this.lastChange.label : 'the last change';
         let after = null;
 
         for (const keys of ['ControlOrMeta+Shift+Z', 'Control+Y']) {
@@ -908,7 +987,8 @@ class Demo {
             await this.waitForSettle();
             after = await this.readState({ styles: false });
 
-            if (await this.sameHtml(after.html, expectedHtml)) {
+            // The snapshot redo restores can predate a selection's table or image id (see act).
+            if (await this.sameHtml(after.html, expectedHtml, { ignoreSelectionIds: true })) {
                 this.stateNote = null;
                 return { restored: true, keys, reason: `${keys} redid ${change}.` };
             }
@@ -1150,8 +1230,87 @@ function saveContentModels(outDir, state, artifacts) {
 }
 
 /**
+ * Text to type in parts that each end where the editor's undo would start a new step. In the
+ * editor, that's before a space that follows another character (UndoPlugin in
+ * roosterjs-content-model-core) and on both sides of a new line, since Enter is its own step
+ * (keyboardEnter), so one Ctrl+Z after typing "Hello world" leaves "Hello". Anywhere else, such
+ * as a size box that applies at every keystroke, it's every character.
+ */
+function splitTyping(text, inEditor) {
+    if (!inEditor) {
+        return Array.from(text);
+    }
+
+    const parts = [];
+    let start = 0;
+
+    for (let index = 1; index < text.length; index++) {
+        const char = text[index];
+        const previous = text[index - 1];
+
+        if (char == '\n' || previous == '\n' || (char == ' ' && previous != ' ')) {
+            parts.push(text.slice(start, index));
+            start = index;
+        }
+    }
+
+    return parts.concat(text.slice(start));
+}
+
+/**
+ * A key step's keys in parts that each end where the editor's undo would start a new step
+ * (UndoPlugin in roosterjs-content-model-core): a run of the same Backspace or Delete is one
+ * part, and so are characters, which split like typed text (see splitTyping). Any other key,
+ * such as Enter, Tab, an arrow, or a shortcut, is its own part.
+ */
+function splitKeys(keys) {
+    const charOf = key =>
+        key == 'Space'
+            ? ' '
+            : key.length == 1
+            ? key
+            : /^Shift\+.$/.test(key)
+            ? key.slice(-1)
+            : null;
+    const parts = [];
+
+    keys.forEach((key, index) => {
+        const previous = keys[index - 1];
+        const char = charOf(key);
+        const previousChar = index > 0 ? charOf(previous) : null;
+        const continues =
+            index > 0 &&
+            ((key == previous && (key == 'Backspace' || key == 'Delete')) ||
+                (char !== null && previousChar !== null && !(char == ' ' && previousChar != ' ')));
+
+        if (continues) {
+            parts[parts.length - 1].push(key);
+        } else {
+            parts.push([key]);
+        }
+    });
+
+    return parts;
+}
+
+/**
+ * Whether a key chord moves through the undo history, such as Control+Z or Meta+Shift+Z, rather
+ * than changing the content itself.
+ */
+function isUndoOrRedoKey(key) {
+    const parts = key.toLowerCase().split('+');
+    const last = parts.pop();
+
+    return (
+        (last == 'z' || last == 'y') &&
+        parts.some(part => part == 'control' || part == 'meta' || part == 'controlormeta')
+    );
+}
+
+/**
  * A copy of a Content Model without its selection: no isSelected flags and no selection markers,
- * and the text a marker split joined back up.
+ * the text a marker split joined back up, and no id on a table or an image, which selecting it
+ * can add (see Demo.sameHtml).
  */
 function withoutSelection(value) {
     if (Array.isArray(value)) {
@@ -1178,10 +1337,15 @@ function withoutSelection(value) {
             }, []);
     } else if (value && typeof value == 'object') {
         const copy = {};
+        const dropsId = value.blockType == 'Table' || value.segmentType == 'Image';
 
         Object.keys(value)
             .filter(key => key != 'isSelected' && key != 'hasRevertedRangeSelection')
             .forEach(key => (copy[key] = withoutSelection(value[key])));
+
+        if (dropsId && copy.format) {
+            delete copy.format.id;
+        }
         return copy;
     }
 
