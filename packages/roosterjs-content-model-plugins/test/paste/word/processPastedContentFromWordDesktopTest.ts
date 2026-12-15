@@ -5416,6 +5416,15 @@ describe('processPastedContentFromWordDesktopTest', () => {
                 expect(getListItem(numberAfterTextInWrapper).format.listStyleType).toBeUndefined();
             });
 
+            it('adds no label for a number with letters, like A.1, nested or not', () => {
+                // The label only takes digits and dots, the same as before, wherever Word puts the number
+                const nested = `${h2}<![if !supportLists]><font face="Aptos Display"><span style="font-size:13pt"><span style="mso-list:Ignore">A.1${spacer}</span></span></font><![endif]>Two</h2>`;
+                const notNested = `${h2}<![if !supportLists]><span style="font-size:13pt"><span style="mso-list:Ignore">A.1${spacer}</span></span><![endif]>Two</h2>`;
+
+                expect(getListItem(nested).format.listStyleType).toBeUndefined();
+                expect(getListItem(notNested).format.listStyleType).toBeUndefined();
+            });
+
             it('adds no label when the numbering has a matching list style', () => {
                 // Word's "1)" numbering has a matching list style, which shows the number,
                 // so the heading gets no label even with a number element to read it from

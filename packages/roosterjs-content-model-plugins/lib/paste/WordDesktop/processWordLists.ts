@@ -132,13 +132,11 @@ export function processWordList(
                             // Read the bullet element first, so every heading it labels keeps that label even where the number
                             // element's text differs. When its text isn't a number, for example when Word's number is nested
                             // deeper or shares a wrapper with the heading's text, read the number element itself
-                            let number = bulletElement?.textContent?.trim();
+                            const number =
+                                getOutlineNumber(bulletElement) ??
+                                getOutlineNumber(getNumberElement(element));
 
-                            if (!isOutlineNumber(number)) {
-                                number = getNumberElement(element)?.textContent?.trim();
-                            }
-
-                            if (isOutlineNumber(number)) {
+                            if (number) {
                                 listItem.format.listStyleType = '"' + number + ' "';
                             }
                         }
@@ -331,16 +329,21 @@ function isWordListMarker(element: HTMLElement): boolean {
     return getStyles(element)[MSO_LIST]?.toLowerCase() === MSO_LIST_IGNORE;
 }
 
-function isOutlineNumber(text: string | undefined): text is string {
-    return !!text && OUTLINE_NUMBER_REGEX.test(text);
+/**
+ * Get the element's text if it's an outline number, like 1, 1.1, or 1.1.1, and undefined otherwise
+ */
+function getOutlineNumber(element: HTMLElement | undefined): string | undefined {
+    const text = element?.textContent?.trim();
+
+    return text && OUTLINE_NUMBER_REGEX.test(text) ? text : undefined;
 }
 
 /**
  * Get Word's number in a list paragraph: the element with mso-list:Ignore around the paragraph's first
  * non-whitespace text. Unlike getBulletElement, this looks through any number of wrappers, since Word can write
- * <font><span><span style='mso-list:Ignore'>1.1</span></span></font>, with an <i> or a bookmark <a> around it.
- * getBulletElement still looks only two levels deep: its element also sets the number's format, which the item's
- * text inherits, so a deeper <i> or <b> around the number would change how the item's text looks.
+ * <font><span><span style='mso-list:Ignore'>1.1</span></span></font>, with an <i> or a table-of-contents bookmark
+ * <a> around it. getBulletElement still looks only two levels deep: its element also sets the number's format, so
+ * looking deeper would change how numbers look in Word lists whose numbers are nested deeper.
  */
 function getNumberElement(element: HTMLElement): HTMLElement | undefined {
     for (
