@@ -1,0 +1,9 @@
+{
+    "types": ["text/plain", "text/html"],
+    "text": "Ranger note, in italics:\r\n\r\nBring a map even on short loops\r\nCheck the board for closures before every hike\r\n",
+    "image": null,
+    "files": [],
+    "rawHtml": "<html>\n<body>\n<!--StartFragment--><div style=\"font-family: Arial, Helvetica, sans-serif; color: rgb(33, 37, 41); font-size: 16px; font-style: italic;\"><p style=\"margin: 0px 0px 12px;\">Ranger note, in italics:</p><ul style=\"margin: 0px 0px 12px; padding-left: 24px;\"><li>Bring a map even on short loops</li><li style=\"font-style: normal;\">Check the board for closures before <em>every</em> hike</li></ul></div><!--EndFragment-->\n</body>\n</html>",
+    "customValues": {},
+    "pasteNativeEvent": true
+}

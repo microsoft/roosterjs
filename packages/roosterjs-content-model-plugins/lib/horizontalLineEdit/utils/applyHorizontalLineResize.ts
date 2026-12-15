@@ -10,7 +10,8 @@ import type {
 /**
  * @internal
  * Update divider dimensions in the content model for the default renderer, and resolve the next
- * line if rendering replaces its DOM node. Preserve height constraints when height is unchanged.
+ * line if rendering replaces its DOM node. Preserve explicit display formatting, and keep height
+ * constraints when height is unchanged.
  */
 export function applyHorizontalLineResize(
     editor: IEditor,
@@ -51,7 +52,7 @@ export function applyHorizontalLineResize(
                 }
 
                 const divider = mutateBlock(target);
-                divider.format.display = 'block';
+                divider.format.display = divider.format.display ?? 'block';
                 divider.format.useBorderBox = useBorderBox;
                 divider.format.width =
                     dimensions.width - (useBorderBox ? 0 : resizedWidthAdjustment) + 'px';
