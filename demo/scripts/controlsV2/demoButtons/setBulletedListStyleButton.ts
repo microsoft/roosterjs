@@ -1,5 +1,5 @@
 import { BulletListType } from 'roosterjs-content-model-dom';
-import { setListStyle } from 'roosterjs-content-model-api';
+import { toggleListWithStyles } from 'roosterjs-content-model-api';
 import type { RibbonButton } from 'roosterjs-react';
 
 const dropDownMenuItems = {
@@ -18,12 +18,7 @@ export const setBulletedListStyleButton: RibbonButton<'ribbonButtonBulletedListS
     dropDownMenu: { items: dropDownMenuItems },
     unlocalizedText: 'Set unordered list style',
     iconName: 'BulletedList',
-    isDisabled: formatState => !formatState.isBullet,
     onClick: (editor, key) => {
-        const value = parseInt(key);
-
-        setListStyle(editor, {
-            unorderedStyleType: value,
-        });
+        toggleListWithStyles(editor, 'UL', { unorderedStyleType: parseInt(key) });
     },
 };
