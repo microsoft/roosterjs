@@ -1,0 +1,11 @@
+{
+    "about": "Paste a table whose cells are right to left, put the caret in the first cell, then pick More commands, Align table cell, Align left. #3246 puts the text on the left: in a right-to-left cell, left is the end. The Right to left button can't set this up, since it sets the direction of the paragraphs in a cell, not of the cell.",
+    "paste": "rtl-cells.html",
+    "steps": [
+        { "click": { "cell": [0, 0] } },
+        { "click": { "label": "Table" } },
+        { "click": { "label": "More commands" } },
+        { "click": { "text": "Align table cell" } },
+        { "click": { "text": "Align left" } }
+    ]
+}

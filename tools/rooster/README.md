@@ -11,6 +11,7 @@ yarn rooster doctor
 yarn rooster up --sha 69bbe67                  # keeps running; start it in the background
 yarn rooster paste tools/rooster/samples/paste/word-online-table.json --checks my-checks.json
 yarn rooster undo
+yarn rooster play tools/rooster/scenarios/tables/merge-row-with-outside-borders.json
 yarn rooster down
 
 yarn rooster diff --base c785db6 --candidate 69bbe67
@@ -67,6 +68,8 @@ A sample is one clipboard, or a [scenario](#scenarios) of steps a user takes:
 [`samples/paste/`](samples/paste/README.md) has the paste e2e tests' clipboards, synthetic ones, and copies from a normally opened Word. Its `index.json` gives each sample's app, origin, how it was made (`provenance`: a normally opened app, a script-driven app, hand-written, or unknown), and expected paste source. `diff --samples <dir>` reads any folder recursively and skips names starting with `_` or `.`.
 
 Every command that pastes a sample flags a Word copy that looks script-made, since a bug it shows may not reproduce for a person: `<o:PixelsPerInch>0</o:PixelsPerInch>`, or `■` in a masked export, means a Word that a script started without showing it. `<o:DoNotRelyOnCSS/>` alone, Word's "Rely on CSS for font formatting" turned off, gets a softer note, since a person can choose it. Both point to a copy from a normally opened Word, and neither changes a verdict. `paste` prints them as `Warning:` and `Note:` lines, and `run` and `verify` log them; they're in `sample.warnings` (each with a `level` of `warning` or `note`) in `observation.json` and `result.json`, in `verify.json`'s `warnings`, and in `diff`'s notes for the sample.
+
+[`scenarios/tables/`](scenarios/tables/) has 11 scenarios that make a table, from the ribbon or a paste, and edit it, and `rtl-cells.html`, the clipboard one of them pastes. They aren't under `samples/`, so the default `diff` doesn't play them: a scenario clicks its build's ribbon, and older builds lack some controls (Distribute columns and Total Row came in #3510 and #3509), which would block a `diff` against them. Play them with `diff --samples tools/rooster/scenarios/tables`.
 
 ### Scenarios
 
@@ -228,19 +231,20 @@ Results name the harness by the git tree of `tools/rooster` as it was on disk (`
 
 ## Cases
 
-A case is a kept check that proves rooster can see one kind of problem in a real browser: it fails on a known-bad build for the named reason and passes on a known-good one. Cases test the tool, not RoosterJS. A fix keeps its regression test in the package tests, and one-off repros and screenshots stay in `.personal/`, except the sample its PR links ([The PR for a bug](../../.claude/skills/verify-roosterjs/SKILL.md#the-pr-for-a-bug)). Add a case only for a new kind of check.
+A case is a kept check that proves rooster can see one kind of problem in a real browser: it fails on a known-bad build for the named reason and passes on a known-good one. Cases test the tool, not RoosterJS. A fix keeps its regression test in the package tests, and one-off repros and screenshots stay in `.personal/`, except the sample its PR links ([The PR for a bug](../../.claude/skills/verify-roosterjs/SKILL.md#the-pr-for-a-bug)). Add a case only for a new kind of check, or a new way of driving the demo.
 
 Each case is `cases/<id>/case.js`: the sample, an optional required `pasteSource`, the checks, the `expectedBaseFailures`, and a `proof` (base, candidate, and any planted patch) that `selftest` re-runs.
 
-| Case                        | Calibrates                                           | Known bad → known good                                                          |
-| --------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `word-online-table-padding` | `css`                                                | `c785db6` → `69bbe67` (#3485)                                                   |
-| `word-desktop-nested-list`  | `list`, `model`, `layout`                            | `7a998cc` → `c9e400c` (#3469)                                                   |
-| `word-heading-bold-leak`    | `dom`, `css` on `::marker`, `css` with `effective`   | `5da4980` → `c785db6` (#3484)                                                   |
-| `oversized-image`           | `image`                                              | `80e65b7` → `84d11b0` (#3199), DOM only: these builds predate the DevTools hook |
-| `pasted-table-rows`         | `table`, `text`                                      | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
-| `undo-restores`             | `undo`, both ways                                    | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
-| `no-page-errors`            | `noPageErrors`                                       | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
-| `markers-inside-cell`       | `list` with `markersInside` (marker ink from pixels) | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+| Case                        | Calibrates                                                                    | Known bad → known good                                                          |
+| --------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `word-online-table-padding` | `css`                                                                         | `c785db6` → `69bbe67` (#3485)                                                   |
+| `word-desktop-nested-list`  | `list`, `model`, `layout`                                                     | `7a998cc` → `c9e400c` (#3469)                                                   |
+| `word-heading-bold-leak`    | `dom`, `css` on `::marker`, `css` with `effective`                            | `5da4980` → `c785db6` (#3484)                                                   |
+| `oversized-image`           | `image`                                                                       | `80e65b7` → `84d11b0` (#3199), DOM only: these builds predate the DevTools hook |
+| `pasted-table-rows`         | `table`, `text`                                                               | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+| `undo-restores`             | `undo`, both ways                                                             | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+| `no-page-errors`            | `noPageErrors`                                                                | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+| `markers-inside-cell`       | `list` with `markersInside` (marker ink from pixels)                          | `cc69e7f` + `planted.patch` → `cc69e7f`                                         |
+| `table-insert-row-span`     | scenario steps (ribbon, menus, cells, typing, a drag), with `table` and `dom` | `7285f40` → `7fd6465` (#3453), DOM only: these builds predate the DevTools hook |
 
 The three Word cases also require the paste to take the `wordDesktop` or `wacComponents` path, so a run that takes another path is blocked, not failed.
