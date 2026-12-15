@@ -1,6 +1,5 @@
 import type { DragAndDropHelper } from '../../pluginUtils/DragAndDrop/DragAndDropHelper';
 import type { HorizontalLineEditOptions } from '../HorizontalLineEditOptions';
-import type { BorderFormat } from 'roosterjs-content-model-types';
 
 /**
  * @internal
@@ -22,8 +21,17 @@ export interface HorizontalLineResizeContext {
     dimensions: HorizontalLineDimensions;
     originalDimensions: HorizontalLineDimensions;
     widthAdjustment: number;
-    heightAdjustment: number;
-    defaultBorderFormat: BorderFormat;
+    horizontalBorderWidth: number;
+    originalVerticalFormat: Pick<
+        CSSStyleDeclaration,
+        | 'borderTop'
+        | 'borderBottom'
+        | 'borderLeft'
+        | 'borderRight'
+        | 'backgroundColor'
+        | 'paddingTop'
+        | 'paddingBottom'
+    >;
     useBorderBox: boolean;
     handles: Map<EventTarget, HorizontalLineResizeHandleContext>;
     helpers: DragAndDropHelper<HorizontalLineResizeHandleContext, HorizontalLineDimensions>[];

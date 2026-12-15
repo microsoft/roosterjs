@@ -176,10 +176,6 @@ export class HorizontalLineEditPlugin implements EditorPlugin {
                 capture: true,
                 beforeDispatch: this.onFocusOut,
             },
-            focusout: {
-                capture: true,
-                beforeDispatch: this.onFocusOut,
-            },
         });
     }
 
@@ -203,9 +199,6 @@ export class HorizontalLineEditPlugin implements EditorPlugin {
         const zoomScale = editor.getDOMHelper().calculateZoomScale();
         const context = createHorizontalLineResizeContext(line, zoomScale, this.options);
         this.resizeContext = context;
-        const range = line.ownerDocument.createRange();
-        range.selectNode(context.host);
-        editor.setDOMSelection({ type: 'range', range, isReverted: false });
         editor.setEditorStyle(HORIZONTAL_LINE_EDIT_CLASS_CARET, 'caret-color: transparent;');
         createHorizontalLineResizeHandles(context, editor, this.options, zoomScale);
         const range = line.ownerDocument.createRange();

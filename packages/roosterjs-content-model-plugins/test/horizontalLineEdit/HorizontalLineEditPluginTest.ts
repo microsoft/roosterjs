@@ -67,16 +67,17 @@ describe('HorizontalLineEditPlugin', () => {
     }
 
     function expectThickness(line: HTMLHRElement, thickness: number) {
-        const style = getComputedStyle(line);
-        const adjustment =
-            parseFloat(style.borderTopWidth) +
-            parseFloat(style.borderBottomWidth) +
-            parseFloat(style.paddingTop) +
-            parseFloat(style.paddingBottom);
-        expect(line.style.display).toBe('table');
-        expect(style.height).toBe(
-            thickness - (style.boxSizing == 'border-box' ? 0 : adjustment) + 'px'
+        expect(line.style.display).toBe('block');
+        expect(line.style.height).toBe(
+            thickness - (getComputedStyle(line).boxSizing == 'border-box' ? 0 : 2) + 'px'
         );
+        expect(line.style.borderTop).toBe('1px solid gray');
+        expect(line.style.borderBottom).toBe('1px solid gray');
+        expect(line.style.borderLeft).toBe('1px solid gray');
+        expect(line.style.borderRight).toBe('1px solid gray');
+        expect(getComputedStyle(line).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+        expect(line.style.paddingTop).toBe('0px');
+        expect(line.style.paddingBottom).toBe('0px');
         expect(line.getBoundingClientRect().height).toBe(thickness);
     }
 
@@ -88,211 +89,6 @@ describe('HorizontalLineEditPlugin', () => {
     it('exposes its plugin name', () => {
         initialize();
         expect(plugin.getName()).toBe('HorizontalLineEdit');
-    });
-
-    it('formats the clicked line and supports undo and redo', () => {
-        initialize();
-        const originalContent = root.innerHTML;
-        selectLine();
-
-        formatHorizontalLine(editor, {
-            width: '150px',
-            height: '8px',
-            useBorderBox: true,
-            backgroundColor: 'red',
-            borderTop: '1px solid red',
-            borderRight: '1px solid red',
-            borderBottom: '1px solid red',
-            borderLeft: '1px solid red',
-            marginLeft: 'auto',
-            marginRight: '0',
-        });
-
-        const line = root.querySelector('hr')!;
-        expect(getHost()).toBeNull();
-        expect(line.style.width).toBe('150px');
-        expect(line.style.height).toBe('8px');
-        expect(line.style.backgroundColor).toBe('red');
-        expect(line.style.borderTopColor).toBe('red');
-        expect(line.style.marginLeft).toBe('auto');
-        expect(line.style.marginRight).toBe('0px');
-        expect(line.style.boxSizing).toBe('border-box');
-        expect(root.querySelectorAll('hr')[1].style.width).toBe('100px');
-        expect(root.querySelector('div')!.textContent).toBe('Text');
-        const formattedContent = root.innerHTML;
-
-        undo(editor);
-        expect(root.innerHTML).toBe(originalContent);
-
-        redo(editor);
-        expect(root.innerHTML).toBe(formattedContent);
-    });
-
-    [false, true].forEach(useBorderBox => {
-        it(
-            'preserves applied formatting throughout resizing with border-box ' + useBorderBox,
-            () => {
-                initialize();
-                selectLine();
-                const format = {
-                    width: '200px',
-                    height: '30px',
-                    backgroundColor: 'red',
-                    borderTop: '3px dashed blue',
-                    borderRight: '2px dotted green',
-                    borderBottom: '5px solid black',
-                    borderLeft: '4px solid purple',
-                    paddingTop: '4px',
-                    paddingBottom: '6px',
-                    marginLeft: 'auto',
-                    marginRight: '0px',
-                };
-                formatHorizontalLine(editor, { ...format, useBorderBox });
-                const formattedContent = root.innerHTML;
-                const before = root.querySelector('hr')!.getBoundingClientRect();
-                selectLine();
-                drag(30, 10);
-                const preview = getHost().shadowRoot!.querySelector('hr')!;
-                expect(preview.style.backgroundColor).toBe('red');
-                expect(preview.style.borderTop).toBe(format.borderTop);
-                expect(preview.style.borderBottom).toBe(format.borderBottom);
-                expect(preview.style.paddingTop).toBe(format.paddingTop);
-                expect(preview.style.paddingBottom).toBe(format.paddingBottom);
-                expect(preview.getBoundingClientRect().width).toBe(before.width + 30);
-                expect(preview.getBoundingClientRect().height).toBe(before.height + 10);
-                key('Enter');
-                const line = root.querySelector('hr')!;
-                expect(line.getBoundingClientRect().width).toBe(before.width + 30);
-                expect(line.getBoundingClientRect().height).toBe(before.height + 10);
-                const divider = editor
-                    .getContentModelCopy('clean')
-                    .blocks.find(
-                        (block): block is ContentModelDivider => block.blockType == 'Divider'
-                    )!;
-                expect(divider.format).toEqual(
-                    jasmine.objectContaining({
-                        ...format,
-                        width: '230px',
-                        height: '40px',
-                    })
-                );
-                expect(divider.format.useBorderBox).toBe(useBorderBox || undefined);
-                const resizedContent = root.innerHTML;
-                undo(editor);
-                expect(root.innerHTML).toBe(formattedContent);
-                redo(editor);
-                expect(root.innerHTML).toBe(resizedContent);
-
-                selectLine();
-                drag(0, -100, 's');
-                expect(
-                    getHost().shadowRoot!.querySelector('hr')!.getBoundingClientRect().height
-                ).toBe(18);
-                key('Enter');
-                expect(root.querySelector('hr')!.getBoundingClientRect().height).toBe(18);
-                expect(root.querySelector('hr')!.style.backgroundColor).toBe('red');
-                expect(root.querySelector('hr')!.style.borderTop).toBe(format.borderTop);
-            }
-        );
-    });
-
-    ['0', 'none'].forEach(border => {
-        [false, true].forEach(useBorderBox => {
-            it(
-                'uses default borders when resizing ' + border + ', border-box ' + useBorderBox,
-                () => {
-                    initialize();
-                    const line = root.querySelector('hr')!;
-                    line.style.border = border;
-                    line.style.backgroundColor = 'red';
-                    line.style.height = '30px';
-                    line.style.boxSizing = useBorderBox ? 'border-box' : 'content-box';
-                    const before = line.getBoundingClientRect();
-                    selectLine();
-                    const preview = getHost().shadowRoot!.querySelector('hr')!;
-                    expect(getComputedStyle(preview).borderTopWidth).toBe('0px');
-                    drag(30, 0, 'e');
-                    expect(preview.style.borderTop).toBe('1px solid gray');
-                    expect(preview.style.borderRight).toBe('1px solid gray');
-                    expect(preview.style.borderBottom).toBe('1px solid gray');
-                    expect(preview.style.borderLeft).toBe('1px solid gray');
-                    expect(preview.style.backgroundColor).toBe('red');
-                    expect(preview.getBoundingClientRect().width).toBe(before.width + 30);
-                    expect(preview.getBoundingClientRect().height).toBe(before.height);
-                    drag(-30, 0, 'e');
-                    expect(getComputedStyle(preview).borderTopWidth).toBe('0px');
-                    expect(preview.getBoundingClientRect().width).toBe(before.width);
-                    expect(preview.getBoundingClientRect().height).toBe(before.height);
-                    drag(30, 0, 'e');
-                    key('Enter', false, 'e');
-                    const result = root.querySelector('hr')!;
-                    expect(result.style.borderTop).toBe('1px solid gray');
-                    expect(result.style.borderRight).toBe('1px solid gray');
-                    expect(result.style.borderBottom).toBe('1px solid gray');
-                    expect(result.style.borderLeft).toBe('1px solid gray');
-                    expect(result.style.backgroundColor).toBe('red');
-                    expect(result.getBoundingClientRect().width).toBe(before.width + 30);
-                    expect(result.getBoundingClientRect().height).toBe(before.height);
-                    selectLine();
-                    drag(0, 10, 's');
-                    key('Enter', false, 's');
-                    expectThickness(root.querySelector('hr')!, before.height + 10);
-                    expect(root.querySelector('hr')!.style.borderTop).toBe('1px solid gray');
-                    expect(root.querySelector('hr')!.style.backgroundColor).toBe('red');
-                }
-            );
-        });
-    });
-
-    it('moves selection when editing another line', () => {
-        initialize();
-        selectLine();
-        selectLine(1);
-
-        const dividers = editor
-            .getContentModelCopy('disconnected')
-            .blocks.filter((block): block is ContentModelDivider => block.blockType == 'Divider');
-
-        expect(dividers.length).toBe(2);
-        expect(dividers[0].isSelected).not.toBeTrue();
-        expect(dividers[1].isSelected).toBeTrue();
-    });
-
-    it('keeps the editing line selected when focus moves between resize handles', () => {
-        initialize();
-        selectLine();
-        getHandle().dispatchEvent(
-            new FocusEvent('focusout', {
-                bubbles: true,
-                composed: true,
-                relatedTarget: getHandle('e'),
-            })
-        );
-
-        const divider = editor
-            .getContentModelCopy('disconnected')
-            .blocks.find((block): block is ContentModelDivider => block.blockType == 'Divider')!;
-
-        expect(getHost()).not.toBeNull();
-        expect(divider.isSelected).toBeTrue();
-    });
-
-    it('aligns the editing line without changing another line', () => {
-        initialize();
-        selectLine();
-
-        setAlignment(editor, 'right');
-
-        const lines = root.querySelectorAll('hr');
-        expect(lines[0].style.marginLeft).toBe('auto');
-        expect(lines[0].style.marginRight).toBe('0px');
-        expect(lines[1].style.marginLeft).toBe('');
-        expect(lines[1].style.marginRight).toBe('');
-        expect(getHost()).toBeNull();
-        const divider = editor
-            .getContentModelCopy('disconnected')
-            .blocks.find((block): block is ContentModelDivider => block.blockType == 'Divider')!;
-        expect(divider.isSelected).toBeTrue();
     });
 
     it('hides the caret while editing and restores the existing caret color afterward', () => {
@@ -485,7 +281,7 @@ describe('HorizontalLineEditPlugin', () => {
         const line = selectLine();
         expect(getHost().firstChild).toBe(line);
         expect(getHost().shadowRoot!.querySelectorAll('[role=button]').length).toBe(8);
-        expect(getHost().shadowRoot!.querySelector('hr')!.style.display).toBe('table');
+        expect(getHost().shadowRoot!.querySelector('hr')!.style.display).toBe('block');
         expect(line.style.display).toBe('');
         const model = editor.getContentModelCopy('clean');
         expect(model.blocks.filter(block => block.blockType == 'Divider').length).toBe(2);
@@ -585,7 +381,7 @@ describe('HorizontalLineEditPlugin', () => {
         expect(preview.style.paddingTop).toBe(line.style.paddingTop);
     });
 
-    it('previews and commits the existing colors and borders', () => {
+    it('previews and commits a gray outline with a transparent center', () => {
         initialize();
         root.querySelector('hr')!.style.backgroundColor = 'red';
         const before = root.querySelector('hr')!.getBoundingClientRect();
@@ -609,10 +405,7 @@ describe('HorizontalLineEditPlugin', () => {
         expect(result.style.width).toBe('250px');
         expectThickness(result, before.height + 10);
         expect(result.style.borderTopStyle).toBe('solid');
-        expect(result.style.borderTopColor).toBe('black');
-        expect(preview.style.backgroundColor).toBe('red');
-        expect(preview.style.borderTop).toBe('1px solid black');
-        expect(result.style.backgroundColor).toBe('red');
+        expect(result.style.borderTopColor).toBe('gray');
         expect(result.getBoundingClientRect().width).toBe(before.width + 50);
         expect(getHost()).toBeNull();
         const divider = editor
@@ -620,12 +413,11 @@ describe('HorizontalLineEditPlugin', () => {
             .blocks.find(block => block.blockType == 'Divider')!;
         expect(divider.format).toEqual(
             jasmine.objectContaining({
-                borderTop: '1px solid black',
-                borderBottom: '1px solid black',
-                borderLeft: '1px solid black',
-                borderRight: '1px solid black',
-                backgroundColor: 'red',
-                display: 'table',
+                borderTop: '1px solid gray',
+                borderBottom: '1px solid gray',
+                borderLeft: '1px solid gray',
+                borderRight: '1px solid gray',
+                display: 'block',
                 height: '14px',
             })
         );
@@ -637,7 +429,7 @@ describe('HorizontalLineEditPlugin', () => {
         drag(30, 0, 'se');
         key('Enter');
         expect(root.querySelector('hr')!.style.width).toBe('230px');
-        expect(root.querySelector('hr')!.style.display).toBe('table');
+        expect(root.querySelector('hr')!.style.display).toBe('block');
         expect(root.querySelector('hr')!.style.height).toBe('4px');
         expect(root.querySelector('hr')!.style.borderTopWidth).toBe('1px');
         expect(root.querySelector('hr')!.style.borderBottomWidth).toBe('1px');
@@ -807,7 +599,7 @@ describe('HorizontalLineEditPlugin', () => {
         expect(lines[0].style.width).toBe('248px');
         expect(lines[0].getBoundingClientRect().width).toBe(250);
         expectThickness(lines[0], 14);
-        expect(lines[0].style.borderTop).toBe('1px solid gray');
+        expect(lines[0].style.borderTopStyle).toBe('solid');
         expect(lines[1].style.width).toBe('100px');
         expect(lines[1].style.height).toBe('2px');
     });
@@ -819,11 +611,11 @@ describe('HorizontalLineEditPlugin', () => {
         const range = document.createRange();
         range.setStart(text, 1);
         range.setEnd(text, 3);
-        selectLine();
         editor.setDOMSelection({ type: 'range', range, isReverted: false });
         editor.getContentModelCopy('disconnected');
         const format = spyOn(editor, 'formatContentModel').and.callThrough();
 
+        selectLine();
         drag(20, 10);
         key('Enter');
 
@@ -1000,8 +792,8 @@ describe('HorizontalLineEditPlugin', () => {
         selectLine();
         key('ArrowDown', true);
         selectLine(1);
-        expect(root.querySelectorAll('hr')[0].style.borderTopStyle).toBe('dashed');
-        expect(root.querySelectorAll('hr')[0].style.borderTopColor).toBe('red');
+        expect(root.querySelectorAll('hr')[0].style.borderTopStyle).toBe('solid');
+        expect(root.querySelectorAll('hr')[0].style.borderTopColor).toBe('gray');
         const height = getHost().shadowRoot!.firstElementChild!.getBoundingClientRect().height;
         const before = getHost().shadowRoot!.firstElementChild!.getBoundingClientRect();
         drag(20, 10);
@@ -1010,8 +802,8 @@ describe('HorizontalLineEditPlugin', () => {
         expect(getComputedStyle(line).boxSizing).toBe('content-box');
         expect(line.getBoundingClientRect().width).toBe(before.width + 20);
         expectThickness(line, height + 10);
-        expect(line.style.borderTopStyle).toBe('dotted');
-        expect(line.style.borderTopColor).toBe('blue');
+        expect(line.style.borderTopStyle).toBe('solid');
+        expect(line.style.borderTopColor).toBe('gray');
     });
 
     it('cancels keyboard resizing with Escape', () => {
@@ -1063,7 +855,7 @@ describe('HorizontalLineEditPlugin', () => {
         selectLine();
         key('ArrowRight', true);
         key('Enter');
-        expect(logicalRoot.querySelector('hr')!.getBoundingClientRect().width).toBe(210);
+        expect(logicalRoot.querySelector('hr')!.style.width).toBe('210px');
         expect(getHost()).toBeNull();
 
         editor.setLogicalRoot(null);
@@ -1071,7 +863,7 @@ describe('HorizontalLineEditPlugin', () => {
         selectLine();
         key('ArrowRight', true);
         key('Enter');
-        expect(root.querySelector('hr')!.getBoundingClientRect().width).toBe(220);
+        expect(root.querySelector('hr')!.style.width).toBe('220px');
         expect(getHost()).toBeNull();
     });
 

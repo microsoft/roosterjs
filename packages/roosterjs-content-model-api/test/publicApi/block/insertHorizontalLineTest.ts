@@ -65,7 +65,7 @@ describe('insertHorizontalLine', () => {
                     borderBottom: '1px solid',
                     borderLeft: '1px solid',
                     width: '98%',
-                    display: 'table',
+                    display: 'block',
                     height: '1px',
                 },
             },

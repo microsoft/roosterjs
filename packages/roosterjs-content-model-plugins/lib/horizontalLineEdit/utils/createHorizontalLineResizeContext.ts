@@ -3,12 +3,10 @@ import { wrap } from 'roosterjs-content-model-dom';
 import { updateHorizontalLinePreview } from './resizeHorizontalLine';
 import type { HorizontalLineEditOptions } from '../HorizontalLineEditOptions';
 import type { HorizontalLineResizeContext } from '../types/HorizontalLineResizeContext';
-import type { BorderFormat } from 'roosterjs-content-model-types';
 
 /**
  * @internal
  * Measure the line and create its isolated editing UI without changing its styles.
- * Use default borders for sides with no visible border in the resize preview and commit.
  */
 export function createHorizontalLineResizeContext(
     line: HTMLHRElement,
@@ -44,17 +42,8 @@ export function createHorizontalLineResizeContext(
     wrapper.style.outlineOffset = WRAPPER_GAP + 'px';
     wrapper.appendChild(preview);
 
-    const defaultBorderFormat: BorderFormat = {};
-    const [top, right, bottom, left] = (['Top', 'Right', 'Bottom', 'Left'] as const).map(side => {
-        const widthKey = `border${side}Width` as const;
-        const borderKey = `border${side}` as const;
-        const width = parseFloat(style[widthKey]);
-        if (width == 0) {
-            defaultBorderFormat[borderKey] = '1px solid gray';
-            return 1;
-        }
-        return width;
-    });
+    const horizontalBorderWidth =
+        parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
     const context: HorizontalLineResizeContext = {
         line,
         wrapper,
@@ -62,10 +51,17 @@ export function createHorizontalLineResizeContext(
         dimensions,
         originalDimensions: { ...dimensions },
         widthAdjustment:
-            left + right + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight),
-        heightAdjustment:
-            top + bottom + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom),
-        defaultBorderFormat,
+            horizontalBorderWidth + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight),
+        horizontalBorderWidth,
+        originalVerticalFormat: {
+            borderTop: preview.style.borderTop,
+            borderBottom: preview.style.borderBottom,
+            borderLeft: preview.style.borderLeft,
+            borderRight: preview.style.borderRight,
+            backgroundColor: preview.style.backgroundColor,
+            paddingTop: preview.style.paddingTop,
+            paddingBottom: preview.style.paddingBottom,
+        },
         useBorderBox: style.boxSizing == 'border-box',
         host: wrap(doc, line, 'span'),
         handles: new Map(),
