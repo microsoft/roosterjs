@@ -79,6 +79,7 @@ async function runCase(options) {
             format: sample.format,
             ...sampleDigests(sample),
             bytes: sample.bytes,
+            warnings: sample.warnings,
         },
         mode,
         browser: { channel, version: null, headless: !headed },

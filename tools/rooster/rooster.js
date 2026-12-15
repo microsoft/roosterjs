@@ -22,6 +22,7 @@ const {
     waitForCleanups,
 } = require('./lib/builds');
 const { loadCase, adHocCase, runCase, EXIT_CODES, RESULT_SCHEMA } = require('./lib/runCase');
+const { loadSample } = require('./lib/samples');
 const { basisLabel } = require('./lib/checks');
 
 const { repoRoot, UsageError, createLogger, seconds, short, writeJson } = common;
@@ -345,6 +346,11 @@ async function runOrVerify(options) {
             harness.tree
         )}; results in ${out}`
     );
+    // A Word copy's warning or note doesn't stop the run; it says what to check.
+    loadSample(path.join(options.caseDir, caseDef.sample), repoRoot).warnings.forEach(warning => {
+        warnings.push(warning.text);
+        log(`${warning.level == 'warning' ? 'Warning' : 'Note'}: ${warning.text}`);
+    });
 
     try {
         for (const [role, sha, patchFile] of roles) {

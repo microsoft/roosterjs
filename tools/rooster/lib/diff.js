@@ -307,6 +307,9 @@ function compareSample(sample, base, candidate) {
         evidence: path.dirname(base.dir),
     };
 
+    // Like an unexpected paste path below, the sample's own warnings become notes.
+    item.warnings.push(...sample.warnings.map(warning => warning.text));
+
     ['base', 'candidate'].forEach(side => {
         const result = side == 'base' ? base : candidate;
         const rules = result.houseRules;

@@ -12,6 +12,14 @@ const SAMPLE = 'tools/rooster/samples/paste/word-desktop-nested-bullets.json';
 // no text), with markers that read "1.", "2.", and "•". "Two" sits in a <b>, and the others' text
 // right in their li.
 const LIST_SAMPLE = '<ol><li>One</li><li><b>Two</b> words</li></ol><ul><li>Dot</li></ul>';
+// Word copies with the settings a Word that a script started writes, as is and as the Paste pane
+// masks it, and with only Word's "Rely on CSS for font formatting" off, which a person can choose,
+// at 120 pixels per inch.
+const wordCopy = settings =>
+    `<html xmlns:o="urn:schemas-microsoft-com:office:office"><head><meta name=ProgId content=Word.Document><!--[if gte mso 9]><xml><o:OfficeDocumentSettings>${settings}</o:OfficeDocumentSettings></xml><![endif]--></head><body><p class=MsoNormal>Copied from Word</p></body></html>`;
+const SCRIPTED_WORD_SAMPLE = wordCopy('<o:DoNotRelyOnCSS/><o:PixelsPerInch>0</o:PixelsPerInch>');
+const MASKED_SCRIPTED_WORD_SAMPLE = wordCopy('<o:PixelsPerInch>■</o:PixelsPerInch>');
+const NO_CSS_WORD_SAMPLE = wordCopy('<o:DoNotRelyOnCSS/><o:PixelsPerInch>120</o:PixelsPerInch>');
 
 /**
  * The documented first drive, run the way an agent runs it: every step is its own
@@ -21,8 +29,8 @@ const LIST_SAMPLE = '<ol><li>One</li><li><b>Two</b> words</li></ol><ul><li>Dot</
  * the session must redo the paste), one-shot run and verify --sample, and what agents ran into in
  * real use: the sample's two digests, the editor's live Content Model, list marker text, css
  * checks without a selector, the items that can't fail markersMatchText, the "(Ctrl)" paste
- * options after a key, and verify with one build on both sides. Only a failed up stops the steps
- * after it.
+ * options after a key, verify with one build on both sides, and the warning and note for Word
+ * copies that look script-made or have "Rely on CSS" off. Only a failed up stops the steps after it.
  */
 async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const started = Date.now();
@@ -31,6 +39,9 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const controlFile = path.join(out, 'control.json');
     const sameBuildFile = path.join(out, 'same-build.json');
     const listSample = path.join(out, 'list-markers.html');
+    const scriptedWordSample = path.join(out, 'scripted-word.html');
+    const maskedScriptedWordSample = path.join(out, 'masked-scripted-word.html');
+    const noCssWordSample = path.join(out, 'rely-on-css-off-word.html');
     const markerChecksFile = path.join(out, 'marker-checks.json');
     const cssChecksFile = path.join(out, 'css-checks.json');
     const pseudoChecksFile = path.join(out, 'css-pseudo-checks.json');
@@ -53,6 +64,9 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
         checks: [{ id: 'no-h6', kind: 'dom', basis: 'report', selector: 'h6', expect: { min: 1 } }],
     });
     fs.writeFileSync(listSample, LIST_SAMPLE);
+    fs.writeFileSync(scriptedWordSample, SCRIPTED_WORD_SAMPLE);
+    fs.writeFileSync(maskedScriptedWordSample, MASKED_SCRIPTED_WORD_SAMPLE);
+    fs.writeFileSync(noCssWordSample, NO_CSS_WORD_SAMPLE);
     writeJson(markerChecksFile, {
         about:
             "rooster smoke test: list marker text, and the items that can't fail markersMatchText",
@@ -104,6 +118,7 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
                 sampleDigestProblem(at('paste'), 'observation.json', sampleSha256),
                 liveModelProblem(at('paste'), 'observation.json'),
                 listStylePositionProblem(at('paste')),
+                sampleWarningsProblem(at('paste'), 'observation.json', []),
             ],
         },
         { args: ['observe', '--session', session, '--out', at('observe')] },
@@ -188,6 +203,32 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
             args: ['key', 'Escape', '--session', session, '--out', at('key-close')],
             check: () => pasteOptionsProblem(at('key-close'), 'options', 'none', /closed them/),
         },
+        // A Word copy with a script-started Word's settings warns, masked or not; Rely on CSS off,
+        // at 120 pixels per inch, only notes.
+        {
+            args: [
+                'paste',
+                scriptedWordSample,
+                '--session',
+                session,
+                '--out',
+                at('paste-scripted'),
+            ],
+            check: result => [
+                sampleWarningsProblem(at('paste-scripted'), 'observation.json', ['warning']),
+                printedProblem(
+                    result,
+                    /^Warning: The sample looks copied from a Word that a script started/m
+                ),
+            ],
+        },
+        {
+            args: ['paste', noCssWordSample, '--session', session, '--out', at('paste-no-css')],
+            check: result => [
+                sampleWarningsProblem(at('paste-no-css'), 'observation.json', ['note']),
+                printedProblem(result, /^Note: The sample was copied with Word's "Rely on CSS/m),
+            ],
+        },
         { args: ['down', '--session', session] },
         { args: ['checks'] },
         {
@@ -205,6 +246,7 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
             check: () => [
                 sampleDigestProblem(at('run'), 'result.json', sampleSha256),
                 liveModelProblem(at('run'), 'result.json'),
+                sampleWarningsProblem(at('run'), 'result.json', []),
             ],
         },
         {
@@ -223,12 +265,13 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
             ],
             check: () => verifyProblem(at('verify-control'), 'verified', /as this control expects/),
         },
-        // One build on both sides tests no fix, so a failing check can't make it not fixed.
+        // One build on both sides tests no fix, so a failing check can't make it not fixed. The
+        // sample is a masked copy from a Word that a script started, so verify.json warns too.
         {
             args: [
                 'verify',
                 '--sample',
-                SAMPLE,
+                maskedScriptedWordSample,
                 '--checks',
                 sameBuildFile,
                 '--base',
@@ -239,8 +282,13 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
                 at('verify-same-build'),
             ],
             code: 2,
-            check: () =>
+            check: () => [
                 verifyProblem(at('verify-same-build'), 'inconclusive', /same build byte for byte/),
+                verifyWarningProblem(
+                    at('verify-same-build'),
+                    /a Word that a script started: it has <o:PixelsPerInch>0<\/o:PixelsPerInch>, masked as ■/
+                ),
+            ],
         },
     ];
     const results = [];
@@ -386,6 +434,37 @@ function verifyProblem(dir, outcome, saying) {
     return summary.outcome === outcome && saying.test(summary.reason)
         ? null
         : `verify said ${summary.outcome}, expected ${outcome}: ${summary.reason}`;
+}
+
+// The sample's warnings and notes for a Word copy, by level, in the order given.
+function sampleWarningsProblem(dir, file, levels) {
+    const warnings = (common.readJson(path.join(dir, file)).sample || {}).warnings;
+
+    if (!Array.isArray(warnings)) {
+        return `${file} has no sample.warnings`;
+    }
+
+    const actual = warnings.map(warning => warning.level).join(', ') || 'none';
+    const expected = levels.join(', ') || 'none';
+
+    return actual == expected
+        ? null
+        : `${file}'s sample warnings are ${actual}, expected ${expected}`;
+}
+
+// What the step printed, from its log.
+function printedProblem(result, pattern) {
+    return pattern.test(fs.readFileSync(path.join(repoRoot, result.log), 'utf8'))
+        ? null
+        : `it didn't print ${pattern}`;
+}
+
+function verifyWarningProblem(dir, pattern) {
+    const warnings = common.readJson(path.join(dir, 'verify.json')).warnings;
+
+    return warnings.some(text => pattern.test(text))
+        ? null
+        : `verify.json's warnings don't include ${pattern}`;
 }
 
 function runStep(args, logFile) {

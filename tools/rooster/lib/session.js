@@ -648,6 +648,9 @@ function printReply(reply) {
                 reply.browser.version
             }.`
         );
+        (reply.sample.warnings || []).forEach(warning =>
+            console.log(`${warning.level == 'warning' ? 'Warning' : 'Note'}: ${warning.text}`)
+        );
         console.log(
             source.source
                 ? `Paste path: ${source.source} (inferred: ${source.evidence})`

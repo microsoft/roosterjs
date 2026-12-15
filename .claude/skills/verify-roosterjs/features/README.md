@@ -30,6 +30,7 @@ The RoosterJS maintainers own expected behavior. A page states an expected resul
 ## Proof and skip rules
 
 -   ✅ needs a check that drove the user path and read the expected result.
+-   A bug counts only when it reproduces from something a real person does, not only from a sample written by hand or copied from an app a script drove ([Bugs a person can hit](../SKILL.md#bugs-a-person-can-hit)).
 -   A run that couldn't validly happen (blocked CDN, no clipboard permission, the wrong paste source detected, an unsupported browser) is "couldn't run", never a pass. `yarn rooster` reports it as `blocked`.
 -   A skipped test isn't a pass. `itChromeOnly` tests turn into `xit` outside Chrome, Edge included (`packages/roosterjs-content-model-dom/test/testUtils.ts`).
 -   Tie every expected result to the test that asserts it, or mark it "needs maintainer confirmation".

@@ -302,6 +302,7 @@ class Demo {
                 file: sample.file,
                 format: sample.format,
                 ...sampleDigests(sample),
+                warnings: sample.warnings,
             },
             pasteEvent: {
                 isTrusted: pasteEvent.isTrusted,
