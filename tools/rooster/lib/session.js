@@ -600,12 +600,7 @@ async function drive(options) {
     } else if (options.command == 'key') {
         request.keys = options.keys;
     } else if (options.command == 'click') {
-        request.target = {
-            text: options.text,
-            title: options.title,
-            selector: options.selector,
-            nth: options.nth,
-        };
+        request.target = options.target;
     } else if (options.command == 'screenshot' && options.file) {
         request.file = path.resolve(options.file);
     }

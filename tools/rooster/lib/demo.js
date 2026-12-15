@@ -9,6 +9,7 @@ const { BUNDLE_FILE, describeBuild } = require('./builds');
 const { inferPasteSource, describePasteSource, WAC_IDENTIFY_SELECTOR } = require('./pasteSource');
 const { sampleDigests } = require('./samples');
 const { startServer } = require('./server');
+const { describeTarget } = require('./steps');
 const { Blocked, firstLine, sha256, short, sleep, writeJson } = require('./common');
 
 const EDITOR_SELECTOR = '#RoosterJsContentDiv';
@@ -498,55 +499,101 @@ class Demo {
 
     /**
      * Click one element on the page like a user: the element whose visible text contains text, the
-     * one with exactly that title, or a CSS selector. More than one match is blocked unless nth
-     * picks one (0 is the first). Returns the pastes the editor made meanwhile, like pressKeys,
+     * one with exactly that title or accessible label (aria-label), a CSS selector, or a table cell
+     * in the editor (see findTarget). Returns the pastes the editor made meanwhile, like pressKeys,
      * and the "(Ctrl)" paste options before and after.
      */
     async clickTarget(target) {
-        const page = this.page;
-        const label =
-            target.text !== undefined
-                ? `the text "${target.text}"`
-                : target.title !== undefined
-                ? `the title "${target.title}"`
-                : target.selector;
-        // Visible text often shares its element with an icon's glyph, so text isn't exact.
-        const locator =
-            target.text !== undefined
-                ? page.getByText(target.text)
-                : target.title !== undefined
-                ? page.getByTitle(target.title, { exact: true })
-                : page.locator(target.selector);
-        const count = await locator.count();
-
-        if (!count) {
-            throw new Blocked('target-missing', `Nothing on the page matches ${label}.`);
-        } else if (count > 1 && target.nth === undefined) {
-            throw new Blocked(
-                'target-ambiguous',
-                `${count} elements match ${label}. Add --nth <n> to pick one (0 is the first).`
-            );
-        } else if (target.nth !== undefined && target.nth >= count) {
-            throw new Blocked(
-                'target-missing',
-                `${count} elements match ${label}, so there's no --nth ${target.nth}.`
-            );
-        }
-
         const before = await this.pasteCount();
-        const optionsBefore = await page.evaluate(scripts.pasteOptionsState);
-        await locator.nth(target.nth || 0).click({ timeout: 5000 });
+        const found = await this.findTarget(target);
+        const optionsBefore = await this.page.evaluate(scripts.pasteOptionsState);
+
+        await found.element.click({ timeout: 5000 });
         await this.waitForSettle();
 
         return {
-            target: label,
-            matched: count,
+            target: found.label,
+            matched: found.matched,
             pastes: await this.pastesSince(before),
             pasteOptions: {
                 before: optionsBefore,
-                after: await page.evaluate(scripts.pasteOptionsState),
+                after: await this.page.evaluate(scripts.pasteOptionsState),
             },
         };
+    }
+
+    /**
+     * The one element a target names: { element, label, matched }. A cell is [<row>, <cell>] in
+     * the editor's table number target.table (the first one, 0, by default): the row's index in
+     * the table and the cell's index in that row, as the DOM has them. Text, title, label, and
+     * selector search the whole page, and more than one match is blocked unless nth picks one (0
+     * is the first). A disabled element is blocked too: a user can't click it.
+     */
+    async findTarget(target) {
+        const page = this.page;
+        const label = describeTarget(target);
+        let element = null;
+        let matched = 1;
+
+        if (target.cell) {
+            const handle = await page.evaluateHandle(
+                ({ selector, table, row, cell }) => {
+                    const element = document.querySelectorAll(`${selector} table`)[table];
+                    const tr = element && element.rows[row];
+                    return (tr && tr.cells[cell]) || null;
+                },
+                {
+                    selector: EDITOR_SELECTOR,
+                    table: target.table || 0,
+                    row: target.cell[0],
+                    cell: target.cell[1],
+                }
+            );
+
+            element = handle.asElement();
+
+            if (!element) {
+                await handle.dispose();
+                throw new Blocked(
+                    'target-missing',
+                    `The editor has no ${label}.${this.stateNote ? ' ' + this.stateNote : ''}`
+                );
+            }
+        } else {
+            // Visible text often shares its element with an icon's glyph, so text isn't exact.
+            const locator =
+                target.text !== undefined
+                    ? page.getByText(target.text)
+                    : target.title !== undefined
+                    ? page.getByTitle(target.title, { exact: true })
+                    : target.label !== undefined
+                    ? page.getByLabel(target.label, { exact: true })
+                    : page.locator(target.selector);
+
+            matched = await locator.count();
+
+            if (!matched) {
+                throw new Blocked('target-missing', `Nothing on the page matches ${label}.`);
+            } else if (matched > 1 && target.nth === undefined) {
+                throw new Blocked(
+                    'target-ambiguous',
+                    `${matched} elements match ${label}. Pick one with nth (--nth <n>), 0 for the first.`
+                );
+            } else if (target.nth !== undefined && target.nth >= matched) {
+                throw new Blocked(
+                    'target-missing',
+                    `${matched} elements match ${label}, so there's no nth ${target.nth}.`
+                );
+            }
+
+            element = locator.nth(target.nth || 0);
+        }
+
+        if (await element.isDisabled()) {
+            throw new Blocked('target-disabled', `${label} is disabled, so a user can't click it.`);
+        }
+
+        return { element, label, matched };
     }
 
     pasteCount() {

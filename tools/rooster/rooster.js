@@ -24,6 +24,7 @@ const {
 const { loadCase, adHocCase, runCase, EXIT_CODES, RESULT_SCHEMA } = require('./lib/runCase');
 const { loadSample } = require('./lib/samples');
 const { basisLabel } = require('./lib/checks');
+const { normalizeTarget } = require('./lib/steps');
 
 const { repoRoot, UsageError, createLogger, seconds, short, writeJson } = common;
 const casesRoot = path.join(__dirname, 'cases');
@@ -42,8 +43,11 @@ Explore in a session (one build, one browser, driven step by step):
   undo [--out <dir>]                                  Press Ctrl+Z and compare with before the paste
   key <key> [<key> ...] [--checks <file>]             Press keys in order (Control, t, Enter, Control+Z),
                                                       then save what the editor shows
-  click --text <text> | --title <title> | --selector <css> [--nth <n>] [--checks <file>]
-                                                      Click one element on the page, then save what the
+  click --text <text> | --title <title> | --label <label> | --selector <css> [--nth <n>]
+        | --cell <row>,<cell> [--table <n>] [--checks <file>]
+                                                      Click one element on the page (--label: its
+                                                      aria-label, like a ribbon button; --cell: a cell
+                                                      of a table in the editor), then save what the
                                                       editor shows
   screenshot [<file>] [--selector <css> [--padding <px>]] [--scale <n>]
                                                       Save a screenshot, or one element in the editor
@@ -103,7 +107,20 @@ const COMMANDS = {
     observe: { values: ['session', 'out', 'checks'] },
     undo: { values: ['session', 'out'] },
     key: { positional: 'keys', variadic: true, values: ['session', 'out', 'checks'] },
-    click: { values: ['session', 'out', 'checks', 'text', 'title', 'selector', 'nth'] },
+    click: {
+        values: [
+            'session',
+            'out',
+            'checks',
+            'text',
+            'title',
+            'label',
+            'selector',
+            'nth',
+            'cell',
+            'table',
+        ],
+    },
     screenshot: {
         positional: 'file',
         optionalPositional: true,
@@ -192,18 +209,43 @@ function parseArgs(argv) {
         );
     }
     if (command == 'click') {
-        const targets = ['text', 'title', 'selector'].filter(key => options[key] !== undefined);
+        const targets = ['text', 'title', 'label', 'selector', 'cell'].filter(
+            key => options[key] !== undefined
+        );
+        const wholeNumber = name => {
+            if (!/^\d+$/.test(options[name])) {
+                throw new UsageError(`--${name} is a whole number from 0.`);
+            }
+            return Number(options[name]);
+        };
 
         if (targets.length != 1) {
-            throw new UsageError('click needs exactly one of --text, --title, or --selector.');
+            throw new UsageError(
+                'click needs exactly one of --text, --title, --label, --selector, or --cell.'
+            );
+        } else if (options.cell !== undefined && !/^\d+,\d+$/.test(options.cell)) {
+            throw new UsageError(
+                "--cell is <row>,<cell>: the row's index in the table and the cell's index in that row, from 0."
+            );
+        } else if (
+            options.cell !== undefined ? options.nth !== undefined : options.table !== undefined
+        ) {
+            throw new UsageError(
+                '--nth goes with --text, --title, --label, or --selector; --table with --cell.'
+            );
         }
-        if (options.nth !== undefined) {
-            options.nth = Number(options.nth);
 
-            if (!Number.isInteger(options.nth) || options.nth < 0) {
-                throw new UsageError('--nth is a whole number from 0.');
-            }
-        }
+        options.target = normalizeTarget(
+            {
+                [targets[0]]:
+                    targets[0] == 'cell'
+                        ? options.cell.split(',').map(Number)
+                        : options[targets[0]],
+                ...(options.nth !== undefined ? { nth: wholeNumber('nth') } : {}),
+                ...(options.table !== undefined ? { table: wholeNumber('table') } : {}),
+            },
+            'click'
+        );
     }
     if (!['msedge', 'chrome'].includes(options.browser)) {
         throw new UsageError('--browser must be msedge or chrome.');
