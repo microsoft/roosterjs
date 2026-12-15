@@ -5197,6 +5197,106 @@ describe('processPastedContentFromWordDesktopTest', () => {
                 ],
             });
         });
+
+        describe('List item text under a Word number that is italic or bold on its own', () => {
+            const number = (n: number, open: string, close: string) =>
+                `<!--[if !supportLists]-->${open}<span style="mso-list:Ignore">${n}.` +
+                '<span style="font:7.0pt &quot;Times New Roman&quot;">&nbsp;&nbsp;</span></span>' +
+                `${close}<!--[endif]-->`;
+
+            function paste(html: string) {
+                const container = document.createElement('div');
+                const pasted = document.createDocumentFragment();
+
+                container.innerHTML = html;
+                moveChildNodes(pasted, container);
+
+                const event = createBeforePasteEventMock(pasted);
+
+                processPastedContentFromWordDesktop(
+                    event.domToModelOption,
+                    html,
+                    JSON.parse(JSON.stringify(WORD_DESKTOP_CSS_RULES))
+                );
+
+                const model = domToContentModel(
+                    pasted,
+                    createDomToModelContext(undefined, event.domToModelOption)
+                );
+                const findText = (text: string) => {
+                    for (const block of model.blocks) {
+                        const paragraph = block.blockType == 'BlockGroup' ? block.blocks[0] : block;
+
+                        if (paragraph?.blockType == 'Paragraph') {
+                            for (const segment of paragraph.segments) {
+                                if (segment.segmentType == 'Text' && segment.text == text) {
+                                    return {
+                                        textFormat: segment.format,
+                                        holderFormat:
+                                            block.blockType == 'BlockGroup' &&
+                                            block.blockGroupType == 'ListItem'
+                                                ? block.formatHolder.format
+                                                : undefined,
+                                    };
+                                }
+                            }
+                        }
+                    }
+
+                    throw new Error('Missing pasted text: ' + text);
+                };
+
+                return findText;
+            }
+
+            it('Italic number: the number stays italic and text that is not italic turns italic off', () => {
+                const findText = paste(
+                    `<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1">${number(
+                        1,
+                        '<i>',
+                        '</i>'
+                    )}Upright text</p>` +
+                        `<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1">${number(
+                            2,
+                            '<i>',
+                            '</i>'
+                        )}<i>Italic text</i></p>` +
+                        `<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1;font-style:italic">${number(
+                            3,
+                            '<i>',
+                            '</i>'
+                        )}Italic paragraph</p>` +
+                        '<p class="MsoNormal">After the list</p>'
+                );
+
+                expect(findText('Upright text').holderFormat?.italic).toBe(true);
+                expect(findText('Upright text').textFormat.italic).toBe(false);
+                expect(findText('Italic text').textFormat.italic).toBe(true);
+                expect(findText('Italic paragraph').textFormat.italic).toBe(true);
+                expect(findText('After the list').textFormat.italic).toBeUndefined();
+            });
+
+            it('Bold number: the number stays bold and text that is not bold turns bold off', () => {
+                const findText = paste(
+                    `<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1">${number(
+                        1,
+                        '<b>',
+                        '</b>'
+                    )}Regular text</p>` +
+                        `<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1">${number(
+                            2,
+                            '<b>',
+                            '</b>'
+                        )}<b>Bold text</b></p>` +
+                        '<p class="MsoNormal">After the list</p>'
+                );
+
+                expect(findText('Regular text').holderFormat?.fontWeight).toBe('bold');
+                expect(findText('Regular text').textFormat.fontWeight).toBe('normal');
+                expect(findText('Bold text').textFormat.fontWeight).toBe('bold');
+                expect(findText('After the list').textFormat.fontWeight).toBeUndefined();
+            });
+        });
     });
 });
 
