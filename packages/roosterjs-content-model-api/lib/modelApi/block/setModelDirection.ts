@@ -13,7 +13,9 @@ import type {
     MarginFormat,
     PaddingFormat,
     ReadonlyContentModelBlock,
+    ReadonlyContentModelBlockGroup,
     ReadonlyContentModelDocument,
+    ReadonlyContentModelListItem,
 } from 'roosterjs-content-model-types';
 
 const FIRST_STRONG_CHAR_REGEX = new RegExp('[\\p{L}\\u200E\\u200F]', 'u');
@@ -37,7 +39,7 @@ export function setModelDirection(
         ['TableCell']
     );
 
-    paragraphOrListItemOrTable.forEach(({ block }) => {
+    paragraphOrListItemOrTable.forEach(({ block, parent }) => {
         let calcDirection: 'ltr' | 'rtl';
         if (direction === 'auto') {
             calcDirection = determineTextDirection(block);
@@ -45,7 +47,10 @@ export function setModelDirection(
             calcDirection = direction;
         }
         if (isBlockGroupOfType<ContentModelListItem>(block, 'ListItem')) {
-            const items = findListItemsInSameThread(model, block);
+            const items =
+                direction === 'auto'
+                    ? getAutoDirectionListItems(parent, block)
+                    : findListItemsInSameThread(model, block);
 
             if (direction === 'auto' && items.length > 0) {
                 calcDirection = determineTextDirection(items[0]);
@@ -72,6 +77,61 @@ export function setModelDirection(
     });
 
     return paragraphOrListItemOrTable.length > 0;
+}
+
+// Automatic direction follows rendered outer lists, not numbering threads.
+function getAutoDirectionListItems(
+    parent: ReadonlyContentModelBlockGroup,
+    current: ReadonlyContentModelListItem
+): ReadonlyContentModelListItem[] {
+    const result = [current];
+    const index = parent.blocks.indexOf(current);
+
+    for (let i = index - 1; i >= 0; i--) {
+        const previous = parent.blocks[i];
+
+        if (
+            !isBlockGroupOfType<ContentModelListItem>(previous, 'ListItem') ||
+            !continuesAutoDirectionList(previous, result[0])
+        ) {
+            break;
+        }
+
+        result.unshift(previous);
+    }
+
+    for (let i = index + 1; i < parent.blocks.length; i++) {
+        const next = parent.blocks[i];
+
+        if (
+            !isBlockGroupOfType<ContentModelListItem>(next, 'ListItem') ||
+            !continuesAutoDirectionList(result[result.length - 1], next)
+        ) {
+            break;
+        }
+
+        result.push(next);
+    }
+
+    return result;
+}
+
+function continuesAutoDirectionList(
+    previous: ReadonlyContentModelListItem,
+    next: ReadonlyContentModelListItem
+): boolean {
+    const previousLevel = previous.levels[0];
+    const nextLevel = next.levels[0];
+
+    return (
+        !!previousLevel &&
+        !!nextLevel &&
+        previousLevel.listType === nextLevel.listType &&
+        previousLevel.dataset.editingInfo === nextLevel.dataset.editingInfo &&
+        (nextLevel.listType === 'UL'
+            ? previousLevel.format.listStyleType === nextLevel.format.listStyleType
+            : typeof nextLevel.format.startNumberOverride !== 'number')
+    );
 }
 
 function internalSetDirection(block: ReadonlyContentModelBlock, direction: 'ltr' | 'rtl') {
@@ -146,7 +206,10 @@ function getTextContent(block: ReadonlyContentModelBlock): string {
             (text, segment) => text + (segment.segmentType === 'Text' ? segment.text : ''),
             ''
         );
-    } else if (isBlockGroupOfType<ContentModelListItem>(block, 'ListItem')) {
+    } else if (
+        block.blockType === 'BlockGroup' &&
+        (block.blockGroupType === 'ListItem' || block.blockGroupType === 'FormatContainer')
+    ) {
         return block.blocks.reduce((text, childBlock) => text + getTextContent(childBlock), '');
     } else {
         return '';

@@ -6,6 +6,7 @@ import { AutoFormatOptions } from '../../lib/autoFormat/interface/AutoFormatOpti
 import { AutoFormatPlugin } from '../../lib/autoFormat/AutoFormatPlugin';
 import { ChangeSource } from 'roosterjs-content-model-dom';
 import { Editor } from 'roosterjs-content-model-core';
+import { EditPlugin } from '../../lib/edit/EditPlugin';
 import {
     ContentChangedEvent,
     CompositionEndEvent,
@@ -201,7 +202,7 @@ describe('Content Model Auto Format Plugin Test', () => {
             contentDiv = document.createElement('div');
             document.body.appendChild(contentDiv);
             listEditor = new Editor(contentDiv, {
-                plugins: [new AutoFormatPlugin({ autoDirection: true })],
+                plugins: [new EditPlugin(), new AutoFormatPlugin({ autoDirection: true })],
             });
         });
 
@@ -220,6 +221,135 @@ describe('Content Model Auto Format Plugin Test', () => {
             listEditor.setDOMSelection({ type: 'range', range, isReverted: false });
             contentDiv.dispatchEvent(new InputEvent('input', { inputType, data, bubbles: true }));
         }
+
+        function selectText(node: Node, offset: number) {
+            const range = document.createRange();
+            range.setStart(node, offset);
+            range.collapse(true);
+            listEditor.setDOMSelection({ type: 'range', range, isReverted: false });
+        }
+
+        function insertHebrew(node: Node) {
+            selectText(node, node.textContent!.length);
+            contentDiv.dispatchEvent(
+                new InputEvent('input', {
+                    inputType: 'insertText',
+                    data: 'ע',
+                    bubbles: true,
+                })
+            );
+        }
+
+        it('updates a separate bullet-style list without changing the preceding list', () => {
+            contentDiv.innerHTML =
+                '<ul style="direction:ltr;list-style-type:disc"><li>English</li></ul>' +
+                '<ul style="direction:ltr;list-style-type:square"><li>עברית</li></ul>';
+
+            insertHebrew(contentDiv.querySelectorAll('li')[1].firstChild!);
+
+            const lists = contentDiv.querySelectorAll('ul');
+            expect(lists.length).toBe(2);
+            expect(getComputedStyle(lists[0]).direction).toBe('ltr');
+            expect(getComputedStyle(lists[1]).direction).toBe('rtl');
+        });
+
+        it('does not change direction for a sibling sublist of a later outer item', () => {
+            contentDiv.innerHTML =
+                '<ol style="direction:ltr"><li>English</li><li>Later</li>' +
+                '<ol><li>עברית</li></ol></ol>';
+            const formatSpy = spyOn(listEditor, 'formatContentModel').and.callThrough();
+
+            insertHebrew(contentDiv.querySelectorAll('li')[2].firstChild!);
+
+            expect(formatSpy).not.toHaveBeenCalled();
+            contentDiv.querySelectorAll('ol').forEach(list => {
+                expect(getComputedStyle(list).direction).toBe('ltr');
+            });
+        });
+
+        ['td', 'th'].forEach(cellTag => {
+            it(`updates a ${cellTag} paragraph independently of the outer list`, () => {
+                contentDiv.innerHTML =
+                    '<ul style="direction:ltr"><li>English</li><li><table><tbody><tr>' +
+                    `<${cellTag}><div style="direction:ltr">עברית</div></${cellTag}>` +
+                    '</tr></tbody></table></li></ul>';
+
+                insertHebrew(contentDiv.querySelector(`${cellTag} div`)!.firstChild!);
+
+                expect(getComputedStyle(contentDiv.querySelector('ul')!).direction).toBe('ltr');
+                expect(
+                    getComputedStyle(contentDiv.querySelector(`${cellTag} div`)!).direction
+                ).toBe('rtl');
+            });
+        });
+
+        it('ignores sublist text when detecting the first outer item direction', () => {
+            contentDiv.innerHTML =
+                '<ul style="direction:ltr"><li>123<ul><li>English</li></ul>' +
+                '<div>עברית</div></li><li>Later</li></ul>';
+
+            insertHebrew(contentDiv.querySelector('li > div')!.firstChild!);
+
+            expect(getComputedStyle(contentDiv.querySelector('ul')!).direction).toBe('rtl');
+        });
+
+        it('updates direction after model-handled Backspace removes the first strong character', () => {
+            contentDiv.innerHTML = '<ul style="direction:rtl"><li>אEnglish</li><li>עברית</li></ul>';
+            selectText(contentDiv.querySelector('li')!.firstChild!, 1);
+            const inputSpy = jasmine.createSpy('input');
+            contentDiv.addEventListener('input', inputSpy);
+            const event = new KeyboardEvent('keydown', {
+                key: 'Backspace',
+                keyCode: 8,
+                which: 8,
+                bubbles: true,
+                cancelable: true,
+            });
+
+            contentDiv.dispatchEvent(event);
+
+            expect(event.defaultPrevented).toBe(true);
+            expect(inputSpy).not.toHaveBeenCalled();
+            expect(contentDiv.querySelector('li')!.textContent).toBe('English');
+            expect(getComputedStyle(contentDiv.querySelector('ul')!).direction).toBe('ltr');
+        });
+
+        it('updates direction after model-handled Delete removes the first strong character', () => {
+            contentDiv.innerHTML =
+                '<ul style="direction:rtl"><li><span>א</span>English</li><li>עברית</li></ul>';
+            selectText(contentDiv.querySelector('span')!.firstChild!, 0);
+            const event = new KeyboardEvent('keydown', {
+                key: 'Delete',
+                keyCode: 46,
+                which: 46,
+                bubbles: true,
+                cancelable: true,
+            });
+
+            contentDiv.dispatchEvent(event);
+
+            expect(event.defaultPrevented).toBe(true);
+            expect(contentDiv.querySelector('li')!.textContent).toBe('English');
+            expect(getComputedStyle(contentDiv.querySelector('ul')!).direction).toBe('ltr');
+        });
+
+        it('uses the LTR fallback after deletion leaves only weak characters', () => {
+            contentDiv.innerHTML = '<ul style="direction:rtl"><li>א123</li><li>עברית</li></ul>';
+            selectText(contentDiv.querySelector('li')!.firstChild!, 1);
+            const event = new KeyboardEvent('keydown', {
+                key: 'Backspace',
+                keyCode: 8,
+                which: 8,
+                bubbles: true,
+                cancelable: true,
+            });
+
+            contentDiv.dispatchEvent(event);
+
+            expect(event.defaultPrevented).toBe(true);
+            expect(contentDiv.querySelector('li')!.textContent).toBe('123');
+            expect(getComputedStyle(contentDiv.querySelector('ul')!).direction).toBe('ltr');
+        });
 
         ['ol', 'ul'].forEach((listType: 'ol' | 'ul') => {
             ['ltr', 'rtl'].forEach((direction: 'ltr' | 'rtl') => {

@@ -1,6 +1,7 @@
 import * as splitSelectedParagraphByBrModule from '../../../lib/modelApi/block/splitSelectedParagraphByBr';
 import { ContentModelDocument, ContentModelListItem } from 'roosterjs-content-model-types';
 import {
+    createFormatContainer,
     createListItem,
     createListLevel,
     createParagraph,
@@ -175,6 +176,58 @@ describe('setModelDirection', () => {
                 expect(item.blocks[0].format.direction).toBe(direction);
             });
         }
+
+        it('keeps adjacent bullet styles in separate automatic direction threads', () => {
+            const first = createItem('English', 'UL', 'ltr', false);
+            const second = createItem('עברית', 'UL', 'ltr', true);
+            const third = createItem('English', 'UL', 'ltr', false);
+            const fourth = createItem('English', 'UL', 'ltr', false);
+            first.levels[0].format.listStyleType = 'disc';
+            second.levels[0].format.listStyleType = 'square';
+            third.levels[0].format.listStyleType = 'square';
+            fourth.levels[0].format.listStyleType = 'disc';
+            const model: ContentModelDocument = {
+                blockGroupType: 'Document',
+                blocks: [first, second, third, fourth],
+            };
+
+            setModelDirection(model, 'auto');
+
+            expectDirection([first, fourth], 'ltr');
+            expectDirection([second, third], 'rtl');
+        });
+
+        it('reads the first item text inside format containers', () => {
+            const first = createItem('עברית', 'UL', 'rtl', false);
+            const second = createItem('English', 'UL', 'rtl', true);
+            const quote = createFormatContainer('blockquote');
+            quote.blocks.push(...first.blocks);
+            first.blocks = [quote];
+            const model: ContentModelDocument = {
+                blockGroupType: 'Document',
+                blocks: [first, second],
+            };
+
+            setModelDirection(model, 'auto');
+
+            expectDirection([first, second], 'rtl');
+        });
+
+        it('uses the outer first item when a nested item is selected', () => {
+            const first = createItem('English', 'UL', 'ltr', false);
+            const second = createItem('English', 'UL', 'ltr', false);
+            const nested = createItem('עברית', 'UL', 'ltr', true);
+            nested.levels.push(createListLevel('UL', { direction: 'ltr' }));
+            const model: ContentModelDocument = {
+                blockGroupType: 'Document',
+                blocks: [first, second, nested],
+            };
+
+            setModelDirection(model, 'auto');
+
+            expectDirection([first, second, nested], 'ltr');
+            expect(nested.levels[1].format.direction).toBe('ltr');
+        });
 
         ['OL', 'UL'].forEach((listType: 'OL' | 'UL') => {
             [
