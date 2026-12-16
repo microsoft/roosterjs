@@ -103,6 +103,88 @@ describe(ID, () => {
         expect(getComputedStyle(root.querySelectorAll('ol li')[1]).fontWeight).toBe('700');
     });
 
+    itChromeOnly('E2E keep italic and underline on Word list items and numbered headings', () => {
+        paste(editor, {
+            types: ['text/html'],
+            text: '',
+            image: null,
+            customValues: {},
+            rawHtml: `<html><head>
+                <meta name="ProgId" content="Word.Document">
+                <style>
+                    p { font-family: Aptos, sans-serif; font-size: 10pt; }
+                    h4 { font-family: Aptos, sans-serif; font-size: 11pt; font-weight: normal; font-style: italic; color: #0f4761; }
+                    @list l0:level4 { mso-level-text: "%1\\.%2\\.%3\\.%4"; }
+                </style>
+                </head><body><!--StartFragment-->
+                <p>Formatting test:</p>
+                <ol start="1" type="1">
+                    <li style="mso-list:l1 level1 lfo2;font-style:italic">Italic item</li>
+                    <li style="mso-list:l1 level1 lfo2;text-decoration:underline">Underlined item</li>
+                    <li style="mso-list:l1 level1 lfo2;text-decoration:line-through">Struck item</li>
+                    <li style="mso-list:l1 level1 lfo2">Plain item</li>
+                </ol>
+                <h4 style="mso-list:l0 level4 lfo1"><span style="mso-list:Ignore">1.1.1.1</span>Numbered heading four</h4>
+                <p>Body after the numbered heading</p>
+                <h4 style="mso-list:l0 level4 lfo1"><![if !supportLists]><i><span style="mso-list:Ignore">1.1.1.2<span style="font:7.0pt 'Times New Roman'">&nbsp;&nbsp;</span></span></i><![endif]>Heading four with supportLists</h4>
+                <p>Body after the supportLists heading</p>
+                <!--EndFragment--></body></html>`,
+        });
+
+        const root = document.getElementById(ID)!;
+        const getTextFormat = (text: string) => {
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                if (node.textContent?.trim() == text) {
+                    const lines: string[] = [];
+
+                    // Text decorations come from every ancestor, not only the closest one
+                    for (let e = node.parentElement; e && e != root; e = e.parentElement) {
+                        const line = getComputedStyle(e).textDecorationLine;
+
+                        if (line != 'none') {
+                            lines.push(line);
+                        }
+                    }
+
+                    return {
+                        fontStyle: getComputedStyle(node.parentElement!).fontStyle,
+                        lines: lines.join(' '),
+                    };
+                }
+            }
+
+            throw new Error('Missing pasted text: ' + text);
+        };
+
+        expect(wordFile.processPastedContentFromWordDesktop).toHaveBeenCalled();
+        expect(getTextFormat('Italic item')).toEqual({ fontStyle: 'italic', lines: '' });
+        expect(getTextFormat('Underlined item')).toEqual({
+            fontStyle: 'normal',
+            lines: 'underline',
+        });
+        expect(getTextFormat('Struck item')).toEqual({
+            fontStyle: 'normal',
+            lines: 'line-through',
+        });
+        ['Numbered heading four', 'Heading four with supportLists'].forEach(text => {
+            expect(getTextFormat(text))
+                .withContext(text)
+                .toEqual({ fontStyle: 'italic', lines: '' });
+        });
+        [
+            'Formatting test:',
+            'Plain item',
+            'Body after the numbered heading',
+            'Body after the supportLists heading',
+        ].forEach(text => {
+            expect(getTextFormat(text))
+                .withContext(text)
+                .toEqual({ fontStyle: 'normal', lines: '' });
+        });
+    });
+
     itChromeOnly('E2E preserve Word numbered heading labels and spacing', () => {
         paste(editor, {
             types: ['text/html'],
