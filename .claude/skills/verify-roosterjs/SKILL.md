@@ -43,6 +43,7 @@ Run `yarn rooster doctor` before every drive and again after anything surprising
 ## Bugs a person can hit
 
 -   No PR for a bug until it reproduces from something a real person does: a copy from an app a person opened normally, or their own check by hand. A fix once started from a copy that a hidden, script-started Word made; by hand, the bug only reproduced from a document with a table of contents.
+-   With nobody to ask, as when the Copilot cloud agent works from an assigned issue, the rule becomes: no ready PR until a person reproduces the bug. The report is the real person's evidence, so reproduce what it describes, from its own sample when it has one, and label a sample you make, as the next point says. Copilot's PR starts as a draft that it can't mark ready, so say at its top that a person still has to see the bug with its Try it yourself steps before anyone marks it ready.
 -   A sample written by hand, or copied from an app a script drove, says so (`provenance` in the library's `index.json`) and can't be the only evidence. `paste`, `run`, `verify`, and `diff` flag a Word copy that looks script-made, and note one copied with Word's "Rely on CSS for font formatting" off.
 -   Copying from a person's app uses their own clipboard. Tell them first, make the copies back to back, and save what was on their clipboard and put it back afterward. If you can save only its text, tell them what won't come back, such as formatting or an image. For browser steps, prefer a headless browser, such as `yarn rooster` without `--headed`, which has its own clipboard: a Ctrl+C in a visible browser overwrites theirs.
 
@@ -88,7 +89,7 @@ Every miss becomes a test. When a reviewer finds something a fix broke, add the 
 
 Do your own sweep. Don't rely on the fixer's.
 
--   Check that the bug reproduces from something a person does, not only from a sample written by hand or copied from an app a script drove (see [Bugs a person can hit](#bugs-a-person-can-hit)).
+-   Check that the bug reproduces from something a person does, not only from a sample written by hand or copied from an app a script drove (see [Bugs a person can hit](#bugs-a-person-can-hit)). With nobody to ask, check that the PR says a person still has to see it.
 -   Run `verify` with the reproducer's checks, and `diff` the base and the candidate across every sample.
 -   Read the patch. For each changed line, ask what else goes through it, not only whether it fixes the report: sweep its values and contexts as in [Fixing a bug](#fixing-a-bug), and test the ones no sample covers.
 -   Explain every behavior change beyond what the report asks for: intended and why, or a bug. A change nobody can explain sends the fix back.
@@ -147,7 +148,7 @@ Everything goes in `.personal/rooster/`, the repo's gitignored folder for local 
 -   Doctor still isn't healthy after one fix and retry: stop and report what's failing.
 -   Blocked twice for the same reason: stop and report it. Don't switch to `synthetic-event` mode to get a result.
 -   Two builds behave the same when they shouldn't: check the paste path, the mode, and the build identity first. Never weaken a check or copy a fix into the base.
--   Never edit product code to make a check pass. A product regression goes to the user, not into the map.
+-   Never edit product code to make a check pass, unless fixing that bug is your task, as in [Fixing a bug](#fixing-a-bug). A product regression goes to the user, not into the map.
 
 ## Command surface
 
