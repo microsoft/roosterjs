@@ -127,22 +127,21 @@ describe('createHorizontalLineResizeHandles', () => {
         const handle = getHandle();
         spyOn(document, 'elementFromPoint').and.returnValue(handle);
         function dispatch(type: string, target: EventTarget, x: number, y: number) {
-            const touch = new Touch({
+            const touch = {
                 identifier: 1,
                 target: handle,
                 clientX: x,
                 clientY: y,
                 pageX: x,
                 pageY: y,
+            };
+            const event = new Event(type, { bubbles: true, cancelable: true });
+            Object.defineProperties(event, {
+                view: { value: window },
+                targetTouches: { value: type == 'touchend' ? [] : [touch] },
+                changedTouches: { value: [touch] },
             });
-            target.dispatchEvent(
-                new TouchEvent(type, {
-                    bubbles: true,
-                    cancelable: true,
-                    targetTouches: type == 'touchend' ? [] : [touch],
-                    changedTouches: [touch],
-                })
-            );
+            target.dispatchEvent(event);
         }
         dispatch('touchstart', handle, 100, 100);
         dispatch('touchmove', document, 120, 110);
