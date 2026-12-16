@@ -44,6 +44,15 @@ Read these references explicitly; links do not imply automatic loading:
     questioning tool (or chat if none is available). Wait for confirmation;
     acknowledgment of the problem is not approval. Do not ask again when the user
     has already approved that exact plan.
+-   When no person can answer during the run, such as the Copilot cloud agent
+    working from an assigned issue, do not stop for approval: the issue and any
+    `@copilot` comments are the confirmed request. State the scope, assumptions,
+    and acceptance criteria at the top of the pull request, and raise anything
+    outside them there. If an additional change is necessary to proceed, make
+    the smallest one and explain the dependency there too, where review
+    approves it. If the scope is unclear, finish what you can check, such as a
+    reproduction, and keep the pull request a draft with questions instead of a
+    fix.
 -   Do not implement unsolicited fixes, refactors, cleanups, optimizations, or
     behavior changes. Suggest separate follow-ups. If an additional change is
     necessary to proceed, explain the dependency and obtain approval first.
