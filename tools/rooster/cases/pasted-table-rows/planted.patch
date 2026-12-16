@@ -1,0 +1,18 @@
+diff --git a/packages/roosterjs-content-model-core/lib/command/paste/mergePasteContent.ts b/packages/roosterjs-content-model-core/lib/command/paste/mergePasteContent.ts
+index dfd895cab89..1435e083a10 100644
+--- a/packages/roosterjs-content-model-core/lib/command/paste/mergePasteContent.ts
++++ b/packages/roosterjs-content-model-core/lib/command/paste/mergePasteContent.ts
+@@ -63,6 +63,13 @@ export function mergePasteContent(
+             );
+ 
+             const pasteModel = domToContentModel(fragment, domToModelContext);
++
++            // Planted bug for the rooster self-test: pasted tables lose their last row.
++            pasteModel.blocks.forEach(block => {
++                if (block.blockType == 'Table' && block.rows.length > 1) {
++                    block.rows.pop();
++                }
++            });
+             const mergeOption: MergeModelOption = {
+                 mergeFormat: pasteType == 'mergeFormat' ? 'keepSourceEmphasisFormat' : 'none',
+                 mergeTable: shouldMergeTable(pasteModel),

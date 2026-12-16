@@ -5,7 +5,9 @@ import { processPastedContentFromPowerPoint } from '../../../lib/paste/PowerPoin
 import type {
     BeforePasteEvent,
     ClipboardData,
+    ContentModelBlockGroup,
     ContentModelListItem,
+    ContentModelText,
     DOMCreator,
 } from 'roosterjs-content-model-types';
 
@@ -163,6 +165,47 @@ describe('processPastedContentFromPowerPoint list handling |', () => {
         expect(model.blocks.length).toBe(1);
         expect(model.blocks[0].blockType).toBe('BlockGroup');
         expect((model.blocks[0] as ContentModelListItem).blockGroupType).toBe('ListItem');
+    });
+
+    it('Turns off bold and italic for item text when only the bullet has them, and not for later text', () => {
+        const model = convert(
+            "<div style='margin-top:10.0pt;direction:ltr;text-align:left'>" +
+                "<span style='font-size:7.0pt'>" +
+                "<span style='mso-special-format:bullet;font-family:Arial;font-weight:bold;font-style:italic'>\u2022</span>" +
+                '</span>' +
+                "<span style='font-size:7.0pt;color:black'>Item</span>" +
+                '</div>' +
+                "<div style='margin-top:10.0pt;direction:ltr;text-align:left'>" +
+                "<span style='font-size:7.0pt;color:black'>After</span>" +
+                '</div>'
+        );
+        const findText = (group: ContentModelBlockGroup, text: string): ContentModelText | null => {
+            for (const block of group.blocks) {
+                if (block.blockType == 'BlockGroup') {
+                    const found = findText(block, text);
+
+                    if (found) {
+                        return found;
+                    }
+                } else if (block.blockType == 'Paragraph') {
+                    for (const segment of block.segments) {
+                        if (segment.segmentType == 'Text' && segment.text == text) {
+                            return segment;
+                        }
+                    }
+                }
+            }
+
+            return null;
+        };
+        const listItem = model.blocks[0] as ContentModelListItem;
+
+        expect(listItem.formatHolder.format.fontWeight).toBe('bold');
+        expect(listItem.formatHolder.format.italic).toBe(true);
+        expect(findText(model, 'Item')!.format.fontWeight).toBe('normal');
+        expect(findText(model, 'Item')!.format.italic).toBe(false);
+        expect(findText(model, 'After')!.format.fontWeight).toBeUndefined();
+        expect(findText(model, 'After')!.format.italic).toBeUndefined();
     });
 
     it('Keeps the list marker font size when the list is not inside a table', () => {

@@ -1,0 +1,9 @@
+{
+    "types": ["text/plain", "text/html"],
+    "text": "Day\tOpens\tCloses\r\nMonday\t8:00 AM\t6:00 PM\r\nWednesday\t8:00 AM\t8:00 PM\r\nSaturday\t9:00 AM\t4:00 PM",
+    "image": null,
+    "files": [],
+    "rawHtml": "<html>\r\n<body>\r\n<!--StartFragment--><table style=\"font-family: Arial, Helvetica, sans-serif; color: rgb(33, 37, 41); font-size: 15px; border-collapse: collapse; width: 360px;\"><thead><tr><th style=\"border: 1px solid rgb(206, 212, 218); padding: 6px 12px; text-align: left; background-color: rgb(233, 236, 239); font-weight: 700;\">Day</th><th style=\"border: 1px solid rgb(206, 212, 218); padding: 6px 12px; text-align: left; background-color: rgb(233, 236, 239); font-weight: 700;\">Opens</th><th style=\"border: 1px solid rgb(206, 212, 218); padding: 6px 12px; text-align: left; background-color: rgb(233, 236, 239); font-weight: 700;\">Closes</th></tr></thead><tbody><tr><td style=\"border: 1px solid rgb(206, 212, 218); padding: 6px 12px; text-align: left;\">Monday</td><td style=\"border: 1px solid rgb(206, 212, 218); padding: 6px 12px; text-align: left;\">8:00 AM</td><td style=\"border: 1px solid rgb(206, 212, 218); padding: 6px 12px; text-align: left;\">6:00 PM</td></tr><tr><td style=\"border: 1px solid rgb(206, 212, 218); padding: 6px 12px; text-align: left;\">Wednesday</td><td style=\"border: 1px solid rgb(206, 212, 218); padding: 6px 12px; text-align: left;\">8:00 AM</td><td style=\"border: 1px solid rgb(206, 212, 218); padding: 6px 12px; text-align: left;\">8:00 PM</td></tr><tr><td style=\"border: 1px solid rgb(206, 212, 218); padding: 6px 12px; text-align: left;\">Saturday</td><td style=\"border: 1px solid rgb(206, 212, 218); padding: 6px 12px; text-align: left;\">9:00 AM</td><td style=\"border: 1px solid rgb(206, 212, 218); padding: 6px 12px; text-align: left;\">4:00 PM</td></tr></tbody></table><!--EndFragment-->\r\n</body>\r\n</html>",
+    "customValues": {},
+    "pasteNativeEvent": true
+}

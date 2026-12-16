@@ -32,6 +32,10 @@ import { tableBorderApplyButton } from '../demoButtons/tableBorderApplyButton';
 import { tableBorderColorButton } from '../demoButtons/tableBorderColorButton';
 import { tableBorderStyleButton } from '../demoButtons/tableBorderStyleButton';
 import { tableBorderWidthButton } from '../demoButtons/tableBorderWidthButton';
+import {
+    tableDistributeColumnsButton,
+    tableDistributeRowsButton,
+} from '../demoButtons/tableDistributeButtons';
 import { tableOptionsButton } from '../demoButtons/tableOptionsButton';
 import { tableTitleButton } from '../demoButtons/tableTitleButton';
 import { tabNames } from './getTabs';
@@ -107,6 +111,8 @@ const tableButtons: RibbonButton<any>[] = [
     tableBorderStyleButton,
     tableMergeButton,
     tableSplitButton,
+    tableDistributeColumnsButton,
+    tableDistributeRowsButton,
     tableAlignCellButton,
     tableAlignTableButton,
 ];
@@ -204,6 +210,8 @@ const allButtons: RibbonButton<any>[] = [
     tableDeleteButton,
     tableMergeButton,
     tableSplitButton,
+    tableDistributeColumnsButton,
+    tableDistributeRowsButton,
     tableTitleButton,
     tableAlignCellButton,
     tableAlignTableButton,
