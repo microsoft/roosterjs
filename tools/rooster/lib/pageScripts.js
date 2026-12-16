@@ -397,8 +397,13 @@ function editorFingerprint(selector) {
  * Read what the editor shows now: its HTML, text, Content Model, and (optionally) the computed
  * styles of every element in it, keyed by a tag path like div[0]/table[0]/tbody[0]/tr[0]/td[1],
  * plus the style each piece of visible text shows (runs).
+ * model is the page re-parsed into a Content Model (getContentModelCopy('disconnected'), which
+ * skips the editor's cache). With liveModel, liveModel is the editor's own cached model, which its
+ * next command starts from and which can hold formats the page doesn't show; it's null when the
+ * editor has no cached model, and then its next command re-parses the page too. When rooster
+ * can't read the cache, liveModel is null and liveModelError says why.
  */
-function readEditorState({ selector, styleProps }) {
+function readEditorState({ selector, styleProps, liveModel }) {
     const root = document.querySelector(selector);
     const editors = window.__ROOSTERJS_DEVTOOLS_EDITORS__;
     const editor = (editors || []).find(
@@ -413,6 +418,27 @@ function readEditorState({ selector, styleProps }) {
             : null,
         styles: null,
     };
+
+    if (liveModel && editor) {
+        // getCore is protected in TypeScript, but it's there at run time. The cached model points
+        // at DOM elements (cachedElement, entity wrappers), which aren't model data. It's read
+        // after getContentModelCopy, which first lets the cache catch up with changes to the
+        // page, or drops it when it can't.
+        try {
+            const cached = editor.getCore().cache.cachedModel;
+
+            state.liveModel = cached
+                ? JSON.parse(
+                      JSON.stringify(cached, (key, value) =>
+                          value instanceof Node ? undefined : value
+                      )
+                  )
+                : null;
+        } catch (error) {
+            state.liveModel = null;
+            state.liveModelError = String((error && error.message) || error);
+        }
+    }
 
     if (root && styleProps) {
         const sizeTags = ['IMG', 'TABLE', 'TD', 'TH'];
@@ -709,7 +735,8 @@ function probeChecks({ selector, checks }) {
     return checks.map(check => {
         switch (check.kind) {
             case 'css': {
-                const element = find(check)[check.nth || 0];
+                // Without a selector (and so without text), a css check reads the editor itself.
+                const element = check.selector ? find(check)[check.nth || 0] : root;
                 if (!element) {
                     return { found: false };
                 }
@@ -860,6 +887,9 @@ function probeChecks({ selector, checks }) {
                         marginLeft: getComputedStyle(item).marginLeft,
                         marker: fontOf(getComputedStyle(item, '::marker')),
                         textStyle: textElement ? fontOf(getComputedStyle(textElement)) : null,
+                        // "li" when the text sits right in the item: then the li styles both the
+                        // text and its marker, so markersMatchText can't tell them apart.
+                        textHolder: textElement ? textElement.tagName.toLowerCase() : null,
                         textDrop,
                         textOnMarkerLine:
                             textDrop === null
@@ -972,6 +1002,27 @@ function removeAnnotations() {
     document.querySelectorAll('.rooster-annotation').forEach(element => element.remove());
 }
 
+/**
+ * The paste-options "(Ctrl)" button the demo shows after a paste with text and HTML: 'none',
+ * 'button' (just "(Ctrl)"), or 'options' (its options are open, buttons titled like
+ * "Paste text (T)", so the next P, T, M, or I, or Enter, pastes again).
+ */
+function pasteOptionsState() {
+    const pane = Array.from(document.querySelectorAll('.ms-Callout')).find(callout =>
+        (callout.textContent || '').includes('(Ctrl)')
+    );
+
+    if (!pane) {
+        return 'none';
+    }
+
+    return Array.from(pane.querySelectorAll('button')).some(button =>
+        /\([PTMI]\)$/.test(button.title || '')
+    )
+        ? 'options'
+        : 'button';
+}
+
 module.exports = {
     installObservers,
     writeClipboard,
@@ -986,4 +1037,5 @@ module.exports = {
     probeChecks,
     annotate,
     removeAnnotations,
+    pasteOptionsState,
 };

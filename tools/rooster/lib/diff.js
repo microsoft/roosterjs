@@ -5,7 +5,7 @@ const path = require('path');
 const common = require('./common');
 const { ensureBuild, describeBuild } = require('./builds');
 const { Demo } = require('./demo');
-const { findSamples } = require('./samples');
+const { findSamples, sampleDigests } = require('./samples');
 
 const { repoRoot, Blocked, UsageError, firstLine, seconds, short, writeJson } = common;
 const { INFERRED_SOURCE, UNREACHABLE_SOURCES } = require('./pasteSource');
@@ -286,7 +286,7 @@ function compareSample(sample, base, candidate) {
     const item = {
         name: sample.name,
         file: path.relative(repoRoot, sample.file).replace(/\\/g, '/'),
-        sha256: sample.sha256,
+        ...sampleDigests(sample),
         status: null,
         pasteSource: {
             base: base.pasteSource ? base.pasteSource.source : null,
@@ -306,6 +306,9 @@ function compareSample(sample, base, candidate) {
         summary: [],
         evidence: path.dirname(base.dir),
     };
+
+    // Like an unexpected paste path below, the sample's own warnings become notes.
+    item.warnings.push(...sample.warnings.map(warning => warning.text));
 
     ['base', 'candidate'].forEach(side => {
         const result = side == 'base' ? base : candidate;
