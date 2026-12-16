@@ -4,7 +4,7 @@ import { createFormatPainterButton } from '../demoButtons/formatPainterButton';
 import { createImageEditButtons } from '../demoButtons/createImageEditButtons';
 import { createTableCellSizeButtons } from '../demoButtons/tableCellSizeButtons';
 import { FormatPainterPlugin } from '../plugins/FormatPainterPlugin';
-import { formatHorizontalLineButton } from '../demoButtons/formatHorizontalLineButton';
+import { createFormatHorizontalLineButton } from '../demoButtons/formatHorizontalLineButton';
 import { formatTableButton } from '../demoButtons/formatTableButton';
 import { imageBorderColorButton } from '../demoButtons/imageBorderColorButton';
 import { imageBorderRemoveButton } from '../demoButtons/imageBorderRemoveButton';
@@ -19,6 +19,7 @@ import {
     imageTextWrapTopAndBottomButton,
 } from '../demoButtons/imageTextWrapButtons';
 import { ImageEditor } from 'roosterjs-content-model-types';
+import type { HorizontalLineEditPlugin } from 'roosterjs-content-model-plugins';
 import { insertHorizontalLineButton } from '../demoButtons/insertHorizontalLineButton';
 import { listStartNumberButton } from '../demoButtons/listStartNumberButton';
 import { pasteAsMarkdownButton } from '../demoButtons/pasteAsMarkdownButton';
@@ -139,7 +140,6 @@ const insertButtons: RibbonButton<any>[] = [
     insertTableButton,
     insertImageButton,
     insertHorizontalLineButton,
-    formatHorizontalLineButton,
 ];
 
 const paragraphButtons: RibbonButton<any>[] = [
@@ -192,7 +192,6 @@ const allButtons: RibbonButton<any>[] = [
     insertTableButton,
     insertImageButton,
     insertHorizontalLineButton,
-    formatHorizontalLineButton,
     superscriptButton,
     subscriptButton,
     strikethroughButton,
@@ -243,7 +242,8 @@ export function getButtons(
     id: tabNames,
     formatPlainerPlugin?: FormatPainterPlugin,
     imageEditor?: ImageEditor,
-    ribbonPlugin?: RibbonPlugin
+    ribbonPlugin?: RibbonPlugin,
+    horizontalLineEditPlugin?: HorizontalLineEditPlugin
 ) {
     switch (id) {
         case 'text':
@@ -251,7 +251,9 @@ export function getButtons(
         case 'paragraph':
             return paragraphButtons;
         case 'insert':
-            return insertButtons;
+            return horizontalLineEditPlugin
+                ? [...insertButtons, createFormatHorizontalLineButton(horizontalLineEditPlugin)]
+                : insertButtons;
         case 'image':
             return imageEditor
                 ? [...imageButtons, ...createImageEditButtons(imageEditor)]
@@ -264,11 +266,20 @@ export function getButtons(
                       ...tableButtons.slice(1),
                   ]
                 : tableButtons;
-        case 'all':
+        case 'all': {
+            const buttons = [...allButtons];
+            if (horizontalLineEditPlugin) {
+                buttons.splice(
+                    buttons.indexOf(insertHorizontalLineButton) + 1,
+                    0,
+                    createFormatHorizontalLineButton(horizontalLineEditPlugin)
+                );
+            }
             return [
                 createFormatPainterButton(formatPlainerPlugin),
-                ...allButtons,
+                ...buttons,
                 ...(ribbonPlugin ? createTableCellSizeButtons(ribbonPlugin) : []),
             ];
+        }
     }
 }

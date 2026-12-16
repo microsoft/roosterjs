@@ -122,6 +122,7 @@ export class MainPane extends React.Component<{}, MainPaneState> {
     private findReplacePlugin: FindReplacePlugin;
     private findReplaceContext: FindReplaceContext;
     private imageEditPlugin: ImageEditPlugin | undefined;
+    private horizontalLineEditPlugin: HorizontalLineEditPlugin | undefined;
 
     protected sidePane = React.createRef<SidePane>();
     protected updateContentPlugin: UpdateContentPlugin;
@@ -334,7 +335,8 @@ export class MainPane extends React.Component<{}, MainPaneState> {
                     this.state.activeTab,
                     this.formatPainterPlugin,
                     this.imageEditPlugin,
-                    this.ribbonPlugin
+                    this.ribbonPlugin,
+                    this.horizontalLineEditPlugin
                 )}
                 plugin={this.ribbonPlugin}
                 dir={this.state.isRtl ? 'rtl' : 'ltr'}
@@ -357,6 +359,9 @@ export class MainPane extends React.Component<{}, MainPaneState> {
     private shadowDomEditorDiv: HTMLDivElement | undefined;
     private resetEditor() {
         this.createImageEditPlugin();
+        this.horizontalLineEditPlugin = this.state.initState.pluginList.horizontalLineEditPlugin
+            ? new HorizontalLineEditPlugin()
+            : undefined;
 
         const useShadowDom = this.editorOptionPlugin
             .getBuildInPluginState()
@@ -597,7 +602,7 @@ export class MainPane extends React.Component<{}, MainPaneState> {
             pluginList.markdown && new MarkdownPlugin(markdownOptions),
             pluginList.markdownPaste && new MarkdownPastePlugin(markdownPasteOptions),
             this.imageEditPlugin,
-            pluginList.horizontalLineEditPlugin && new HorizontalLineEditPlugin(),
+            this.horizontalLineEditPlugin,
             pluginList.emoji && createEmojiPlugin(),
             pluginList.pasteOption && createPasteOptionPlugin(),
             pluginList.sampleEntity && new SampleEntityPlugin(),

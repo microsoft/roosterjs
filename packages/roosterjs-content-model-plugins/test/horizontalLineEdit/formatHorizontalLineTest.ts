@@ -1,4 +1,4 @@
-import { formatHorizontalLine } from '../../../lib/publicApi/block/formatHorizontalLine';
+import { HorizontalLineEditPlugin } from '../../lib/horizontalLineEdit/HorizontalLineEditPlugin';
 import {
     contentModelToDom,
     createContentModelDocument,
@@ -18,9 +18,10 @@ import type {
     IEditor,
 } from 'roosterjs-content-model-types';
 
-describe('formatHorizontalLine', () => {
+describe('HorizontalLineEditPlugin.formatHorizontalLine', () => {
     let model: ContentModelDocument;
-    let editor: IEditor;
+    let editor: jasmine.SpyObj<IEditor>;
+    let plugin: HorizontalLineEditPlugin;
     let focus: jasmine.Spy;
     let formatContentModel: jasmine.Spy;
     let formatResult: boolean | undefined;
@@ -28,21 +29,47 @@ describe('formatHorizontalLine', () => {
     beforeEach(() => {
         model = createContentModelDocument();
         formatResult = undefined;
-        focus = jasmine.createSpy('focus');
+        editor = jasmine.createSpyObj<IEditor>('editor', [
+            'focus',
+            'formatContentModel',
+            'attachDomEvent',
+        ]);
+        focus = editor.focus;
         const context: FormatContentModelContext = {
             newEntities: [],
             deletedEntities: [],
             newImages: [],
         };
-        formatContentModel = jasmine
-            .createSpy('formatContentModel')
-            .and.callFake((callback: ContentModelFormatter) => {
+        formatContentModel = editor.formatContentModel.and.callFake(
+            (callback: ContentModelFormatter) => {
                 formatResult = callback(model, context);
-            });
-        editor = ({
-            focus,
-            formatContentModel,
-        } as Partial<IEditor>) as IEditor;
+            }
+        );
+        editor.attachDomEvent.and.returnValue(() => {});
+        plugin = new HorizontalLineEditPlugin();
+        plugin.initialize(editor);
+    });
+
+    afterEach(() => {
+        plugin.dispose();
+    });
+
+    ['before initialization', 'after disposal'].forEach(state => {
+        it('does not format ' + state, () => {
+            const line = createDivider('hr', { width: '98%' });
+            line.isSelected = true;
+            model.blocks.push(line);
+            plugin.dispose();
+            if (state == 'before initialization') {
+                plugin = new HorizontalLineEditPlugin();
+            }
+
+            plugin.formatHorizontalLine({ width: '50%' });
+
+            expect(focus).not.toHaveBeenCalled();
+            expect(formatContentModel).not.toHaveBeenCalled();
+            expect(line.format).toEqual({ width: '98%' });
+        });
     });
 
     it('does not format an unselected line or selected text', () => {
@@ -53,7 +80,7 @@ describe('formatHorizontalLine', () => {
         paragraph.segments.push(createSelectionMarker(), text, createSelectionMarker());
         model.blocks.push(line, paragraph);
 
-        formatHorizontalLine(editor, { width: '50%' });
+        plugin.formatHorizontalLine({ width: '50%' });
 
         expect(focus).toHaveBeenCalledTimes(1);
         expect(formatContentModel).toHaveBeenCalledTimes(1);
@@ -77,23 +104,32 @@ describe('formatHorizontalLine', () => {
         line.isSelected = true;
         line.size = '2';
         line.cachedElement = document.createElement('hr');
-        model.blocks.push(line);
-        const format = { width: '50%', height: '4px' };
+        const paragraph = createParagraph();
+        const text = createText('Text', { fontWeight: 'bold' });
+        paragraph.segments.push(text);
+        const unselectedLine = createDivider('hr', { width: '100px', height: '2px' });
+        model.blocks.push(line, paragraph, unselectedLine);
+        const format = { width: '50%', height: '4px', backgroundColor: 'red' };
 
-        formatHorizontalLine(editor, format);
+        plugin.formatHorizontalLine(format);
 
         expect(formatResult).toBe(true);
         expect(line.format).toEqual({
             borderTop: '1px solid black',
             width: '50%',
             height: '4px',
+            backgroundColor: 'red',
             marginTop: '8px',
             display: 'table',
         });
         expect(line.isSelected).toBe(true);
         expect(line.size).toBe('2');
         expect(line.cachedElement).toBeUndefined();
-        expect(format).toEqual({ width: '50%', height: '4px' });
+        expect(model.blocks).toEqual([line, paragraph, unselectedLine]);
+        expect(paragraph.segments).toEqual([createText('Text', { fontWeight: 'bold' })]);
+        expect(paragraph.format).toEqual({});
+        expect(unselectedLine).toEqual(createDivider('hr', { width: '100px', height: '2px' }));
+        expect(format).toEqual({ width: '50%', height: '4px', backgroundColor: 'red' });
         expect(line.format).not.toBe(format);
     });
 
@@ -115,7 +151,7 @@ describe('formatHorizontalLine', () => {
         const unselectedLine = createDivider('hr');
         model.blocks.push(line, container, table, div, unselectedLine);
 
-        formatHorizontalLine(editor, { height: '10px' });
+        plugin.formatHorizontalLine({ height: '10px' });
 
         expect(formatResult).toBe(true);
         [line, nestedLine, cellLine].forEach(divider => {
@@ -130,7 +166,7 @@ describe('formatHorizontalLine', () => {
         divider.isSelected = true;
         model.blocks.push(divider);
 
-        formatHorizontalLine(editor, { width: '50%' });
+        plugin.formatHorizontalLine({ width: '50%' });
 
         expect(formatResult).toBe(false);
         expect(divider.format).toEqual({ width: '100%' });
@@ -144,7 +180,7 @@ describe('formatHorizontalLine', () => {
             const marginLeft = alignment == 'left' ? '0' : 'auto';
             const marginRight = alignment == 'right' ? '0' : 'auto';
 
-            formatHorizontalLine(editor, {
+            plugin.formatHorizontalLine({
                 width: '50%',
                 height: '4px',
                 backgroundColor: 'red',
@@ -179,7 +215,7 @@ describe('formatHorizontalLine', () => {
         line.isSelected = true;
         model.blocks.push(line);
 
-        formatHorizontalLine(editor, { backgroundColor: '' });
+        plugin.formatHorizontalLine({ backgroundColor: '' });
 
         expect(formatResult).toBe(true);
         expect(line.format).toEqual({ backgroundColor: '', width: '50%' });

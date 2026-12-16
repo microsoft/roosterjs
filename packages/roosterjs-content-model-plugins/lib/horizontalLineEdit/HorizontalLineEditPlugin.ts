@@ -2,11 +2,18 @@ import { applyHorizontalLineResize } from './utils/applyHorizontalLineResize';
 import { createHorizontalLineResizeContext } from './utils/createHorizontalLineResizeContext';
 import { createHorizontalLineResizeHandles } from './utils/createHorizontalLineResizeHandles';
 import { handleHorizontalLineResizeKeyDown } from './utils/handleHorizontalLineResizeKeyDown';
-import { isElementOfType, isNodeOfType, unwrap } from 'roosterjs-content-model-dom';
+import {
+    isElementOfType,
+    isNodeOfType,
+    iterateSelections,
+    mutateBlock,
+    unwrap,
+} from 'roosterjs-content-model-dom';
 import { WRAPPER_ATTRIBUTE } from './constants';
 import type { HorizontalLineEditOptions } from './HorizontalLineEditOptions';
 import type { HorizontalLineResizeContext } from './types/HorizontalLineResizeContext';
 import type {
+    ContentModelDividerFormat,
     EditorPlugin,
     IEditor,
     KeyDownEvent,
@@ -16,7 +23,7 @@ import type {
 const HORIZONTAL_LINE_EDIT_CLASS_CARET = 'horizontalLineEditCaretColor';
 
 /**
- * Adds drag handles to resize a horizontal line when clicked.
+ * Adds drag handles to resize a horizontal line when clicked and supports formatting selected lines.
  * Selects the editing line so formatting commands target it, and hides the text caret.
  */
 export class HorizontalLineEditPlugin implements EditorPlugin {
@@ -49,6 +56,41 @@ export class HorizontalLineEditPlugin implements EditorPlugin {
         this.disposer?.();
         this.disposer = null;
         this.editor = null;
+    }
+
+    /**
+     * Apply a partial format to selected horizontal lines, preserving unspecified properties.
+     * Only HR dividers are formatted; other selected content is unchanged.
+     * The plugin must be initialized in an editor.
+     * @param format The divider format to apply. Use width and height for CSS dimensions,
+     * borderTop/borderRight/borderBottom/borderLeft and backgroundColor for color,
+     * and marginLeft/marginRight for alignment (0/auto for left, auto/auto for center,
+     * auto/0 for right).
+     */
+    formatHorizontalLine(format: ContentModelDividerFormat) {
+        const editor = this.editor;
+
+        if (editor) {
+            editor.focus();
+            editor.formatContentModel(
+                model => {
+                    let changed = false;
+
+                    iterateSelections(model, (path, table, block) => {
+                        if (block?.blockType == 'Divider' && block.tagName == 'hr') {
+                            const divider = mutateBlock(block);
+                            divider.format = { ...divider.format, ...format };
+                            changed = true;
+                        }
+                    });
+
+                    return changed;
+                },
+                {
+                    apiName: 'formatHorizontalLine',
+                }
+            );
+        }
     }
 
     /**
