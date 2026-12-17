@@ -1,0 +1,35 @@
+{
+    "about": "Shift+Down twice from the start selects the first two lines and ends at the start of the third. Heading 1 makes the lines with selected text headings (setHeadingLevelTest.ts 'With selection'). What happens to the third line is in shift-down-then-heading-third-line.json.",
+    "checks": [
+        {
+            "id": "first-line-heading",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "h1",
+            "text": "One",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "second-line-heading",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "h1",
+            "text": "Two",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "selection-ends-at-the-start-of-the-third-line",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[2].segments",
+            "expect": {
+                "matches": [
+                    { "segmentType": "SelectionMarker", "isSelected": true },
+                    { "segmentType": "Text", "text": "Three", "isSelected": null }
+                ]
+            }
+        },
+        { "id": "one-undo-undoes-it", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
