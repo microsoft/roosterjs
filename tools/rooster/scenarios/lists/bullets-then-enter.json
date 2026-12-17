@@ -1,0 +1,16 @@
+{
+    "about": "Type two lines, select them, and click Bulleted list on the Paragraph tab. Then go to the end, press Enter, type a third item, and press Enter again. It stays one list of four items, the last one empty. Before #3282, the new item started a second list, and the second Enter repeated Three in a third one.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "ControlOrMeta+a" },
+        { "click": { "label": "Bulleted list" } },
+        { "key": "Control+End" },
+        { "key": "Enter" },
+        { "type": "Three" },
+        { "key": "Enter" }
+    ]
+}

@@ -1,0 +1,15 @@
+{
+    "about": "Make a numbered list of two items from the Paragraph tab, select all of Two's text with Home and Shift+End, and press Tab, then Shift+Tab, then click in Two. Tab nests Two as a., but Shift+Tab with the same selection doesn't bring it back out: the editor leaves Shift+Tab to the browser, which moves focus out of the editor, so the last step clicks back into Two.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Numbered List" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": ["Home", "Shift+End"] },
+        { "key": "Tab" },
+        { "key": "Shift+Tab" },
+        { "click": { "selector": "#RoosterJsContentDiv li", "nth": 1 } }
+    ]
+}
