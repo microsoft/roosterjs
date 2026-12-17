@@ -44,7 +44,7 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 -   ⬜ typing: Type text and press Enter, Backspace, Delete, or Tab in paragraphs, lists, and tables. `plugins/edit/`. Platform: Android, Mac.
 -   ⬜ shortcuts: Ctrl+B, I, and U, clear format, undo and redo, bullets and numbering, font size, list indent. `plugins/shortcut/`. Platform: Mac (Cmd).
 -   ⬜ undo-redo: Undo and redo edits (the demo's Undo Snapshots pane shows the stack). `core/corePlugin/undo/`, `core/command/undo/`, `core/command/redo/`. Platform: Mac.
--   ⬜ selection: Select text, table cells, and images with the mouse and keyboard. `core/corePlugin/selection/`. Platform: Safari.
+-   🟡 [selection](selection.md), 12 scenarios ✅ and four fixes proven: Select text, table cells, and images with the mouse and keyboard. `core/corePlugin/selection/`. Platform: Safari.
 -   ⬜ pending-format: Turn on bold or pick a font with nothing selected, then type; new text uses the default format. `core/corePlugin/format/`. Platform: Android IME.
 -   ⬜ ime: Compose text with an IME, such as CJK input or a mobile keyboard. `core/corePlugin/domEvent/DOMEventPlugin.ts`. Platform: Android; partly manual.
 -   ⬜ touch: Tap to place the caret; double-tap to select a word. `plugins/touch/`. Platform: touch devices; partly manual.
@@ -67,7 +67,7 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 
 ### Paragraphs and lists (Paragraph tab)
 
--   ⬜ paragraph-layout: Alignment, LTR or RTL direction, indent and outdent, line spacing, and space before and after. `api/block/`.
+-   🟡 [paragraph-layout](paragraph-layout.md), 13 scenarios ✅ and two fixes proven: Alignment, LTR or RTL direction, indent and outdent, line spacing, and space before and after. `api/block/`.
 -   ⬜ block-styles: Headings, block quote, and code. `api/block/`, `api/segment/toggleCode.ts`.
 -   ⬜ lists: Bulleted and numbered lists, list styles, list level, and start number. `api/list/`.
 
@@ -97,7 +97,7 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 
 ### Editor-wide behavior
 
--   ⬜ dark-mode: Switch to dark mode and back (title bar Dark Mode). `core/editor/Editor.ts` (`setDarkModeState`), `packages/roosterjs-color-utils/`.
+-   🟡 [dark-mode](dark-mode.md), 10 scenarios ✅ and two changes proven: Switch to dark mode and back (title bar Dark Mode). `core/editor/Editor.ts` (`setDarkModeState`), `packages/roosterjs-color-utils/`.
 -   ⬜ zoom: Zoom the editor (title bar Zoom scales it and fires `zoomChanged`). `controlsV2/demoButtons/zoomButton.ts`.
 -   ⬜ announcements: Screen reader announcements, such as table selection and list auto-correct. `plugins/announce/`, `core/coreApi/announce/`.
 -   ⬜ hidden-properties: Hidden properties, such as undeletable links, survive a reset from HTML (demo Undeleteable Text preset). `plugins/hiddenProperty/`.

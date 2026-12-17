@@ -1,0 +1,10 @@
+{
+    "about": "Type a paragraph, then click Paragraph, Spacing, 2.0. The demo's Spacing menu multiplies its choice by 1.2, so the paragraph gets a line height of 2.4.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Double spaced" },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Spacing" } },
+        { "click": { "text": "2.0" } }
+    ]
+}

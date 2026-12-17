@@ -1,0 +1,37 @@
+{
+    "about": "Ctrl+A selects everything in the editor, and Underline underlines all of it and keeps it selected (toggleUnderlineTest.ts 'With selection': the selected text is underlined and keeps isSelected).",
+    "checks": [
+        {
+            "id": "everything-selected-and-underlined",
+            "kind": "model",
+            "basis": "map",
+            "where": { "segmentType": "Text", "isSelected": true, "format": { "underline": true } },
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "nothing-left-out",
+            "kind": "model",
+            "basis": "map",
+            "where": { "segmentType": "Text", "isSelected": null },
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "first-line-shows-underlined",
+            "kind": "css",
+            "basis": "map",
+            "text": "One",
+            "effective": true,
+            "expect": { "textDecorationLine": "underline" }
+        },
+        {
+            "id": "second-line-shows-underlined",
+            "kind": "css",
+            "basis": "map",
+            "text": "Two",
+            "effective": true,
+            "expect": { "textDecorationLine": "underline" }
+        },
+        { "id": "one-undo-removes-the-underline", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
