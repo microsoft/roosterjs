@@ -1,0 +1,22 @@
+{
+    "about": "#3284: ArrowDown in a table cell moves the caret to the cell below and keeps its place across the line. SelectionPluginTest.ts 'From Range, Press Down - preserves cursor horizontal position' expects the caret where a hit test at the old caret's place across the line lands in the cell below; it mocks the hit test, so this scenario checks where the caret actually goes. The caret sits at the end of B1 after the click, so the mark typed next lands after \"B2\", not at the start of B2. DOM checks only, since the commits around the fix predate the DevTools hook.",
+    "checks": [
+        {
+            "id": "caret-keeps-its-place",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 3,
+                "columns": 3,
+                "cells": [
+                    ["A1", "B1", "C1"],
+                    ["A2", "B2! long text", "C2"],
+                    ["", "", ""]
+                ]
+            }
+        },
+        { "id": "one-undo-removes-the-mark", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["caret-keeps-its-place"]
+}
