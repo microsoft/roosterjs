@@ -170,7 +170,7 @@ And expected results in Safari, Firefox, Android, iOS, and macOS, and with an IM
 ## Gotchas
 
 -   The public demo tracks `master`. Record the commit when you run locally.
--   The steps ran on Windows. macOS isn't checked: Playwright turns Home, End, and Ctrl+Home into Mac editing commands there, and `fraction-in-code` presses End. The letter shortcuts are written `ControlOrMeta+a` and `ControlOrMeta+z`, which press Cmd on a Mac and Ctrl elsewhere.
+-   The steps ran on Windows. macOS isn't checked: there, Playwright sends Home and End as scroll commands that don't move the caret, Shift+Home and Shift+End select to the start or end of the whole document, and Ctrl+Home and Ctrl+End have no Mac command (`macEditingCommands` in `playwright-core`). `fraction-in-code` presses End, so on a Mac it would scroll instead of moving the caret. The letter shortcuts are written `ControlOrMeta+a` and `ControlOrMeta+z`, which press Cmd on a Mac and Ctrl elsewhere.
 -   The demo isn't a default host: it turns on every option but Unlink and Remove List Margins, and a host starts with all of them off. The Editor Options pane's **Typescript Code** shows only seven of them, without Telephone, Email, Remove List Margins, Horizontal Line, or Auto Direction (`controlsV2/sidePane/editorOptions/codes/AutoFormatCode.ts`), so don't copy options from there.
 -   The trigger must be typed: the space has to come from an `input` event that inserts text (`handleEditorInputEvent`), so from the code, pasting `*` and a space doesn't start a list, though a paste can make a link.
 -   One auto-format per space, the first that matches: at the start of a paragraph, `--` and a space make a square bullet, not a dash.
