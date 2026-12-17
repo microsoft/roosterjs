@@ -1,0 +1,22 @@
+{
+    "about": "Type a line, select one word, then pick Text color, Red on the Text tab.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Red" } }
+    ]
+}

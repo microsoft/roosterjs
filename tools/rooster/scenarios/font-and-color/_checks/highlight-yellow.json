@@ -1,0 +1,37 @@
+{
+    "about": "Background color, Yellow on a selected word highlights that word, and the selection collapses to a caret right after it, so the highlight shows (setBackgroundColorTest.ts 'With selection'). The rest of the line isn't highlighted ('With separate selection').",
+    "checks": [
+        {
+            "id": "word-highlighted",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "warm",
+            "expect": { "backgroundColor": "rgb(255, 255, 0)" }
+        },
+        {
+            "id": "rest-not-highlighted",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "Bring a",
+            "expect": { "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        {
+            "id": "selection-collapsed",
+            "kind": "model",
+            "basis": "map",
+            "where": { "segmentType": "Text", "isSelected": true },
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "caret-right-after-the-word",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments[2]",
+            "expect": { "matches": { "segmentType": "SelectionMarker", "isSelected": true } }
+        },
+        { "id": "one-undo-removes-the-highlight", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

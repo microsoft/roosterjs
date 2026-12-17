@@ -1,0 +1,12 @@
+{
+    "about": "Start a numbered list, type an item, put it in a quote, select all with Ctrl+A, then click Clear format once. #2797 clears the list and the quote in one click; before, the quote needed a second click.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Numbered List" } },
+        { "type": "One" },
+        { "click": { "label": "Quote" } },
+        { "key": "ControlOrMeta+a" },
+        { "click": { "label": "Clear format" } }
+    ]
+}

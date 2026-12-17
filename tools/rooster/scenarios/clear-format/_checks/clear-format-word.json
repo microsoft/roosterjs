@@ -1,0 +1,21 @@
+{
+    "about": "Clear format on a selected word clears its formatting and leaves the rest of the line alone (clearModelFormatTest.ts 'Model with text selection'), so \"warm\" loses its bold, italic, and red and looks like the rest of the line, in the demo's Calibri 11pt black.",
+    "checks": [
+        {
+            "id": "word-back-to-default",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "warm",
+            "expect": {
+                "fontWeight": "400",
+                "fontStyle": "normal",
+                "color": "rgb(0, 0, 0)",
+                "fontSize": "14.6667px",
+                "fontFamily": "Calibri"
+            }
+        },
+        { "id": "one-undo-restores-the-format", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
