@@ -1,0 +1,28 @@
+{
+    "about": "#3282: Bulleted list on two selected lines, then Enter at the end, a third item, and Enter again, keeps one list of four items, the last one empty (setListTypeTest.ts 'do not turn on list for empty paragraphs'; handleEnterOnListTest.ts 'Enter on list'; handleListTest.ts 'List style type should be changed by metadata when there is existing UL to reuse').",
+    "checks": [
+        {
+            "id": "one-list",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "ul",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "four-bulleted-items",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "UL", "text": "One", "markerText": "•" },
+                    { "level": 1, "listType": "UL", "text": "Two", "markerText": "•" },
+                    { "level": 1, "listType": "UL", "text": "Three", "markerText": "•" },
+                    { "level": 1, "listType": "UL", "text": "", "markerText": "•" }
+                ]
+            }
+        },
+        { "id": "one-undo-removes-the-last-item", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["one-list", "four-bulleted-items"]
+}

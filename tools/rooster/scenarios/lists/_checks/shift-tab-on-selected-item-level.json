@@ -1,0 +1,18 @@
+{
+    "about": "Needs maintainer confirmation: Tab with all of Two's text selected nests it, as a. Whether Shift+Tab with the same selection should bring it back out, the way Shift+Tab at the item's start does (keyboardTabTest.ts 'shift tab on the start first item on the list'), is an assumption: handleTabOnParagraph leaves Shift+Tab to the browser when the paragraph has no indent of its own, and no test covers a list item's whole text.",
+    "checks": [
+        {
+            "id": "two-back-at-the-first-level",
+            "kind": "list",
+            "basis": "assumption",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "One", "markerText": "1." },
+                    { "level": 1, "listType": "OL", "text": "Two", "markerText": "2." }
+                ]
+            }
+        },
+        { "id": "one-undo-takes-back-the-tab", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
