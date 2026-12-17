@@ -83,7 +83,7 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 
 ### Automatic formatting and pickers
 
--   ⬜ auto-format: As you type, get bullets, numbering, links, phone and email links, hyphens, fractions, ordinals, horizontal lines, and text direction. `plugins/autoFormat/`.
+-   🟡 [auto-format](auto-format.md), 9 scenarios ✅ and four fixes proven: As you type, get bullets, numbering, links, phone and email links, hyphens, fractions, ordinals, horizontal lines, and text direction. `plugins/autoFormat/`.
 -   ⬜ custom-replace: Replace typed strings, such as `;)` with an emoji. `plugins/customReplace/`.
 -   ⬜ picker: A trigger character opens a picker (demo sample: `@`). `plugins/picker/`, `controlsV2/plugins/SamplePickerPlugin.tsx`.
 -   ⬜ emoji: Typing `:` opens an emoji picker, built on the picker plugin. `react/emoji/`.
