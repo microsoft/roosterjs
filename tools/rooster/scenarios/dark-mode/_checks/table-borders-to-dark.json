@@ -1,5 +1,5 @@
 {
-    "about": "#3216: switching to dark mode transforms table cells' border colors too, so black borders turn white (transformColorTest.ts 'transform to dark mode', 'has border colors on td with tableBorders true'; EditorTest.ts 'dark mode', which switches with tableBorders true; getDarkColorTest.ts: #000000 to #ffffff). The borders keep their width and style. DOM checks only: #3216 and its base predate the DevTools hook.",
+    "about": "#3216: switching to dark mode transforms table cells' border colors too, so black borders turn white (transformColorTest.ts 'transform to dark mode', 'has border colors on td with tableBorders true'; EditorTest.ts 'dark mode', which switches with tableBorders true; getDarkColorTest.ts: #000000 to #ffffff). #3216 added this behind the TransformTableBorderColors experimental flag, which the demo turned on, and #3454 made it the default. The borders keep their width and style. DOM checks only: #3216 and its base predate the DevTools hook.",
     "checks": [
         {
             "id": "borders-turn-white",

@@ -1,5 +1,5 @@
 {
-    "about": "Selecting cells in dark mode: without a host color, the selection keeps the default gray, #C6C6C6, in dark mode too (SelectionPluginTest.ts 'init and dispose'; setTableCellsStyleTest.ts 'should use dark mode color when isDarkMode is true' reads the dark color the state holds). The cells' text stays white, and the cells keep their own unshaded background.",
+    "about": "Selecting cells in dark mode: without a host color, the selection keeps the default gray, #C6C6C6, in dark mode too, as #2647 chose (SelectionPluginTest.ts 'init and dispose'; 'styles native range selections in dark mode' expects a selected cell's background to read rgb(198, 198, 198) in dark mode). The selected cells' text stays white, and the unselected cell stays unshaded.",
     "checks": [
         {
             "id": "selected-cells-get-the-default-gray",

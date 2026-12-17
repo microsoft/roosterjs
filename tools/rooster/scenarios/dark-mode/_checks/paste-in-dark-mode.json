@@ -1,10 +1,10 @@
 {
-    "about": "Pasting in dark mode: the editor takes a clipboard's colors as light-mode colors, whichever mode it's in, so the copy pasted in dark mode gets the same Content Model colors as the copy pasted in light mode and switched, and both show the same dark versions (getDarkColorTest.ts: #0c64c0 to #6da0ff, #ffff00 to #383e00, #000000 to #ffffff, #ffffff to #333333). That's why a white-on-black line from a dark-themed app shows dark on white in dark mode. No test asserts how paste treats colors in dark mode; a maintainer called this by design in #2870, which stays open as a feature ask.",
+    "about": "Pasting in dark mode: the editor takes a clipboard's colors as light-mode colors, whichever mode it's in, so the copy pasted in dark mode gets the same Content Model colors as the copy pasted in light mode and switched, and both show the same dark versions (getDarkColorTest.ts: #0c64c0 to #6da0ff, #ffff00 to #383e00, #000000 to #ffffff, #ffffff to #333333). That's why a white-on-black line shows dark on white in dark mode. No test asserts how paste treats colors in dark mode, so these checks are assumptions until a maintainer confirms them; a maintainer called the behavior by design on #2870 (https://github.com/microsoft/roosterjs/issues/2870#issuecomment-2473781496).",
     "checks": [
         {
             "id": "blue-text-shows-its-dark-version-in-the-light-paste",
             "kind": "css",
-            "basis": "map",
+            "basis": "assumption",
             "selector": "span",
             "text": "Blue text",
             "nth": 0,
@@ -13,7 +13,7 @@
         {
             "id": "blue-text-shows-its-dark-version-in-the-dark-paste",
             "kind": "css",
-            "basis": "map",
+            "basis": "assumption",
             "selector": "span",
             "text": "Blue text",
             "nth": 1,
@@ -22,7 +22,7 @@
         {
             "id": "both-blue-texts-are-light-blue-in-the-model",
             "kind": "model",
-            "basis": "map",
+            "basis": "assumption",
             "where": {
                 "segmentType": "Text",
                 "text": "Blue text",
@@ -33,7 +33,7 @@
         {
             "id": "highlight-in-the-dark-paste-shows-its-dark-version",
             "kind": "css",
-            "basis": "map",
+            "basis": "assumption",
             "selector": "span",
             "text": "highlighted",
             "nth": 1,
@@ -42,7 +42,7 @@
         {
             "id": "both-highlights-are-light-yellow-in-the-model",
             "kind": "model",
-            "basis": "map",
+            "basis": "assumption",
             "where": {
                 "segmentType": "Text",
                 "text": "highlighted",
@@ -53,7 +53,7 @@
         {
             "id": "dark-app-line-shows-flipped-in-the-light-paste",
             "kind": "css",
-            "basis": "map",
+            "basis": "assumption",
             "selector": "div",
             "text": "const answer = 42;",
             "nth": 0,
@@ -62,7 +62,7 @@
         {
             "id": "dark-app-line-shows-flipped-in-the-dark-paste",
             "kind": "css",
-            "basis": "map",
+            "basis": "assumption",
             "selector": "div",
             "text": "const answer = 42;",
             "nth": 1,
@@ -71,7 +71,7 @@
         {
             "id": "both-dark-app-lines-keep-their-colors-in-the-model",
             "kind": "model",
-            "basis": "map",
+            "basis": "assumption",
             "where": {
                 "segmentType": "Text",
                 "text": "const answer = 42;",
