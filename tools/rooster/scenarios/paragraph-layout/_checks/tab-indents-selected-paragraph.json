@@ -1,0 +1,20 @@
+{
+    "about": "Tab with a paragraph's whole text selected indents the paragraph 40px and keeps its text (keyboardTabTest.ts 'non collapsed range | tab on the start of paragraph that has space unselected'). With only part of the text selected, Tab replaces it with a space instead (keyboardTabTest.ts 'expanded range | tab on paragraph').",
+    "checks": [
+        {
+            "id": "indented-40px",
+            "kind": "css",
+            "basis": "map",
+            "text": "Tabbed",
+            "expect": { "marginLeft": "40px" }
+        },
+        {
+            "id": "text-kept",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Tabbed" }
+        },
+        { "id": "one-undo-unindents", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

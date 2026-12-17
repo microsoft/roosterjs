@@ -1,0 +1,14 @@
+{
+    "about": "Increase indent adds 40px to the paragraph's left margin (setModelIndentationTest.ts 'Group with selected paragraph'), and Decrease indent takes 40px off (setModelIndentationTest.ts 'Group with selected single indented paragraph'), so two indents and one outdent leave 40px.",
+    "checks": [
+        {
+            "id": "indented-40px",
+            "kind": "css",
+            "basis": "map",
+            "text": "Indented",
+            "expect": { "marginLeft": "40px", "marginRight": "0px" }
+        },
+        { "id": "one-undo-reindents", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

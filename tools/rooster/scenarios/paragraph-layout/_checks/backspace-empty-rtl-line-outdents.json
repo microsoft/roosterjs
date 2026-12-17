@@ -1,0 +1,21 @@
+{
+    "about": "The checks of backspace-empty-rtl-line.json, plus an assumption: Backspace takes one 40px step off an empty right-to-left line's indent, as deleteCollapsedSelectionTest.ts 'Outdent from empty paragraph' does for a left-to-right one, so one 40px step is left. It measures the line's width, 1168px at rooster's 1280px window (the full line is 1208px), since the demo's auto direction moves the margin to the left side when it turns the emptied line left to right. On master, shouldOutdentParagraph in deleteCollapsedSelection.ts reads only marginLeft, so deleteParagraphStyle clears the whole indent, and this file fails on purpose.",
+    "checks": [
+        {
+            "id": "line-kept",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "div",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "one-step-of-indent-left",
+            "kind": "layout",
+            "basis": "assumption",
+            "selector": "div",
+            "expect": { "width": 1168 }
+        },
+        { "id": "one-undo-restores-the-indent", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
