@@ -1,0 +1,9 @@
+{
+    "about": "Type two words, move the caret to the end of the first one with Ctrl+Left and Left, select back to the start of the line with Shift+Home, then click Bold. Only the selected word turns bold, and it stays selected after the Bold click.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello world" },
+        { "key": ["Control+ArrowLeft", "ArrowLeft", "Shift+Home"] },
+        { "click": { "label": "Bold" } }
+    ]
+}

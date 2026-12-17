@@ -1,0 +1,11 @@
+{
+    "about": "Insert a 3x3 table from the ribbon and type in A1, then press Shift+Down and Shift+Right. Shift+Down takes the text selection out of A1 into A2, which turns it into a selection of cells, and Shift+Right widens it a column: A1, B1, A2, and B2 are selected.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "key": ["Shift+ArrowDown", "Shift+ArrowRight"] }
+    ]
+}

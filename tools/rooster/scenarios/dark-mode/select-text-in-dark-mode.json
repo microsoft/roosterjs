@@ -1,0 +1,10 @@
+{
+    "about": "Type, switch to dark mode, type more, then press Shift+Home to select the line. The selection gets the dark version of the demo's gray highlight, and the text keeps its own white. #3478 added the highlight; before it, the browser's own selection showed.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Select me" },
+        { "click": { "label": "Dark Mode" } },
+        { "type": " now" },
+        { "key": "Shift+Home" }
+    ]
+}
