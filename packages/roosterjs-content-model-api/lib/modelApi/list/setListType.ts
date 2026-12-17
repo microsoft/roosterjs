@@ -27,16 +27,12 @@ import type {
  * @param model the model document
  * @param listType the list type OL | UL
  * @param removeMargins true to remove margins, false to keep margins @default false
- * @param toggle true to remove list levels when all selected blocks already match, false to keep them @default true
- * @param maxLevelCount When specified, selected list items with more list levels than this are left unchanged
- * @returns False when no blocks are selected, or all selected blocks are skipped by maxLevelCount
+ * @returns False when no blocks are selected
  */
 export function setListType(
     model: ReadonlyContentModelDocument,
     listType: 'OL' | 'UL',
-    removeMargins: boolean = false,
-    toggle: boolean = true,
-    maxLevelCount?: number
+    removeMargins: boolean = false
 ) {
     splitSelectedParagraphByBr(model);
 
@@ -44,14 +40,10 @@ export function setListType(
         model,
         ['ListItem'],
         [] // Set stop types to be empty so we can find list items even cross the boundary of table, then we can always operation on the list item if any
-    ).filter(
-        ({ block }) =>
-            maxLevelCount === undefined ||
-            !isBlockGroupOfType<ReadonlyContentModelListItem>(block, 'ListItem') ||
-            block.levels.length <= maxLevelCount
     );
-    const shouldRemoveListLevel =
-        toggle && paragraphOrListItems.every(({ block }) => isInExpectedType(block, listType));
+    const shouldRemoveListLevel = paragraphOrListItems.every(({ block }) =>
+        isInExpectedType(block, listType)
+    );
     let existingListItems: ReadonlyContentModelListItem[] = [];
 
     paragraphOrListItems.forEach(({ block, parent }, itemIndex) => {

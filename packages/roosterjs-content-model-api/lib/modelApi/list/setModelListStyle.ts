@@ -7,7 +7,6 @@ import {
 import type {
     ListMetadataFormat,
     ReadonlyContentModelDocument,
-    ReadonlyContentModelListItem,
 } from 'roosterjs-content-model-types';
 
 /**
@@ -20,29 +19,15 @@ export function setModelListStyle(model: ReadonlyContentModelDocument, style: Li
 
     if (listItem) {
         const listItems = findListItemsInSameThread(model, listItem);
+        const levelIndex = listItem.levels.length - 1;
 
-        applyListStyle(listItems, listItem.levels.length - 1, style);
+        listItems.forEach(listItem => {
+            const level = mutateBlock(listItem).levels[levelIndex];
+
+            if (level) {
+                updateListMetadata(level, metadata => Object.assign({}, metadata, style));
+            }
+        });
     }
     return !!listItem;
-}
-
-/**
- * @internal
- * Merge the given style into the list metadata of the given level of each list item
- * @param listItems The list items to update
- * @param levelIndex The index of the list level to update
- * @param style The style to set
- */
-export function applyListStyle(
-    listItems: ReadonlyContentModelListItem[],
-    levelIndex: number,
-    style: ListMetadataFormat
-) {
-    listItems.forEach(listItem => {
-        const level = mutateBlock(listItem).levels[levelIndex];
-
-        if (level) {
-            updateListMetadata(level, metadata => Object.assign({}, metadata, style));
-        }
-    });
 }
