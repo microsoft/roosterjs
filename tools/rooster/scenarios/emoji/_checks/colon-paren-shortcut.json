@@ -1,0 +1,20 @@
+{
+    "about": "Enter reaches the handler's onSelect (PickerPluginTest.ts 'Suggesting: ENTER'), but that it picks instead of starting a new line rests on PickerPlugin taking Enter ahead of the Edit plugin, which no test asserts: an assumption. The search puts an emoji whose shortcut matches the query first (matchShortcut in react/emoji/utils/searchEmojis.ts; no test), and :) is a shortcut of Smiling face with smiling eyes: an assumption too.",
+    "checks": [
+        {
+            "id": "enter-picks-instead-of-a-new-line",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "blockType": "Paragraph" },
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "shortcut-emoji-picked",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Hi 😊" }
+        },
+        { "id": "one-undo-unpicks", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

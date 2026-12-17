@@ -1,0 +1,8 @@
+{
+    "about": "Type Hi, a space, a heart (U+2764) as text, and :heart right after it, then press Enter. Before #3420, a : right after an emoji opened the picker (EMOJI_BEFORE_COLON_REGEX in the old createEmojiPlugin.ts, 'to allow contextual search immediately following an emoji'), so the hearts showed again. Since #3420, PickerPlugin opens only when the character before : is nothing, whitespace, or one of isPunctuation's marks, and the heart isn't, so no picker opens and Enter starts a new line. Whether it should open is the open question in _checks/colon-after-an-emoji-then-enter-picks.json.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi ❤:heart" },
+        { "key": "Enter" }
+    ]
+}

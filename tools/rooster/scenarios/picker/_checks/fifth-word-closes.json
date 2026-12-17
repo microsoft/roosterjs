@@ -1,0 +1,27 @@
+{
+    "about": "The demo's sample closes its picker once the query has four spaces in it, as the fifth word starts (onQueryStringChanged in controlsV2/plugins/SamplePickerPlugin.tsx closes when split(' ') gives more than four parts; no test), so Enter starts a new line and nothing is picked.",
+    "checks": [
+        {
+            "id": "nothing-picked",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "segmentType": "Entity" },
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "enter-starts-a-new-line",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "blockType": "Paragraph" },
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "typed-text-stays",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Hi @one two three four five" }
+        },
+        { "id": "one-undo-joins-the-lines", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

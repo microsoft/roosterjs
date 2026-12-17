@@ -1,0 +1,13 @@
+{
+    "about": "Assumption: the quick picker starts with the five common emoji, CommonEmojis in react/emoji/utils/emojiList.ts (Smiling face with smiling eyes, Winking face, Red heart, Disappointed face, Smiling face with open mouth), as it did before #3420, so Enter after a lone : picks Smiling face with smiling eyes. Since #3420, opening the picker runs the search for : alone, which matches every emoji that has keywords, so the first row is the People list's first five, and Enter picks Grinning face with smiling eyes. Fails on master on purpose. Needs maintainer confirmation.",
+    "checks": [
+        {
+            "id": "first-common-emoji-picked",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Hi 😊" }
+        },
+        { "id": "one-undo-unpicks", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

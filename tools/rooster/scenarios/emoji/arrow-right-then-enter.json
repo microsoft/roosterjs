@@ -1,0 +1,9 @@
+{
+    "about": "Type Hi :heart, press Right, then Enter. Right moves the highlight to the next emoji, Yellow heart, and Enter picks it.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi :heart" },
+        { "key": "ArrowRight" },
+        { "key": "Enter" }
+    ]
+}

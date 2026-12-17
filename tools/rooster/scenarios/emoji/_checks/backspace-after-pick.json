@@ -1,0 +1,20 @@
+{
+    "about": "Backspace right after a pick undoes it when the handler asks for that, and the emoji handler does (canUndoByBackspace in insertEmoji, react/emoji/plugin/createEmojiPlugin.ts): replaceQueryString sets it on the change (PickerHelperImplTest.ts 'Has trigger character'), the change then records where Backspace can undo it (formatContentModelTest.ts 'trigger addUndoSnapshot when has canUndoByBackspace and has valid range selection'), and UndoPlugin undoes on a Backspace there (UndoPluginTest.ts 'KeyDown event, Backspace, no ALT key, no CTRL key: undo auto complete'). That the picker stays closed after the undo, so the last Enter starts a new line, isn't asserted: an assumption.",
+    "checks": [
+        {
+            "id": "backspace-undoes-the-pick",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Hi :heart" }
+        },
+        {
+            "id": "picker-stays-closed",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "blockType": "Paragraph" },
+            "expect": { "count": 2 }
+        },
+        { "id": "one-undo-joins-the-lines", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
