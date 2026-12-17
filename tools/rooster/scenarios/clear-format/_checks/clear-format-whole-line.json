@@ -1,0 +1,23 @@
+{
+    "about": "Clear format on a whole paragraph clears the paragraph's own format, such as its alignment, as well as its text's (clearModelFormatTest.ts 'Model with text selection in whole paragraph': the paragraph's format is emptied along with its text's).",
+    "checks": [
+        {
+            "id": "alignment-cleared",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "textContains": "warm",
+            "expect": { "textAlign": "start" }
+        },
+        {
+            "id": "text-not-bold",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "effective": true,
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-restores-center-and-bold", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

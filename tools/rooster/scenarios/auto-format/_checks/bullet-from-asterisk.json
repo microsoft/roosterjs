@@ -1,0 +1,28 @@
+{
+    "about": "* and a space at the start of a paragraph make a bulleted list with a disc bullet, and the * is gone (AutoFormatPluginTest.ts 'should trigger keyboardListTrigger' asserts the list item, its disc style, and that the * is gone).",
+    "checks": [
+        {
+            "id": "one-bulleted-item",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [{ "level": 1, "listType": "UL", "text": "Apples", "markerText": "•" }]
+            }
+        },
+        {
+            "id": "disc-bullet",
+            "kind": "css",
+            "basis": "map",
+            "selector": "ul",
+            "expect": { "listStyleType": "disc" }
+        },
+        {
+            "id": "asterisk-gone",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Apples" }
+        },
+        { "id": "one-undo-removes-the-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,23 @@
+{
+    "about": "Bold on a selected word makes that word bold (toggleBoldTest.ts 'With selection') and leaves the rest of the line alone (toggleBoldTest.ts, the first 'With separate selection').",
+    "checks": [
+        {
+            "id": "word-bold",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "warm",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "rest-regular",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "Bring a",
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-unbolds", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

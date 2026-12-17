@@ -1,0 +1,22 @@
+{
+    "about": "#3396: clicking an image selects it, and an image selection gets a solid #DB626C outline (setDOMSelectionTest.ts 'image selection'). #3396 keeps an image selection when the browser reports a collapsed range (SelectionPluginTest.ts 'onSelectionChange on image | 5, keeps image selection when range is collapsed'); before it, the image here lost its outline by the end. The border from the Image tab goes on the selected image (setImageBorderTest.ts 'Doc with selection and image - set width', the first of the two with that name). DOM checks only, so they run on builds from before the DevTools hook; click-image-then-border-model.json adds the Content Model's image selection.",
+    "checks": [
+        {
+            "id": "selection-outline",
+            "kind": "css",
+            "basis": "map",
+            "selector": "img",
+            "expect": { "outlineStyle": "solid", "outlineColor": "rgb(219, 98, 108)" }
+        },
+        {
+            "id": "border-on-the-image",
+            "kind": "css",
+            "basis": "map",
+            "selector": "img",
+            "expect": { "borderTopStyle": "solid", "borderTopWidth": "16px" }
+        },
+        { "id": "one-undo-removes-the-border", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["selection-outline"]
+}

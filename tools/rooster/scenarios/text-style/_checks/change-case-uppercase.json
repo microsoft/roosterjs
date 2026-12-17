@@ -1,0 +1,13 @@
+{
+    "about": "Change capitalization, UPPERCASE turns the selected word uppercase (changeCapitalizationTest.ts 'Upper case') and leaves the rest of the line alone: it changes text through formatSegmentWithContentModel, which hands it only the selected text (formatSegmentWithContentModelTest.ts 'doc with selection, some segments are in expected state').",
+    "checks": [
+        {
+            "id": "word-uppercase",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "bring a WARM hat" }
+        },
+        { "id": "one-undo-restores-lowercase", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

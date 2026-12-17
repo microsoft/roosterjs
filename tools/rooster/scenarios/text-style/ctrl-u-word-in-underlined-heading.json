@@ -1,0 +1,27 @@
+{
+    "about": "Paste a heading whose text is underlined inside it, <h2><u>...</u></h2> (_heading-underlined-text.html), select \"planning\", then press Ctrl+U. The control for ctrl-u-heading-own-underline: here the underline comes off that word.",
+    "paste": "_heading-underlined-text.html",
+    "steps": [
+        { "key": "Escape" },
+        { "click": { "selector": "h2" } },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "key": "ControlOrMeta+u" }
+    ]
+}

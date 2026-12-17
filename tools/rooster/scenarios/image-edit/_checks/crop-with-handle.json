@@ -1,0 +1,25 @@
+{
+    "about": "Dragging the top-left crop handle crops from the left and the top: Cropper.onDragging does it for a mouse drag as for the keyboard (ImageCropKeyboardHelperTest.ts 'reuses the drag handler for one-pixel corner cropping and key repeats', which crops at the top-left corner through it). Ending the edit writes the cropped copy at the kept part's size (applyChangeTest.ts 'Write back with crop only', Chrome only). The handle's middle sits 11 px inside the corner, so dragging it to the image's middle crops about 44% from the left and 39% from the top: about 111 x 61. The undo check undoes the dashed border.",
+    "checks": [
+        {
+            "id": "cropped-left-and-top",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "img[data-editing-info*='\"leftPercent\":0.4'][data-editing-info*='\"topPercent\":0.3']",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "kept-part-size",
+            "kind": "image",
+            "basis": "map",
+            "selector": "img",
+            "expect": {
+                "count": 1,
+                "width": { "min": "105px", "max": "117px" },
+                "height": { "min": "55px", "max": "67px" }
+            }
+        },
+        { "id": "one-undo-removes-the-border", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

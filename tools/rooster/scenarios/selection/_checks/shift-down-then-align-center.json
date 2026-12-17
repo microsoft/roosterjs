@@ -1,0 +1,40 @@
+{
+    "about": "Shift+Down twice from the start selects the first two lines and ends at the start of the third, so the third paragraph holds just a selection marker before its text: the editor treats it as an unmeaningful selection there (collectSelectionsTest.ts 'Unmeaningful segments should not be included'). Align center centers the first two lines and leaves the third alone (setAlignmentTest.ts 'With unmeaningful selections').",
+    "checks": [
+        {
+            "id": "first-line-centered",
+            "kind": "css",
+            "basis": "map",
+            "text": "One",
+            "expect": { "textAlign": "center" }
+        },
+        {
+            "id": "second-line-centered",
+            "kind": "css",
+            "basis": "map",
+            "text": "Two",
+            "expect": { "textAlign": "center" }
+        },
+        {
+            "id": "third-line-not-centered",
+            "kind": "css",
+            "basis": "map",
+            "text": "Three",
+            "expect": { "textAlign": "start" }
+        },
+        {
+            "id": "selection-ends-at-the-start-of-the-third-line",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[2].segments",
+            "expect": {
+                "matches": [
+                    { "segmentType": "SelectionMarker", "isSelected": true },
+                    { "segmentType": "Text", "text": "Three", "isSelected": null }
+                ]
+            }
+        },
+        { "id": "one-undo-undoes-it", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

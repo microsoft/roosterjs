@@ -1,0 +1,27 @@
+{
+    "about": "Paste a heading whose underline is on the heading itself, <h2 style=\"text-decoration: underline\"> (_heading-own-underline.html), as Edge copies an underlined heading from a web page, select \"planning\", then press Ctrl+U. On master the word stays underlined (#3597); _checks/ctrl-u-heading-own-underline-removes.json adds the result #3597 expects.",
+    "paste": "_heading-own-underline.html",
+    "steps": [
+        { "key": "Escape" },
+        { "click": { "selector": "h2" } },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "key": "ControlOrMeta+u" }
+    ]
+}

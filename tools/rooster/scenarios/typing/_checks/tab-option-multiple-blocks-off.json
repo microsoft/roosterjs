@@ -1,0 +1,13 @@
+{
+    "about": "Tab with two paragraphs selected, after clicking Tab to indent multiple blocks in Editor Options. With the option off, keyboardTab.ts doesn't indent several blocks and leaves Tab to the browser, but no test covers the option being off, so the check that the text stays is an assumption. tab-option-multiple-blocks-off-not-indented.json adds the assumption that the paragraphs don't indent, and fails on master, where the click doesn't turn the option off.",
+    "checks": [
+        {
+            "id": "text-stays",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "First Second" }
+        },
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

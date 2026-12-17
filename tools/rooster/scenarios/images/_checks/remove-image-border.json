@@ -1,0 +1,14 @@
+{
+    "about": "Remove Image Border removes the border (setImageBorderTest.ts 'Doc with selection and image - remove border').",
+    "checks": [
+        {
+            "id": "border-removed",
+            "kind": "css",
+            "basis": "map",
+            "selector": "img",
+            "expect": { "borderTopStyle": "none", "borderTopWidth": "0px" }
+        },
+        { "id": "one-undo-restores-the-border", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

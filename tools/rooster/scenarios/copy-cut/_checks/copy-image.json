@@ -1,0 +1,20 @@
+{
+    "about": "Copying a selected image and pasting it right after it gives a second image that loads. This is an assumption: CopyPastePluginTest.ts 'Copy | withCustomCopyCutEnabled | Selection not Collapsed and image selection' asserts that a copy writes the selected image as HTML, but it mocks that HTML, and no test pastes it back.",
+    "checks": [
+        {
+            "id": "two-images",
+            "kind": "image",
+            "basis": "assumption",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "copy-loads",
+            "kind": "image",
+            "basis": "assumption",
+            "nth": 1,
+            "expect": { "loaded": true, "naturalWidth": 24, "naturalHeight": 16 }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,29 @@
+{
+    "about": "The ordinals checks, plus an assumption. The 20th check's basis is report: #3241's own description asks for the superscript. The assumption: 111th is an ordinal too, so its th should turn superscript like 20th's. No test asserts it. For numbers from 20 up, transformOrdinals picks the suffix from the last digit alone, so 111st, 112nd, and 113rd turn superscript, and 111th, 112th, and 113th don't. Before #3106, which brought in the last-digit rule, 111th turned superscript: these checks pass on bf46671, the commit before it. On master they fail on purpose.",
+    "checks": [
+        {
+            "id": "20th-suffix-superscript",
+            "kind": "css",
+            "basis": "report",
+            "textContains": "20th",
+            "piece": "th",
+            "expect": { "verticalAlign": "super" }
+        },
+        {
+            "id": "111th-suffix-superscript",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "sup",
+            "text": "th",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "text-as-typed",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "20th 111th" }
+        },
+        { "id": "one-undo-removes-the-new-line", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,18 @@
+{
+    "about": "Insert a 2x2 table from the ribbon, type Word in A1, shade B1 yellow, select Word with Shift+Home, copy it with Ctrl+C, click B1, then paste with Ctrl+V. The pasted word shows on B1's yellow. #3000 has the editor write the clipboard itself; before it, the browser copied a hidden copy of the selection and added styles, such as that copy's white background, so the pasted word showed on a white box.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "Word" },
+        { "key": "Tab" },
+        { "click": { "label": "Set table shade color" } },
+        { "click": { "title": "Yellow" } },
+        { "click": { "cell": [0, 0] } },
+        { "key": ["End", "Shift+Home"] },
+        { "key": "ControlOrMeta+c" },
+        { "click": { "cell": [0, 1] } },
+        { "key": "ControlOrMeta+v" }
+    ]
+}

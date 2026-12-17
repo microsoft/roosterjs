@@ -1,0 +1,10 @@
+{
+    "about": "Type a paragraph, then click Paragraph, Add space before, and the space-after button, whose label is Remove space after even when it adds space. The paragraph becomes a p with 12pt above it and 8pt below it.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Spaced" },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Add space before" } },
+        { "click": { "label": "Remove space after" } }
+    ]
+}

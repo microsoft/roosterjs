@@ -1,0 +1,14 @@
+{
+    "about": "A side handle changes only its own dimension (ResizerTest.ts 'Not shift key' and 'With shift key': the left and right handles change only the width). The undo check undoes the dashed border.",
+    "checks": [
+        {
+            "id": "narrower-same-height",
+            "kind": "image",
+            "basis": "map",
+            "selector": "img",
+            "expect": { "count": 1, "width": { "min": "96px", "max": "106px" }, "height": "100px" }
+        },
+        { "id": "one-undo-removes-the-border", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

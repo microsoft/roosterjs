@@ -1,0 +1,12 @@
+{
+    "about": "Paste a small image, type a line below it, click the image to select it, cut it with Ctrl+X, then paste it with Ctrl+V at the end of the line. The image moves from the first line to the end of the second. It ends with the paste: Ctrl+X on a clicked image makes two changes, since Ctrl first writes the image back without its editing frame, so one Ctrl+Z after the cut brings the image back without its frame, and rooster's undo check, which compares with the editor before the key, would fail.",
+    "paste": "../../samples/paste/image-png-only.json",
+    "steps": [
+        { "key": "Enter" },
+        { "type": "Below" },
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "key": "ControlOrMeta+x" },
+        { "key": "Control+End" },
+        { "key": "ControlOrMeta+v" }
+    ]
+}
