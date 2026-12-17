@@ -1,0 +1,20 @@
+{
+    "about": "Tests assert the mechanism, not what you see afterward: an auto-format adds two undo snapshots, one marked for Backspace (formatContentModelTest.ts 'trigger addUndoSnapshot when has canUndoByBackspace and has valid range selection'; that the first one holds the typed characters comes from the code, formatContentModel.ts), and Backspace right after it calls undo (UndoPluginTest.ts 'KeyDown event, Backspace, no ALT key, no CTRL key: undo auto complete'). That you then see just what you typed, with no list, is an assumption until a maintainer confirms it.",
+    "checks": [
+        {
+            "id": "no-lists",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "ul, ol",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "typed-characters-stay",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "* Apples 1. Pears" }
+        },
+        { "id": "one-undo-removes-the-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,12 @@
+{
+    "about": "rotate-right-from-ribbon for builds from before #3504, whose Image tab has no Text wrap buttons, so only the Rotate Image menu's item matches the text \"Right\". #3415's proof uses it, since its commits predate #3504.",
+    "paste": "../images/_image.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Rotate Image" } },
+        { "click": { "text": "Right" } },
+        { "click": { "label": "Image Border Style" } },
+        { "click": { "text": "dashed" } }
+    ]
+}

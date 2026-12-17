@@ -1,0 +1,10 @@
+{
+    "about": "Paste a line with an image in it (_image-between-words.html), click the image, then pick Image, Image Border Width, 12. The click selects the image: it gets the selection outline, and the Image tab's buttons turn on. Clicking the Image tab ends image editing but keeps the image selected, and the border goes on the selected image, which stays selected. #3396 keeps the image selected here; before it, the image lost its selection outline by the end.",
+    "paste": "_image-between-words.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Image Border Width" } },
+        { "click": { "text": "12" } }
+    ]
+}

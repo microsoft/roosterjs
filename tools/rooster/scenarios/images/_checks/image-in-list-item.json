@@ -1,0 +1,25 @@
+{
+    "about": "Image Size gives the selected image the typed size, 100 x 50, and the list keeps both items, as bullets with their text. Both are assumptions: setImageSizeTest.ts 'Sets both dimensions and preserves other image properties', which sets px values as here, sizes an image in a paragraph, and no test sizes an image in a list.",
+    "checks": [
+        {
+            "id": "image-100-by-50",
+            "kind": "image",
+            "basis": "assumption",
+            "selector": "img",
+            "expect": { "count": 1, "width": "100px", "height": "50px" }
+        },
+        {
+            "id": "list-keeps-its-items",
+            "kind": "list",
+            "basis": "assumption",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "UL", "text": "A list item with an image" },
+                    { "level": 1, "listType": "UL", "text": "The second item" }
+                ]
+            }
+        },
+        { "id": "one-undo-restores-the-size", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

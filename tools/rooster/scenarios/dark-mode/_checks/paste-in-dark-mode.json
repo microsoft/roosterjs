@@ -1,0 +1,85 @@
+{
+    "about": "Pasting in dark mode: the editor takes a clipboard's colors as light-mode colors, whichever mode it's in, so the copy pasted in dark mode gets the same Content Model colors as the copy pasted in light mode and switched, and both show the same dark versions (getDarkColorTest.ts: #0c64c0 to #6da0ff, #ffff00 to #383e00, #000000 to #ffffff, #ffffff to #333333). That's why a white-on-black line shows dark on white in dark mode. No test asserts how paste treats colors in dark mode, so these checks are assumptions until a maintainer confirms them; a maintainer called the behavior by design on #2870 (https://github.com/microsoft/roosterjs/issues/2870#issuecomment-2473781496).",
+    "checks": [
+        {
+            "id": "blue-text-shows-its-dark-version-in-the-light-paste",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "span",
+            "text": "Blue text",
+            "nth": 0,
+            "expect": { "color": "rgb(109, 160, 255)" }
+        },
+        {
+            "id": "blue-text-shows-its-dark-version-in-the-dark-paste",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "span",
+            "text": "Blue text",
+            "nth": 1,
+            "expect": { "color": "rgb(109, 160, 255)" }
+        },
+        {
+            "id": "both-blue-texts-are-light-blue-in-the-model",
+            "kind": "model",
+            "basis": "assumption",
+            "where": {
+                "segmentType": "Text",
+                "text": "Blue text",
+                "format": { "textColor": "rgb(12, 100, 192)" }
+            },
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "highlight-in-the-dark-paste-shows-its-dark-version",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "span",
+            "text": "highlighted",
+            "nth": 1,
+            "expect": { "backgroundColor": "rgb(56, 62, 0)", "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "both-highlights-are-light-yellow-in-the-model",
+            "kind": "model",
+            "basis": "assumption",
+            "where": {
+                "segmentType": "Text",
+                "text": "highlighted",
+                "format": { "backgroundColor": "rgb(255, 255, 0)" }
+            },
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "dark-app-line-shows-flipped-in-the-light-paste",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "div",
+            "text": "const answer = 42;",
+            "nth": 0,
+            "expect": { "backgroundColor": "rgb(255, 255, 255)", "color": "rgb(51, 51, 51)" }
+        },
+        {
+            "id": "dark-app-line-shows-flipped-in-the-dark-paste",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "div",
+            "text": "const answer = 42;",
+            "nth": 1,
+            "expect": { "backgroundColor": "rgb(255, 255, 255)", "color": "rgb(51, 51, 51)" }
+        },
+        {
+            "id": "both-dark-app-lines-keep-their-colors-in-the-model",
+            "kind": "model",
+            "basis": "assumption",
+            "where": {
+                "segmentType": "Text",
+                "text": "const answer = 42;",
+                "format": { "textColor": "rgb(255, 255, 255)" }
+            },
+            "expect": { "count": 2 }
+        },
+        { "id": "one-undo-removes-the-dark-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

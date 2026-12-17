@@ -1,0 +1,16 @@
+{
+    "about": "Click the image to show its handles, drag the bottom-right handle to the middle of the image, then click the Image tab, which ends the edit and keeps the image selected. The image shrinks to about half and keeps its shape. Last, Image Border Style, dashed: the scenario's last change is one that one Ctrl+Z undoes exactly (see the image-edit page's Gotchas).",
+    "paste": "../images/_image.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        {
+            "drag": {
+                "from": { "selector": ".r_resizeH[data-x='e'][data-y='s']" },
+                "to": { "selector": ".r_imageB" }
+            }
+        },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Image Border Style" } },
+        { "click": { "text": "dashed" } }
+    ]
+}

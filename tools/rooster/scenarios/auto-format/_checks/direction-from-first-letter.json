@@ -1,0 +1,15 @@
+{
+    "about": "A paragraph whose first letter is Hebrew turns right to left. The plugin asks for auto direction after the first right-to-left character you type (AutoFormatPluginTest.ts 'updates direction after inserting the first RTL character', which checks that call), and auto direction makes right-to-left text right to left (setDirectionTest.ts 'Properly detects rtl', with Arabic, and setModelDirectionTest.ts 'uses RTL when the first strong character is RTL', with Hebrew).",
+    "checks": [
+        {
+            "id": "paragraph-right-to-left",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "text": "שלום",
+            "expect": { "direction": "rtl" }
+        },
+        { "id": "one-undo-removes-the-new-line", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

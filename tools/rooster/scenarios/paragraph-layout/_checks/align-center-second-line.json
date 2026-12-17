@@ -1,0 +1,24 @@
+{
+    "about": "#2955: its description says a paragraph format splits the paragraph at its line breaks first and formats only the selected lines, so Align center centers only the line with the caret, and the first line keeps its alignment. The tests cover the parts: splitSelectedParagraphByBrTest.ts 'model with br in middle' splits such a paragraph, and setModelAlignmentTest.ts checks that setModelAlignment splits first.",
+    "checks": [
+        {
+            "id": "second-line-centered",
+            "kind": "css",
+            "basis": "report",
+            "selector": "div",
+            "textContains": "Second line",
+            "expect": { "textAlign": "center" }
+        },
+        {
+            "id": "first-line-not-centered",
+            "kind": "css",
+            "basis": "report",
+            "selector": "div",
+            "textContains": "First line",
+            "expect": { "textAlign": "start" }
+        },
+        { "id": "one-undo-uncenters", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["first-line-not-centered"]
+}
