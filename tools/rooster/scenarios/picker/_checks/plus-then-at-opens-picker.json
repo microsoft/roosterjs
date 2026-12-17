@@ -1,0 +1,21 @@
+{
+    "about": "Assumption: @ right after + opens the picker, as in '+@name', so Enter picks and the + stays. The v8 picker does this since #2783, after a customer report; #2783 calls itself a special fix for v8. This picker opens on @ only after nothing, a space, or a character in isPunctuation's list (. , ? ! : \" ( ) [ ] \\ /, in dom/domUtils/stringUtil.ts), and + isn't in it, so this fails on master on purpose. Needs maintainer confirmation.",
+    "checks": [
+        {
+            "id": "plus-then-at-picks",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "segmentType": "Entity" },
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "plus-stays",
+            "kind": "model",
+            "basis": "assumption",
+            "path": "blocks[0].segments[0].text",
+            "expect": { "equals": "Hi +" }
+        },
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

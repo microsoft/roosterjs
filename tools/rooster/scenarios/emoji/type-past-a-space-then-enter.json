@@ -1,0 +1,8 @@
+{
+    "about": "Type Hi :sm there, then press Enter. Since #3420, the emoji picker stays open past a space: PickerPlugin keeps the query from : to the caret, and the emoji handler has no rule to stop at a space, so 'sm there' finds nothing but More, and Enter opens the full picker on that search instead of starting a new line. Before #3420, a space closed the picker. Whether it should is the open question in _checks/type-past-a-space-then-enter-new-line.json.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi :sm there" },
+        { "key": "Enter" }
+    ]
+}

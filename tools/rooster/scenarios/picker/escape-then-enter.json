@@ -1,0 +1,9 @@
+{
+    "about": "Type Hi @ab, press Escape, then Enter. Escape closes the picker and keeps the typed text, so Enter starts a new line instead of picking.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi @ab" },
+        { "key": "Escape" },
+        { "key": "Enter" }
+    ]
+}

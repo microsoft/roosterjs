@@ -1,0 +1,21 @@
+{
+    "about": "While the picker is open, PickerPlugin passes the query from @ to the caret to the handler (PickerPluginTest.ts 'input' > 'Suggesting'). That it keeps the picker open while the query only grows or shrinks at its end comes from onSuggestingInput in plugins/picker/PickerPlugin.ts; no test changes the query, so the check on the shrunk query is an assumption.",
+    "checks": [
+        {
+            "id": "picked-for-the-shrunk-query",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "._Entity",
+            "expect": { "equals": "@abc item 1" }
+        },
+        {
+            "id": "query-replaced",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments[0].text",
+            "expect": { "equals": "Hi " }
+        },
+        { "id": "one-undo-unpicks", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
