@@ -21,7 +21,8 @@ function loadSample(file, root) {
     }
 
     const extension = path.extname(fullPath).toLowerCase();
-    const raw = fs.readFileSync(fullPath, 'utf8').replace(/^\uFEFF/, '');
+    const fileBytes = fs.readFileSync(fullPath);
+    const raw = fileBytes.toString('utf8').replace(/^\uFEFF/, '');
     const sample = {
         name: path.relative(root || path.dirname(fullPath), fullPath).replace(/\\/g, '/'),
         file: fullPath,
@@ -75,12 +76,59 @@ function loadSample(file, root) {
         throw new UsageError(`${file} has nothing to paste.`);
     }
 
-    sample.sha256 = sha256(
+    // What goes on the clipboard: the HTML, text, and image rooster pastes. Line endings don't
+    // change it, so a CRLF checkout of a sample pastes the same clipboard, and the text from a
+    // .txt file beside an .html sample is part of it.
+    sample.clipboardSha256 = sha256(
         JSON.stringify({ html: sample.html, text: sample.text, image: sample.imageDataUri })
     );
+    // The file's bytes as they are on disk, the digest sha256sum gives.
+    sample.fileSha256 = sha256(fileBytes);
     sample.bytes = Buffer.byteLength(raw);
+    sample.warnings = wordCopyWarnings(sample.html);
 
     return sample;
+}
+
+/**
+ * Signs that a Word copy didn't come from a Word with its default settings, as
+ * [{ level: 'warning' | 'note', text }]. They never fail a run: they say what to copy instead.
+ * - <o:PixelsPerInch>0</o:PixelsPerInch>: a Word that a script started without showing it, such as
+ *   with New-Object -ComObject Word.Application, writes 0. A normally opened Word, at its default
+ *   of 96, writes no PixelsPerInch at all. The Paste pane's "Should mask the text content in
+ *   clipboard" turns each character between tags into ■, so a masked 0 is one ■; real values have
+ *   two or more digits.
+ * - <o:DoNotRelyOnCSS/>: "Rely on CSS for font formatting" was off, which makes Word write <font>
+ *   tags. A script-started Word can come up that way, but a person can choose it too, so it's only
+ *   a note.
+ */
+function wordCopyWarnings(html) {
+    const isWord = /<meta\b[^>]*\bProgId\b[^>]*\bWord\.Document\b/i.test(html);
+    const hidden = /<o:PixelsPerInch>\s*([0■])\s*<\/o:PixelsPerInch>/i.exec(html);
+    const noCss = /<o:DoNotRelyOnCSS\s*\/?>/i.test(html);
+    const saveCopy = "paste it in the demo, and the Paste pane's Export Clipboard Data saves it";
+
+    if (isWord && hidden) {
+        return [
+            {
+                level: 'warning',
+                text: `The sample looks copied from a Word that a script started: it has <o:PixelsPerInch>0</o:PixelsPerInch>${
+                    hidden[1] == '■' ? ', masked as ■' : ''
+                }, which a normally opened Word doesn't write${
+                    noCss ? ', and <o:DoNotRelyOnCSS/>, which makes Word write <font> tags' : ''
+                }. That Word's settings may not be Word's defaults, so a bug this sample shows may not reproduce for a person. Copy the content again from a normally opened Word and use that copy as the evidence: ${saveCopy}.`,
+            },
+        ];
+    } else if (isWord && noCss) {
+        return [
+            {
+                level: 'note',
+                text: `The sample was copied with Word's "Rely on CSS for font formatting" off (<o:DoNotRelyOnCSS/>), which makes Word write <font> tags. A person can choose that, but it isn't Word's default, so check that a bug this sample shows also reproduces in a copy from a normally opened Word with its default settings: ${saveCopy}.`,
+            },
+        ];
+    }
+
+    return [];
 }
 
 /**
@@ -184,4 +232,17 @@ function indexEntryFor(file) {
     );
 }
 
-module.exports = { loadSample, findSamples, indexEntryFor, htmlToText };
+/**
+ * How results name what a sample holds: fileSha256 is the file on disk, as sha256sum gives it, and
+ * clipboardSha256 is what goes on the clipboard. sha256 is clipboardSha256 under the name results
+ * used before, kept for readers that still use it; it isn't the file's digest.
+ */
+function sampleDigests(sample) {
+    return {
+        fileSha256: sample.fileSha256,
+        clipboardSha256: sample.clipboardSha256,
+        sha256: sample.clipboardSha256,
+    };
+}
+
+module.exports = { loadSample, findSamples, indexEntryFor, htmlToText, sampleDigests };
