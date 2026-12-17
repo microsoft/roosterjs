@@ -1,5 +1,5 @@
 {
-    "about": "#3596, needs maintainer confirmation: Ctrl+B on all of a bold item's text turns the text regular weight (toggleBoldTest.ts 'With selection, turn off bold'). Whether its number should turn regular weight too, the way it follows the text's font, size, and color, is an assumption: toggleBold doesn't change the list item's own format, and no test asserts either way.",
+    "about": "#3596, needs maintainer confirmation: Ctrl+B on all of a bold item's text turns the text regular weight (toggleBoldTest.ts 'With selection, turn off bold'). #3596 asks for its number to turn regular weight too, the way the number already follows the text's font, size, and color, so number-follows-the-text has the basis report. No test asserts either way: toggleBold doesn't change the list item's own format.",
     "checks": [
         {
             "id": "text-regular-weight",
@@ -23,7 +23,7 @@
         {
             "id": "number-follows-the-text",
             "kind": "css",
-            "basis": "assumption",
+            "basis": "report",
             "selector": "li",
             "pseudo": "::marker",
             "expect": { "fontWeight": "400" }

@@ -87,7 +87,7 @@ Useful checks for lists (every kind is in the [README](../../../../tools/rooster
 -   `model` for where the caret went, such as `blocks[1].segments[0].segmentType`.
 -   `undo` and `noPageErrors`.
 
-Fixes proven with `verify --sample <scenario> --checks <file>`, on 2026-12-17 with Microsoft Edge 159.0.4402.55 (headless) on Windows 11 and harness tree `eafc42d` (what `git rev-parse <commit>:tools/rooster` gives). Each scenario's checks are in [`_checks/`](../../../../tools/rooster/scenarios/lists/_checks/), with the same name as the scenario and the `expectedBaseFailures` the fix names; for example:
+Fixes proven with `verify --sample <scenario> --checks <file>`, on 2026-12-17 with Microsoft Edge 159.0.4402.55 (headless) on Windows 11 and harness tree `226d0f5` (what `git rev-parse <commit>:tools/rooster` gives). Each scenario's checks are in [`_checks/`](../../../../tools/rooster/scenarios/lists/_checks/), with the same name as the scenario and the `expectedBaseFailures` the fix names; for example:
 
 ```
 yarn rooster verify --sample tools/rooster/scenarios/lists/auto-direction-first-item.json --checks tools/rooster/scenarios/lists/_checks/auto-direction-first-item.json --base 8ed7149 --candidate bcec193
@@ -102,7 +102,7 @@ Each scenario's checks failed on the commit before the fix, for the reason the f
 
 Every scenario also kept the house rules on both builds: no page errors, and one Ctrl+Z undid its last change.
 
-On `3dafc3a`, with the same browser on Windows 11 and the same harness tree, all 15 scenarios passed their checks in `_checks/` (`run --sample <scenario> --checks _checks/<scenario>.json --sha 3dafc3a`), whose basis is the map; the expected results below say which. Three of them show behavior that needs maintainer confirmation (see Gotchas). Each of those has a second checks file with every check of the first plus one whose basis is an assumption, which fails on `3dafc3a` on purpose: `_checks/ctrl-b-on-bold-item-number.json` (#3596), `_checks/merge-format-paste-on-bold-number-text.json` (#3595), and `_checks/shift-tab-on-selected-item-level.json`. `diff` of `3dafc3a` against itself, with `--samples tools/rooster/scenarios/lists`, found no differences, and the house rules held on every sample.
+On `3dafc3a`, with the same browser on Windows 11 and the same harness tree, all 15 scenarios passed their checks in `_checks/` (`run --sample <scenario> --checks _checks/<scenario>.json --sha 3dafc3a`), whose basis is the map; the expected results below say which. Three of them show behavior that needs maintainer confirmation (see Gotchas). Each of those has a second checks file with every check of the first plus one more, which fails on `3dafc3a` on purpose. In `_checks/ctrl-b-on-bold-item-number.json` (#3596) and `_checks/merge-format-paste-on-bold-number-text.json` (#3595), that check's basis is `report`, since the issue asks for it. In `_checks/shift-tab-on-selected-item-level.json`, its basis is an assumption, since no issue asks for it yet. `diff` of `3dafc3a` against itself, with `--samples tools/rooster/scenarios/lists`, found no differences, and the house rules held on every sample.
 
 For anything rooster can't drive yet, such as the right-click menu or a preset, use the demo by hand: the Content Model pane shows each item's levels, `formatHolder`, and metadata, and the Format State pane shows whether the selection is in a bulleted or numbered list.
 
