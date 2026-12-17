@@ -1,0 +1,38 @@
+{
+    "about": "#3000: the editor writes the clipboard itself, from its own HTML for the selection (CopyPastePluginTest.ts 'Copy | withCustomCopyCutEnabled | Selection not Collapsed and table selection' asserts, for a table selection, that a copy sets text/html to that HTML and text/plain to its text). #3000's description says the browser had been adding or removing content from the selection. This scenario's case of it: before the fix, a copied word carried a white background the editor didn't write, so pasted into B1, which is shaded yellow, it sat on a white box; with the fix, it shows on the yellow. That the word lands in B1, and B1 keeps its shade, are assumptions.",
+    "checks": [
+        {
+            "id": "word-pasted-into-b1",
+            "kind": "table",
+            "basis": "assumption",
+            "expect": {
+                "rows": 2,
+                "columns": 2,
+                "cells": [
+                    ["Word", "Word"],
+                    ["", ""]
+                ]
+            }
+        },
+        {
+            "id": "pasted-word-shows-on-yellow",
+            "kind": "css",
+            "basis": "report",
+            "selector": "tr:first-child > td",
+            "nth": 1,
+            "effective": true,
+            "expect": { "backgroundColor": "rgb(255, 255, 0)" }
+        },
+        {
+            "id": "b1-stays-yellow",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "tr:first-child > td",
+            "nth": 1,
+            "expect": { "backgroundColor": "rgb(255, 255, 0)" }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["pasted-word-shows-on-yellow"]
+}

@@ -1,0 +1,33 @@
+{
+    "about": "Type two lines, select from the second word of the first line to the first word of the second with Shift+Right, then cut with Ctrl+X. What's left of the two lines joins into one, and one Ctrl+Z brings the cut text back.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Keep this" },
+        { "key": "Enter" },
+        { "type": "and that" },
+        {
+            "key": [
+                "Control+Home",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight"
+            ]
+        },
+        {
+            "key": [
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight"
+            ]
+        },
+        { "key": "ControlOrMeta+x" }
+    ]
+}

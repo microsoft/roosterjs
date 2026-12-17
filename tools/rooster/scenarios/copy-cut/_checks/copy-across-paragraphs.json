@@ -1,0 +1,36 @@
+{
+    "about": "A copy that runs across a line break pastes as two lines: 'line' joins the empty line the caret is on, and 'Second' gets a line of its own. A copy leaves the editor as it was (CopyPastePluginTest.ts 'Copy | Selection not Collapsed and normal selection': no change and no delete). The rest is an assumption: no test copies part of two paragraphs and pastes them back. The paste on its own is asserted: of two pasted paragraphs, the first joins the caret's paragraph and the second gets its own (mergeModelTest.ts 'Keep Paragraph format of source on merge').",
+    "checks": [
+        {
+            "id": "copy-pastes-as-two-lines",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": ":scope > div",
+            "expect": { "min": 4 }
+        },
+        {
+            "id": "first-part-pasted",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(3)",
+            "text": "line",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "second-part-on-its-own-line",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(4)",
+            "text": "Second",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "originals-unchanged",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "contains": ["First line", "Second line"] }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

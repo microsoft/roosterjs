@@ -1,0 +1,20 @@
+{
+    "about": "Shift+Delete with the whole first row selected deletes the row (#3270; keyboardDeleteTest.ts 'Delete with Shift on table selection with whole row selected should delete row'). Whether the row should also go on the clipboard, as Shift+Delete on text does, is an assumption, and it fails on 3dafc3a: no test asserts it, and Ctrl+V below the table pastes Earlier, the copy before, instead of A1 and B1.",
+    "checks": [
+        {
+            "id": "row-deleted",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "tr",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "deleted-row-pastes-back",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "contains": ["A1", "B1"] }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,20 @@
+{
+    "about": "Cutting text and a table together takes both, and one Ctrl+Z brings them back. #2578 asks that the table be cut ('Table must be cut'). A selection that runs across a whole table selects its cells too (setSelectionTest.ts 'Table inside range selection', from #2659's fix), and deleting a table whose cells are all selected deletes the table (deleteSelectionTest.ts 'All table cell selection'). A cut deletes the selected text (CopyPastePluginTest.ts 'Cut | withCustomCopyCutEnabled | Selection not Collapsed').",
+    "checks": [
+        {
+            "id": "table-cut-too",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "table",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "text-cut",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "notContains": ["Intro"] }
+        },
+        { "id": "one-undo-restores-text-and-table", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
