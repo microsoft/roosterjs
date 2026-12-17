@@ -1,0 +1,23 @@
+{
+    "about": "Strikethrough on a selected word draws a line through that word (toggleStrikethroughTest.ts 'With selection') and not through the rest of the line ('With separate selection').",
+    "checks": [
+        {
+            "id": "word-struck-through",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "warm",
+            "expect": { "textDecorationLine": "line-through" }
+        },
+        {
+            "id": "rest-plain",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "hat",
+            "expect": { "textDecorationLine": "none" }
+        },
+        { "id": "one-undo-removes-the-line", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

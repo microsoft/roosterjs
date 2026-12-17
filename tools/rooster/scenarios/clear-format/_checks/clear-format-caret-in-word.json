@@ -1,0 +1,15 @@
+{
+    "about": "With just a caret inside a word, Clear format clears that whole word (clearModelFormatTest.ts 'Model with collapsed selection inside word').",
+    "checks": [
+        {
+            "id": "caret-word-cleared",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "warm",
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-bolds-it-again", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,20 @@
+{
+    "about": "Insert a 2x2 table, type \"Big\" in A1, select it and pick Font size, 20 on the Text tab, then insert a row below from the Table tab, click B1 and then the new row's first cell, and type \"New\". #3257 gives a new row the font of the cell it came from, so \"New\" is 20pt like \"Big\". Insert below selects the new row, and a click inside a cell selection selects that cell's contents, so typing would replace the paragraph that carries the font; the click on B1 clears the selection first.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "Big" },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "click": { "label": "Text" } },
+        { "click": { "label": "Font size" } },
+        { "click": { "text": "20" } },
+        { "click": { "label": "Table" } },
+        { "click": { "label": "Insert", "nth": 1 } },
+        { "click": { "text": "Insert below" } },
+        { "click": { "cell": [0, 1] } },
+        { "click": { "cell": [1, 0] } },
+        { "type": "New" }
+    ]
+}

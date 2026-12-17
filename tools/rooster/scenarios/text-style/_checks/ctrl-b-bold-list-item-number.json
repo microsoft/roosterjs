@@ -1,0 +1,23 @@
+{
+    "about": "#3596, needs maintainer confirmation: the scenario's checks, plus the number turning regular too after Ctrl+B turns all of a bold item's text regular, the way it follows the text's font, size, and color. The bug report #3596 expects that. No test covers the number, and toggleBold leaves out the item's own format, which the number is drawn with.",
+    "checks": [
+        {
+            "id": "item-text-regular",
+            "kind": "css",
+            "basis": "report",
+            "selector": "li",
+            "effective": true,
+            "expect": { "fontWeight": "400" }
+        },
+        {
+            "id": "number-regular-too",
+            "kind": "css",
+            "basis": "report",
+            "selector": "li",
+            "pseudo": "::marker",
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-bolds-it-again", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

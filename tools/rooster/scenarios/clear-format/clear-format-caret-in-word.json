@@ -1,0 +1,24 @@
+{
+    "about": "Type a line, bold one word, put the caret inside that word with no selection, then click Clear format. The whole word around the caret is cleared.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Bold" } },
+        { "key": ["ArrowRight", "ArrowLeft", "ArrowLeft"] },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Clear format" } }
+    ]
+}

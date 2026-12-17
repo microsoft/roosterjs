@@ -1,0 +1,21 @@
+{
+    "about": "Paste a numbered item whose number is bold but whose text is regular (_bold-number-regular-text.html), select \"warm\", then press Ctrl+Space (Clear format). On master \"warm\" turns bold (#3595); _checks/clear-format-word-in-bold-numbered-item-regular.json adds the result #3595 expects.",
+    "paste": "_bold-number-regular-text.html",
+    "steps": [
+        { "key": "Escape" },
+        { "click": { "selector": "li" } },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "key": "ControlOrMeta+Space" }
+    ]
+}
