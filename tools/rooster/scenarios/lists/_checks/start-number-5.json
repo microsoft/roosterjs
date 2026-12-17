@@ -1,0 +1,26 @@
+{
+    "about": "Set list start number, Start numbering value, 5, with the caret in the first item makes the list count from 5 (setListStartNumberTest.ts 'single selected list item'), and Enter at the end adds an item without a start number of its own, so the count carries on (handleEnterOnListTest.ts 'Two separate lists, Enter on first one').",
+    "checks": [
+        {
+            "id": "counts-from-5",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "One", "markerText": "5." },
+                    { "level": 1, "listType": "OL", "text": "Two", "markerText": "6." },
+                    { "level": 1, "listType": "OL", "text": "", "markerText": "7." }
+                ]
+            }
+        },
+        {
+            "id": "list-starts-at-5",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "ol",
+            "expect": { "count": 1, "attributes": { "start": "5" } }
+        },
+        { "id": "one-undo-removes-the-new-item", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

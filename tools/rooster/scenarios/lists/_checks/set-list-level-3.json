@@ -1,0 +1,22 @@
+{
+    "about": "Set list level, Numbering list - level 3, on a plain line makes it a numbered item three levels deep, and the third level numbers with lower-case Roman numerals (setModelListLevelTest.ts 'paragraph to numbering list level 3'; getAutoListStyleTypeTest.ts 'ol, no styleType, has auto apply').",
+    "checks": [
+        {
+            "id": "item-at-level-3",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [{ "level": 3, "listType": "OL", "text": "Deep", "markerText": "i." }]
+            }
+        },
+        {
+            "id": "three-nested-lists",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "ol ol ol",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-restores-the-line", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

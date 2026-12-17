@@ -1,0 +1,19 @@
+{
+    "about": "Tab at the start of an item that isn't the list's first nests it one level deeper, Increase indent does the same, and Shift+Tab at an item's start takes it back out. A deeper numbered item gets the next level's style, a., and the numbering of the outer level carries on past it (keyboardTabTest.ts 'tab on the start second item on the list' and 'shift tab on the start first item on the list'; setModelIndentationTest.ts 'Group with paragraph and multiple OL' and 'Group with selected multiple level list item'; getAutoListStyleTypeTest.ts 'ol, no styleType, has auto apply'; handleListTest.ts 'Context has OL and OL, single level OL list item, reuse existing OL element and decrease level').",
+    "checks": [
+        {
+            "id": "two-deeper-three-back-out",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "One", "markerText": "1." },
+                    { "level": 2, "listType": "OL", "text": "Two", "markerText": "a." },
+                    { "level": 1, "listType": "OL", "text": "Three", "markerText": "2." }
+                ]
+            }
+        },
+        { "id": "one-undo-nests-three-again", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

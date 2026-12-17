@@ -1,0 +1,13 @@
+{
+    "about": "Click Numbered List on the Paragraph tab, type two items, then pick Set ordered list style, LowerAlphaParenthesis. Both numbers turn into letters with a parenthesis.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Numbered List" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "click": { "label": "Set ordered list style" } },
+        { "click": { "text": "LowerAlphaParenthesis" } }
+    ]
+}

@@ -1,0 +1,5 @@
+{
+    "about": "Paste a numbered item whose number is bold and whose text isn't, then pick Paste text and merge format with Ctrl, then M. The text turns bold like its number (#3595).",
+    "paste": "_bold-number-item.html",
+    "steps": [{ "key": ["Control", "m"] }]
+}
