@@ -1,0 +1,19 @@
+{
+    "about": "Cutting the middle two items of a four-item bulleted list leaves the first and last items, with an empty item between them where the caret is (deleteEmptyListTest.ts 'Delete in the  middle on the list', which runs the cut's delete steps on the middle two of four items). One Ctrl+Z brings the two items back.",
+    "checks": [
+        {
+            "id": "empty-item-left-between",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "UL", "text": "Apple" },
+                    { "level": 1, "listType": "UL", "text": "" },
+                    { "level": 1, "listType": "UL", "text": "Date" }
+                ]
+            }
+        },
+        { "id": "one-undo-restores-the-items", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

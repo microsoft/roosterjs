@@ -1,0 +1,9 @@
+{
+    "about": "Click in the empty editor and type two words joined by -- and a space, then -- between spaces and one more word and a space, then a last word. Each -- becomes an em dash: right away when it joins two words, and when you type the space after the next word when it stands between spaces. The last step types after the last auto-format, so the house rule's one Ctrl+Z takes back that word.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello--world " },
+        { "type": "wait -- what " },
+        { "type": "now" }
+    ]
+}

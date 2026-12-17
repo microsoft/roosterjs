@@ -1,0 +1,15 @@
+{
+    "about": "#3418: Shift+F10 on a range that holds only the image selects the image as an image (SelectionPluginTest.ts 'From Range, Press Shift+F10 with a single image in selection'), which the editor shows with its #DB626C outline (setDOMSelectionTest.ts 'image selection'). The undo check undoes the paste: selecting changes no content.",
+    "checks": [
+        {
+            "id": "image-stays-selected",
+            "kind": "css",
+            "basis": "map",
+            "selector": "img",
+            "expect": { "outlineStyle": "solid", "outlineColor": "rgb(219, 98, 108)" }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["image-stays-selected"]
+}

@@ -1,0 +1,27 @@
+{
+    "about": "A pair split across two lines stays as typed: setFormat looks for the opening marker only in the run of text before the caret, and a new line starts a new run. No test asserts a pair split across lines, so these are assumptions. (Enter itself doesn't cancel the opening asterisk in the demo; see pair-after-enter.json.)",
+    "checks": [
+        {
+            "id": "two-lines",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "div",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "asterisks-stay",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Not *across two lines* here" }
+        },
+        {
+            "id": "not-bold",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "b",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

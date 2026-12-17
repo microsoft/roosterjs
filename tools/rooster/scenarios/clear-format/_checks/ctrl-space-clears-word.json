@@ -1,0 +1,15 @@
+{
+    "about": "Ctrl+Space clears a selected word's format like the Clear format button, so its 20pt and underline go (clearModelFormatTest.ts 'Model with text selection'; ShortcutPluginTest.ts 'clear format' asserts that Ctrl+Space calls clearFormat).",
+    "checks": [
+        {
+            "id": "word-back-to-default",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "warm",
+            "expect": { "fontSize": "14.6667px", "textDecorationLine": "none" }
+        },
+        { "id": "one-undo-restores-the-format", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

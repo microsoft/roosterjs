@@ -1,0 +1,10 @@
+{
+    "about": "Type a line, put the caret inside \"warm\" with no selection, then click Bold. The whole word around the caret turns bold.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "key": ["ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft"] },
+        { "click": { "label": "Bold" } }
+    ]
+}

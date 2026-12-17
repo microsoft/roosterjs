@@ -1,0 +1,14 @@
+{
+    "about": "Select the image with the keyboard (Escape to close the paste options, Ctrl+Home, then Shift+ArrowRight), open its menu with Shift+F10, and pick Add alternate text. In the dialog, replace the text and press Enter. The image gets the new alt text. The demo offers alt text only on this menu, which Shift+F10 opens like a right-click.",
+    "paste": "_image.html",
+    "steps": [
+        { "key": "Escape" },
+        { "key": ["Control+Home", "Shift+ArrowRight"] },
+        { "key": "Shift+F10" },
+        { "click": { "text": "Add alternate text" } },
+        { "click": { "selector": "[role='dialog'] input" } },
+        { "key": ["End", "Shift+Home"] },
+        { "type": "A grid of blue, orange, green, and gray squares" },
+        { "key": "Enter" }
+    ]
+}

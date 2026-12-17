@@ -1,0 +1,14 @@
+{
+    "about": "Open the Markdown Editor, type a bulleted list with an indented item and a numbered list, then click Convert. Spaces before a dash make the item a level deeper.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Markdown Editor" } },
+        { "click": { "title": "Plain Text Editor" } },
+        { "type": "- Apples\n   - Green apples\n- Pears\n\n1. One\n2. Two" },
+        {
+            "click": {
+                "selector": "textarea[title='Plain Text Editor'] + div > button:text-is('Convert')"
+            }
+        }
+    ]
+}

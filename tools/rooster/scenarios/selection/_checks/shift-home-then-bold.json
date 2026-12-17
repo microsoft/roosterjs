@@ -1,0 +1,45 @@
+{
+    "about": "Shift+Home from the end of the first word selects back to the start of the line, and Bold makes only the selected text bold and keeps it selected (toggleBoldTest.ts 'With separate selection', the first of the two with that name: the selected segments turn bold and keep isSelected, and the one between them doesn't change). After writing the model, the editor puts the DOM selection back where the model's selection is (setContentModelTest.ts 'no default option, no shadow edit').",
+    "checks": [
+        {
+            "id": "only-the-word-is-selected-and-bold",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments",
+            "expect": {
+                "matches": [
+                    {
+                        "segmentType": "Text",
+                        "text": "Hello",
+                        "isSelected": true,
+                        "format": { "fontWeight": "bold" }
+                    },
+                    {
+                        "segmentType": "Text",
+                        "text": " world",
+                        "isSelected": null,
+                        "format": { "fontWeight": null }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "hello-shows-bold",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Hello world",
+            "piece": "Hello",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "world-stays-normal",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Hello world",
+            "piece": "world",
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-removes-the-bold", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

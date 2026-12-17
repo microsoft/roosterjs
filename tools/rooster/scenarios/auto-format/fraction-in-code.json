@@ -1,0 +1,13 @@
+{
+    "about": "Click in the empty editor, type x = 1/2, select it with Ctrl+A, and click Code on the Paragraph tab. Then press End, type a space, and press Enter. The text is in code, and the space after 1/2 still makes it ½ there. The scenario ends with Enter, its own undo step whether or not ½ appears, so the house rule's one Ctrl+Z takes back the Enter. _checks/fraction-in-code-stays-as-typed.json adds the assumption that code keeps what you typed.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "x = 1/2" },
+        { "key": "ControlOrMeta+a" },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Code" } },
+        { "key": "End" },
+        { "type": " " },
+        { "key": "Enter" }
+    ]
+}

@@ -1,0 +1,29 @@
+{
+    "about": "Paste a numbered item that is bold on its <li> (_bold-list-item.html), so its number is bold too, select all of its text, then press Ctrl+B. The text turns regular; on master the number stays bold (#3596), and _checks/ctrl-b-bold-list-item-number.json adds the result #3596 expects.",
+    "paste": "_bold-list-item.html",
+    "steps": [
+        { "key": "Escape" },
+        { "click": { "selector": "li" } },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "key": "ControlOrMeta+b" }
+    ]
+}

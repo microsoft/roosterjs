@@ -1,0 +1,9 @@
+{
+    "about": "Type an opening asterisk, press Enter, then type the closing one on the next line. The closing asterisk finds no opening one in its own line, so both lines stay as typed.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Not *across" },
+        { "key": "Enter" },
+        { "type": "two lines* here" }
+    ]
+}

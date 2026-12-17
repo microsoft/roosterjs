@@ -1,0 +1,11 @@
+{
+    "about": "Type a paragraph long enough to wrap, then click Paragraph, Align justify. Every full line stretches from the left edge to the right edge.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        {
+            "type": "Justified text spreads each full line from the left edge to the right edge, so this sentence runs on long enough to wrap onto a second line at the width the editor has here, which shows the even spacing between its words."
+        },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Align justify" } }
+    ]
+}

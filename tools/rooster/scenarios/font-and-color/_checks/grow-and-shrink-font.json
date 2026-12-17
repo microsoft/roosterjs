@@ -1,0 +1,31 @@
+{
+    "about": "Increase font size and Ctrl+Shift+Comma step through the font size list: 28pt grows to 36pt and shrinks to 26pt (changeFontSizeTest.ts 'increase pt 3' and 'decrease pt 4'; ShortcutPluginTest.ts 'decrease font' asserts that Ctrl+Shift+Comma calls changeFontSize). The rest of the line stays 11pt: setFontSizeTest.ts 'With separate selection', and for changeFontSize, formatSegmentWithContentModelTest.ts 'doc with selection, some segments are in expected state'.",
+    "checks": [
+        {
+            "id": "grown-to-36pt",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "warm",
+            "expect": { "fontSize": "48px" }
+        },
+        {
+            "id": "shrunk-to-26pt",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "hat",
+            "expect": { "fontSize": "34.6667px" }
+        },
+        {
+            "id": "rest-11pt",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "Bring a",
+            "expect": { "fontSize": "14.6667px" }
+        },
+        { "id": "one-undo-goes-back-to-28pt", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

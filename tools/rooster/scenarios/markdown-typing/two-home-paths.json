@@ -1,0 +1,7 @@
+{
+    "about": "Type a sentence with two home-folder paths. The first tilde opens after a space, and the second one closes the pair even though a space comes right before it, so on master both tildes go and the text between them is struck through. Whether that's intended needs maintainer confirmation; the assumption is in _checks/two-home-paths-stay-as-typed.json.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Copy ~/notes and ~/docs too" }
+    ]
+}

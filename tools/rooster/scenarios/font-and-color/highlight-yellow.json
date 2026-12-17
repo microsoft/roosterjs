@@ -1,0 +1,22 @@
+{
+    "about": "Type a line, select one word, then pick Background color, Yellow on the Text tab. The word gets a yellow highlight, and the selection collapses to just after it.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Background color" } },
+        { "click": { "title": "Yellow" } }
+    ]
+}

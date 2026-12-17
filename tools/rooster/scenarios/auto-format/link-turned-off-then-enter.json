@@ -1,0 +1,19 @@
+{
+    "about": "Turn off Link first: click Show side pane, Editor Options, and Plugins, then Link, the third checkbox under AutoFormat. The checkboxes have no labels, so the step finds Link by its place. The click, and leaving the box, each recreate the editor. Then click in the empty editor, type www.bing.com and a word, press Enter, type www.example.com, press Enter, and type a word. The space after www.bing.com makes no link, and Enter after www.example.com still makes one: the Edit plugin's own step links on Enter whatever AutoFormat's options say. The last step types on the new line, so the house rule's one Ctrl+Z takes back that word.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Editor Options" } },
+        { "click": { "text": "Plugins", "nth": 0 } },
+        {
+            "click": {
+                "selector": "td:has(> div > label[for=\"autoFormat\"]) > div:nth-child(4) > input[type=\"checkbox\"]"
+            }
+        },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "www.bing.com and" },
+        { "key": "Enter" },
+        { "type": "www.example.com" },
+        { "key": "Enter" },
+        { "type": "next" }
+    ]
+}

@@ -1,0 +1,22 @@
+{
+    "about": "#3241's description asks for the th of 20th to turn superscript when you type the space after it, so that check's basis is report: transformOrdinalsTest.ts 'with 20th' asserts only that 20th changes. The letters stay as typed: AutoFormatPluginTest.ts 'should call transformOrdinals' asserts that for 1st, where only the format of st changes.",
+    "checks": [
+        {
+            "id": "20th-suffix-superscript",
+            "kind": "css",
+            "basis": "report",
+            "textContains": "20th",
+            "piece": "th",
+            "expect": { "verticalAlign": "super" }
+        },
+        {
+            "id": "text-as-typed",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "20th 111th" }
+        },
+        { "id": "one-undo-removes-the-new-line", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["20th-suffix-superscript"]
+}

@@ -1,0 +1,14 @@
+{
+    "about": "Type three paragraphs, then press Ctrl+Home and Shift+Down twice, so the selection runs from the start of the first paragraph to the start of the third. Click Paragraph, Align right: the first two paragraphs align right, and the third, which the selection only touches at its start, stays as it was.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "Enter" },
+        { "type": "Three" },
+        { "key": ["Control+Home", "Shift+ArrowDown", "Shift+ArrowDown"] },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Align right" } }
+    ]
+}
