@@ -1,0 +1,22 @@
+{
+    "about": "With the whole table selected, Right to left sets the table's own direction (setModelDirectionTest.ts 'flip direction for table - LTR -> RTL'). #3103 puts a right-to-left table at the right edge, which its title, Support RTL on Table, and description ask for; directionFormatHandlerTest.ts 'RTL on table' asserts the justify-self: flex-end it uses, and #3345 later leaves that out inside a right-to-left container.",
+    "checks": [
+        {
+            "id": "table-right-to-left",
+            "kind": "css",
+            "basis": "map",
+            "selector": "table",
+            "expect": { "direction": "rtl" }
+        },
+        {
+            "id": "table-at-the-right-edge",
+            "kind": "layout",
+            "basis": "report",
+            "selector": "table",
+            "expect": { "rightGap": 0 }
+        },
+        { "id": "one-undo-turns-it-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["table-at-the-right-edge"]
+}

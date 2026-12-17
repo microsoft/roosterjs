@@ -1,0 +1,11 @@
+{
+    "about": "Insert a 3x3 table from the ribbon, type in A1, then drag from A1 to B2. The four cells from A1 to B2 are selected: they turn gray, the caret hides, and nothing else is selected.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [1, 1] } } }
+    ]
+}

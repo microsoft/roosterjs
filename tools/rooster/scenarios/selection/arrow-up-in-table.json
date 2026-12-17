@@ -1,0 +1,26 @@
+{
+    "about": "Insert a 3x3 table from the ribbon and type in its cells with Tab between them, up to B3. Then press ArrowUp at the end of B3 and type an exclamation mark. #3305 moves the caret to B2, the cell right above, where the mark lands; before it, the caret skipped a row to B1.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Tab" },
+        { "type": "C1" },
+        { "key": "Tab" },
+        { "type": "A2" },
+        { "key": "Tab" },
+        { "type": "B2" },
+        { "key": "Tab" },
+        { "type": "C2" },
+        { "key": "Tab" },
+        { "type": "A3" },
+        { "key": "Tab" },
+        { "type": "B3" },
+        { "key": "ArrowUp" },
+        { "type": "!" }
+    ]
+}

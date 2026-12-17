@@ -1,0 +1,11 @@
+{
+    "about": "Type two lines, select everything with Ctrl+A, then click Underline. Both lines are underlined and stay selected.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "ControlOrMeta+a" },
+        { "click": { "label": "Underline" } }
+    ]
+}

@@ -1,0 +1,15 @@
+{
+    "about": "Insert a link from the Insert tab whose text is a web address but whose address is another site: type https://www.example.com/ in Web address (URL), press Tab to Display as, and replace its text with www.bing.com. Then press Enter with the caret right after the link, and type a word on the new line. #3129 leaves a word that's already a link alone, so the link keeps its own address. Tab reaches Display as in dialogs from before #3387 too, which gave the fields their accessible names.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert" } },
+        { "click": { "label": "Insert link" } },
+        { "type": "https://www.example.com/" },
+        { "key": "Tab" },
+        { "key": "ControlOrMeta+a" },
+        { "type": "www.bing.com" },
+        { "click": { "text": "OK" } },
+        { "key": "Enter" },
+        { "type": "next" }
+    ]
+}

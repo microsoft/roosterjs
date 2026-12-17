@@ -1,0 +1,23 @@
+{
+    "about": "The link-turned-off-then-enter checks, plus an assumption: with Link turned off, Enter after a web address makes no link either. AutoFormat's own Enter tests expect that ('[Enter] should call promoteLink | autoTel' and '[Enter] should call promoteLink | autoMailto' in AutoFormatPluginTest.ts, from #3026), but no test runs AutoFormat and the Edit plugin together, and the Edit plugin's handleAutoLink links anyway. On master this fails on purpose: Enter makes www.example.com a link.",
+    "checks": [
+        {
+            "id": "no-link-on-space",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "text": "www.bing.com",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "no-link-on-enter",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "a",
+            "text": "www.example.com",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-removes-the-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

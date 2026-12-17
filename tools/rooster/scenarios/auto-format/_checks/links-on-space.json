@@ -1,0 +1,45 @@
+{
+    "about": "#3213: a space after a web address, a tel: number, or a mailto: address turns it into a link. A www address gets http:// in front, and tel: and mailto: links keep the text as their address (AutoFormatPluginTest.ts 'should call promoteLink', 'should call promoteLink with telephone | autoTel', and 'should call promoteLink with mailto | autoMailto'). A word that isn't an address isn't promoted (promoteLinkTest.ts 'No link'), so there are just three links.",
+    "checks": [
+        {
+            "id": "web-link",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "text": "www.bing.com",
+            "expect": { "count": 1, "attributes": { "href": "http://www.bing.com" } }
+        },
+        {
+            "id": "phone-link",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "text": "tel:5551234567",
+            "expect": { "count": 1, "attributes": { "href": "tel:5551234567" } }
+        },
+        {
+            "id": "email-link",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "text": "mailto:someone@example.com",
+            "expect": { "count": 1, "attributes": { "href": "mailto:someone@example.com" } }
+        },
+        {
+            "id": "three-links-only",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "expect": { "count": 3 }
+        },
+        {
+            "id": "text-as-typed",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "www.bing.com tel:5551234567 mailto:someone@example.com next" }
+        },
+        { "id": "one-undo-removes-the-new-line", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["web-link", "phone-link", "email-link", "three-links-only"]
+}
