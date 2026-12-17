@@ -1,0 +1,21 @@
+{
+    "about": "Dark Mode turns the editor dark gray with white text: the editor's own black and white become var() colors whose dark values getDarkColor gives (LifecyclePluginTest.ts 'Handle ContentChangedEvent, change color'; getDarkColorTest.ts: #ffffff to #333333, #000000 to #ffffff). Text typed before and after the switch shows white.",
+    "checks": [
+        {
+            "id": "editor-turns-dark",
+            "kind": "css",
+            "basis": "map",
+            "expect": { "backgroundColor": "rgb(51, 51, 51)", "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "text-turns-white",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Light and dark",
+            "effective": true,
+            "expect": { "color": "rgb(255, 255, 255)" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

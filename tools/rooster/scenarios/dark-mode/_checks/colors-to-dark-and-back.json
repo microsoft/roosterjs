@@ -1,0 +1,94 @@
+{
+    "about": "Dark Mode, then Dark Mode again, back to light: every color comes back as plain light colors, with no var() colors left in the content, and the editor turns white with black text again (transformColorTest.ts 'transform to light mode', 'has style colors' and 'has border colors on td with tableBorders true'; EditorTest.ts 'dark mode', which switches back with darkToLight; LifecyclePluginTest.ts 'Handle ContentChangedEvent, change color'). The Content Model keeps the same light colors the whole time.",
+    "checks": [
+        {
+            "id": "editor-turns-light-again",
+            "kind": "css",
+            "basis": "map",
+            "expect": { "backgroundColor": "rgb(255, 255, 255)", "color": "rgb(0, 0, 0)" }
+        },
+        {
+            "id": "red-text-is-red-again",
+            "kind": "css",
+            "basis": "map",
+            "selector": "span",
+            "text": "red",
+            "expect": { "color": "rgb(200, 38, 19)" }
+        },
+        {
+            "id": "highlight-is-yellow-again",
+            "kind": "css",
+            "basis": "map",
+            "selector": "span",
+            "text": "yellow",
+            "expect": { "backgroundColor": "rgb(255, 255, 0)", "color": "rgb(0, 0, 0)" }
+        },
+        {
+            "id": "shaded-cell-is-yellow-again",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "Shaded",
+            "expect": { "backgroundColor": "rgb(255, 255, 0)" }
+        },
+        {
+            "id": "cell-borders-are-black-again",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "Shaded",
+            "expect": {
+                "borderTopColor": "rgb(0, 0, 0)",
+                "borderRightColor": "rgb(0, 0, 0)",
+                "borderBottomColor": "rgb(0, 0, 0)",
+                "borderLeftColor": "rgb(0, 0, 0)"
+            }
+        },
+        {
+            "id": "no-var-colors-left",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "[style*=\"--darkColor\"]",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "red-text-is-the-same-in-the-model",
+            "kind": "model",
+            "basis": "map",
+            "where": { "segmentType": "Text", "text": "red" },
+            "expect": { "matches": { "format": { "textColor": "rgb(200, 38, 19)" } } }
+        },
+        {
+            "id": "cell-shade-and-borders-are-the-same-in-the-model",
+            "kind": "model",
+            "basis": "map",
+            "where": { "blockGroupType": "TableCell" },
+            "expect": {
+                "matches": {
+                    "format": {
+                        "backgroundColor": "rgb(255, 255, 0)",
+                        "borderTop": "1px solid rgb(0, 0, 0)"
+                    }
+                }
+            }
+        },
+        {
+            "id": "link-keeps-its-address",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a[href=\"https://example.com\"]",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "text-typed-after-the-switch-back-is-black",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "B2",
+            "effective": true,
+            "expect": { "color": "rgb(0, 0, 0)" }
+        },
+        { "id": "one-undo-removes-the-text-typed-after-the-switch-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

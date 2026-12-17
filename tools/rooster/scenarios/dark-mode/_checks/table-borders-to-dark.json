@@ -1,0 +1,40 @@
+{
+    "about": "#3216: switching to dark mode transforms table cells' border colors too, so black borders turn white (transformColorTest.ts 'transform to dark mode', 'has border colors on td with tableBorders true'; EditorTest.ts 'dark mode', which switches with tableBorders true; getDarkColorTest.ts: #000000 to #ffffff). The borders keep their width and style. DOM checks only: #3216 and its base predate the DevTools hook.",
+    "checks": [
+        {
+            "id": "borders-turn-white",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "A1",
+            "expect": {
+                "borderTopColor": "rgb(255, 255, 255)",
+                "borderRightColor": "rgb(255, 255, 255)",
+                "borderBottomColor": "rgb(255, 255, 255)",
+                "borderLeftColor": "rgb(255, 255, 255)"
+            }
+        },
+        {
+            "id": "borders-keep-their-width-and-style",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "A1",
+            "expect": {
+                "borderTopWidth": "3px",
+                "borderTopStyle": "solid",
+                "borderLeftWidth": "3px",
+                "borderLeftStyle": "solid"
+            }
+        },
+        {
+            "id": "editor-turns-dark",
+            "kind": "css",
+            "basis": "map",
+            "expect": { "backgroundColor": "rgb(51, 51, 51)", "color": "rgb(255, 255, 255)" }
+        },
+        { "id": "one-undo-removes-the-text-in-b2", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["borders-turn-white"]
+}

@@ -1,0 +1,9 @@
+{
+    "about": "Type a word, click the title bar's Dark Mode button, then type more. The editor turns dark gray and its text turns white.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Light" },
+        { "click": { "label": "Dark Mode" } },
+        { "type": " and dark" }
+    ]
+}

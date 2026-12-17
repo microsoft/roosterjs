@@ -1,0 +1,32 @@
+{
+    "about": "Selecting cells in dark mode: without a host color, the selection keeps the default gray, #C6C6C6, in dark mode too (SelectionPluginTest.ts 'init and dispose'; setTableCellsStyleTest.ts 'should use dark mode color when isDarkMode is true' reads the dark color the state holds). The cells' text stays white, and the cells keep their own unshaded background.",
+    "checks": [
+        {
+            "id": "selected-cells-get-the-default-gray",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "A1",
+            "expect": { "backgroundColor": "rgb(198, 198, 198)" }
+        },
+        {
+            "id": "selected-text-stays-white",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "B1",
+            "effective": true,
+            "expect": { "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "unselected-cell-stays-unshaded",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "A2",
+            "expect": { "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        { "id": "one-undo-removes-the-text-in-a2", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

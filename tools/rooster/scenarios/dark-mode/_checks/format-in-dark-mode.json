@@ -1,0 +1,54 @@
+{
+    "about": "Formatting in dark mode: Text color and Background color pass the picker's light color (react/ribbon/buttons/textColorButton.ts and backgroundColorButton.ts use lightModeColor), the editor writes it as var(--darkColor_<key>, <light color>) (textColorFormatHandlerTest.ts and backgroundColorFormatHandlerTest.ts 'Simple color in dark mode'), and reading it back gives the light color (colorTest.ts 'getColor with darkColorHandler', 'has style color, var value'). The dark values are getDarkColor's (getDarkColorTest.ts: #c82613 to #ff6847, #ffff00 to #383e00, #000000 to #ffffff).",
+    "checks": [
+        {
+            "id": "red-text-shows-its-dark-version",
+            "kind": "css",
+            "basis": "map",
+            "selector": "span",
+            "text": "red",
+            "expect": { "color": "rgb(255, 104, 71)" }
+        },
+        {
+            "id": "red-text-is-the-pickers-light-red-in-the-model",
+            "kind": "model",
+            "basis": "map",
+            "where": { "segmentType": "Text", "text": "red" },
+            "expect": { "matches": { "format": { "textColor": "#c82613" } } }
+        },
+        {
+            "id": "highlight-shows-its-dark-version",
+            "kind": "css",
+            "basis": "map",
+            "selector": "span",
+            "text": "yellow",
+            "expect": { "backgroundColor": "rgb(56, 62, 0)", "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "highlight-is-the-pickers-light-yellow-in-the-model",
+            "kind": "model",
+            "basis": "map",
+            "where": { "segmentType": "Text", "text": "yellow" },
+            "expect": {
+                "matches": { "format": { "backgroundColor": "#ffff00", "textColor": "#000000" } }
+            }
+        },
+        {
+            "id": "plain-text-shows-white",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Plain red",
+            "piece": "Plain",
+            "expect": { "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "plain-text-is-black-in-the-model",
+            "kind": "model",
+            "basis": "map",
+            "where": { "segmentType": "Text", "text": "Plain " },
+            "expect": { "matches": { "format": { "textColor": "rgb(0, 0, 0)" } } }
+        },
+        { "id": "one-undo-removes-the-highlight", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

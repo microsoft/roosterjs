@@ -1,0 +1,34 @@
+{
+    "about": "Ctrl+Z after a switch: the switch takes no undo step (EditorTest.ts 'dark mode' sends its contentChanged with skipUndo; UndoPluginTest.ts 'onContentChanged event, skip undo' takes no snapshot for it), so Ctrl+Z undoes the red made before the switch, and the editor stays dark. The light-mode snapshot comes back in dark mode colors (restoreSnapshotColorsTest.ts 'No known colors, from light mode to dark mode'), so the text shows white and stays black in the Content Model.",
+    "checks": [
+        {
+            "id": "ctrl-z-undid-the-red-not-the-text",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Hello!" }
+        },
+        {
+            "id": "restored-text-shows-white",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Hello",
+            "effective": true,
+            "expect": { "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "restored-text-is-black-in-the-model",
+            "kind": "model",
+            "basis": "map",
+            "where": { "segmentType": "Text", "text": "Hello!" },
+            "expect": { "matches": { "format": { "textColor": "rgb(0, 0, 0)" } } }
+        },
+        {
+            "id": "editor-stays-dark",
+            "kind": "css",
+            "basis": "map",
+            "expect": { "backgroundColor": "rgb(51, 51, 51)", "color": "rgb(255, 255, 255)" }
+        },
+        { "id": "one-undo-removes-the-exclamation-mark", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

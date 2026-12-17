@@ -1,0 +1,20 @@
+{
+    "about": "Insert a 2x2 table, type in A1, drag from A1 to B1 to select the first row, then pick Table Border Width, 2.25, Table Border Color, Black, and Table Border, All Borders. Switch to dark mode, then type in B2. #3216 made table borders follow dark mode, so the black borders turn white. The pen makes the first row's borders the same on both sides of #3216, whose new tables had gray borders before it.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "A1" },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [0, 1] } } },
+        { "click": { "label": "Table Border Width" } },
+        { "click": { "text": "2.25" } },
+        { "click": { "label": "Table Border Color" } },
+        { "click": { "title": "Black" } },
+        { "click": { "label": "Table Border" } },
+        { "click": { "text": "All Borders" } },
+        { "click": { "label": "Dark Mode" } },
+        { "click": { "cell": [1, 1] } },
+        { "type": "B2" }
+    ]
+}

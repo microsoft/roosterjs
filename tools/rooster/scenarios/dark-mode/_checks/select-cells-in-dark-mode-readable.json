@@ -1,0 +1,32 @@
+{
+    "about": "Selecting cells in dark mode. Without a host color, the selection keeps the default gray, #C6C6C6, in dark mode too (SelectionPluginTest.ts 'init and dispose'), so the cells' white text sits on light gray. A host's own selection color gets a dark version from getDarkColor (SelectionPluginTest.ts 'init with different options'). Whether the default should get one too is an assumption: getDarkColor of #C6C6C6 is rgb(87, 87, 87).",
+    "checks": [
+        {
+            "id": "selected-cells-get-a-dark-mode-gray",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "A1",
+            "expect": { "backgroundColor": "rgb(87, 87, 87)" }
+        },
+        {
+            "id": "selected-text-stays-white",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "B1",
+            "effective": true,
+            "expect": { "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "unselected-cell-stays-unshaded",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "A2",
+            "expect": { "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        { "id": "one-undo-removes-the-text-in-a2", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
