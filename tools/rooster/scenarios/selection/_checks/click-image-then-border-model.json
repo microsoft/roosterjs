@@ -1,0 +1,39 @@
+{
+    "about": "click-image-then-border.json plus the Content Model side, for builds with the DevTools hook: the image is the selection, as an image selection (SelectionPluginTest.ts 'Image selection, mouse down to a image'; imageProcessorTest.ts 'Image with image selection'), and none of the text around it is selected.",
+    "checks": [
+        {
+            "id": "image-selected",
+            "kind": "model",
+            "basis": "map",
+            "where": {
+                "segmentType": "Image",
+                "isSelected": true,
+                "isSelectedAsImageSelection": true
+            },
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "text-not-selected",
+            "kind": "model",
+            "basis": "map",
+            "where": { "segmentType": "Text", "isSelected": true },
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "selection-outline",
+            "kind": "css",
+            "basis": "map",
+            "selector": "img",
+            "expect": { "outlineStyle": "solid", "outlineColor": "rgb(219, 98, 108)" }
+        },
+        {
+            "id": "border-on-the-image",
+            "kind": "css",
+            "basis": "map",
+            "selector": "img",
+            "expect": { "borderTopStyle": "solid", "borderTopWidth": "16px" }
+        },
+        { "id": "one-undo-removes-the-border", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
