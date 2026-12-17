@@ -1,0 +1,34 @@
+{
+    "about": "--- and Enter replace the line with a horizontal line: an hr with a 1px solid bottom border and no top border, shown inline-block (AutoFormatPluginTest.ts 'Add divider ---'). In a list item, the dashes stay as text and no line appears (insertHorizontalLineIntoModelTest.ts 'should not insert horizontal line when inside a list item'). What Enter does next in the list belongs to the lists area.",
+    "checks": [
+        {
+            "id": "one-horizontal-line",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "hr",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "line-style-from-dashes",
+            "kind": "css",
+            "basis": "map",
+            "selector": "hr",
+            "expect": {
+                "borderTopStyle": "none",
+                "borderBottomStyle": "solid",
+                "borderBottomWidth": "1px",
+                "display": "inline-block"
+            }
+        },
+        {
+            "id": "dashes-stay-in-the-list",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "li",
+            "text": "---",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-removes-the-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

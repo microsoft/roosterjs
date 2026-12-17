@@ -1,0 +1,29 @@
+{
+    "about": "Copying a table's first row and pasting it right after the table adds the row to the table, as a fourth row, instead of starting a second table. #3449's description asks for this: with the caret directly after a table, a pasted table's rows join it. Its test asserts the paste on its own (mergeModelTest.ts 'Merge table after a table with the same number of columns').",
+    "checks": [
+        {
+            "id": "row-joins-the-table",
+            "kind": "table",
+            "basis": "report",
+            "expect": {
+                "rows": 4,
+                "columns": 3,
+                "cells": [
+                    ["A1", "B1", "C1"],
+                    ["", "", ""],
+                    ["", "", ""],
+                    ["A1", "B1", "C1"]
+                ]
+            }
+        },
+        {
+            "id": "still-one-table",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "table",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

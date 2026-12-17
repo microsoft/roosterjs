@@ -1,0 +1,16 @@
+{
+    "about": "Insert a 2x2 table, type A1 and B1, switch to dark mode, type in A2, then drag from A1 to B1 to select the first row. The selected cells get the same light gray as in light mode, behind their white text.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "click": { "label": "Dark Mode" } },
+        { "click": { "cell": [1, 0] } },
+        { "type": "A2" },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [0, 1] } } }
+    ]
+}

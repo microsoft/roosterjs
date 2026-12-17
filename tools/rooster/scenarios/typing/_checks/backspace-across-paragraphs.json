@@ -1,0 +1,22 @@
+{
+    "about": "Backspace on a selection from one paragraph into another deletes it, leaves the caret where the selection started (packages/roosterjs-content-model-dom/test/modelApi/editing/deleteSelectionTest.ts 'Multiple text selection in multiple paragraphs'), and moves what's left of the last paragraph up into the first ('Multiple paragraphs, undeletable segment is in the last paragraph' in the same file).",
+    "checks": [
+        {
+            "id": "one-paragraph",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "div",
+            "expect": { "count": 1 }
+        },
+        { "id": "rest-joins-up", "kind": "text", "basis": "map", "expect": { "equals": "Firrd" } },
+        {
+            "id": "caret-after-fir",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments[1].segmentType",
+            "expect": { "equals": "SelectionMarker" }
+        },
+        { "id": "one-undo-restores-the-three-lines", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

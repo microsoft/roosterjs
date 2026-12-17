@@ -1,0 +1,22 @@
+{
+    "about": "#3305: ArrowUp in a table cell moves the caret to the cell right above it, keeping its place across the line. SelectionPluginTest.ts 'From Range, Press Up - preserves cursor horizontal position' expects Up from the bottom-right cell of a 3x3 table to land in the middle-right one, but it mocks the hit test, so it can't catch a hit test that lands a row too high, which is what #3305 fixed; this scenario checks the cell. The mark typed next goes into B2, and B1 stays as it was. DOM checks only, since the commits around the fix predate the DevTools hook.",
+    "checks": [
+        {
+            "id": "caret-moves-up-one-row",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 3,
+                "columns": 3,
+                "cells": [
+                    ["A1", "B1", "C1"],
+                    ["A2", "B2!", "C2"],
+                    ["A3", "B3", ""]
+                ]
+            }
+        },
+        { "id": "one-undo-removes-the-mark", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["caret-moves-up-one-row"]
+}

@@ -1,0 +1,14 @@
+{
+    "about": "Type three paragraphs, select from the start of the first to the start of the third (Ctrl+Home, then Shift+Down twice), and click Paragraph, Add space before. All three paragraphs get 12pt above them, the third too, though the selection only touches its start: since #3306, spacing includes that paragraph on purpose. Align right leaves it alone (align-right-selected-paragraphs).",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "Enter" },
+        { "type": "Three" },
+        { "key": ["Control+Home", "Shift+ArrowDown", "Shift+ArrowDown"] },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Add space before" } }
+    ]
+}

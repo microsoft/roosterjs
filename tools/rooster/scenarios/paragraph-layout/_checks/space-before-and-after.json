@@ -1,0 +1,28 @@
+{
+    "about": "Add space before sets the paragraph's top margin and makes it a p (setParagraphMarginTest.ts 'Collapsed selection'); the demo's button passes 12pt, which reads 16px. The space-after button passes 8pt for the bottom margin (spaceBeforeAfterButtons.ts), which setParagraphMargin handles with the same code, but no test sets a bottom margin, so that check's basis is an assumption.",
+    "checks": [
+        {
+            "id": "space-before",
+            "kind": "css",
+            "basis": "map",
+            "text": "Spaced",
+            "expect": { "marginTop": "16px" }
+        },
+        {
+            "id": "space-after",
+            "kind": "css",
+            "basis": "assumption",
+            "text": "Spaced",
+            "expect": { "marginBottom": { "min": "10.6px", "max": "10.7px" } }
+        },
+        {
+            "id": "paragraph-is-a-p",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "p",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-removes-the-space-after", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

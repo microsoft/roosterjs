@@ -1,0 +1,24 @@
+{
+    "about": "Type a line, select one word, make it 20pt and underlined from the Text tab, then press Ctrl+Space (Clear format).",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Font size" } },
+        { "click": { "text": "20" } },
+        { "click": { "label": "Underline" } },
+        { "key": "ControlOrMeta+Space" }
+    ]
+}

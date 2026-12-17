@@ -1,0 +1,17 @@
+{
+    "about": "Make a bulleted list from the Paragraph tab with Apple, Banana, Cherry, and Date, select Banana and Cherry with Shift+Down and Shift+End, then cut with Ctrl+X. Apple and Date stay, with an empty bullet between them where the caret is.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Bulleted list" } },
+        { "type": "Apple" },
+        { "key": "Enter" },
+        { "type": "Banana" },
+        { "key": "Enter" },
+        { "type": "Cherry" },
+        { "key": "Enter" },
+        { "type": "Date" },
+        { "key": ["ArrowUp", "ArrowUp", "Home", "Shift+ArrowDown", "Shift+End"] },
+        { "key": "ControlOrMeta+x" }
+    ]
+}

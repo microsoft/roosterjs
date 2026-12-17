@@ -41,10 +41,10 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 
 ### Typing and editing
 
--   ⬜ typing: Type text and press Enter, Backspace, Delete, or Tab in paragraphs, lists, and tables. `plugins/edit/`. Platform: Android, Mac.
+-   🟡 [typing](typing.md), 18 scenarios ✅ and four fixes proven: Type text and press Enter, Backspace, Delete, or Tab in paragraphs, lists, and tables. `plugins/edit/`. Platform: Android, Mac.
 -   ⬜ shortcuts: Ctrl+B, I, and U, clear format, undo and redo, bullets and numbering, font size, list indent. `plugins/shortcut/`. Platform: Mac (Cmd).
 -   ⬜ undo-redo: Undo and redo edits (the demo's Undo Snapshots pane shows the stack). `core/corePlugin/undo/`, `core/command/undo/`, `core/command/redo/`. Platform: Mac.
--   ⬜ selection: Select text, table cells, and images with the mouse and keyboard. `core/corePlugin/selection/`. Platform: Safari.
+-   🟡 [selection](selection.md), 12 scenarios ✅ and four fixes proven: Select text, table cells, and images with the mouse and keyboard. `core/corePlugin/selection/`. Platform: Safari.
 -   ⬜ pending-format: Turn on bold or pick a font with nothing selected, then type; new text uses the default format. `core/corePlugin/format/`. Platform: Android IME.
 -   ⬜ ime: Compose text with an IME, such as CJK input or a mobile keyboard. `core/corePlugin/domEvent/DOMEventPlugin.ts`. Platform: Android; partly manual.
 -   ⬜ touch: Tap to place the caret; double-tap to select a word. `plugins/touch/`. Platform: touch devices; partly manual.
@@ -52,30 +52,30 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 ### Clipboard, Markdown, and export
 
 -   🟡 [paste](paste.md), eight cases ✅: Paste with Ctrl+V, the ribbon, or the paste-options button; content from Word, Excel, PowerPoint, OneNote, Google Sheets, and Word Online is cleaned up for its source. `core/command/paste/`, `plugins/paste/`, `react/pasteOptions/`. Platform: Android, Safari.
--   ⬜ copy-cut: Copy and cut selected content. `core/corePlugin/copyPaste/`, `core/command/cutCopy/`. Platform: Safari.
+-   🟡 [copy-cut](copy-cut.md), 16 scenarios pass and three fixes proven: Copy and cut selected content. `core/corePlugin/copyPaste/`, `core/command/cutCopy/`. Platform: Safari.
 -   ⬜ drag-drop: Drag content into or within the editor; dropped HTML is sanitized. `plugins/dragAndDrop/`. Partly manual for files dragged from the OS.
--   ⬜ markdown-typing: Type `*bold*`, `_italic_`, `~strike~`, or `` `code` `` and get the formatting. `plugins/markdown/`.
--   ⬜ markdown-convert: Turn Markdown into editor content and back (the demo's Markdown Editor pane). `markdown/`.
+-   🟡 [markdown-typing](markdown-typing.md), 12 scenarios ✅ and one fix proven: Type `*bold*`, `_italic_`, `~strike~`, or `` `code` `` and get the formatting. `plugins/markdown/`.
+-   🟡 [markdown-convert](markdown-convert.md), 12 samples ✅ and four fixes proven: Turn Markdown into editor content and back (the demo's Markdown Editor pane). `markdown/`.
 -   ⬜ export: Export content as HTML or plain text (title bar Export). `core/command/exportContent/`.
 
 ### Text formatting (Text tab)
 
--   ⬜ text-style: Bold, italic, underline, strikethrough, superscript, subscript, and change case. `api/segment/`.
--   ⬜ font-and-color: Font, font size (set, grow, shrink), text color, and highlight color. `api/segment/`.
--   ⬜ clear-format: Remove formatting from the selection. `api/format/clearFormat.ts`.
+-   🟡 [text-style](text-style.md), 13 scenarios ✅ and one fix proven: Bold, italic, underline, strikethrough, superscript, subscript, and change case. `api/segment/`.
+-   🟡 [font-and-color](font-and-color.md), 10 scenarios ✅ and one fix proven: Font, font size (set, grow, shrink), text color, and highlight color. `api/segment/`.
+-   🟡 [clear-format](clear-format.md), 8 scenarios ✅ and one fix proven: Remove formatting from the selection. `api/format/clearFormat.ts`.
 -   ⬜ format-painter: Copy formatting onto other text (demo sample). `controlsV2/plugins/FormatPainterPlugin.ts`.
 
 ### Paragraphs and lists (Paragraph tab)
 
--   ⬜ paragraph-layout: Alignment, LTR or RTL direction, indent and outdent, line spacing, and space before and after. `api/block/`.
+-   🟡 [paragraph-layout](paragraph-layout.md), 13 scenarios ✅ and two fixes proven: Alignment, LTR or RTL direction, indent and outdent, line spacing, and space before and after. `api/block/`.
 -   ⬜ block-styles: Headings, block quote, and code. `api/block/`, `api/segment/toggleCode.ts`.
 -   ⬜ lists: Bulleted and numbered lists, list styles, list level, and start number. `api/list/`.
 
 ### Links, images, tables, and other inserted content
 
 -   ⬜ links: Insert and remove links; hover shows a tooltip; Ctrl+click (Cmd+click on Mac) opens the link. `api/link/`, `plugins/hyperlink/`. Platform: Mac.
--   ⬜ images: Insert and change images; set size, text wrap, border, shadow, and alt text. `api/image/`.
--   ⬜ image-edit: Resize, rotate, crop, and flip an image. `plugins/imageEdit/`. Platform: touch, Safari.
+-   🟡 [images](images.md), 13 scenarios ✅ and two fixes proven: Insert and change images; set size, text wrap, border, shadow, and alt text. `api/image/`.
+-   🟡 [image-edit](image-edit.md), 10 scenarios ✅ and three fixes proven: Resize, rotate, crop, and flip an image. `plugins/imageEdit/`. Platform: touch, Safari.
 -   🟡 [tables](tables.md), 12 scenarios ✅ and four fixes proven: Insert and format tables, including a total row and last column; shade, border, merge, split, insert and delete rows and columns, set cell size, distribute rows and columns, and align. `api/table/`.
 -   ⬜ table-edit: Use hover handles to insert rows and columns, resize, move, and select rows or columns. `plugins/tableEdit/`. Platform: touch.
 -   ⬜ horizontal-lines: Insert a horizontal line (Insert tab), then click it and resize it with its handles or the arrow keys. `api/block/insertHorizontalLine.ts`, `plugins/horizontalLineEdit/`.
@@ -83,7 +83,7 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 
 ### Automatic formatting and pickers
 
--   ⬜ auto-format: As you type, get bullets, numbering, links, phone and email links, hyphens, fractions, ordinals, horizontal lines, and text direction. `plugins/autoFormat/`.
+-   🟡 [auto-format](auto-format.md), 9 scenarios ✅ and four fixes proven: As you type, get bullets, numbering, links, phone and email links, hyphens, fractions, ordinals, horizontal lines, and text direction. `plugins/autoFormat/`.
 -   ⬜ custom-replace: Replace typed strings, such as `;)` with an emoji. `plugins/customReplace/`.
 -   🟡 [picker](picker.md), 13 scenarios ✅ and one fix proven: A trigger character opens a picker (demo sample: `@`). `plugins/picker/`, `controlsV2/plugins/SamplePickerPlugin.tsx`.
 -   🟡 [emoji](emoji.md), 12 scenarios ✅: Typing `:` opens an emoji picker, built on the picker plugin. `react/emoji/`.
@@ -97,7 +97,7 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 
 ### Editor-wide behavior
 
--   ⬜ dark-mode: Switch to dark mode and back (title bar Dark Mode). `core/editor/Editor.ts` (`setDarkModeState`), `packages/roosterjs-color-utils/`.
+-   🟡 [dark-mode](dark-mode.md), 10 scenarios ✅ and two changes proven: Switch to dark mode and back (title bar Dark Mode). `core/editor/Editor.ts` (`setDarkModeState`), `packages/roosterjs-color-utils/`.
 -   ⬜ zoom: Zoom the editor (title bar Zoom scales it and fires `zoomChanged`). `controlsV2/demoButtons/zoomButton.ts`.
 -   ⬜ announcements: Screen reader announcements, such as table selection and list auto-correct. `plugins/announce/`, `core/coreApi/announce/`.
 -   ⬜ hidden-properties: Hidden properties, such as undeletable links, survive a reset from HTML (demo Undeleteable Text preset). `plugins/hiddenProperty/`.

@@ -1,0 +1,9 @@
+{
+    "about": "Paste _colors.html in light mode: a hand-written white-on-black line, standing in for a copy from a dark-themed app, and a line with blue text and a yellow highlight. Press Escape, switch to dark mode, then press Ctrl+End, Enter, and Ctrl+V to paste the same clipboard again in dark mode. Both copies get the same light colors in the Content Model and show the same dark versions, so the white-on-black line shows flipped, dark on white, as #2870 describes.",
+    "paste": "_colors.html",
+    "steps": [
+        { "key": "Escape" },
+        { "click": { "label": "Dark Mode" } },
+        { "key": ["Control+End", "Enter", "ControlOrMeta+v"] }
+    ]
+}

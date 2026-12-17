@@ -1,0 +1,4 @@
+{
+    "about": "Click in the editor and type a sentence with a word between asterisks. When the closing asterisk goes in, the Markdown plugin drops both asterisks and makes the word bold, and the next word isn't bold.",
+    "steps": [{ "click": { "selector": "#RoosterJsContentDiv" } }, { "type": "Make it *bold* now" }]
+}

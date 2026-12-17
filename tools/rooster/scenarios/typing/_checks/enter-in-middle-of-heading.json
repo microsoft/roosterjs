@@ -1,0 +1,21 @@
+{
+    "about": "Enter in the middle of a heading splits its text at the caret, and the first half stays a heading (handleEnterOnParagraphTest.ts 'Not deleted, split current paragraph' for the split; no test covers headings, so the heading check is an assumption). What the second half becomes isn't asserted by any test: enter-in-middle-of-heading-keeps-heading.json adds the assumption that it stays a heading too, and fails on master.",
+    "checks": [
+        {
+            "id": "text-splits-at-the-caret",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Head ing" }
+        },
+        {
+            "id": "head-stays-heading",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "h1",
+            "nth": 0,
+            "expect": { "equals": "Head" }
+        },
+        { "id": "one-undo-unsplits", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

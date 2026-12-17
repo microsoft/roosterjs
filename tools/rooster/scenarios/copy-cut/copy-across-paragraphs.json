@@ -1,0 +1,38 @@
+{
+    "about": "Type two lines, select from the second word of the first line to the first word of the second with Shift+Right, copy with Ctrl+C, then paste with Ctrl+V on a new line at the end. The copy keeps its line break, so it pastes as two lines.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "First line" },
+        { "key": "Enter" },
+        { "type": "Second line" },
+        {
+            "key": [
+                "Control+Home",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight"
+            ]
+        },
+        {
+            "key": [
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight"
+            ]
+        },
+        { "key": "ControlOrMeta+c" },
+        { "key": ["Control+End", "Enter"] },
+        { "key": "ControlOrMeta+v" }
+    ]
+}

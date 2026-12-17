@@ -1,0 +1,20 @@
+{
+    "about": "Assumption, needs maintainer confirmation: Paste text from the \"(Ctrl)\" paste options pastes the Markdown as text, as typed. On master the paste it makes is converted again, since the Markdown paste plugin converts every paste that came from a Ctrl+V and can't tell which paste option made it. No test covers a paste option after a Markdown paste.",
+    "checks": [
+        {
+            "id": "markdown-as-text",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "contains": ["# Notes", "**bold**"] }
+        },
+        {
+            "id": "no-heading",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "h1",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

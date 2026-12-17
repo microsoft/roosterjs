@@ -1,0 +1,15 @@
+{
+    "about": "With auto direction on, as in the demo, typing turns this right-to-left paragraph left to right again, since its first letter is left to right. The tests cover a narrower case: AutoFormatPluginTest.ts 'updates an RTL paragraph after inserting the first LTR character' rechecks a right-to-left paragraph whose only letter was just typed, and setModelDirectionTest.ts 'uses LTR when the first strong character is LTR' then picks left to right. A later letter, as here, needs maintainer confirmation, so this check's basis is an assumption.",
+    "checks": [
+        {
+            "id": "back-to-left-to-right",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "div",
+            "textContains": "Hello world",
+            "expect": { "direction": "ltr" }
+        },
+        { "id": "one-undo-removes-the-new-line", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

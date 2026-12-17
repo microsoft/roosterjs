@@ -1,0 +1,21 @@
+{
+    "about": "Clear format on a link keeps the link and removes its own text color, so it shows the browser's link blue again (clearModelFormatTest.ts 'Model with link').",
+    "checks": [
+        {
+            "id": "still-a-link",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "expect": { "count": 1, "attributes": { "href": "http://www.bing.com" } }
+        },
+        {
+            "id": "link-color-removed",
+            "kind": "css",
+            "basis": "map",
+            "selector": "a",
+            "expect": { "color": "rgb(0, 0, 238)" }
+        },
+        { "id": "one-undo-restores-red", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

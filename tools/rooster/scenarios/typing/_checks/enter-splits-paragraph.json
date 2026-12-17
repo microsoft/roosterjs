@@ -1,0 +1,37 @@
+{
+    "about": "Enter in the middle of a paragraph splits it at the caret: the text before stays, the text after moves to a new paragraph, and the caret goes to its start (handleEnterOnParagraphTest.ts 'Not deleted, split current paragraph').",
+    "checks": [
+        {
+            "id": "two-paragraphs",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "div",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "hello-stays",
+            "kind": "text",
+            "basis": "map",
+            "selector": "div",
+            "nth": 0,
+            "expect": { "equals": "Hello" }
+        },
+        {
+            "id": "world-moves-down",
+            "kind": "text",
+            "basis": "map",
+            "selector": "div",
+            "nth": 1,
+            "expect": { "equals": "World" }
+        },
+        {
+            "id": "caret-before-world",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[1].segments[0].segmentType",
+            "expect": { "equals": "SelectionMarker" }
+        },
+        { "id": "one-undo-unsplits", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

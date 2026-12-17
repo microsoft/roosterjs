@@ -1,0 +1,42 @@
+{
+    "about": "Paste text, picked right after pasting a copied row, starts again from the content as it was before the paste (mergePasteContentTest.ts 'clone model for second paste, and clear cache'), so the table is back to three rows. That it then puts the copy's plain text below the table, each cell's text on a line of its own, is an assumption: no test copies cells and pastes their text. Its parts are asserted: a table's plain text has each cell's text on its own line (contentModelToTextTest.ts 'model with table'), and pasted text keeps its lines (createPasteFragmentTest.ts 'Has text, paste text, 3 lines').",
+    "checks": [
+        {
+            "id": "table-back-to-three-rows",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 3,
+                "columns": 3,
+                "cells": [
+                    ["A1", "B1", "C1"],
+                    ["", "", ""],
+                    ["", "", ""]
+                ]
+            }
+        },
+        {
+            "id": "each-cell-on-its-own-line-below",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "table ~ div",
+            "expect": { "min": 3 }
+        },
+        {
+            "id": "first-line-is-a1",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "table + div",
+            "text": "A1",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "text-below-in-order",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "A1 B1 C1 A1 B1 C1" }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

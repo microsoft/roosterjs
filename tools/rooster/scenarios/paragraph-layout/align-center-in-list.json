@@ -1,0 +1,12 @@
+{
+    "about": "Click Paragraph, Bulleted list, type two items, then click Align center with the caret in the second. A list item centers with align-self, and the list becomes a flex column.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Bulleted list" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "click": { "label": "Align center" } }
+    ]
+}

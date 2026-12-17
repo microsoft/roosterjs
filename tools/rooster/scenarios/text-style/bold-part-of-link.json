@@ -1,0 +1,22 @@
+{
+    "about": "Type a web address and a space, so it turns into a link, select \"bing\" inside it, then click Bold. #3297 keeps the link one link, with the bold inside it; before, the bold split it into three links.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "http://www.bing.com " },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Bold" } }
+    ]
+}

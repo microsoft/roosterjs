@@ -1,0 +1,23 @@
+{
+    "about": "Text color, Red on a selected word colors that word #c82613 (setTextColorTest.ts 'With selection'; the color comes from react/colorPicker/utils/textColors.ts) and leaves the rest of the line black ('With separate selection').",
+    "checks": [
+        {
+            "id": "word-red",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "warm",
+            "expect": { "color": "rgb(200, 38, 19)" }
+        },
+        {
+            "id": "rest-black",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "Bring a",
+            "expect": { "color": "rgb(0, 0, 0)" }
+        },
+        { "id": "one-undo-restores-black", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

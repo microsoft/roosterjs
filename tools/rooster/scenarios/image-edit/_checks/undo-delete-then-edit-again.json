@@ -1,0 +1,22 @@
+{
+    "about": "#3414: while an image was being edited, its wrapper had an id (ImageEditShadowRoot) and a fixed width and height. Ctrl+Z after Delete brings the image back inside that wrapper, so editing it again turned its paragraph into a div with that id, and the text after the image ended up outside it. Since #3414 the wrapper has neither, and the image stays in its paragraph next to its text. This comes from #3414's PR description ('The id and styles on image wrapper were causing it to persist on the editor after quit image editing, adding multiples div on the editor'), so the basis is report. The undo check undoes the dashed border.",
+    "checks": [
+        {
+            "id": "no-element-keeps-the-wrapper-id",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "#ImageEditShadowRoot",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "image-stays-in-its-paragraph",
+            "kind": "text",
+            "basis": "report",
+            "selector": "p:has(img)",
+            "expect": { "contains": "Text after the image." }
+        },
+        { "id": "one-undo-removes-the-border", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["no-element-keeps-the-wrapper-id", "image-stays-in-its-paragraph"]
+}

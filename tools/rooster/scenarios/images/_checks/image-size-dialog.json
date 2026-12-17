@@ -1,0 +1,19 @@
+{
+    "about": "Image Size sets the selected image's width and height to the CSS values typed in the dialog (setImageSizeTest.ts 'Sets both dimensions and preserves other image properties', which sets both in px, as here): 100 x 50.",
+    "checks": [
+        {
+            "id": "image-100-by-50",
+            "kind": "image",
+            "basis": "map",
+            "selector": "img",
+            "expect": {
+                "count": 1,
+                "width": "100px",
+                "height": "50px",
+                "alt": "Four colored squares"
+            }
+        },
+        { "id": "one-undo-restores-the-size", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,13 @@
+{
+    "about": "Shift+Delete on selected text cuts. The editor leaves it to the browser (keyboardDeleteTest.ts 'Delete+Shift on range selection should not call formatContentModel to allow browser cut'), so the browser fires a cut, which #2585's description says it should. So Ctrl+V at the end of the second line pastes the cut line there, and the first line is left empty.",
+    "checks": [
+        {
+            "id": "line-moved-to-the-end",
+            "kind": "text",
+            "basis": "report",
+            "expect": { "equals": "Here:Move me" }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

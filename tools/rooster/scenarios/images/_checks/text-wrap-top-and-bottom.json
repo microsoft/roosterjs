@@ -1,0 +1,14 @@
+{
+    "about": "Text wrap: Top and bottom makes the image a block with no float, so it gets a line of its own (setImageTextWrapTest.ts 'Top and bottom').",
+    "checks": [
+        {
+            "id": "image-on-its-own-line",
+            "kind": "css",
+            "basis": "map",
+            "selector": "img",
+            "expect": { "display": "block", "float": "none" }
+        },
+        { "id": "one-undo-puts-it-back-inline", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

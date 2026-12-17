@@ -1,0 +1,11 @@
+{
+    "about": "Type Hello, click Paragraph, Right to left, then type ' world' and press Enter. The demo turns on auto direction (autoDirection in AutoFormatPlugin), which turns the paragraph back to left to right when the w is typed, since its first letter is left to right. Auto direction also makes an undo step of its own in the middle of the typing, which rooster's undo check doesn't follow, so the scenario ends with Enter for the check to undo.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Right to left" } },
+        { "type": " world" },
+        { "key": "Enter" }
+    ]
+}
