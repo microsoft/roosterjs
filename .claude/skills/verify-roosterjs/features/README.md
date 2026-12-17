@@ -60,9 +60,9 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 
 ### Text formatting (Text tab)
 
--   ⬜ text-style: Bold, italic, underline, strikethrough, superscript, subscript, and change case. `api/segment/`.
--   ⬜ font-and-color: Font, font size (set, grow, shrink), text color, and highlight color. `api/segment/`.
--   ⬜ clear-format: Remove formatting from the selection. `api/format/clearFormat.ts`.
+-   🟡 [text-style](text-style.md), 13 scenarios ✅ and one fix proven: Bold, italic, underline, strikethrough, superscript, subscript, and change case. `api/segment/`.
+-   🟡 [font-and-color](font-and-color.md), 10 scenarios ✅ and one fix proven: Font, font size (set, grow, shrink), text color, and highlight color. `api/segment/`.
+-   🟡 [clear-format](clear-format.md), 8 scenarios ✅ and one fix proven: Remove formatting from the selection. `api/format/clearFormat.ts`.
 -   ⬜ format-painter: Copy formatting onto other text (demo sample). `controlsV2/plugins/FormatPainterPlugin.ts`.
 
 ### Paragraphs and lists (Paragraph tab)
