@@ -1,0 +1,23 @@
+{
+    "about": "#3075: Enter at the start of a paragraph with no element of its own, like the bare text in a pasted cell, moves the text down a line on the first press. That's what #3075's description asks for ('If Enter is pressed at the start of a implicit paragraph, the content does not do anything'), so the check's basis is report: its test, splitParagraphTest.ts 'Implicit paragraph with selection marker only and removeImplicitParagraph false', covers an implicit paragraph with only the caret in it. Before the fix, the first Enter left the text where it was.",
+    "checks": [
+        {
+            "id": "a1-moves-down-a-line",
+            "kind": "layout",
+            "basis": "report",
+            "selector": "div",
+            "text": "A1",
+            "within": "td",
+            "expect": { "topGap": { "min": 10 } }
+        },
+        {
+            "id": "cells-keep-their-text",
+            "kind": "table",
+            "basis": "assumption",
+            "expect": { "rows": 1, "columns": 2, "cells": [["A1", "B1"]] }
+        },
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["a1-moves-down-a-line"]
+}

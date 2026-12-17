@@ -1,0 +1,14 @@
+{
+    "about": "Tab with Hel selected at the start of Hello. The tests cover a selection in the middle of a paragraph ('expanded range | tab on paragraph' in keyboardTabTest.ts, which replaces it with one en space and doesn't indent; see tab-over-selection-in-middle), not one that starts at the paragraph's first segment, so the check that the paragraph doesn't indent is an assumption. On master, handleTabOnParagraph finds no selection here and Tab goes to the browser. tab-over-selection-at-paragraph-start-replaces-it.json adds the assumption that Tab replaces the selection with one en space, as it does in the middle, and fails on master.",
+    "checks": [
+        {
+            "id": "not-indented",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "div",
+            "expect": { "marginLeft": "0px" }
+        },
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

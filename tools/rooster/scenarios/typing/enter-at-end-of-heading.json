@@ -1,0 +1,13 @@
+{
+    "about": "Type Title, make it Heading 1 from the Paragraph tab, press End and Enter, then type Body. The heading stays a heading, and the new line after it is a normal paragraph.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Title" },
+        { "click": { "label": "Heading" } },
+        { "click": { "text": "Heading 1" } },
+        { "key": "End" },
+        { "key": "Enter" },
+        { "type": "Body" }
+    ]
+}

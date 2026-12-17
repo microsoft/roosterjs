@@ -1,0 +1,9 @@
+{
+    "about": "Start a numbered list from the Paragraph tab, then press Shift+Enter on the empty item. Shift+Enter adds a line inside the same list item, so the list keeps one item with two lines; Enter there would end the list instead.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Numbered List" } },
+        { "key": "Shift+Enter" }
+    ]
+}

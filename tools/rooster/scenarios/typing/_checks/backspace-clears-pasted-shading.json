@@ -1,0 +1,15 @@
+{
+    "about": "#3094: Backspace on an empty line with nothing left to delete clears the line's own paragraph format, such as a pasted background color (deleteParagraphStyleTest.ts 'should delete paragraph style when paragraph is empty'). Before the fix, the background stayed until the editor reloaded (#3087).",
+    "checks": [
+        {
+            "id": "background-cleared",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "expect": { "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["background-cleared"]
+}
