@@ -1,0 +1,28 @@
+{
+    "about": "Enter in the middle of a heading, plus the assumption that both halves stay headings, as they do in Word. No test asserts it, and splitParagraph doesn't copy the heading's tag, so on master ing becomes a normal paragraph and this file fails on purpose, on ing-stays-heading. If that's intended, drop ing-stays-heading, and with it this file, which otherwise repeats enter-in-middle-of-heading.json.",
+    "checks": [
+        {
+            "id": "text-splits-at-the-caret",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Head ing" }
+        },
+        {
+            "id": "head-stays-heading",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "h1",
+            "nth": 0,
+            "expect": { "equals": "Head" }
+        },
+        {
+            "id": "ing-stays-heading",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "h1",
+            "expect": { "count": 2 }
+        },
+        { "id": "one-undo-unsplits", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

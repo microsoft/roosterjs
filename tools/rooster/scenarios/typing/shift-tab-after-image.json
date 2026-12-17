@@ -1,0 +1,19 @@
+{
+    "about": "Paste _image-between-words.html, put the caret right after the image (Ctrl+Home, End, five Lefts), press Shift+Tab, then type x. With an image right before the caret there's nothing to outdent, so the editor leaves Shift+Tab to the browser, which moves focus out of the editor, to More commands on the ribbon, and the x doesn't land in the editor (#3474). No check reads focus, so the typed x shows where it went. If focus ever went to the page itself, rooster would put it back in the editor before typing, and the x would land there even on a correct build.",
+    "paste": "_image-between-words.html",
+    "steps": [
+        {
+            "key": [
+                "Control+Home",
+                "End",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft"
+            ]
+        },
+        { "key": "Shift+Tab" },
+        { "type": "x" }
+    ]
+}

@@ -1,0 +1,22 @@
+{
+    "about": "Image Border Style, Width, and Color each change one part of the border and keep the rest (applyImageBorderFormatTest.ts 'apply only style to image without format', 'apply only width to image with format in points', and 'apply only color to image with format'), with the 5 px corner radius the demo's border buttons pass (setImageBorderTest.ts 'Doc with selection and image - set style'). 12 pt is 16 px.",
+    "checks": [
+        {
+            "id": "dashed-16px-red-border",
+            "kind": "css",
+            "basis": "map",
+            "selector": "img",
+            "expect": {
+                "borderTopStyle": "dashed",
+                "borderRightStyle": "dashed",
+                "borderBottomStyle": "dashed",
+                "borderLeftStyle": "dashed",
+                "borderTopWidth": "16px",
+                "borderTopColor": "rgb(200, 38, 19)",
+                "borderTopLeftRadius": "5px"
+            }
+        },
+        { "id": "one-undo-restores-the-color", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

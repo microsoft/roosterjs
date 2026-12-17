@@ -1,0 +1,31 @@
+{
+    "about": "#3595, needs maintainer confirmation: the scenario's checks, plus the cleared word staying regular in a list item whose number is bold, as the bug report #3595 expects. No test covers it: an editor's model always has a default format, so clearModelFormat leaves the item's own format, which has the bold, alone, then resets the word to the default format, which has no bold of its own, so the word takes the item's bold.",
+    "checks": [
+        {
+            "id": "words-before-regular",
+            "kind": "css",
+            "basis": "report",
+            "textContains": "warm",
+            "piece": "Bring a",
+            "expect": { "fontWeight": "400" }
+        },
+        {
+            "id": "word-after-regular",
+            "kind": "css",
+            "basis": "report",
+            "textContains": "warm",
+            "piece": "hat",
+            "expect": { "fontWeight": "400" }
+        },
+        {
+            "id": "cleared-word-regular",
+            "kind": "css",
+            "basis": "report",
+            "textContains": "warm",
+            "piece": "warm",
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-goes-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

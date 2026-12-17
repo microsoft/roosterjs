@@ -1,0 +1,9 @@
+{
+    "about": "Paste _image-in-table.html, a table whose first cell holds only the image. Click the text in the second cell, press Home and ArrowLeft to reach the end of the first cell, select the image with Shift+ArrowLeft, and press Delete. The image goes; the table keeps its row and both cells.",
+    "paste": "_image-in-table.html",
+    "steps": [
+        { "click": { "text": "Beside the image" } },
+        { "key": ["Home", "ArrowLeft", "Shift+ArrowLeft"] },
+        { "key": "Delete" }
+    ]
+}

@@ -1,0 +1,30 @@
+{
+    "about": "One click into a row that Insert below just added and selected, then typing: the row is there with the typed text (insertTableRowTest.ts 'table with single selection' asserts the new row), A1 keeps its 20pt (an assumption that guards the setup), and one Ctrl+Z takes back the Enter.",
+    "checks": [
+        {
+            "id": "row-inserted",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 3,
+                "columns": 2,
+                "cells": [
+                    ["Big", ""],
+                    ["New", ""],
+                    ["", ""]
+                ]
+            }
+        },
+        {
+            "id": "first-row-stays-20pt",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "Big",
+            "effective": true,
+            "expect": { "fontSize": "26.6667px" }
+        },
+        { "id": "one-undo-removes-the-new-line", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

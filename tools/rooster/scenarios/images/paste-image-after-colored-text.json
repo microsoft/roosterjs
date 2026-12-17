@@ -1,0 +1,13 @@
+{
+    "about": "Paste the library's image-png-only.json, a clipboard with only a PNG on it, as a screenshot tool copies it. Close the paste options with Escape, pick Text, Text color, Red, type \"Red\", paste the image again with Ctrl+V, and type \"after\". #3433 keeps the text after the pasted image red; before it, a normal paste of only an image made the text typed after it black.",
+    "paste": "../../samples/paste/image-png-only.json",
+    "steps": [
+        { "key": "Escape" },
+        { "click": { "label": "Text" } },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Red" } },
+        { "type": "Red" },
+        { "key": "ControlOrMeta+v" },
+        { "type": "after" }
+    ]
+}

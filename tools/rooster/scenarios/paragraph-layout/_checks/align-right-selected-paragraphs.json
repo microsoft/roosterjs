@@ -1,0 +1,28 @@
+{
+    "about": "Align right aligns every selected paragraph to the end, which is the right in left-to-right text (setAlignmentTest.ts 'With multiple selections'). A paragraph the selection only touches at its start isn't aligned (setAlignmentTest.ts 'With unmeaningful selections').",
+    "checks": [
+        {
+            "id": "one-aligned-right",
+            "kind": "css",
+            "basis": "map",
+            "text": "One",
+            "expect": { "textAlign": "right" }
+        },
+        {
+            "id": "two-aligned-right",
+            "kind": "css",
+            "basis": "map",
+            "text": "Two",
+            "expect": { "textAlign": "right" }
+        },
+        {
+            "id": "three-unchanged",
+            "kind": "css",
+            "basis": "map",
+            "text": "Three",
+            "expect": { "textAlign": "start" }
+        },
+        { "id": "one-undo-unaligns", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

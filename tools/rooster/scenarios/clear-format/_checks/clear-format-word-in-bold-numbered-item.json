@@ -1,0 +1,23 @@
+{
+    "about": "Clear format on one word of a list item leaves the item's other words as they were. The bug report #3595 expects that, and it already happens; clearModelFormatTest.ts 'Model with text selection' asserts it in a plain paragraph.",
+    "checks": [
+        {
+            "id": "words-before-regular",
+            "kind": "css",
+            "basis": "report",
+            "textContains": "warm",
+            "piece": "Bring a",
+            "expect": { "fontWeight": "400" }
+        },
+        {
+            "id": "word-after-regular",
+            "kind": "css",
+            "basis": "report",
+            "textContains": "warm",
+            "piece": "hat",
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-goes-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

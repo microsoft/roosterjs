@@ -1,0 +1,9 @@
+{
+    "about": "Paste _image.html, press Escape to close the \"(Ctrl)\" paste-options button, select the image with the keyboard (Ctrl+Home, then Shift+ArrowRight), and press Shift+F10, the keyboard's way to open the right-click menu. #3418 keeps the image selected as an image, so the image menu opens (Add alternate text, Size, Crop image, and more). Pressing Shift turns an image selection into a text range around the image, and before #3418 nothing turned it back.",
+    "paste": "_image.html",
+    "steps": [
+        { "key": "Escape" },
+        { "key": ["Control+Home", "Shift+ArrowRight"] },
+        { "key": "Shift+F10" }
+    ]
+}

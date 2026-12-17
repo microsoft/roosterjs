@@ -1,0 +1,15 @@
+{
+    "about": "Ctrl+B on a selection that is partly bold makes all of it bold (toggleBoldTest.ts 'With mixed selection'; ShortcutPluginTest.ts 'bold' asserts that Ctrl+B calls toggleBold).",
+    "checks": [
+        {
+            "id": "whole-line-bold",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "effective": true,
+            "expect": { "fontWeight": "700" }
+        },
+        { "id": "one-undo-goes-back-to-one-bold-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,13 @@
+{
+    "about": "Type three lines, click the second line to the right of its text, then type an exclamation mark. The click puts the caret at the end of that line, so the mark lands there.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "Enter" },
+        { "type": "Three" },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(2)" } },
+        { "type": "!" }
+    ]
+}

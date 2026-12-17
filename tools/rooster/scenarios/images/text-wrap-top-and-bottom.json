@@ -1,0 +1,9 @@
+{
+    "about": "Click the image, then Image, Text wrap: Top and bottom. The image gets a line of its own, and the text goes below it.",
+    "paste": "_image.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Text wrap: Top and bottom" } }
+    ]
+}

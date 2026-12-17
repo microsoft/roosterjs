@@ -1,0 +1,9 @@
+{
+    "about": "Type HelloWorld, move the caret back five characters with the Left arrow, then press Enter. The paragraph splits at the caret: Hello stays, and World moves to a new paragraph with the caret at its start.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "HelloWorld" },
+        { "key": ["ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft"] },
+        { "key": "Enter" }
+    ]
+}

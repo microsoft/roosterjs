@@ -1,0 +1,13 @@
+{
+    "about": "#3372: with just a caret inside a word, Capitalize Each Word capitalizes that word once (changeCapitalizationTest.ts 'Capitalize with collapsed selection in the middle of a word') and leaves the other words alone, since the caret grows only to its own word (adjustWordSelectionTest.ts 'Adjust Multiple Words').",
+    "checks": [
+        {
+            "id": "caret-word-capitalized-once",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "bring a Warm hat" }
+        },
+        { "id": "one-undo-restores-lowercase", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
