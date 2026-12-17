@@ -1,0 +1,19 @@
+{
+    "about": "Insert a 2x2 table from the ribbon, type in its cells, drag from A1 to B2 to select the whole table, then click Paragraph, Right to left. With the whole table selected, Right to left sets the table's own direction: its first column moves to the right, and #3103 moves the table to the right edge.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Tab" },
+        { "type": "A2" },
+        { "key": "Tab" },
+        { "type": "B2" },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [1, 1] } } },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Right to left" } }
+    ]
+}

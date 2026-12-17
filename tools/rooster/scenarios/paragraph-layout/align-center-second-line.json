@@ -1,0 +1,9 @@
+{
+    "about": "Paste _two-lines.html, one paragraph whose two lines a line break (<br>) separates, as in an address copied from a web page. The paste leaves the caret on an empty line below it, so press Up to move into the second line, then click Paragraph, Align center. #2955 splits the paragraph at its line breaks first, so only the caret's line centers. Shift+Enter can't set this up: in the demo it starts a new paragraph, like Enter.",
+    "paste": "_two-lines.html",
+    "steps": [
+        { "key": "ArrowUp" },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Align center" } }
+    ]
+}

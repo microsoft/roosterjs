@@ -1,0 +1,16 @@
+{
+    "about": "Click the image, drag its right-side handle to the middle of the image, then click the Image tab to end the edit. The image gets narrower and keeps its height. Last, Image Border Style, dashed, so one Ctrl+Z undoes the last change exactly.",
+    "paste": "../images/_image.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        {
+            "drag": {
+                "from": { "selector": ".r_resizeH[data-x='e'][data-y='']" },
+                "to": { "selector": ".r_imageB" }
+            }
+        },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Image Border Style" } },
+        { "click": { "text": "dashed" } }
+    ]
+}

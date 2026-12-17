@@ -1,0 +1,20 @@
+{
+    "about": "Size, Medium in the image's menu sets the image to half its natural size (createImageEditMenuProvider.tsx: Medium is 0.5). No test covers the menu, so this is an assumption that needs maintainer confirmation.",
+    "checks": [
+        {
+            "id": "half-the-natural-size",
+            "kind": "image",
+            "basis": "assumption",
+            "selector": "img",
+            "expect": {
+                "count": 1,
+                "width": "100px",
+                "height": "50px",
+                "naturalWidth": 200,
+                "naturalHeight": 100
+            }
+        },
+        { "id": "one-undo-restores-the-size", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,113 @@
+{
+    "about": "Dark Mode shows each color's dark version and keeps the light one in the Content Model. The switch writes each color as var(--darkColor_<key>, <light color>) and puts the dark value on the editor (transformColorTest.ts 'transform to dark mode', 'has style colors' and 'has border colors on td with tableBorders true'; EditorTest.ts 'dark mode', with tableBorders true). The dark values are getDarkColor's (getDarkColorTest.ts: #c82613 to #ff6847, #ffff00 to #383e00, #000000 to #ffffff, #ffffff to #333333), and reading a var() color back gives its light color (colorTest.ts 'getColor with darkColorHandler', 'has style color, var value'; borderColorFormatHandlerTest.ts 'Parse border with CSS variable in dark mode'). Text typed in dark mode gets the light black too.",
+    "checks": [
+        {
+            "id": "editor-turns-dark",
+            "kind": "css",
+            "basis": "map",
+            "expect": { "backgroundColor": "rgb(51, 51, 51)", "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "red-text-shows-its-dark-version",
+            "kind": "css",
+            "basis": "map",
+            "selector": "span",
+            "text": "red",
+            "expect": { "color": "rgb(255, 104, 71)" }
+        },
+        {
+            "id": "red-text-stays-light-in-the-model",
+            "kind": "model",
+            "basis": "map",
+            "where": { "segmentType": "Text", "text": "red" },
+            "expect": { "matches": { "format": { "textColor": "rgb(200, 38, 19)" } } }
+        },
+        {
+            "id": "highlight-shows-its-dark-version",
+            "kind": "css",
+            "basis": "map",
+            "selector": "span",
+            "text": "yellow",
+            "expect": { "backgroundColor": "rgb(56, 62, 0)", "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "highlight-stays-light-in-the-model",
+            "kind": "model",
+            "basis": "map",
+            "where": { "segmentType": "Text", "text": "yellow" },
+            "expect": {
+                "matches": { "format": { "backgroundColor": "rgb(255, 255, 0)" } }
+            }
+        },
+        {
+            "id": "plain-text-shows-white",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Plain red",
+            "piece": "Plain",
+            "expect": { "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "shaded-cell-shows-its-dark-version",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "Shaded",
+            "expect": { "backgroundColor": "rgb(56, 62, 0)" }
+        },
+        {
+            "id": "cell-borders-turn-white",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "Shaded",
+            "expect": {
+                "borderTopColor": "rgb(255, 255, 255)",
+                "borderRightColor": "rgb(255, 255, 255)",
+                "borderBottomColor": "rgb(255, 255, 255)",
+                "borderLeftColor": "rgb(255, 255, 255)"
+            }
+        },
+        {
+            "id": "cell-shade-and-borders-stay-light-in-the-model",
+            "kind": "model",
+            "basis": "map",
+            "where": { "blockGroupType": "TableCell" },
+            "expect": {
+                "matches": {
+                    "format": {
+                        "backgroundColor": "rgb(255, 255, 0)",
+                        "borderTop": "1px solid rgb(0, 0, 0)"
+                    }
+                }
+            }
+        },
+        {
+            "id": "link-keeps-its-address",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a[href=\"https://example.com\"]",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "text-typed-in-dark-mode-shows-white",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "B2",
+            "effective": true,
+            "expect": { "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "text-typed-in-dark-mode-is-light-black-in-the-model",
+            "kind": "model",
+            "basis": "map",
+            "where": { "segmentType": "Text", "text": "B2" },
+            "expect": {
+                "matches": { "format": { "textColor": "rgb(0, 0, 0)" } }
+            }
+        },
+        { "id": "one-undo-removes-the-text-typed-in-dark-mode", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

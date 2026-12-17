@@ -1,0 +1,31 @@
+{
+    "about": "#3306: with a selection across paragraphs that ends at the start of the next one, the Add space before button toggles: the first click adds the space, and the second takes it away again. #3306's description reports that before the fix, the paragraph the selection ends in was left out, so Format State got no margin and the space buttons broke; on the commit before the fix, rooster sees the second click leave the space on. No test covers the button. The fix gives every paragraph the selection touches the same format (collectSelectionsTest.ts 'removeUnmeaningful=false keeps trailing selection marker paragraph'). DOM checks only, since the commits around the fix predate the DevTools hook.",
+    "checks": [
+        {
+            "id": "first-line-space-taken-away",
+            "kind": "css",
+            "basis": "report",
+            "selector": "p",
+            "text": "One",
+            "expect": { "marginTop": "0px" }
+        },
+        {
+            "id": "second-line-space-taken-away",
+            "kind": "css",
+            "basis": "report",
+            "selector": "p",
+            "text": "Two",
+            "expect": { "marginTop": "0px" }
+        },
+        {
+            "id": "third-line-no-space",
+            "kind": "css",
+            "basis": "report",
+            "text": "Three",
+            "expect": { "marginTop": "0px" }
+        },
+        { "id": "one-undo-puts-the-space-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["first-line-space-taken-away", "second-line-space-taken-away"]
+}

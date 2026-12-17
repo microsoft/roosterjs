@@ -1,0 +1,28 @@
+{
+    "about": "Shift+Enter on an empty numbered item adds a line inside the same list item instead of ending the list: the item keeps two lines (keyboardEnterTest.ts 'Single empty list item, shift', whose list is numbered).",
+    "checks": [
+        {
+            "id": "numbered-list",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "ol",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "one-item",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "li",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "two-lines-in-the-item",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "li > div",
+            "expect": { "count": 2 }
+        },
+        { "id": "one-undo-removes-the-line", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

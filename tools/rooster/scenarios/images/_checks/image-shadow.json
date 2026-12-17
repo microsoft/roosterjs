@@ -1,0 +1,20 @@
+{
+    "about": "Image Shadow sets the image's box shadow, and the demo passes a 4 px margin to make room for it (setImageBoxShadowTest.ts 'Doc with selection and image'). bottomRight is 4px 4px 3px #aaaaaa (controlsV2/demoButtons/imageBoxShadowButton.ts).",
+    "checks": [
+        {
+            "id": "shadow-and-margins",
+            "kind": "css",
+            "basis": "map",
+            "selector": "img",
+            "expect": {
+                "boxShadow": "rgb(170, 170, 170) 4px 4px 3px 0px",
+                "marginTop": "4px",
+                "marginRight": "4px",
+                "marginBottom": "4px",
+                "marginLeft": "4px"
+            }
+        },
+        { "id": "one-undo-removes-the-shadow", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,35 @@
+{
+    "about": "Auto-format works inside table cells: * and a space make a list in the cell, and --- and Enter a horizontal line. No test covers a table cell for these triggers, so its checks are assumptions: what RoosterJS does on master, recorded until a maintainer confirms it.",
+    "checks": [
+        {
+            "id": "bulleted-list-in-a1",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "td ul",
+            "textContains": "Apples",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "horizontal-line-in-b1",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "td hr",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "cells-keep-their-text",
+            "kind": "table",
+            "basis": "assumption",
+            "expect": {
+                "rows": 2,
+                "columns": 2,
+                "cells": [
+                    ["Apples", "Below"],
+                    ["", ""]
+                ]
+            }
+        },
+        { "id": "one-undo-removes-the-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,15 @@
+{
+    "about": "Type a word and make it red in light mode, switch to dark mode, then press Ctrl+Z. The switch takes no undo step, so Ctrl+Z undoes the red, and the light-mode snapshot comes back in dark mode colors. Then press End and type an exclamation mark, so the last change is one the editor can undo.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        { "key": "Shift+Home" },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Red" } },
+        { "click": { "label": "Dark Mode" } },
+        { "key": "ControlOrMeta+z" },
+        { "key": "End" },
+        { "type": "!" }
+    ]
+}
