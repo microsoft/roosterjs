@@ -49,8 +49,8 @@ async function runSelftest(options, { runOrVerify }) {
             0,
             7
         )}): up, doctor, paste, observe, checks, screenshot, key, click, undo, down, run, verify`,
-        expected: 'every step exits 0',
-        actual: smoke.ok ? 'every step exited 0' : smoke.failed,
+        expected: 'every step exits as expected and saves what it should',
+        actual: smoke.ok ? 'every step did' : smoke.failed,
         ok: smoke.ok,
         detail: smoke.failed,
         out: path.relative(repoRoot, smokeOut),

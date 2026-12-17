@@ -22,6 +22,7 @@ const {
     waitForCleanups,
 } = require('./lib/builds');
 const { loadCase, adHocCase, runCase, EXIT_CODES, RESULT_SCHEMA } = require('./lib/runCase');
+const { loadSample } = require('./lib/samples');
 const { basisLabel } = require('./lib/checks');
 
 const { repoRoot, UsageError, createLogger, seconds, short, writeJson } = common;
@@ -64,7 +65,7 @@ Check and compare (one command, fresh browser):
   selftest [--sha <sha>] [--quick]                    Re-prove every case, the wrong-build check, and a
                                                       zero-difference diff, after a smoke test of the
                                                       documented first drive (--quick: only that, about
-                                                      30 seconds with a cached build)
+                                                      3 minutes with a cached build)
   build --sha <sha> [--patch <file>]                  Build (or check the cached build of) a commit
   builds [--clear]                                    List (or remove) cached demo builds
 
@@ -345,6 +346,11 @@ async function runOrVerify(options) {
             harness.tree
         )}; results in ${out}`
     );
+    // A Word copy's warning or note doesn't stop the run; it says what to check.
+    loadSample(path.join(options.caseDir, caseDef.sample), repoRoot).warnings.forEach(warning => {
+        warnings.push(warning.text);
+        log(`${warning.level == 'warning' ? 'Warning' : 'Note'}: ${warning.text}`);
+    });
 
     try {
         for (const [role, sha, patchFile] of roles) {
@@ -538,7 +544,9 @@ function sameBundleWarning(base, candidate) {
  * not fixed: the candidate fails a check whose basis isn't assumption.
  * needs judgment: it would be verified, but the candidate fails checks whose basis is assumption.
  * Nobody asked for those, so they can't reject a fix on their own.
- * inconclusive: anything else, including any blocked run.
+ * inconclusive: anything else, including any blocked run, and two pages that loaded the same build
+ * byte for byte, unless the case is a control: a candidate that can't differ from the base tests
+ * no fix.
  */
 function compareRuns(caseDef, base, candidate) {
     const blocked = [
@@ -552,6 +560,7 @@ function compareRuns(caseDef, base, candidate) {
     const rejecting = candidateFailures.filter(check => check.basis != 'assumption');
     const named = checks => checks.map(check => `${check.id} [${basisLabel(check)}]`).join(', ');
     const said = checks => checks.map(check => sentence(check.summary)).join('. ') + '.';
+    const sameBuild = sameLoadedBuild(base, candidate);
 
     if (blocked.length) {
         return {
@@ -560,10 +569,25 @@ function compareRuns(caseDef, base, candidate) {
                 .map(([role, result]) => `The ${role} couldn't run: ${result.reason}`)
                 .join(' '),
         };
-    } else if (base.mode != candidate.mode || base.sample.sha256 != candidate.sample.sha256) {
+    } else if (
+        base.mode != candidate.mode ||
+        base.sample.clipboardSha256 != candidate.sample.clipboardSha256
+    ) {
         return {
             outcome: 'inconclusive',
             reason: 'The two runs used different paste modes or samples.',
+        };
+    } else if (sameBuild && !isControl) {
+        return {
+            outcome: 'inconclusive',
+            reason: `The base and candidate pages loaded the same build byte for byte (${BUNDLE_FILE} sha256 ${sameBuild.slice(
+                0,
+                12
+            )}), so the candidate can't behave differently, and this run tests no fix. ${
+                candidateFailures.length
+                    ? `The candidate's run fails ${named(candidateFailures)}.`
+                    : "The candidate's run passes every check."
+            } To check one build, use run; to require that both builds pass, make the checks a control with "expectedBaseFailures": [].`,
         };
     } else if (rejecting.length) {
         return {
@@ -663,6 +687,29 @@ function compareBase(caseDef, base, expected, isControl) {
     }
 
     return { outcome: 'verified', note: `The base fails as expected (${failingIds.join(', ')})` };
+}
+
+/**
+ * The bundle's sha256 when the base and candidate pages loaded the same files byte for byte
+ * (index.html and every script), or null. It reads what each page loaded, not the build manifests,
+ * so it's the code that actually ran.
+ */
+function sameLoadedBuild(base, candidate) {
+    const loaded = result =>
+        ((result.observedBuild && result.observedBuild.files) || []).filter(
+            file => file.status == 200 && file.sha256
+        );
+    const baseFiles = loaded(base);
+    const candidateFiles = loaded(candidate);
+    const bundle = baseFiles.find(file => file.path == BUNDLE_FILE);
+    const same =
+        !!bundle &&
+        baseFiles.length == candidateFiles.length &&
+        baseFiles.every(file =>
+            candidateFiles.some(other => other.path == file.path && other.sha256 == file.sha256)
+        );
+
+    return same ? bundle.sha256 : null;
 }
 
 function sentence(text) {
