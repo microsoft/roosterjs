@@ -1,0 +1,24 @@
+{
+    "about": "Dragging the rotate handle turns the image by the drag's angle, and ending the edit writes a turned copy whose box fits it. The tests are narrower: rotatorTest.ts asserts only angles snapped to 10 degrees (minRotateDeg 10; its 'Rotate alt key' passes altkey, so it snaps too), while the demo doesn't snap, and applyChangeTest.ts 'Write back with rotate only' (Chrome only) asserts only a quarter turn. So both checks are assumptions that need maintainer confirmation. This drag turns the image about 1.2 radians (69 degrees), so the 200 x 100 image's box becomes about 166 x 223. The undo check undoes the dashed border.",
+    "checks": [
+        {
+            "id": "turned-by-the-drag",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "img[data-editing-info*='\"angleRad\":1.']",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "box-fits-the-turned-image",
+            "kind": "image",
+            "basis": "assumption",
+            "selector": "img",
+            "expect": {
+                "width": { "min": "150px", "max": "180px" },
+                "height": { "min": "210px", "max": "235px" }
+            }
+        },
+        { "id": "one-undo-removes-the-border", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

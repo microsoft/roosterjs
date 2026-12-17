@@ -1,0 +1,12 @@
+{
+    "about": "Click the image, then Image, Rotate Image, Right. Click in the next paragraph and press Ctrl+Z. The rotation is undone, but the image stays inside the span the editor wraps it in while editing (needs maintainer confirmation). It ends with Ctrl+Z, so rooster can't check one more Ctrl+Z.",
+    "paste": "../images/_image.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Rotate Image" } },
+        { "click": { "text": "Right", "nth": 1 } },
+        { "click": { "text": "The next paragraph." } },
+        { "key": "ControlOrMeta+z" }
+    ]
+}

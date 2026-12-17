@@ -1,0 +1,10 @@
+{
+    "about": "Click the image, then Image, Image Shadow, bottomRight. The image gets a gray shadow below and to the right, and a 4 px margin on every side.",
+    "paste": "_image.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Image Shadow" } },
+        { "click": { "text": "bottomRight" } }
+    ]
+}

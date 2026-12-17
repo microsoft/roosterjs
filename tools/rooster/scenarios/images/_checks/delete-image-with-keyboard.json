@@ -1,0 +1,20 @@
+{
+    "about": "Delete with the image selected removes the image and leaves the caret in its place (deleteSelectionTest.ts 'Delete image with border'), and the text after the image stays (deleteSegmentTest.ts 'paragraph has segments, deleting image', where text follows the image).",
+    "checks": [
+        {
+            "id": "image-deleted",
+            "kind": "image",
+            "basis": "map",
+            "selector": "img",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "text-after-it-stays",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "contains": "Text after the image." }
+        },
+        { "id": "one-undo-brings-the-image-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

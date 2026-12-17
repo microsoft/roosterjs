@@ -1,0 +1,11 @@
+{
+    "about": "Select the image with the keyboard (Escape to close the paste options, Ctrl+Home, then Shift+ArrowRight), open its menu with Shift+F10, and pick Size, Medium. The image becomes half its natural size.",
+    "paste": "../images/_image.html",
+    "steps": [
+        { "key": "Escape" },
+        { "key": ["Control+Home", "Shift+ArrowRight"] },
+        { "key": "Shift+F10" },
+        { "click": { "text": "Size", "nth": 3 } },
+        { "click": { "text": "Medium" } }
+    ]
+}

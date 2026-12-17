@@ -1,0 +1,12 @@
+{
+    "about": "Click the image, then Image, Flip Image, horizontal. The image is mirrored left to right. Last, Image Border Style, dashed, so one Ctrl+Z undoes the last change exactly.",
+    "paste": "../images/_image.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Flip Image" } },
+        { "click": { "text": "horizontal" } },
+        { "click": { "label": "Image Border Style" } },
+        { "click": { "text": "dashed" } }
+    ]
+}

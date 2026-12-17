@@ -1,0 +1,23 @@
+{
+    "about": "#3492's proof. Give the image a solid border (Image, Image Border Style, solid), click it to show its handles, shrink it with the bottom-right handle, then drag the rotate handle to the right-side handle. It ends while the image is still being edited, since #3492 is about the editing frame: with the fix, the frame stays the image's new size plus the border; before it, the frame went back to the image's size before the edit. It can't keep the undo house rule (one Ctrl+Z ends the edit first), and its _ name keeps it out of diff.",
+    "paste": "../images/_image.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Image Border Style" } },
+        { "click": { "text": "solid" } },
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        {
+            "drag": {
+                "from": { "selector": ".r_resizeH[data-x='e'][data-y='s']" },
+                "to": { "selector": ".r_imageB" }
+            }
+        },
+        {
+            "drag": {
+                "from": { "selector": ".r_rotateH" },
+                "to": { "selector": ".r_resizeH[data-x='e'][data-y='']" }
+            }
+        }
+    ]
+}
