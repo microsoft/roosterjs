@@ -1,0 +1,14 @@
+{
+    "about": "Open the side pane's Markdown Editor, type two headings, a line of text, a rule, and a quote, then click Convert. Convert replaces the editor's content with the converted Markdown.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Markdown Editor" } },
+        { "click": { "title": "Plain Text Editor" } },
+        { "type": "# Title\n## Section\nBody text\n\n---\n> A quote" },
+        {
+            "click": {
+                "selector": "textarea[title='Plain Text Editor'] + div > button:text-is('Convert')"
+            }
+        }
+    ]
+}

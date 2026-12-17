@@ -1,0 +1,9 @@
+{
+    "about": "Type *bold*, then press Backspace right away. Backspace right after the conversion undoes it, so the asterisks come back, and the next word goes after them.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Make it *bold*" },
+        { "key": "Backspace" },
+        { "type": " now" }
+    ]
+}

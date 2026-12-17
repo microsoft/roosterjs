@@ -1,0 +1,20 @@
+{
+    "about": "With Bold turned off under Markdown in Editor Options, asterisks stay as typed (markdownPluginTest.ts 'Feature disabled - should not trigger setFormat for bold').",
+    "checks": [
+        {
+            "id": "asterisks-stay",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Make it *bold* now" }
+        },
+        {
+            "id": "not-bold",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "b",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

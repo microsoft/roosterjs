@@ -1,0 +1,27 @@
+{
+    "about": "#3405: a numbered list after a paragraph starts at its own first number, so the second list shows 1 and 2 again (convertMarkdownToContentModelTest.ts 'should restart numbering for a new ordered list separated by a paragraph').",
+    "checks": [
+        {
+            "id": "second-list-restarts",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "listType": "OL", "text": "Step one", "markerText": "1." },
+                    { "listType": "OL", "text": "Step two", "markerText": "2." },
+                    { "listType": "OL", "text": "Step three", "markerText": "1." },
+                    { "listType": "OL", "text": "Step four", "markerText": "2." }
+                ]
+            }
+        },
+        {
+            "id": "paragraph-between",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Step one Step two Test Step three Step four" }
+        },
+        { "id": "one-undo-unconverts", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["second-list-restarts"]
+}

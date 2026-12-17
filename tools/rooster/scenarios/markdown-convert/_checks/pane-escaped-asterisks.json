@@ -1,0 +1,35 @@
+{
+    "about": "#3365: a backslash before an asterisk shows the asterisk as typed and drops the backslash, so the first line isn't italic (parseInlineSegmentsTest.ts 'should treat an escaped asterisk as literal and not start italic', with the same line), and an escaped asterisk inside italic text doesn't end it (parseInlineSegmentsTest.ts 'should still parse formatting around escaped markers', with the same line).",
+    "checks": [
+        {
+            "id": "escaped-asterisks-show",
+            "kind": "text",
+            "basis": "map",
+            "selector": "div",
+            "expect": { "equals": "*not italic*" }
+        },
+        {
+            "id": "first-line-not-italic",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "text": "*not italic*",
+            "effective": true,
+            "expect": { "fontStyle": "normal" }
+        },
+        {
+            "id": "escaped-asterisk-inside-italic",
+            "kind": "text",
+            "basis": "map",
+            "selector": "i",
+            "expect": { "equals": "italic * still italic" }
+        },
+        { "id": "one-undo-unconverts", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": [
+        "escaped-asterisks-show",
+        "first-line-not-italic",
+        "escaped-asterisk-inside-italic"
+    ]
+}

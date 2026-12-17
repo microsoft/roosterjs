@@ -1,0 +1,20 @@
+{
+    "about": "Assumption, needs maintainer confirmation: a tilde right after a space shouldn't close a pair, so two home-folder paths stay as typed. On master both tildes go and '/notes and ' is struck through. No test covers a closing marker after a space.",
+    "checks": [
+        {
+            "id": "paths-stay-as-typed",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Copy ~/notes and ~/docs too" }
+        },
+        {
+            "id": "nothing-struck-through",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "s",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
