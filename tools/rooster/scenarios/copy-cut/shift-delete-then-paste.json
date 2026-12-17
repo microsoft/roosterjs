@@ -1,0 +1,13 @@
+{
+    "about": "Type two lines, select the first with Ctrl+Home and Shift+End, cut it with Shift+Delete, then paste it with Ctrl+V at the end of the second line. The editor leaves Shift+Delete to the browser, which cuts, so the line moves.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Move me" },
+        { "key": "Enter" },
+        { "type": "Here:" },
+        { "key": ["Control+Home", "Shift+End"] },
+        { "key": "Shift+Delete" },
+        { "key": "Control+End" },
+        { "key": "ControlOrMeta+v" }
+    ]
+}

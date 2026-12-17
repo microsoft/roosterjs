@@ -1,0 +1,10 @@
+{
+    "about": "Paste a small image, click it to select it, copy with Ctrl+C, press Right to put the caret after it, then paste with Ctrl+V. The copy pastes as a second image.",
+    "paste": "../../samples/paste/image-png-only.json",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "key": "ControlOrMeta+c" },
+        { "key": "ArrowRight" },
+        { "key": "ControlOrMeta+v" }
+    ]
+}
