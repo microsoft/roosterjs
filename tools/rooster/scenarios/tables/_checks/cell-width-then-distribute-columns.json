@@ -1,0 +1,23 @@
+{
+    "about": "After A1 is set to 200 px wide, Distribute columns with the caret in a cell makes both columns 160 px, keeping the table's 320 px (distributeTableSizeTest.ts 'distributes all columns for a caret in a cell').",
+    "checks": [
+        {
+            "id": "first-column-160",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "Wide",
+            "expect": { "width": "160px" }
+        },
+        {
+            "id": "second-column-160",
+            "kind": "css",
+            "basis": "map",
+            "selector": "tr:first-child > td",
+            "nth": 1,
+            "expect": { "width": "160px" }
+        },
+        { "id": "one-undo-undistributes", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

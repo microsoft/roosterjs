@@ -28,8 +28,8 @@ const { NO_HOOK_NOTE } = require('./demo');
  * image        { selector?, nth?, expect: { count | loaded | src | alt | width | height |
  *              naturalWidth | naturalHeight | attributes } }
  * undo         { expect?: { empty: true } } one Ctrl+Z puts the editor back to how it was before
- *              the paste, or with empty: true, leaves it with no text. All undo checks share one
- *              Ctrl+Z.
+ *              the last change (the paste, or a later action that changed the editor), or with
+ *              empty: true, leaves it with no text. All undo checks share one Ctrl+Z.
  * noPageErrors { consoleErrors? } no uncaught errors (and, if asked, no console errors) since
  *              the page loaded
  * pasteSource  { from?, expect: 'wordDesktop' } the paste path the editor took (inferred), or
@@ -68,7 +68,8 @@ model         path ("blocks[0].format") | where ({ "blockType": "Table" })
 image         selector (default "img"), nth
               expect: { count | loaded | src | alt | width | height | naturalWidth | naturalHeight |
                         attributes }
-undo          expect: { empty: true } (optional; default: back to how it was before the paste)
+undo          expect: { empty: true } (optional; default: back to how it was before the last change,
+              the paste or a later action that changed the editor)
 noPageErrors  consoleErrors: true (optional)
 pasteSource   from: "path" (default) | "editor" | "clipboard"
               expect: "wordDesktop" | "wacComponents" | "excel" | "powerPointDesktop" |
@@ -478,14 +479,14 @@ async function finishChecks(demo, checks, results) {
                     : `After one Ctrl+Z the editor still shows "${afterText.slice(0, 80)}"`
                 : undo.reason;
 
+            const restoredState = `the editor as it was before ${undo.change || 'the last change'}`;
+
             results[index] = {
                 ...results[index],
                 pending: false,
                 passed,
                 blocked: !undo.compared,
-                expected: wantsEmpty
-                    ? 'an empty editor after one Ctrl+Z'
-                    : 'the editor as it was before the paste',
+                expected: wantsEmpty ? 'an empty editor after one Ctrl+Z' : restoredState,
                 actual: passed
                     ? wantsEmpty
                         ? 'an empty editor'
@@ -493,6 +494,7 @@ async function finishChecks(demo, checks, results) {
                     : summary,
                 summary,
                 undo: {
+                    change: undo.change || null,
                     htmlRestored: undo.htmlRestored,
                     modelRestored: undo.modelRestored,
                     textAfter: afterText.slice(0, 200),
@@ -501,7 +503,7 @@ async function finishChecks(demo, checks, results) {
             results[index].actual = passed
                 ? wantsEmpty
                     ? 'an empty editor'
-                    : 'the editor as it was before the paste'
+                    : restoredState
                 : summary;
         });
     }

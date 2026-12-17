@@ -20,17 +20,20 @@ const wordCopy = settings =>
 const SCRIPTED_WORD_SAMPLE = wordCopy('<o:DoNotRelyOnCSS/><o:PixelsPerInch>0</o:PixelsPerInch>');
 const MASKED_SCRIPTED_WORD_SAMPLE = wordCopy('<o:PixelsPerInch>■</o:PixelsPerInch>');
 const NO_CSS_WORD_SAMPLE = wordCopy('<o:DoNotRelyOnCSS/><o:PixelsPerInch>120</o:PixelsPerInch>');
+const SCENARIO = 'tools/rooster/scenarios/tables/merge-row-with-outside-borders.json';
 
 /**
  * The documented first drive, run the way an agent runs it: every step is its own
  * `node tools/rooster/rooster.js ...` process, so argument parsing is covered as well as the
  * session. Every step must exit as expected (0 unless it says otherwise), and some also check what
  * they saved or said. It covers a checks file in the object form with an undo check (after which
- * the session must redo the paste), one-shot run and verify --sample, and what agents ran into in
+ * the session must redo the paste), a scenario played with an undo check (after which the session
+ * must redo its last change), one-shot run and verify --sample, and what agents ran into in
  * real use: the sample's two digests, the editor's live Content Model, list marker text, css
  * checks without a selector, the items that can't fail markersMatchText, the "(Ctrl)" paste
- * options after a key, verify with one build on both sides, and the warning and note for Word
- * copies that look script-made or have "Rely on CSS" off. Only a failed up stops the steps after it.
+ * options after a key, an undo check after one pastes again, verify with one build on both
+ * sides, and the warning and note for Word copies that look script-made or have "Rely on CSS"
+ * off. Only a failed up stops the steps after it.
  */
 async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const started = Date.now();
@@ -45,6 +48,8 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const markerChecksFile = path.join(out, 'marker-checks.json');
     const cssChecksFile = path.join(out, 'css-checks.json');
     const pseudoChecksFile = path.join(out, 'css-pseudo-checks.json');
+    const scenarioChecksFile = path.join(out, 'scenario-checks.json');
+    const undoChecksFile = path.join(out, 'undo-checks.json');
     const checks = [
         { id: 'has-list', kind: 'dom', selector: 'li', expect: { min: 1 } },
         { id: 'no-errors', kind: 'noPageErrors' },
@@ -106,6 +111,18 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
             },
         ],
     });
+    writeJson(scenarioChecksFile, {
+        about: 'rooster smoke test scenario',
+        checks: [
+            { id: 'merged-row', kind: 'dom', selector: 'td[colspan="3"]', expect: { count: 1 } },
+            { id: 'undo', kind: 'undo' },
+        ],
+    });
+
+    writeJson(undoChecksFile, {
+        about: 'rooster smoke test: undo only',
+        checks: [{ id: 'undo', kind: 'undo' }],
+    });
 
     const at = name => path.join(out, name);
     const sampleSha256 = sha256(fs.readFileSync(path.join(repoRoot, SAMPLE)));
@@ -159,6 +176,30 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
             ],
         },
         { args: ['undo', '--session', session, '--out', at('undo')] },
+        // A scenario with an undo check: the session must redo its last change afterward.
+        {
+            args: [
+                'play',
+                SCENARIO,
+                '--session',
+                session,
+                '--checks',
+                scenarioChecksFile,
+                '--out',
+                at('play-checks'),
+            ],
+        },
+        // After the undo check, the merge must be back for this to find the merged cell.
+        {
+            args: [
+                'screenshot',
+                at('after-scenario-undo-check.png'),
+                '--session',
+                session,
+                '--selector',
+                'td[colspan="3"]',
+            ],
+        },
         {
             args: [
                 'paste',
@@ -202,6 +243,23 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
         {
             args: ['key', 'Escape', '--session', session, '--out', at('key-close')],
             check: () => pasteOptionsProblem(at('key-close'), 'options', 'none', /closed them/),
+        },
+        // Paste text from the "(Ctrl)" options pastes again, and the editor undoes each paste on
+        // its own, so one Ctrl+Z leaves the first paste.
+        { args: ['paste', listSample, '--session', session, '--out', at('paste-again')] },
+        {
+            args: [
+                'key',
+                'Control',
+                't',
+                '--session',
+                session,
+                '--checks',
+                undoChecksFile,
+                '--out',
+                at('key-paste-text'),
+            ],
+            check: () => pastedAgainProblem(at('key-paste-text')),
         },
         // A Word copy with a script-started Word's settings warns, masked or not; Rely on CSS off,
         // at 120 pixels per inch, only notes.
@@ -426,6 +484,21 @@ function pasteOptionsProblem(dir, before, after, saying) {
     return options.before === before && options.after === after && saying.test(record.reason)
         ? null
         : `the "(Ctrl)" paste options went ${options.before} → ${options.after}, expected ${before} → ${after}, and it said: ${record.reason}`;
+}
+
+// The keys pasted again, one Ctrl+Z left the paste before them, and redo brought them back.
+function pastedAgainProblem(dir) {
+    const record = common.readJson(path.join(dir, 'observation.json'));
+    const undo = (record.checks || []).find(check => check.kind == 'undo') || {};
+
+    if (!((record.step && record.step.pastes) || []).length) {
+        return `the keys didn't paste again: ${record.reason}`;
+    } else if (undo.passed !== true) {
+        return `one Ctrl+Z didn't leave the paste before them: ${undo.summary}`;
+    } else if (!(record.redo && record.redo.restored)) {
+        return `redo didn't paste them again: ${record.redo && record.redo.reason}`;
+    }
+    return null;
 }
 
 function verifyProblem(dir, outcome, saying) {

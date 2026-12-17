@@ -1,0 +1,28 @@
+{
+    "about": "Tab in the last cell adds a row of empty cells below it and puts the caret in the new row's first cell (handleTabOnTableCellTest.ts 'Create new row').",
+    "checks": [
+        {
+            "id": "new-row-added",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 3,
+                "columns": 2,
+                "cells": [
+                    ["A1", "B1"],
+                    ["A2", "B2"],
+                    ["", ""]
+                ]
+            }
+        },
+        {
+            "id": "caret-in-new-row",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].rows[2].cells[0].blocks[0].segments[0].segmentType",
+            "expect": { "equals": "SelectionMarker" }
+        },
+        { "id": "one-undo-removes-the-row", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
