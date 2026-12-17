@@ -1,0 +1,5 @@
+{
+    "about": "Paste Markdown copied with HTML around it, the way a code editor copies it, so the \"(Ctrl)\" paste options show; then pick Paste text with Control, T. On master Paste text converts the Markdown again. Whether it should keep the Markdown as text needs maintainer confirmation; the assumption is in _checks/paste-text-option-keeps-the-markdown.json.",
+    "paste": "_vscode-notes.json",
+    "steps": [{ "key": ["Control", "t"] }]
+}

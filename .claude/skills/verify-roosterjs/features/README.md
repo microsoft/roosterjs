@@ -54,8 +54,8 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 -   🟡 [paste](paste.md), eight cases ✅: Paste with Ctrl+V, the ribbon, or the paste-options button; content from Word, Excel, PowerPoint, OneNote, Google Sheets, and Word Online is cleaned up for its source. `core/command/paste/`, `plugins/paste/`, `react/pasteOptions/`. Platform: Android, Safari.
 -   🟡 [copy-cut](copy-cut.md), 16 scenarios pass and three fixes proven: Copy and cut selected content. `core/corePlugin/copyPaste/`, `core/command/cutCopy/`. Platform: Safari.
 -   ⬜ drag-drop: Drag content into or within the editor; dropped HTML is sanitized. `plugins/dragAndDrop/`. Partly manual for files dragged from the OS.
--   ⬜ markdown-typing: Type `*bold*`, `_italic_`, `~strike~`, or `` `code` `` and get the formatting. `plugins/markdown/`.
--   ⬜ markdown-convert: Turn Markdown into editor content and back (the demo's Markdown Editor pane). `markdown/`.
+-   🟡 [markdown-typing](markdown-typing.md), 12 scenarios ✅ and one fix proven: Type `*bold*`, `_italic_`, `~strike~`, or `` `code` `` and get the formatting. `plugins/markdown/`.
+-   🟡 [markdown-convert](markdown-convert.md), 12 samples ✅ and four fixes proven: Turn Markdown into editor content and back (the demo's Markdown Editor pane). `markdown/`.
 -   ⬜ export: Export content as HTML or plain text (title bar Export). `core/command/exportContent/`.
 
 ### Text formatting (Text tab)

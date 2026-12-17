@@ -1,0 +1,14 @@
+{
+    "about": "Open the Markdown Editor, type two numbered lists split by a paragraph, each starting at 1, then click Convert. #3405 restarts the second list at its own first number, so it shows 1 and 2 again instead of 3 and 4.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Markdown Editor" } },
+        { "click": { "title": "Plain Text Editor" } },
+        { "type": "1. Step one\n2. Step two\n\nTest\n\n1. Step three\n2. Step four" },
+        {
+            "click": {
+                "selector": "textarea[title='Plain Text Editor'] + div > button:text-is('Convert')"
+            }
+        }
+    ]
+}

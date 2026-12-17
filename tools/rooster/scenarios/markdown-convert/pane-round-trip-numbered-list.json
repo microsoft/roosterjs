@@ -1,0 +1,25 @@
+{
+    "about": "Open the Markdown Editor, type a numbered list that starts at 5, and click Convert; then Create Markdown from editor content, Clear editor, and Convert again. On master the Markdown it creates starts at 1, so the list comes back starting at 1. Whether it should keep 5 needs maintainer confirmation; the assumption is in _checks/pane-round-trip-numbered-list-keeps-its-start.json.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Markdown Editor" } },
+        { "click": { "title": "Plain Text Editor" } },
+        { "type": "5. Five\n6. Six" },
+        {
+            "click": {
+                "selector": "textarea[title='Plain Text Editor'] + div > button:text-is('Convert')"
+            }
+        },
+        { "click": { "text": "Create Markdown from editor content" } },
+        {
+            "click": {
+                "selector": "textarea[title='Plain Text Editor'] + div > button:text-is('Clear editor')"
+            }
+        },
+        {
+            "click": {
+                "selector": "textarea[title='Plain Text Editor'] + div > button:text-is('Convert')"
+            }
+        }
+    ]
+}

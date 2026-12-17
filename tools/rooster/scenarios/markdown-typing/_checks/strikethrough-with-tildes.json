@@ -1,0 +1,29 @@
+{
+    "about": "Typing ~Old~ drops both tildes and strikes the word through (setFormatTest.ts 'should set strikethrough', which types ~test~; markdownPluginTest.ts 'should trigger setFormat for strikethrough'). That the words after it aren't struck through is an assumption, as for italic.",
+    "checks": [
+        {
+            "id": "tildes-gone",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Old new price" }
+        },
+        {
+            "id": "word-struck-through",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "piece": "Old",
+            "expect": { "textDecorationLine": "line-through" }
+        },
+        {
+            "id": "next-words-not-struck-through",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "div",
+            "piece": "new price",
+            "expect": { "textDecorationLine": "none" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

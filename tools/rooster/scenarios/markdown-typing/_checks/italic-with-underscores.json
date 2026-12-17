@@ -1,0 +1,29 @@
+{
+    "about": "Typing _Draft_ drops both underscores and makes the word italic (setFormatTest.ts 'should set italic', which types _test_; markdownPluginTest.ts 'should trigger setFormat for italic'). That the words after it aren't italic is an assumption: setFormat sets a pending format without italic, and no test asserts it.",
+    "checks": [
+        {
+            "id": "underscores-gone",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Draft for review" }
+        },
+        {
+            "id": "word-italic",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "piece": "Draft",
+            "expect": { "fontStyle": "italic" }
+        },
+        {
+            "id": "next-words-not-italic",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "div",
+            "piece": "for review",
+            "expect": { "fontStyle": "normal" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
