@@ -7,6 +7,7 @@ const common = require('./common');
 
 const { repoRoot, sha256, writeJson } = common;
 const roosterScript = path.join(__dirname, '..', 'rooster.js');
+const firewallScript = path.join(__dirname, 'firewall.js');
 const SAMPLE = 'tools/rooster/samples/paste/word-desktop-nested-bullets.json';
 // Text and HTML, so the editor shows its "(Ctrl)" paste-options button after the paste (SAMPLE has
 // no text), with markers that read "1.", "2.", and "•". "Two" sits in a <b>, and the others' text
@@ -33,7 +34,11 @@ const SCENARIO = 'tools/rooster/scenarios/tables/merge-row-with-outside-borders.
  * checks without a selector, the items that can't fail markersMatchText, the "(Ctrl)" paste
  * options after a key, an undo check after one pastes again, verify with one build on both
  * sides, and the warning and note for Word copies that look script-made or have "Rely on CSS"
- * off. Only a failed up stops the steps after it.
+ * off. It starts with build, which saves what the demo loads from the internet, and runs every
+ * other step behind a firewall that blocks every host but this machine (firewall.js), the way
+ * Copilot's cloud agent runs after its setup steps: the page must get every file from another host
+ * from a saved copy, and a canary proves the firewall is on. Only a failed build or up stops the
+ * steps after it.
  */
 async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const started = Date.now();
@@ -127,8 +132,41 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const at = name => path.join(out, name);
     const sampleSha256 = sha256(fs.readFileSync(path.join(repoRoot, SAMPLE)));
     const steps = [
+        // Outside the firewall, like Copilot's setup steps: build the demo and save what its page
+        // loads from the internet. It exits 2 if it couldn't save all of it.
+        {
+            args: ['build', '--sha', sha, '--browser', browser],
+            online: true,
+            check: result =>
+                printedProblem(
+                    result,
+                    /Saved what its page loads from the internet: \d+ new, \d+ in all/
+                ),
+        },
         { args: ['up', '--sha', sha, '--session', session, '--browser', browser, '--detach'] },
-        { args: ['doctor', '--session', session] },
+        // Behind the firewall, the page got every file from another host from a saved copy.
+        {
+            args: ['doctor', '--session', session],
+            check: result => [
+                printedProblem(result, /^✓ Files the demo loads from the internet: \d+ saved in /m),
+                printedProblem(
+                    result,
+                    /^✓ Session \S+: Files from other hosts: [1-9]\d* from saved copies, none fetched/m
+                ),
+            ],
+        },
+        // The canary: with no saved files, the firewall keeps doctor from reaching cdnjs. Without
+        // it, every step behind the firewall would pass whether the firewall works or not.
+        {
+            args: ['doctor', '--session', session],
+            env: { ROOSTER_BUILD_CACHE: at('no-saved-files') },
+            code: 2,
+            check: result =>
+                printedProblem(
+                    result,
+                    /^✗ Files the demo loads from the internet: none saved yet, and cdnjs can't be reached \(getaddrinfo ENOTFOUND cdnjs\.cloudflare\.com\)/m
+                ),
+        },
         {
             args: ['paste', SAMPLE, '--session', session, '--out', at('paste')],
             check: () => [
@@ -287,6 +325,15 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
                 printedProblem(result, /^Note: The sample was copied with Word's "Rely on CSS/m),
             ],
         },
+        // Every page load since up got every file from another host from a saved copy, too.
+        {
+            args: ['doctor', '--session', session],
+            check: result =>
+                printedProblem(
+                    result,
+                    /^✓ Session \S+: Files from other hosts: [1-9]\d* from saved copies, none fetched/m
+                ),
+        },
         { args: ['down', '--session', session] },
         { args: ['checks'] },
         {
@@ -356,7 +403,10 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
         for (const step of steps) {
             const args = step.args;
             const expectedCode = step.code === undefined ? 0 : step.code;
-            const result = await runStep(args, at(`${pad(results.length + 1)}-${args[0]}.log`));
+            const result = await runStep(args, at(`${pad(results.length + 1)}-${args[0]}.log`), {
+                firewall: !step.online,
+                env: step.env,
+            });
             const problems = [];
 
             if (result.code !== expectedCode) {
@@ -381,7 +431,8 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
             );
             isUp = (isUp || args[0] == 'up') && args[0] != 'down';
 
-            if (args[0] == 'up' && problems.length) {
+            // Every later step needs the build and the session, so don't blame them for it.
+            if (['build', 'up'].includes(args[0]) && problems.length) {
                 break;
             }
         }
@@ -540,12 +591,29 @@ function verifyWarningProblem(dir, pattern) {
         : `verify.json's warnings don't include ${pattern}`;
 }
 
-function runStep(args, logFile) {
+/**
+ * Run one rooster command as its own process, with env added to its environment. With firewall,
+ * it and any session it starts can reach no host but this machine (see firewall.js).
+ */
+function runStep(args, logFile, { firewall = false, env = {} } = {}) {
     const command = `rooster ${args.join(' ')}`.split(repoRoot + path.sep).join('');
+    const stepEnv = { ...process.env, ...env };
+
+    // NODE_OPTIONS reaches a session's background process too. Inside its quotes, a backslash
+    // escapes the next character, as in JSON.
+    if (firewall) {
+        stepEnv.NODE_OPTIONS = [
+            process.env.NODE_OPTIONS,
+            `--require ${JSON.stringify(firewallScript)}`,
+        ]
+            .filter(Boolean)
+            .join(' ');
+    }
 
     return new Promise(resolve => {
         const child = spawn(process.execPath, [roosterScript, ...args], {
             cwd: repoRoot,
+            env: stepEnv,
             windowsHide: true,
         });
         let output = '';
@@ -563,7 +631,8 @@ function runStep(args, logFile) {
                 });
             }
         };
-        const timer = setTimeout(() => child.kill(), args[0] == 'up' ? 900000 : 300000);
+        // A build that isn't cached yet takes several minutes.
+        const timer = setTimeout(() => child.kill(), args[0] == 'build' ? 900000 : 300000);
 
         child.stdout.on('data', chunk => (output += chunk));
         child.stderr.on('data', chunk => (output += chunk));
