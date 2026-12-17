@@ -1,0 +1,31 @@
+{
+    "about": "#3433: a normal paste of only an image no longer forces black into the format the paste uses, so the paste keeps the caret's text color (mergePasteContentTest.ts 'Merge paste content | Paste Type = normal | Paste an image only should not force text color to black'). That the text typed after the image then keeps that color is what #3433's PR fixes ('Fix text color turning black after pasting an image'), so that check's basis is report. The other two checks are controls on the scenario's own steps, so their basis is an assumption: the text before the image is red, and Ctrl+V pasted the image a second time.",
+    "checks": [
+        {
+            "id": "text-after-image-stays-red",
+            "kind": "css",
+            "basis": "report",
+            "textContains": "after",
+            "piece": "after",
+            "expect": { "color": "rgb(200, 38, 19)" }
+        },
+        {
+            "id": "text-before-image-red",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "Red",
+            "piece": "Red",
+            "expect": { "color": "rgb(200, 38, 19)" }
+        },
+        {
+            "id": "image-pasted-twice",
+            "kind": "image",
+            "basis": "assumption",
+            "selector": "img",
+            "expect": { "count": 2, "loaded": true }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["text-after-image-stays-red"]
+}

@@ -1,0 +1,14 @@
+{
+    "about": "#3492: while a bordered image is rotated, its editing frame is the image's current size plus the border, not its size before the edit (imageEditUtilsTest.ts 'uses the supplied dimensions rather than the original image size with borders'; updateWrapperTest.ts 'should keep the current bordered wrapper size during repeated rotation updates'). The frame is in a shadow root, so the check measures the span that hosts it, whose box is the frame plus the room the rotation needs: about 102 x 117 with the fix, and 202 x 167 before it. No undo check: the scenario ends mid-edit.",
+    "checks": [
+        {
+            "id": "frame-fits-the-resized-image",
+            "kind": "layout",
+            "basis": "map",
+            "selector": "span:has(> img)",
+            "expect": { "width": { "min": 95, "max": 110 }, "height": { "min": 105, "max": 130 } }
+        },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["frame-fits-the-resized-image"]
+}
