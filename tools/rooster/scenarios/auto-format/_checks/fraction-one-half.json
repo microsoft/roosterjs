@@ -1,0 +1,13 @@
+{
+    "about": "1/2 and a space become ½ (AutoFormatPluginTest.ts 'should call transformFraction'). transformFractionTest.ts asserts only whether a fraction changes: 1/2, 1/4, and 3/4 do, and 1/3 doesn't.",
+    "checks": [
+        {
+            "id": "one-half-character",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "½ cup" }
+        },
+        { "id": "one-undo-removes-the-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
