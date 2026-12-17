@@ -1,0 +1,29 @@
+{
+    "about": "#3453: inserting a column to the right of a column that a merged cell spans gives the new column a cell of its own, so the merged cell keeps colspan 2 (insertTableColumnTest.ts, 'table with multi selection in multi row' and 'table with complex scenario - insertRight')",
+    "checks": [
+        {
+            "id": "merged-cell-keeps-two-columns",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "td[colspan]",
+            "expect": { "count": 1, "attributes": { "colspan": "2" } }
+        },
+        {
+            "id": "new-column-has-its-own-cells",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 3,
+                "columns": 4,
+                "cells": [
+                    ["A1 B1", "", "C1"],
+                    ["A2", "B2", "", "C2"],
+                    ["A3", "B3", "", "C3"]
+                ]
+            }
+        },
+        { "id": "one-undo-removes-the-column", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["merged-cell-keeps-two-columns", "new-column-has-its-own-cells"]
+}

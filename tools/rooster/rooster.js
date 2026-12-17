@@ -24,6 +24,7 @@ const {
 const { loadCase, adHocCase, runCase, EXIT_CODES, RESULT_SCHEMA } = require('./lib/runCase');
 const { loadSample } = require('./lib/samples');
 const { basisLabel } = require('./lib/checks');
+const { normalizeTarget } = require('./lib/steps');
 
 const { repoRoot, UsageError, createLogger, seconds, short, writeJson } = common;
 const casesRoot = path.join(__dirname, 'cases');
@@ -38,12 +39,21 @@ Explore in a session (one build, one browser, driven step by step):
                                                       add --detach in a terminal
   doctor [--session <name>]                           Check the setup and the session
   paste <sample> [--checks <file>] [--out <dir>]      Paste a sample like a user and save what happened
+  play <sample> [--checks <file>] [--out <dir>]       Play a sample: a clipboard is pasted, a scenario's
+                                                      steps are taken like a user, then save what
+                                                      happened
   observe [--checks <file>] [--out <dir>]             Save what the editor shows now
-  undo [--out <dir>]                                  Press Ctrl+Z and compare with before the paste
+  undo [--out <dir>]                                  Press Ctrl+Z and compare with before the last
+                                                      change (the paste, or a later step, click, or
+                                                      key press that changed the editor without
+                                                      pasting)
   key <key> [<key> ...] [--checks <file>]             Press keys in order (Control, t, Enter, Control+Z),
                                                       then save what the editor shows
-  click --text <text> | --title <title> | --selector <css> [--nth <n>] [--checks <file>]
-                                                      Click one element on the page, then save what the
+  click --text <text> | --title <title> | --label <label> | --selector <css> [--nth <n>]
+        | --cell <row>,<cell> [--table <n>] [--checks <file>]
+                                                      Click one element on the page (--label: its
+                                                      aria-label, like a ribbon button; --cell: a cell
+                                                      of a table in the editor), then save what the
                                                       editor shows
   screenshot [<file>] [--selector <css> [--padding <px>]] [--scale <n>]
                                                       Save a screenshot, or one element in the editor
@@ -60,8 +70,9 @@ Check and compare (one command, fresh browser):
                                                       checks file names expectedBaseFailures; [] means
                                                       every check passes on both)
   diff --base <sha> --candidate <sha> [--samples <dir>]
-                                                      Paste every sample into both builds and report
-                                                      every difference
+                                                      Play every sample in both builds (paste each
+                                                      clipboard, take each scenario's steps) and
+                                                      report every difference
   selftest [--sha <sha>] [--quick]                    Re-prove every case, the wrong-build check, and a
                                                       zero-difference diff, after a smoke test of the
                                                       documented first drive (--quick: only that, about
@@ -88,8 +99,8 @@ Options:
   --keep-copies                 Keep the disposable copies of the commits
   --inject-wrong-build          Self-test for verify: serve the candidate's build for the base run
 
-Exit codes: run, paste, and observe 0 pass, 1 fail, 2 blocked. verify 0 verified, 1 not fixed,
-2 needs judgment (the candidate fails only checks whose basis is assumption) or inconclusive.
+Exit codes: run, paste, play, and observe 0 pass, 1 fail, 2 blocked. verify 0 verified, 1 not
+fixed, 2 needs judgment (the candidate fails only checks whose basis is assumption) or inconclusive.
 diff 0 no differences, 1 differences or broken house rules, 2 blocked. Session commands and
 doctor 0 ok, 2 not.`;
 
@@ -100,10 +111,24 @@ const COMMANDS = {
     },
     doctor: { values: ['session'] },
     paste: { positional: 'sample', values: ['session', 'mode', 'out', 'checks'] },
+    play: { positional: 'sample', values: ['session', 'mode', 'out', 'checks'] },
     observe: { values: ['session', 'out', 'checks'] },
     undo: { values: ['session', 'out'] },
     key: { positional: 'keys', variadic: true, values: ['session', 'out', 'checks'] },
-    click: { values: ['session', 'out', 'checks', 'text', 'title', 'selector', 'nth'] },
+    click: {
+        values: [
+            'session',
+            'out',
+            'checks',
+            'text',
+            'title',
+            'label',
+            'selector',
+            'nth',
+            'cell',
+            'table',
+        ],
+    },
     screenshot: {
         positional: 'file',
         optionalPositional: true,
@@ -192,18 +217,43 @@ function parseArgs(argv) {
         );
     }
     if (command == 'click') {
-        const targets = ['text', 'title', 'selector'].filter(key => options[key] !== undefined);
+        const targets = ['text', 'title', 'label', 'selector', 'cell'].filter(
+            key => options[key] !== undefined
+        );
+        const wholeNumber = name => {
+            if (!/^\d+$/.test(options[name])) {
+                throw new UsageError(`--${name} is a whole number from 0.`);
+            }
+            return Number(options[name]);
+        };
 
         if (targets.length != 1) {
-            throw new UsageError('click needs exactly one of --text, --title, or --selector.');
+            throw new UsageError(
+                'click needs exactly one of --text, --title, --label, --selector, or --cell.'
+            );
+        } else if (options.cell !== undefined && !/^\d+,\d+$/.test(options.cell)) {
+            throw new UsageError(
+                "--cell is <row>,<cell>: the row's index in the table and the cell's index in that row, from 0."
+            );
+        } else if (
+            options.cell !== undefined ? options.nth !== undefined : options.table !== undefined
+        ) {
+            throw new UsageError(
+                '--nth goes with --text, --title, --label, or --selector; --table with --cell.'
+            );
         }
-        if (options.nth !== undefined) {
-            options.nth = Number(options.nth);
 
-            if (!Number.isInteger(options.nth) || options.nth < 0) {
-                throw new UsageError('--nth is a whole number from 0.');
-            }
-        }
+        options.target = normalizeTarget(
+            {
+                [targets[0]]:
+                    targets[0] == 'cell'
+                        ? options.cell.split(',').map(Number)
+                        : options[targets[0]],
+                ...(options.nth !== undefined ? { nth: wholeNumber('nth') } : {}),
+                ...(options.table !== undefined ? { table: wholeNumber('table') } : {}),
+            },
+            'click'
+        );
     }
     if (!['msedge', 'chrome'].includes(options.browser)) {
         throw new UsageError('--browser must be msedge or chrome.');
@@ -249,6 +299,8 @@ function parseArgs(argv) {
         options.sample = path.resolve(options.sample);
         options.caseDir = path.dirname(options.sample);
         options.adHocCase = adHocCase(options.sample, options.checks);
+        // A malformed sample or scenario fails now, not after a build.
+        loadSample(options.sample, repoRoot);
     }
 
     if (options.case) {
@@ -387,7 +439,7 @@ async function runOrVerify(options) {
             const isFaulty = options.injectWrongBuild && role == 'base';
             const runDir = options.command == 'verify' ? path.join(out, role) : out;
 
-            log(`${role}: running ${caseDef.id} (${options.mode} paste, ${options.browser})`);
+            log(`${role}: running ${caseDef.id} (${options.mode} mode, ${options.browser})`);
             await runCase({
                 role,
                 caseDef,
@@ -571,7 +623,9 @@ function compareRuns(caseDef, base, candidate) {
         };
     } else if (
         base.mode != candidate.mode ||
-        base.sample.clipboardSha256 != candidate.sample.clipboardSha256
+        base.sample.clipboardSha256 != candidate.sample.clipboardSha256 ||
+        // A scenario's steps are in its file, not its clipboard.
+        base.sample.fileSha256 != candidate.sample.fileSha256
     ) {
         return {
             outcome: 'inconclusive',

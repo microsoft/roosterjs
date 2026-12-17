@@ -1,0 +1,32 @@
+{
+    "about": "Insert a 3x3 table from the ribbon, label its cells, merge the first row's left two cells, then put the caret in B2 and insert a column to its right. #3453 gives the new column a cell of its own in the first row, so the merged cell keeps colspan 2.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Tab" },
+        { "type": "C1" },
+        { "key": "Tab" },
+        { "type": "A2" },
+        { "key": "Tab" },
+        { "type": "B2" },
+        { "key": "Tab" },
+        { "type": "C2" },
+        { "key": "Tab" },
+        { "type": "A3" },
+        { "key": "Tab" },
+        { "type": "B3" },
+        { "key": "Tab" },
+        { "type": "C3" },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [0, 1] } } },
+        { "click": { "label": "Merge" } },
+        { "click": { "text": "Merge selected cells" } },
+        { "click": { "cell": [1, 1] } },
+        { "click": { "label": "Insert", "nth": 1 } },
+        { "click": { "text": "Insert right" } }
+    ]
+}

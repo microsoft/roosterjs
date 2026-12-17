@@ -1,0 +1,17 @@
+{
+    "about": "Insert a 3x3 table from the ribbon, label the first row, put the caret in B1, then delete its column. The table keeps 3 rows and 2 columns, A and C.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Tab" },
+        { "type": "C1" },
+        { "click": { "cell": [0, 1] } },
+        { "click": { "label": "Delete" } },
+        { "click": { "text": "Delete column" } }
+    ]
+}
