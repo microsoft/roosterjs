@@ -1,0 +1,35 @@
+{
+    "about": "Tab with el selected in the middle of Hello replaces it with one en space, puts the caret right after it, and doesn't indent the paragraph (keyboardTabTest.ts, 'keyboardTab - handleTabOnParagraph -', 'expanded range | tab on paragraph', whose middle segment of three is selected, as el is here). A text check collapses the en space like any whitespace, so the model check reads it: H and the en space come back as one text segment.",
+    "checks": [
+        {
+            "id": "selection-replaced-by-one-en-space",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments[0].text",
+            "expect": { "equals": "H\u2002" }
+        },
+        {
+            "id": "caret-after-the-en-space",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments[1].segmentType",
+            "expect": { "equals": "SelectionMarker" }
+        },
+        {
+            "id": "rest-of-the-text-stays",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments[2].text",
+            "expect": { "equals": "lo" }
+        },
+        {
+            "id": "not-indented",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "expect": { "marginLeft": "0px" }
+        },
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

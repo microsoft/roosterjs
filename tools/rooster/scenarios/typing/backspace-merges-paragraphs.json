@@ -1,0 +1,11 @@
+{
+    "about": "Type First, press Enter, type Second, press Home, then Backspace. Backspace at the start of a paragraph merges it into the one above, with the caret between First and Second.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "First" },
+        { "key": "Enter" },
+        { "type": "Second" },
+        { "key": "Home" },
+        { "key": "Backspace" }
+    ]
+}
