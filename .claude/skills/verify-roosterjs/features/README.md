@@ -67,7 +67,7 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 
 ### Paragraphs and lists (Paragraph tab)
 
--   ⬜ paragraph-layout: Alignment, LTR or RTL direction, indent and outdent, line spacing, and space before and after. `api/block/`.
+-   🟡 [paragraph-layout](paragraph-layout.md), 13 scenarios ✅ and two fixes proven: Alignment, LTR or RTL direction, indent and outdent, line spacing, and space before and after. `api/block/`.
 -   ⬜ block-styles: Headings, block quote, and code. `api/block/`, `api/segment/toggleCode.ts`.
 -   ⬜ lists: Bulleted and numbered lists, list styles, list level, and start number. `api/list/`.
 
