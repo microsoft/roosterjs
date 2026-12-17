@@ -8,7 +8,7 @@
         { "click": { "label": "Text color" } },
         { "click": { "title": "Red" } },
         { "click": { "label": "Dark Mode" } },
-        { "key": "Control+z" },
+        { "key": "ControlOrMeta+z" },
         { "key": "End" },
         { "type": "!" }
     ]

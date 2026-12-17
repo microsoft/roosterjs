@@ -4,6 +4,6 @@
     "steps": [
         { "key": "Escape" },
         { "click": { "label": "Dark Mode" } },
-        { "key": ["Control+End", "Enter", "Control+v"] }
+        { "key": ["Control+End", "Enter", "ControlOrMeta+v"] }
     ]
 }
