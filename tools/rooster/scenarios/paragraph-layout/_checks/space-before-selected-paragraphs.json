@@ -1,0 +1,28 @@
+{
+    "about": "Add space before puts 12pt (16px) above every selected paragraph (formatParagraphWithContentModelTest.ts 'multiple paragraphs selected'; setParagraphMarginTest.ts 'With selection'). The third paragraph, which the selection only touches at its start, gets it too: #3306's description says spacing gives that paragraph the same format on purpose, and collectSelectionsTest.ts 'removeUnmeaningful=false keeps trailing selection marker paragraph' covers the helper it uses.",
+    "checks": [
+        {
+            "id": "one-space-before",
+            "kind": "css",
+            "basis": "map",
+            "text": "One",
+            "expect": { "marginTop": "16px" }
+        },
+        {
+            "id": "two-space-before",
+            "kind": "css",
+            "basis": "map",
+            "text": "Two",
+            "expect": { "marginTop": "16px" }
+        },
+        {
+            "id": "three-space-before",
+            "kind": "css",
+            "basis": "report",
+            "text": "Three",
+            "expect": { "marginTop": "16px" }
+        },
+        { "id": "one-undo-removes-the-space", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

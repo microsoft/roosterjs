@@ -1,0 +1,14 @@
+{
+    "about": "Align justify sets the paragraph's alignment to justify (setModelAlignmentTest.ts 'align justify paragraph').",
+    "checks": [
+        {
+            "id": "justified",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Justified text",
+            "expect": { "textAlign": "justify" }
+        },
+        { "id": "one-undo-unjustifies", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
