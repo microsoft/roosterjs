@@ -1,0 +1,22 @@
+{
+    "about": "With the Shortcut plugin off, Ctrl+Period makes no list, since nothing else handles it, but Ctrl+B still bolds \"hat\": Edge's own editing command for Ctrl+B writes the <b>, and the editor reports no content change for it. Both are assumptions about the browser, seen with rooster in Edge; no test covers an editor without the plugin. One Ctrl+Z then is Edge's own undo too.",
+    "checks": [
+        {
+            "id": "no-list",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "li",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "hat-bold-from-the-browser",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "hat",
+            "piece": "hat",
+            "expect": { "fontWeight": "700" }
+        },
+        { "id": "one-undo-takes-the-bold-off", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,27 @@
+{
+    "about": "After an undo and a redo put the editor back from HTML, Delete on a selection from the start of the undeletable anchor to the end of its line deletes the anchor's text and 'Normal text 3.' and keeps the anchor, empty (deleteSelectionTest.ts 'Single paragraph, has undeletable segment and other segments'). Reading the page marks the anchor undeletable: HiddenPropertyPlugin marks it again after a reset from HTML (HiddenPropertyPluginTest.ts 'Call fixupHiddenProperties when setContent'; fixupHiddenPropertiesTest.ts 'should call checker for each element'), and the parser reads the mark into the link's format (linkProcessorTest.ts 'undeletable link').",
+    "checks": [
+        {
+            "id": "anchor-stays",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a[name='DemoUndeletable']",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "anchor-text-is-gone",
+            "kind": "text",
+            "basis": "map",
+            "selector": "a[name='DemoUndeletable']",
+            "expect": { "equals": "" }
+        },
+        {
+            "id": "selected-text-is-gone",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Normal text 1. Normal text 2. Normal text 4. x" }
+        },
+        { "id": "one-undo-brings-the-text-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,19 @@
+{
+    "about": "Type cat, Cat, and category; open Find and Replace, find cat with only Match Case on, and replace all with dog. The lowercase cat and the cat inside category change; Cat doesn't.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "A cat, a Cat, a category." },
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "API Playground" } },
+        { "click": { "selector": "h3:text-is('Select an API to try') + select" } },
+        { "key": "Escape" },
+        { "key": "F" },
+        { "click": { "selector": "div:text-is('Find:') > input" } },
+        { "type": "cat" },
+        { "click": { "label": "Match Case" } },
+        { "click": { "label": "Replace" } },
+        { "click": { "selector": "div:text-is('Replace with:') > input" } },
+        { "type": "dog" },
+        { "click": { "selector": "button:text-is('Replace All')" } }
+    ]
+}

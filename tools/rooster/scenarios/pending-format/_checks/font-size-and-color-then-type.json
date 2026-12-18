@@ -1,0 +1,27 @@
+{
+    "about": "With just a caret after text, Font, Font size, and Text color change no text and put their choice on the caret (setFontNameTest.ts, setFontSizeTest.ts, and setTextColorTest.ts 'Collapsed selection'), where the three add up and wait for the next text typed (formatSegmentWithContentModelTest.ts 'Collapsed selection'; buildSelectionMarkerTest.ts 'no exiting para, has pending format, has default format, has segment format'; FormatPluginTest.ts 'no selection, trigger input event'). The text before keeps its own font, size, and color (applyPendingFormatTest.ts 'Has pending format'): the demo's Calibri, 11pt (14.6667px), and black. Red is the Text color grid's #c82613.",
+    "checks": [
+        {
+            "id": "typed-words-courier-20pt-red",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "gloves",
+            "piece": "and gloves",
+            "expect": {
+                "fontFamily": "\"Courier New\", monospace",
+                "fontSize": "26.6667px",
+                "color": "rgb(200, 38, 19)"
+            }
+        },
+        {
+            "id": "line-before-keeps-the-default",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "gloves",
+            "piece": "Bring a warm hat",
+            "expect": { "fontFamily": "Calibri", "fontSize": "14.6667px", "color": "rgb(0, 0, 0)" }
+        },
+        { "id": "one-undo-takes-back-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

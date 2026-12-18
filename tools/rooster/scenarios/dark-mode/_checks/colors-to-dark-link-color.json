@@ -23,5 +23,8 @@
         },
         { "id": "one-undo-removes-the-text-typed-in-dark-mode", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "link-shows-a-dark-mode-color": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
 }

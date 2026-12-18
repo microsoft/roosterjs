@@ -1,0 +1,13 @@
+{
+    "about": "With no match marked, Replace only marks the first match (replaceTest.ts 'initial replace'), and the next Replace replaces the marked match (replaceTest.ts 'replace once'), so two clicks replace only the first cat.",
+    "checks": [
+        {
+            "id": "first-cat-replaced",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "dog, cat, cat." }
+        },
+        { "id": "one-undo-unreplaces", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

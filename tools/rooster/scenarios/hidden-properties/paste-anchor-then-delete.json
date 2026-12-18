@@ -1,0 +1,9 @@
+{
+    "about": "Paste a line whose middle is an anchor named DemoUndeletable, the name the demo marks undeletable when it reads HTML. Select the line and press Delete: its text goes, and the pasted anchor stays, empty.",
+    "paste": "_anchor.html",
+    "steps": [
+        { "click": { "selector": "a[name='DemoUndeletable']" } },
+        { "key": ["Home", "Shift+End"] },
+        { "key": "Delete" }
+    ]
+}

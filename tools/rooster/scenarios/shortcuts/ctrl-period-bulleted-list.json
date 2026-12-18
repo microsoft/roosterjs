@@ -1,0 +1,9 @@
+{
+    "about": "Type a line and press Ctrl+Period (Cmd+Period on a Mac). The line turns into a bulleted list. Unlike the ribbon's Bulleted list, the shortcut keeps the list's margin above and below it.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "key": "ControlOrMeta+Period" }
+    ]
+}

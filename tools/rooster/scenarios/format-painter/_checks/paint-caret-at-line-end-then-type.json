@@ -1,0 +1,23 @@
+{
+    "about": "With a caret right after a word, applySegmentFormat puts the format on the caret and leaves the word alone (applySegmentFormatTest.ts 'Collapsed selection'), and text typed at a caret with a pending format takes it (packages/roosterjs-content-model-core/test/corePlugin/format/applyPendingFormatTest.ts 'Has pending format'). So \" too\" is bold and red, and \"Pack a scarf\" isn't.",
+    "checks": [
+        {
+            "id": "typed-text-takes-the-format",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Pack a scarf",
+            "piece": "too",
+            "expect": { "fontWeight": "700", "color": "rgb(200, 38, 19)" }
+        },
+        {
+            "id": "word-before-the-caret-as-it-was",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Pack a scarf",
+            "piece": "Pack a scarf",
+            "expect": { "fontWeight": "400", "color": "rgb(0, 0, 0)" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

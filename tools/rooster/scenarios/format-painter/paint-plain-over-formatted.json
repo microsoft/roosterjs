@@ -1,0 +1,39 @@
+{
+    "about": "Type \"Bring a warm hat\" and, on a second line, \"Pack a scarf\". Select the second line and make it bold, italic, underlined, and red from the Text tab. Click at the end of the first line, click Format painter, then drag from the end of the first line to the end of the second. The painter copies the plain format at the caret, so the second line loses its bold, italic, underline, and red.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "key": "Enter" },
+        { "type": "Pack a scarf" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Bold" } },
+        { "click": { "label": "Italic" } },
+        { "click": { "label": "Underline" } },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Red" } },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(1)" } },
+        { "click": { "label": "Format painter" } },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv > div:nth-child(1)" },
+                "to": { "selector": "#RoosterJsContentDiv > div:nth-child(2)" }
+            }
+        }
+    ]
+}

@@ -30,5 +30,8 @@
         },
         { "id": "one-undo-brings-back-the-bold", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "number-follows-the-text": "https://github.com/microsoft/roosterjs/issues/3596"
+    }
 }

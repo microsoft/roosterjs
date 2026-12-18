@@ -1,0 +1,18 @@
+{
+    "about": "Export, as Plain Text, turns a copy of the Content Model into text (exportContentTest.ts 'PlainText with callback'), so the editor shouldn't change: the table keeps its cells. No test exports from a live editor and reads it back, so the table check is an assumption. One Ctrl+Z undoes the typing before the export.",
+    "checks": [
+        {
+            "id": "table-unchanged",
+            "kind": "table",
+            "basis": "assumption",
+            "expect": {
+                "cells": [
+                    ["A1", "B1"],
+                    ["A2", "B2"]
+                ]
+            }
+        },
+        { "id": "one-undo-undoes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,12 @@
+{
+    "about": "Type Read the docs, select docs with Shift+ArrowLeft, then Insert, Insert link, and type https://www.example.com/docs in Web address (URL). Display as starts as docs and stays that way, so OK links just docs and keeps its text.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Read the docs" },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "click": { "label": "Insert" } },
+        { "click": { "label": "Insert link" } },
+        { "type": "https://www.example.com/docs" },
+        { "click": { "text": "OK" } }
+    ]
+}

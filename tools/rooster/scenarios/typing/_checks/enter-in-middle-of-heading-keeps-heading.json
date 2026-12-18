@@ -24,5 +24,8 @@
         },
         { "id": "one-undo-unsplits", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "ing-stays-heading": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
 }

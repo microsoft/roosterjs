@@ -1,0 +1,11 @@
+{
+    "about": "Type Read the docs, leaving the caret right after docs, as typing does, then Insert, Insert link, type https://www.example.com/ in Web address (URL), and click OK. Insert link takes the word around the caret only when the caret is inside it, so Display as starts empty and follows the address, and the address goes in at the caret as the link, right against docs.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Read the docs" },
+        { "click": { "label": "Insert" } },
+        { "click": { "label": "Insert link" } },
+        { "type": "https://www.example.com/" },
+        { "click": { "text": "OK" } }
+    ]
+}

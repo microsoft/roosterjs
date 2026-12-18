@@ -1,0 +1,15 @@
+{
+    "about": "Type See docs, select docs with Shift+ArrowLeft, then Insert, Insert link, and type https://www.example.com/guide in Web address (URL). Press Tab to Display as, which starts as docs, replace it with the guide, and click OK: the guide replaces docs, as the link. Tab reaches Display as in dialogs from before #3387 too, which gave the fields their accessible names.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "See docs" },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "click": { "label": "Insert" } },
+        { "click": { "label": "Insert link" } },
+        { "type": "https://www.example.com/guide" },
+        { "key": "Tab" },
+        { "key": "ControlOrMeta+a" },
+        { "type": "the guide" },
+        { "click": { "text": "OK" } }
+    ]
+}

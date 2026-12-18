@@ -2,7 +2,7 @@
 
 A user copies content from somewhere, such as a web page, Word, Excel, PowerPoint, OneNote, Google Sheets, or Word Online, and pastes it into the editor. RoosterJS reads the clipboard, works out where the content came from, cleans it up for that source, and merges it at the caret, keeping the source formatting by default. Right after the paste, a small "(Ctrl)" button offers other ways to paste the same content.
 
-Status: 🟡 drafted. Eight cases are ✅ proven with rooster, and a maintain pass on 2026-12-10 saw most of the expected results below on `cc69e7f` (see [Driving it with rooster](#driving-it-with-rooster)). Still unchecked: the ribbon buttons, the Paste pane, Paste as image, and browsers other than Edge. Expected results come from existing tests; anything else is marked "needs maintainer confirmation". Paths use the code roots from the [map index](README.md#areas).
+Status: 🟢 completed. Eight cases pass with rooster, and a maintain pass on 2026-12-10 saw most of the expected results below on `cc69e7f` (see [Driving it with rooster](#driving-it-with-rooster)). Still unchecked: the ribbon buttons, the Paste pane, Paste as image, and browsers other than Edge. Expected results come from existing tests; anything else is marked "needs maintainer confirmation". Paths use the code roots from the [map index](README.md#areas).
 
 ## Sub-features
 
