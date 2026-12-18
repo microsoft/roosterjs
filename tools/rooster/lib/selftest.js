@@ -6,6 +6,52 @@ const common = require('./common');
 
 const { repoRoot, createLogger, seconds, writeJson } = common;
 const casesRoot = path.join(__dirname, '..', 'cases');
+// A build that takes more undo steps while text is typed, with the same final HTML: the auto-format
+// plugin makes a change of its own on every typed space, and on every typed lamed. It applies to
+// this commit.
+const PLANTED_SHA = '265593d691a848c58d623ab530c2751177ac0378';
+const PLANTED_FILE = 'packages/roosterjs-content-model-plugins/lib/autoFormat/AutoFormatPlugin.ts';
+const PLANTED_UNDO_STEPS = `diff --git a/${PLANTED_FILE} b/${PLANTED_FILE}
+--- a/${PLANTED_FILE}
++++ b/${PLANTED_FILE}
+@@ -306,9 +306,14 @@ export class AutoFormatPlugin implements EditorPlugin {
+         ) {
+             switch (rawEvent.data) {
+                 case ' ':
++                    // Planted for the rooster self-test: undo steps of its own at a space and a lamed.
++                    editor.formatContentModel(() => true, { apiName: 'plantedUndoStep' });
+                     this.handleKeyboardEvents(editor, this.features);
+                     break;
+                 default:
++                    if (rawEvent.data == '\\u05DC') {
++                        editor.formatContentModel(() => true, { apiName: 'plantedUndoStep' });
++                    }
+                     this.handleAutoDirection(editor, rawEvent.data, selection.range);
+                     break;
+             }
+`;
+// One Ctrl+Z takes back a different change at the space, and the same change, but less of the
+// typing, at the lamed.
+const PLANTED_SAMPLES = {
+    'type-two-words.json': {
+        about:
+            'rooster self-test: type two words; the planted build takes an undo step at the space',
+        steps: [{ click: { selector: '#RoosterJsContentDiv' } }, { type: 'Hello world' }],
+    },
+    'hebrew-on-a-new-line.json': {
+        about:
+            'rooster self-test: type a long line, then Hebrew on a new line; the planted build takes an undo step at the lamed',
+        steps: [
+            { click: { selector: '#RoosterJsContentDiv' } },
+            {
+                type:
+                    'This first line is long enough that a sixty character clip would end inside it',
+            },
+            { key: 'Enter' },
+            { type: 'שלום' },
+        ],
+    },
+};
 
 /**
  * rooster selftest: prove the tool still sees what it claims to see.
@@ -19,6 +65,7 @@ const casesRoot = path.join(__dirname, '..', 'cases');
  * 4. mapcheck follows its retry rules, pairs checks files and reads failsOnPurpose as it says,
  *    and on a fixture map puts a run in each group but blocked and finds five kinds of problem
  *    in the map itself.
+ * 5. A build planted with more undo steps shows up in diff (see undoStepDifference).
  */
 async function runSelftest(options, { runOrVerify }) {
     const started = Date.now();
@@ -36,7 +83,7 @@ async function runSelftest(options, { runOrVerify }) {
     log(
         options.quick
             ? `rooster selftest --quick: the first drive on ${smokeSha.slice(0, 7)}`
-            : `rooster selftest: the first drive, ${cases.length} cases, a wrong-build check, a zero-difference diff, and mapcheck on a fixture map`
+            : `rooster selftest: the first drive, ${cases.length} cases, a wrong-build check, a zero-difference diff, mapcheck on a fixture map, and a planted undo-steps diff`
     );
 
     const smokeOut = path.join(out, 'first-drive');
@@ -51,7 +98,7 @@ async function runSelftest(options, { runOrVerify }) {
         name: `first drive (${smokeSha.slice(
             0,
             7
-        )}): build, then behind a firewall: up, doctor, paste, observe, checks, screenshot, key, click, undo, play, down, run, verify`,
+        )}): build, then behind a firewall: up, doctor, paste, observe, checks, screenshot, key, click, undo, play, down, run, verify, diff`,
         expected: 'every step exits as expected and saves what it should',
         actual: smoke.ok ? 'every step did' : smoke.failed,
         ok: smoke.ok,
@@ -157,6 +204,7 @@ async function runSelftest(options, { runOrVerify }) {
         items.push(mapcheckRetryRules());
         items.push(mapcheckMapRules(path.join(out, 'mapcheck', 'rules')));
         items.push(await mapcheckFixture(sha, path.join(out, 'mapcheck'), options));
+        items.push(await undoStepDifference(out, options));
     }
 
     const ok = items.every(item => item.ok);
@@ -484,6 +532,58 @@ async function mapcheckFixture(sha, out, options) {
             !missedProblems.length,
         detail: problems.join(' | ') || null,
         out: path.relative(repoRoot, out),
+    };
+}
+
+/**
+ * 5. A build planted with more undo steps while text is typed shows up in diff, though its final
+ *    HTML is the same and its undo house rule holds: one Ctrl+Z takes back a different change, or
+ *    the same change but leaves different text (see undoneChanges in common.js), and the line a
+ *    person reads shows where the text differs, past a long first line.
+ */
+async function undoStepDifference(out, options) {
+    const plantedOut = path.join(out, 'undo-step-difference');
+    const samples = path.join(plantedOut, 'samples');
+    const patch = path.join(plantedOut, 'planted.patch');
+
+    fs.mkdirSync(samples, { recursive: true });
+    Object.entries(PLANTED_SAMPLES).forEach(([name, sample]) =>
+        writeJson(path.join(samples, name), sample)
+    );
+    fs.writeFileSync(patch, PLANTED_UNDO_STEPS);
+
+    const code = await require('./diff').runDiff({
+        base: PLANTED_SHA,
+        candidate: PLANTED_SHA,
+        candidatePatch: patch,
+        samples,
+        out: path.join(plantedOut, 'diff'),
+        browser: options.browser,
+        headed: options.headed,
+    });
+    const diff = readJsonOrNull(path.join(plantedOut, 'diff', 'diff.json'));
+    const undone = diff ? diff.samples.map(sample => sample.differences.undo) : [];
+    const byChange = undone.some(item => item && item.base.change != item.candidate.change);
+    const byText =
+        undone.some(item => item && item.base.change == item.candidate.change) &&
+        diff.samples.some(sample =>
+            sample.summary.some(line => /leaving "[^"]*ש" → "[^"]*של"/.test(line))
+        );
+
+    return {
+        name: `undo-step difference (${PLANTED_SHA.slice(0, 7)} vs itself with planted undo steps)`,
+        expected:
+            'different in what one Ctrl+Z took back on both samples, by change and by the text it left (shown where it differs), with house rules held',
+        actual: diff ? diff.summary : 'missing diff.json',
+        ok:
+            code === 1 &&
+            undone.length == Object.keys(PLANTED_SAMPLES).length &&
+            undone.every(Boolean) &&
+            byChange &&
+            byText &&
+            diff.samples.every(sample => !sample.houseRuleFailures.length),
+        detail: diff ? diff.samples.map(sample => sample.summary.join('; ')).join(' | ') : null,
+        out: path.relative(repoRoot, plantedOut),
     };
 }
 
