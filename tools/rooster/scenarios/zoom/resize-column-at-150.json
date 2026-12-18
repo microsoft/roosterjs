@@ -1,0 +1,16 @@
+{
+    "about": "Zoom to 150%, insert a 3x3 table, type A1 and B1, then click A1, which shows the table's hover handles for that cell, and drag the border on A1's right to the middle of B1. The drag is half of B1's width on screen, and the plugin divides it by the zoom, so A1 widens by about 60 px and B1 narrows by the same, while C1 and the table keep their widths.",
+    "steps": [
+        { "click": { "label": "Zoom" } },
+        { "click": { "text": "150%" } },
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "click": { "cell": [0, 0] } },
+        { "drag": { "from": { "selector": "#verticalResizer" }, "to": { "cell": [0, 1] } } }
+    ]
+}

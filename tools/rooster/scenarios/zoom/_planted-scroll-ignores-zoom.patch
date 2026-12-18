@@ -1,0 +1,19 @@
+diff --git a/packages/roosterjs-content-model-dom/lib/domUtils/scrollRectIntoView.ts b/packages/roosterjs-content-model-dom/lib/domUtils/scrollRectIntoView.ts
+index f5868015cd5..09a09142464 100644
+--- a/packages/roosterjs-content-model-dom/lib/domUtils/scrollRectIntoView.ts
++++ b/packages/roosterjs-content-model-dom/lib/domUtils/scrollRectIntoView.ts
+@@ -39,12 +39,12 @@ export function scrollRectIntoView(
+     // Define scroll operations
+     const scrollUp = () => {
+         zoomScale = getZoomScale(domHelper, zoomScale);
+-        scrollContainer.scrollTop -= (visibleRect.top - top) / zoomScale;
++        scrollContainer.scrollTop -= visibleRect.top - top;
+     };
+ 
+     const scrollDown = () => {
+         zoomScale = getZoomScale(domHelper, zoomScale);
+-        scrollContainer.scrollTop += (bottom - visibleRect.bottom) / zoomScale;
++        scrollContainer.scrollTop += bottom - visibleRect.bottom;
+     };
+ 
+     // Determine which operations to perform and in what order

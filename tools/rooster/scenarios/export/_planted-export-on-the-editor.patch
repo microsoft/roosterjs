@@ -1,0 +1,16 @@
+diff --git a/packages/roosterjs-content-model-core/lib/editor/core/DOMHelperImpl.ts b/packages/roosterjs-content-model-core/lib/editor/core/DOMHelperImpl.ts
+index fcf9abf0ba8..c3270a542b5 100644
+--- a/packages/roosterjs-content-model-core/lib/editor/core/DOMHelperImpl.ts
++++ b/packages/roosterjs-content-model-core/lib/editor/core/DOMHelperImpl.ts
+@@ -157,10 +157,7 @@ class DOMHelperImpl implements DOMHelper {
+      * Get a deep cloned root element
+      */
+     getClonedRoot(): HTMLElement {
+-        const doc = this.contentDiv.ownerDocument.implementation.createHTMLDocument();
+-        const clone = doc.importNode(this.contentDiv, true /*deep*/);
+-
+-        return clone;
++        return this.contentDiv;
+     }
+ 
+     /**

@@ -1,0 +1,13 @@
+{
+    "about": "This scenario is there to record a finding (see resize-horizontal-line-then-enter-at-200-keeps-the-line.json). These checks pass on 265593d: the typing after Enter lands below Above the line, which it would with the line kept too, and the house rules hold, since the scenario types after Enter. No test drives Enter after a mouse drag with the line still selected, so the text check is an assumption.",
+    "checks": [
+        {
+            "id": "typed-after-the-enter",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Above the line After" }
+        },
+        { "id": "one-undo-undoes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
