@@ -1,0 +1,4 @@
+{
+    "about": "Click in the empty editor and type \"Hi ;) there\". The demo's handler looks at the last word before the caret, so ;) after a space turns into 😉 too.",
+    "steps": [{ "click": { "selector": "#RoosterJsContentDiv" } }, { "type": "Hi ;) there" }]
+}

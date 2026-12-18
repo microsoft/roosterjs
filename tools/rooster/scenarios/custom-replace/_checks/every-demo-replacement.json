@@ -1,0 +1,13 @@
+{
+    "about": "Assumption: the demo's list (emojiReplacements in controlsV2/sidePane/editorOptions/getReplacements.ts, demo code with no test) turns ;) and ;-) into 😉, ;P and ;-P into 😜, <3 into ❤️, </3 into 💔, ;* and ;-* into 😘, and B) and B-) into 😎.",
+    "checks": [
+        {
+            "id": "each-replacement-becomes-its-emoji",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "a 😉 b 😉 c 😜 d 😜 e ❤️ f 💔 g 😘 h 😘 i 😎 j 😎 k" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

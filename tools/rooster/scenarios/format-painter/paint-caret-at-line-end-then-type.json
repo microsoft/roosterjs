@@ -1,0 +1,35 @@
+{
+    "about": "Type three lines, select \"warm\" in the last one, and make it bold and red from the Text tab. Click Format painter, then click at the end of the second line, right after \"scarf\" (a drag from the line to itself; see paint-word-by-click). A caret right after a word paints nothing yet: the format waits at the caret, so \" too\", typed next, comes out bold and red, and \"Pack a scarf\" stays as it was.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Packing list" },
+        { "key": "Enter" },
+        { "type": "Pack a scarf" },
+        { "key": "Enter" },
+        { "type": "Bring a warm hat" },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Bold" } },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Red" } },
+        { "click": { "label": "Format painter" } },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv > div:nth-child(2)" },
+                "to": { "selector": "#RoosterJsContentDiv > div:nth-child(2)" }
+            }
+        },
+        { "type": " too" }
+    ]
+}
