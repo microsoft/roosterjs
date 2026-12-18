@@ -1,0 +1,23 @@
+{
+    "about": "Needs maintainer confirmation: the scenario's checks, plus \" and gloves\", typed after Align center, coming out bold, as it does after Bulleted list (bulleted-list-keeps-pending-format). That's an assumption, and it fails on master on purpose. Bulleted list, Numbered List, Decrease and Increase indent, Quote, Heading, Spacing, Add space before, and Remove space after ask formatContentModel to keep the pending format ('preserve'), but setAlignment (api/block/setAlignment.ts) and setDirection (api/block/setDirection.ts) don't. After the line is redrawn, the caret no longer sits at the pending format's saved insert point, so FormatPlugin drops it on the content-changed event (core/corePlugin/format/FormatPlugin.ts, canApplyPendingFormat). No test covers a pending format across Align center.",
+    "checks": [
+        {
+            "id": "line-centered",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "div",
+            "textContains": "gloves",
+            "expect": { "textAlign": "center" }
+        },
+        {
+            "id": "typed-words-bold",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "gloves",
+            "piece": "and gloves",
+            "expect": { "fontWeight": "700" }
+        },
+        { "id": "one-undo-takes-back-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

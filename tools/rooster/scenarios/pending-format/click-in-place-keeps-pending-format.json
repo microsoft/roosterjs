@@ -1,0 +1,11 @@
+{
+    "about": "Type a line, click Bold with just the caret at its end, click in the editor below the line, which leaves the caret at the end of the line, then type \" and gloves\". The click doesn't move the caret, so the pending bold stays and the words come out bold.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "click": { "label": "Bold" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": " and gloves" }
+    ]
+}

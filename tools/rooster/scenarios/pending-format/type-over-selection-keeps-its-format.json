@@ -1,0 +1,66 @@
+{
+    "about": "Type \"What is it? Plain answer\", make \"What is it? \" bold and blue, then select \"Plain\", which starts right after the bold space, and type \"Short\" over it (#2862). The typed word takes the deleted word's own format, plain and black, not the bold blue before it. The steps end with ArrowRight to the end of the line and Enter, since typing over a selection takes an undo step of its own that rooster's undo check doesn't follow.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "What is it? Plain answer" },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft"
+            ]
+        },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Bold" } },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Blue" } },
+        {
+            "key": [
+                "ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight",
+                "Shift+ArrowRight"
+            ]
+        },
+        { "type": "Short" },
+        {
+            "key": [
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "Enter"
+            ]
+        }
+    ]
+}
