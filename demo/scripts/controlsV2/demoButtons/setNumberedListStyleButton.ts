@@ -1,5 +1,5 @@
 import { NumberingListType } from 'roosterjs-content-model-dom';
-import { setListStyle } from 'roosterjs-content-model-api';
+import { toggleListWithStyles } from 'roosterjs-content-model-api';
 import type { RibbonButton } from 'roosterjs-react';
 
 const dropDownMenuItems = {
@@ -30,12 +30,7 @@ export const setNumberedListStyleButton: RibbonButton<'ribbonButtonNumberedListS
     dropDownMenu: { items: dropDownMenuItems },
     unlocalizedText: 'Set ordered list style',
     iconName: 'NumberedList',
-    isDisabled: formatState => !formatState.isNumbering,
     onClick: (editor, key) => {
-        const value = parseInt(key);
-
-        setListStyle(editor, {
-            orderedStyleType: value,
-        });
+        toggleListWithStyles(editor, 'OL', { orderedStyleType: parseInt(key) });
     },
 };
