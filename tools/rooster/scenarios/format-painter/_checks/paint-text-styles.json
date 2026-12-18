@@ -1,0 +1,33 @@
+{
+    "about": "getFormatState reports the bold, italic, underline, strikethrough, and superscript of the format at a caret (retrieveModelFormatStateTest.ts 'Single selection') and what all of the selected text shares ('With multiple text selection in same format'), and applySegmentFormat gives the selected text each of them (applySegmentFormatTest.ts 'With selection'). So \"Pack a scarf\" turns bold, italic, underlined, struck through, and superscript, like \"warm\", and \"Packing list\" stays plain on the baseline.",
+    "checks": [
+        {
+            "id": "second-line-takes-all-five",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Pack a scarf",
+            "piece": "Pack a scarf",
+            "expect": {
+                "fontWeight": "700",
+                "fontStyle": "italic",
+                "textDecorationLine": "underline line-through",
+                "verticalAlign": "super"
+            }
+        },
+        {
+            "id": "first-line-as-it-was",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Packing list",
+            "piece": "Packing list",
+            "expect": {
+                "fontWeight": "400",
+                "fontStyle": "normal",
+                "textDecorationLine": "none",
+                "verticalAlign": "baseline"
+            }
+        },
+        { "id": "one-undo-takes-the-paint-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -33,5 +33,8 @@
         },
         { "id": "one-undo-goes-back", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "word-not-underlined": "https://github.com/microsoft/roosterjs/issues/3597"
+    }
 }

@@ -1,0 +1,13 @@
+{
+    "about": "Right after the preset loads, the editor's cached Content Model holds the preset's link with its name but without the undeletable mark, and typing doesn't make the editor read the page again, so Delete removes the anchor with its text. Delete removes the selected text either way (deleteSelectionTest.ts 'Single paragraph, has undeletable segment and other segments').",
+    "checks": [
+        {
+            "id": "selected-text-is-gone",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Normal text 1. Normal text 2. Normal text 4. x" }
+        },
+        { "id": "one-undo-brings-the-text-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

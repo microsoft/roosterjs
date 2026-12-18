@@ -1,0 +1,27 @@
+{
+    "about": "Assumptions: with just a caret inside a word, applySegmentFormat paints the whole word, since formatSegmentWithContentModel grows the caret to its word (adjustWordSelectionTest.ts 'Adjust Single Word - Middle'), but no test drives applySegmentFormat with a caret inside a word. So \"hat\" turns bold and red and loses its underline, and \"Bring a\" doesn't change.",
+    "checks": [
+        {
+            "id": "word-takes-the-format",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "Bring a",
+            "piece": "hat",
+            "expect": {
+                "fontWeight": "700",
+                "color": "rgb(200, 38, 19)",
+                "textDecorationLine": "none"
+            }
+        },
+        {
+            "id": "rest-of-line-as-it-was",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "Bring a",
+            "piece": "Bring a",
+            "expect": { "fontWeight": "400", "color": "rgb(0, 0, 0)" }
+        },
+        { "id": "one-undo-takes-the-paint-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,13 @@
+{
+    "about": "Backspace right after a replacement takes it back: the plugin marks the replacement with canUndoByBackspace (CustomReplacePluginTest.ts 'callback replaces matching text and sets canUndoByBackspace'), the change then records where Backspace can undo it (packages/roosterjs-content-model-core/test/coreApi/formatContentModel/formatContentModelTest.ts 'trigger addUndoSnapshot when has canUndoByBackspace and has valid range selection'), and Backspace there undoes it (packages/roosterjs-content-model-core/test/corePlugin/undo/UndoPluginTest.ts 'KeyDown event, Backspace, no ALT key, no CTRL key: undo auto complete'). So ;) comes back, and the typing after it stays plain text.",
+    "checks": [
+        {
+            "id": "wink-comes-back",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": ";) there" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

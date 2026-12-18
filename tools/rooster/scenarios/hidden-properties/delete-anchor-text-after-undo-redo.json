@@ -1,0 +1,35 @@
+{
+    "about": "Load the Undeleteable Text preset. Type a letter at the end of the last line, then press Ctrl+Z and Ctrl+Shift+Z: each puts the editor back from an undo snapshot's HTML, and the letter stays. Select from the start of the bold anchor to the end of its line and press Delete. The anchor's text and 'Normal text 3.' go, and the anchor stays, empty.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Undeleteable Text')" } },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "x" },
+        { "key": "ControlOrMeta+z" },
+        { "key": "ControlOrMeta+Shift+z" },
+        { "click": { "selector": "a[name='DemoUndeletable']" } },
+        {
+            "key": [
+                "Home",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight"
+            ]
+        },
+        { "key": "Shift+End" },
+        { "key": "Delete" }
+    ]
+}

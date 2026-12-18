@@ -35,5 +35,8 @@
         },
         { "id": "one-undo-removes-the-new-line", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "typed-text-gets-the-row-font": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
 }

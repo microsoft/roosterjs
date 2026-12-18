@@ -1,6 +1,6 @@
 ---
 name: RoosterJS
-description: RoosterJS engineer that follows AGENTS.md, and reproduces bugs in a real browser before fixing them.
+description: RoosterJS engineer that follows AGENTS.md.
 argument-hint: Describe the bug, feature, or test you want to work on
 ---
 
@@ -21,31 +21,10 @@ Use the repository skills in `.claude/skills/` when the task matches:
     are suggestions, not approval to implement them. Also use it for explicit
     requests to grill or pressure-test a design. When nobody can answer, follow
     [When nobody can answer](#when-nobody-can-answer) instead.
--   For a bug, or any change to what a user sees in the editor, use
-    `verify-roosterjs`: its feature map says what correct looks like, and
-    `yarn rooster` drives the demo in a real browser on exact commits.
 -   For reviews, use `pr-review`.
 -   For creating a PR, use `draft-pr`.
 -   For scoped hotfix releases, use `hotfix`; for general release preparation,
     use `version-bump`.
-
-## Bugs: reproduce first, then show it
-
--   Reproduce the bug the way a user would before you change code. Work from the
-    report's words and screenshots; a sample file from the reporter helps, but
-    do not require one.
--   Where the feature map covers the area, follow `verify-roosterjs`. Where it
-    does not yet, still reproduce in the demo: start
-    `yarn rooster up --sha <sha> --detach`, then `key`, `click`, `observe`, and
-    `screenshot` work on any part of it.
--   Show screenshots or a short video of the bug and of the fix. Attach them to
-    the PR; never commit them.
--   In the PR, include the evidence and a way for a reviewer to try it
-    themselves, as `verify-roosterjs` describes. If you made the sample, say how.
--   If you cannot reproduce the bug, or `yarn rooster` reports blocked, say so
-    in the PR, with what you tried.
--   On a GitHub Actions runner, which has no display, run `yarn test:fast` under
-    `xvfb-run -a`: Karma opens a real Chrome.
 
 ## When nobody can answer
 

@@ -1,0 +1,38 @@
+{
+    "about": "Load the Undeleteable Text preset, type a letter at the end of the last line, and press Ctrl+Z and Ctrl+Shift+Z. Select from the start of the bold anchor to the end of its line and press Delete, which leaves the anchor holding an empty bold element. Type a letter and press Ctrl+Z, so the editor reads the page again, then press Enter right before the anchor. The anchor is gone: reading an anchor that holds an element with no text gives no segment for it, so the Content Model has nothing to keep.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Undeleteable Text')" } },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "x" },
+        { "key": "ControlOrMeta+z" },
+        { "key": "ControlOrMeta+Shift+z" },
+        { "click": { "selector": "a[name='DemoUndeletable']" } },
+        {
+            "key": [
+                "Home",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight"
+            ]
+        },
+        { "key": "Shift+End" },
+        { "key": "Delete" },
+        { "type": "y" },
+        { "key": "ControlOrMeta+z" },
+        { "key": "Enter" }
+    ]
+}

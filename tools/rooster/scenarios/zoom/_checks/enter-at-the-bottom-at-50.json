@@ -1,0 +1,21 @@
+{
+    "about": "After Enter, the caret's new line should be in view. keyboardEnter.ts asks the editor to scroll the caret into view, by the distance on screen divided by the zoom (domUtils/scrollRectIntoView.ts), but no test asserts that Enter scrolls: the scroll tests (scrollRectIntoViewTest.ts 'need to scroll down, with zoom', scrollCaretIntoViewTest.ts 'range selection, not reverted, caret is below view, zoom scale=0.5') cover the scroll once something asks for one. And something else, most likely Edge, keeps the caret in view after Enter too: the line ends in the same place with _planted-scroll-ignores-zoom.patch, and on f8a23bb and a9dd82c, from June 2024, when the browser handled Enter on a plain line itself. So these checks are about what a person sees, and they're assumptions. layout measures on screen from the editor's top plus its 1px border and 10px padding as written in CSS, so in rooster's 1280 x 800 window, where the editor is 648 px tall, a line that ends at the bottom edge has a topGap of about 648 - 11 - its 9 px. The range allows up to one line above the edge and none below. The second check shows that the view scrolled: the first line is above the top. The undo check undoes the last Enter.",
+    "checks": [
+        {
+            "id": "last-line-ends-at-the-bottom",
+            "kind": "layout",
+            "basis": "assumption",
+            "selector": ":scope > :last-child",
+            "expect": { "topGap": { "min": 618, "max": 629 } }
+        },
+        {
+            "id": "first-line-scrolled-out",
+            "kind": "layout",
+            "basis": "assumption",
+            "selector": ":scope > :first-child",
+            "expect": { "topGap": { "max": -9 } }
+        },
+        { "id": "one-undo-undoes-the-last-enter", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

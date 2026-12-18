@@ -1,0 +1,11 @@
+{
+    "about": "Paste _image.html, zoom to 200%, then back to 100%, and type at the end. At 100% the editor shows the content at its own size again: the 200 x 100 image takes 200 x 100 px on screen.",
+    "paste": "../images/_image.html",
+    "steps": [
+        { "click": { "label": "Zoom" } },
+        { "click": { "text": "200%" } },
+        { "click": { "label": "Zoom" } },
+        { "click": { "text": "100%" } },
+        { "type": " Back to 100%." }
+    ]
+}

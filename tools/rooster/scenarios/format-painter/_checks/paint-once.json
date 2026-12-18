@@ -1,0 +1,29 @@
+{
+    "about": "Assumptions about the demo's sample (controlsV2/plugins/FormatPainterPlugin.ts, which no test covers): it paints on the first mouse-up in the editor after Format painter, then turns itself off and puts the editor's cursor back. So the second drag paints nothing, \"Bring a\" stays regular and black, and the editor's cursor is auto, not the brush. The first paint is the map's, as in paint-line-bold-red.",
+    "checks": [
+        {
+            "id": "first-drag-paints",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Pack a scarf",
+            "piece": "Pack a scarf",
+            "expect": { "fontWeight": "700", "color": "rgb(200, 38, 19)" }
+        },
+        {
+            "id": "second-drag-paints-nothing",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "Bring a",
+            "piece": "Bring a",
+            "expect": { "fontWeight": "400", "color": "rgb(0, 0, 0)" }
+        },
+        {
+            "id": "cursor-back-to-normal",
+            "kind": "css",
+            "basis": "assumption",
+            "expect": { "cursor": "auto" }
+        },
+        { "id": "one-undo-takes-the-paint-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,34 @@
+{
+    "about": "Clicking a box makes it the logical root, and clicking the line between the boxes gives it back to the editor: the demo's Logical Root plugin calls setLogicalRoot on mousedown (demo/scripts/controlsV2/plugins/createLogicalRootPlugin.tsx), which makes only the logical root editable (setLogicalRootTest.ts 'is called with nested element', and 'is called with null' once a root has been set). An undo snapshot taken while a box is the logical root records its path (addUndoSnapshotTest.ts 'Has custom logical root'), and restoring that snapshot makes the box the logical root again (restoreSnapshotLogicalRootTest.ts 'Nested logical root'), so the letter typed after the second Ctrl+Z goes in the box, after 'One', where the caret was. The first Ctrl+Z takes back the word typed between the boxes. The box keeps ' two': undo leaves a box's content as it is (see undo-typing-in-box).",
+    "checks": [
+        {
+            "id": "letter-after-undo-goes-in-the-box",
+            "kind": "text",
+            "basis": "map",
+            "selector": "._EId_LogicalRoot_5",
+            "expect": { "contains": ["OneX"] }
+        },
+        {
+            "id": "outside-text-between-the-boxes",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(3)",
+            "expect": { "equals": "Outside text" }
+        },
+        {
+            "id": "boxes-not-editable-after-the-click-between",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "._EType_LogicalRoot[contenteditable='false']",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "editor-editable-again",
+            "kind": "css",
+            "basis": "map",
+            "expect": { "webkitUserModify": "read-write" }
+        },
+        { "id": "one-undo-takes-back-the-last-word-typed-between-the-boxes", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

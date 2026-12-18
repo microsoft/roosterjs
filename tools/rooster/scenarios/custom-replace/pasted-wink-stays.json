@@ -1,0 +1,14 @@
+{
+    "about": "Click in the empty editor and type \"Try x;)\", which stays as typed. Select the ;) with Shift+ArrowLeft, copy it with Ctrl+C (Cmd+C on a Mac), press ArrowRight, type \" and \", and paste with Ctrl+V. The pasted ;) stays as it is: only typing replaces. Escape closes the \"(Ctrl)\" paste options before the last word is typed.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Try x;)" },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "key": "ControlOrMeta+c" },
+        { "key": "ArrowRight" },
+        { "type": " and " },
+        { "key": "ControlOrMeta+v" },
+        { "key": "Escape" },
+        { "type": " here" }
+    ]
+}

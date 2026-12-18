@@ -1,0 +1,56 @@
+{
+    "about": "A drag from A1 to B2 at 150% selects A1, B1, A2, and B2, and Set table shade color shades just those (setTableCellShadeTest.ts 'Table with table content selection' asserts shading the selected cells, at 100%). The selection follows the cells under the pointer, which the browser finds; no test drags at a zoom, so these are assumptions. The last click, in C3, clears the selection's gray before the colors are read. The undo check undoes the shade.",
+    "checks": [
+        {
+            "id": "a1-yellow",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "tr:nth-child(1) > td:nth-child(1)",
+            "expect": { "backgroundColor": "rgb(255, 255, 0)" }
+        },
+        {
+            "id": "b1-yellow",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "tr:nth-child(1) > td:nth-child(2)",
+            "expect": { "backgroundColor": "rgb(255, 255, 0)" }
+        },
+        {
+            "id": "a2-yellow",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "tr:nth-child(2) > td:nth-child(1)",
+            "expect": { "backgroundColor": "rgb(255, 255, 0)" }
+        },
+        {
+            "id": "b2-yellow",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "tr:nth-child(2) > td:nth-child(2)",
+            "expect": { "backgroundColor": "rgb(255, 255, 0)" }
+        },
+        {
+            "id": "c1-not-shaded",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "tr:nth-child(1) > td:nth-child(3)",
+            "expect": { "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        {
+            "id": "c2-not-shaded",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "tr:nth-child(2) > td:nth-child(3)",
+            "expect": { "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        {
+            "id": "a3-not-shaded",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "tr:nth-child(3) > td:nth-child(1)",
+            "expect": { "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        { "id": "one-undo-undoes-the-shade", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
