@@ -19,12 +19,13 @@ const FITTING_TYPES = {
 };
 
 /**
- * Serve every GET a page in the context makes to another host from rooster's saved copy of that
- * file: React and Fluent UI from cdnjs, Fluent UI's fonts, and the title bar's badges. The first
- * time a page asks for a file, rooster fetches it, saves the answer, and serves that; from then
- * on, every run that uses the same cache gets the same bytes, and a run behind a firewall that
- * blocks those hosts, such as Copilot's, needs none of them. isLocal(url) says whether a URL is
- * rooster's own server, which isn't copied.
+ * Serve every GET the demo's pages make to another host from rooster's saved copy of that file:
+ * React and Fluent UI from cdnjs, Fluent UI's fonts, and the title bar's badges. The first time a
+ * page asks for a file, rooster fetches it, saves the answer, and serves that; from then on, every
+ * run that uses the same cache gets the same bytes, and a run behind a firewall that blocks those
+ * hosts, such as Copilot's, needs none of them. isLocal(url) says whether a URL is rooster's own
+ * server, which isn't copied. A page or frame from another host, such as a tab a link opens, isn't
+ * the demo's (see isDemoFile): it and everything it loads go to the network as they are.
  * Returns what happens to the files, as it happens:
  * - served: the URLs answered from a saved copy;
  * - saved: the URLs fetched and saved;
@@ -41,7 +42,7 @@ async function serveCopies(context, isLocal) {
             const request = route.request();
             const url = request.url();
 
-            if (request.method() != 'GET') {
+            if (request.method() != 'GET' || !isDemoFile(request, isLocal)) {
                 await route.continue();
                 return;
             }
@@ -88,6 +89,21 @@ async function serveCopies(context, isLocal) {
     );
 
     return copies;
+}
+
+/**
+ * Whether request is for a file one of the demo's pages loads: the frame that asks for it is at
+ * rooster's own server.
+ */
+function isDemoFile(request, isLocal) {
+    // A navigation loads a page or frame from another host rather than a file for the demo. A
+    // service worker's request isn't the demo's either, since the demo has none, and it has no
+    // frame, so request.frame() would throw for it.
+    if (request.isNavigationRequest() || request.serviceWorker()) {
+        return false;
+    }
+
+    return isLocal(new URL(request.frame().url()));
 }
 
 /**

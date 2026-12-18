@@ -37,8 +37,8 @@ const SCENARIO = 'tools/rooster/scenarios/tables/merge-row-with-outside-borders.
  * off. It starts with build, which saves what the demo loads from the internet, and runs every
  * other step behind a firewall that blocks every host but this machine (firewall.js), the way
  * Copilot's cloud agent runs after its setup steps: the page must get every file from another host
- * from a saved copy, and a canary proves the firewall is on. Only a failed build or up stops the
- * steps after it.
+ * from a saved copy, a tab a title-bar link opens mustn't count as a file it couldn't get, and a
+ * canary proves the firewall is on. Only a failed build or up stops the steps after it.
  */
 async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const started = Date.now();
@@ -325,7 +325,10 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
                 printedProblem(result, /^Note: The sample was copied with Word's "Rely on CSS/m),
             ],
         },
-        // Every page load since up got every file from another host from a saved copy, too.
+        // A tab a title-bar link opens is on another host, so it goes to the network as it is:
+        // behind the firewall it doesn't load, and it isn't a file the page couldn't get.
+        { args: ['click', '--text', 'Wiki', '--session', session, '--out', at('click-link')] },
+        // Every page load of the demo since up got every file from another host from a saved copy.
         {
             args: ['doctor', '--session', session],
             check: result =>
