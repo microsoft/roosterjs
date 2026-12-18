@@ -1,0 +1,23 @@
+{
+    "about": "Ctrl+Shift+Period calls changeFontSize to increase (ShortcutPluginTest.ts 'increase font'), which moves the selected text to the next size in the list: 28pt grows to 36pt (changeFontSizeTest.ts 'increase pt 3'). The rest of the line stays 11pt (formatSegmentWithContentModelTest.ts 'doc with selection, some segments are in expected state').",
+    "checks": [
+        {
+            "id": "word-grown-to-36pt",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "warm",
+            "expect": { "fontSize": "48px" }
+        },
+        {
+            "id": "rest-11pt",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "Bring a",
+            "expect": { "fontSize": "14.6667px" }
+        },
+        { "id": "one-undo-goes-back-to-28pt", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

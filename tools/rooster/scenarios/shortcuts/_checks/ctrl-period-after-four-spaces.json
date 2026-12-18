@@ -1,0 +1,21 @@
+{
+    "about": "#3099: a new list item whose text starts with four spaces loses them, and its list level gets a 40px indent instead (adjustIndentationTest.ts 'should adjust indentation for list item with regular spaces' and '...with non-breaking spaces', since Edge types the four as alternating non-breaking and regular spaces; setListType runs it on each new list item, and Ctrl+Period calls toggleBullet, ShortcutPluginTest.ts 'bullet list'). #3099's own description says so: when inserting a list in an indented segment, add the indentation to the block. Checks read text with whitespace collapsed, so the text check can't see whether the spaces are gone; the indent tells the builds apart.",
+    "checks": [
+        {
+            "id": "line-is-a-bullet",
+            "kind": "list",
+            "basis": "map",
+            "expect": { "items": [{ "level": 1, "listType": "UL", "text": "Bring a warm hat" }] }
+        },
+        {
+            "id": "list-indented-40px",
+            "kind": "css",
+            "basis": "map",
+            "selector": "ul",
+            "expect": { "marginLeft": "40px" }
+        },
+        { "id": "one-undo-takes-the-bullet-off", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["list-indented-40px"]
+}

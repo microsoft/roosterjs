@@ -1,0 +1,14 @@
+{
+    "about": "Type two lines, click Bold with just the caret at the end of the second, click the first line, then click the second line again, which puts the caret back at its end, and type \" and gloves\". The click on the first line drops the pending bold, so the words come out regular.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "key": "Enter" },
+        { "type": "Pack a scarf" },
+        { "click": { "label": "Bold" } },
+        { "click": { "text": "Bring a warm hat" } },
+        { "click": { "text": "Pack a scarf" } },
+        { "type": " and gloves" }
+    ]
+}

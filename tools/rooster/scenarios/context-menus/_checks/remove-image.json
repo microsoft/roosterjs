@@ -1,0 +1,19 @@
+{
+    "about": "Remove image on the image menu deletes the selected image and keeps the text after it. No test covers the menu's own removeImage (roosterjs-react has no tests), so both content checks are assumptions.",
+    "checks": [
+        {
+            "id": "image-removed",
+            "kind": "image",
+            "basis": "assumption",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "text-kept",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "contains": ["Text after the image.", "The next paragraph."] }
+        },
+        { "id": "one-undo-brings-the-image-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,15 @@
+{
+    "about": "A Ctrl shortcut matches only while Alt is up (matchShortcut in plugins/shortcut/ShortcutPlugin.ts), so Ctrl+Alt+B (Cmd+Option+B on a Mac) leaves \"hat\" regular. That's an assumption: ShortcutPluginTest.ts tests a key that isn't a shortcut ('not a shortcut'), but not an extra modifier.",
+    "checks": [
+        {
+            "id": "hat-stays-regular",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "hat",
+            "piece": "Bring a warm hat",
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-takes-back-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

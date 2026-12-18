@@ -1,0 +1,15 @@
+{
+    "about": "Insert a 2x2 table from the ribbon, type A1, press Tab, and type B1. With the caret in B1, press Shift+F10 and pick Split, then Split vertically. B1 splits into two cells, one above the other, and A1 grows to span both.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Shift+F10" },
+        { "click": { "selector": ".ms-ContextualMenu-link[aria-label='Split']" } },
+        { "click": { "text": "Split vertically" } }
+    ]
+}

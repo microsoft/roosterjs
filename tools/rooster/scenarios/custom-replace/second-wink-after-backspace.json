@@ -1,0 +1,9 @@
+{
+    "about": "Click in the empty editor, type \"Hi ;)\", which turns into 😉, and press Backspace to keep the ;) as typed. Then type \" and ;) ok\". On master the second ;) stays as typed, and the first one, the one Backspace kept, turns into 😉: the demo's handler replaces the first ;) in the run of text, not the one before the caret. Whether that's intended needs maintainer confirmation; the assumption is in _checks/second-wink-after-backspace-replaces-the-new-one.json.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi ;)" },
+        { "key": "Backspace" },
+        { "type": " and ;) ok" }
+    ]
+}

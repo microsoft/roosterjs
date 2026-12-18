@@ -1,0 +1,23 @@
+{
+    "about": "Bold on selected text bolds it and leaves the rest alone (toggleBoldTest.ts 'With selection', as in the text-style map). No editor code on this path reads the zoom: Shift+ArrowLeft moves the browser's selection and Ctrl+B calls toggleBold (plugins/shortcut/shortcuts.ts). No test runs it zoomed, but the result is the one the test asserts, so the checks are map.",
+    "checks": [
+        {
+            "id": "world-is-bold",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Hello zoom world",
+            "piece": "world",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "the-rest-is-not",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Hello zoom world",
+            "piece": "Hello zoom",
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-undoes-the-bold", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

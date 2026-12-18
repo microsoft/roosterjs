@@ -1,0 +1,13 @@
+{
+    "about": "Next from the last match wraps to the first (moveHighlightTest.ts 'move forward with wrap around'), so the third Next marks the first cat again, and Replace replaces it (replaceTest.ts 'replace once'). Without the wrap, the second cat would change.",
+    "checks": [
+        {
+            "id": "first-cat-replaced-after-wrap",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "dog, cat." }
+        },
+        { "id": "one-undo-unreplaces", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

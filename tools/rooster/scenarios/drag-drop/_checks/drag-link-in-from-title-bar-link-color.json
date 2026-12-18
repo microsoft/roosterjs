@@ -1,0 +1,31 @@
+{
+    "about": "The dropped Wiki link lands at the end of the line as a link (drag-link-in-from-title-bar.json). It keeps the title bar's class, since linkFormatHandler keeps an anchor's class as anchorClass, and the demo styles that class white, so the link can't be seen on the editor's white. That it should show in the color a link typed in the editor gets, rgb(0, 0, 238), is an assumption, and it fails on 265593d.",
+    "checks": [
+        {
+            "id": "wiki-at-end-of-line",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "SeeWiki" }
+        },
+        {
+            "id": "wiki-stays-a-link",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "a",
+            "expect": {
+                "count": 1,
+                "attributes": { "href": "https://github.com/Microsoft/roosterjs/wiki" }
+            }
+        },
+        {
+            "id": "link-shows-like-a-typed-link",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "a",
+            "effective": true,
+            "expect": { "color": "rgb(0, 0, 238)" }
+        },
+        { "id": "one-undo-removes-the-link", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,19 @@
+{
+    "about": "Like paint-from-text-without-format, with Dark Mode clicked before the paint. The first line has no colors of its own, so it shows the editor's own, white text on dark gray in dark mode. Since #3101, the painter copies them as their light-mode colors, black on white, so the painted italic line shows white on dark gray too. Before #3101, it copied the dark-mode white and dark gray as if they were light-mode colors, so the painted line showed their dark versions, dark gray text on a light gray band.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "text": "All Text Formats" } },
+        { "click": { "text": "Hide side pane" } },
+        { "click": { "label": "Text" } },
+        { "click": { "label": "Dark Mode" } },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(1)" } },
+        { "click": { "label": "Format painter" } },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv > div:nth-child(2)" },
+                "to": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" }
+            }
+        }
+    ]
+}

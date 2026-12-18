@@ -64,6 +64,21 @@ function readJson(file) {
     return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 }
 
+function renameWithRetry(from, to) {
+    for (let attempt = 0; ; attempt++) {
+        try {
+            fs.renameSync(from, to);
+            return;
+        } catch (error) {
+            // A virus scanner can hold a new file, such as one in a fresh node_modules, for a moment.
+            if (attempt >= 10 || !['EPERM', 'EBUSY', 'EACCES'].includes(error.code)) {
+                throw error;
+            }
+            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300);
+        }
+    }
+}
+
 function timestamp() {
     const now = new Date();
     const pad = value => String(value).padStart(2, '0');
@@ -283,6 +298,7 @@ module.exports = {
     sleep,
     writeJson,
     readJson,
+    renameWithRetry,
     timestamp,
     defaultOutDir,
     assertFreshDir,

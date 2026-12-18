@@ -25,5 +25,9 @@
         },
         { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "first-not-indented": "https://github.com/microsoft/roosterjs/issues/3619",
+        "second-not-indented": "https://github.com/microsoft/roosterjs/issues/3619"
+    }
 }

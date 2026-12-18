@@ -1,0 +1,18 @@
+{
+    "about": "Alt+Shift+ArrowRight calls the shortcut's indent command on Windows (ShortcutPluginTest.ts 'indent list'), which indents only when the caret is at the start of a list item (setShortcutIndentationCommandTest.ts 'indent'). Indenting the caret's item when it isn't the list's first nests it one level deeper (setModelIndentationTest.ts 'Indent, no style to follow').",
+    "checks": [
+        {
+            "id": "second-item-one-level-deeper",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "One" },
+                    { "level": 2, "listType": "OL", "text": "Two" }
+                ]
+            }
+        },
+        { "id": "one-undo-brings-it-back-out", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

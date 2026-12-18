@@ -1,0 +1,7 @@
+{
+    "about": "Click in the empty editor and type each of the demo's ten replacements, separated by letters: ;) ;-) ;P ;-P <3 </3 ;* ;-* B) B-). Each one turns into its emoji as its last character goes in.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "a ;) b ;-) c ;P d ;-P e <3 f </3 g ;* h ;-* i B) j B-) k" }
+    ]
+}

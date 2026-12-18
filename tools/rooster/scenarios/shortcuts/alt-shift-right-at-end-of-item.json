@@ -1,0 +1,12 @@
+{
+    "about": "Start a numbered list, type a second item, and press Alt+Shift+ArrowRight with the caret at the end of its text instead of its start. Nothing changes: the shortcut nests an item only from its start. Windows and Linux only.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "key": "ControlOrMeta+Slash" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "Alt+Shift+ArrowRight" }
+    ]
+}

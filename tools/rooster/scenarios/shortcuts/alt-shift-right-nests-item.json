@@ -1,0 +1,13 @@
+{
+    "about": "Start a numbered list with Ctrl+Slash, type a second item, put the caret at its start, and press Alt+Shift+ArrowRight. The second item moves a level deeper, under the first. Alt+Shift+ArrowRight is Windows and Linux only.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "key": "ControlOrMeta+Slash" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": ["ArrowLeft", "ArrowLeft", "ArrowLeft"] },
+        { "key": "Alt+Shift+ArrowRight" }
+    ]
+}

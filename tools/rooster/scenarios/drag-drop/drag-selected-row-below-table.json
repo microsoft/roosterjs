@@ -1,0 +1,23 @@
+{
+    "about": "Insert a 2x2 table from the Table tab and type A1, B1, A2, and B2 with Tab between them. Drag from A1 to B1 to select the first row, then press in A1 and drag the selection to the empty line below the table. The row's text moves there as a table of its own (#3422).",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Tab" },
+        { "type": "A2" },
+        { "key": "Tab" },
+        { "type": "B2" },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [0, 1] } } },
+        {
+            "drag": {
+                "from": { "cell": [0, 0] },
+                "to": { "selector": "#RoosterJsContentDiv > div:last-child" }
+            }
+        }
+    ]
+}

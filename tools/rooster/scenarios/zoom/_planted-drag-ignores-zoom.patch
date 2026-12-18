@@ -1,0 +1,16 @@
+diff --git a/packages/roosterjs-content-model-plugins/lib/pluginUtils/DragAndDrop/DragAndDropHelper.ts b/packages/roosterjs-content-model-plugins/lib/pluginUtils/DragAndDrop/DragAndDropHelper.ts
+index 1c5af651cea..8dd1998d289 100644
+--- a/packages/roosterjs-content-model-plugins/lib/pluginUtils/DragAndDrop/DragAndDropHelper.ts
++++ b/packages/roosterjs-content-model-plugins/lib/pluginUtils/DragAndDrop/DragAndDropHelper.ts
+@@ -167,8 +167,9 @@ export class DragAndDropHelper<TContext, TInitValue> implements Disposable {
+     private onMouseMove = (e: Event) => {
+         e.preventDefault();
+         const event = this.dndMouse.normalizeEvent(e);
+-        const deltaX = (event.pageX - this.initX) / this.zoomScale;
+-        const deltaY = (event.pageY - this.initY) / this.zoomScale;
++        // Planted: Math.sign(zoomScale) is 1, so the drag ignores the zoom
++        const deltaX = (event.pageX - this.initX) / Math.sign(this.zoomScale);
++        const deltaY = (event.pageY - this.initY) / Math.sign(this.zoomScale);
+         if (
+             this.initValue &&
+             this.handler.onDragging?.(this.context, event, this.initValue, deltaX, deltaY)

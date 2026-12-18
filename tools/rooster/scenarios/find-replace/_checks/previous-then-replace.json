@@ -1,0 +1,13 @@
+{
+    "about": "Previous with no match marked marks the last match (moveHighlightTest.ts 'move backward from -1'), and Replace replaces the marked match (replaceTest.ts 'replace once' and 'replace next', which replace a match that has another after it; here it's the last), so only the last cat changes.",
+    "checks": [
+        {
+            "id": "last-cat-replaced",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "cat, cat, dog." }
+        },
+        { "id": "one-undo-unreplaces", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

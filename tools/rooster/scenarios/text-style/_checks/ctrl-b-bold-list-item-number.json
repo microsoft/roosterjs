@@ -19,5 +19,8 @@
         },
         { "id": "one-undo-bolds-it-again", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "number-regular-too": "https://github.com/microsoft/roosterjs/issues/3596"
+    }
 }

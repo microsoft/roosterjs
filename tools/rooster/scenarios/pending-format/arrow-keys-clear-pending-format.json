@@ -1,0 +1,11 @@
+{
+    "about": "Type a line, click Bold with just the caret at its end, press ArrowLeft and ArrowRight, which bring the caret back to the same place, then type \" and gloves\". Moving the caret drops the pending bold, so the words come out regular.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "click": { "label": "Bold" } },
+        { "key": ["ArrowLeft", "ArrowRight"] },
+        { "type": " and gloves" }
+    ]
+}

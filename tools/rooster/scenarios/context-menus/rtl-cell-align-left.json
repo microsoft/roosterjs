@@ -1,0 +1,10 @@
+{
+    "about": "Paste the tables scenarios' _rtl-cells.html, a table whose two cells are right to left, click into First, press Shift+F10, and pick Align cell, then Align left. #3246 puts the text on the left: in a right-to-left cell, left is the end. The same menu steps work on builds whose Table tab is laid out differently.",
+    "paste": "../tables/_rtl-cells.html",
+    "steps": [
+        { "click": { "cell": [0, 0] } },
+        { "key": "Shift+F10" },
+        { "click": { "label": "Align cell" } },
+        { "click": { "selector": ".ms-ContextualMenu-link:has-text('Align left')" } }
+    ]
+}

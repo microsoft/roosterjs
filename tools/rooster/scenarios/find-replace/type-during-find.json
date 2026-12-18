@@ -1,0 +1,20 @@
+{
+    "about": "Type cat; open Find and Replace, find cat, turn on Replace, and type dog; then click back in the editor, type another cat, and click Replace All. The cat typed during the find is replaced too.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "cat" },
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "API Playground" } },
+        { "click": { "selector": "h3:text-is('Select an API to try') + select" } },
+        { "key": "Escape" },
+        { "key": "F" },
+        { "click": { "selector": "div:text-is('Find:') > input" } },
+        { "type": "cat" },
+        { "click": { "label": "Replace" } },
+        { "click": { "selector": "div:text-is('Replace with:') > input" } },
+        { "type": "dog" },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": " and cat" },
+        { "click": { "selector": "button:text-is('Replace All')" } }
+    ]
+}

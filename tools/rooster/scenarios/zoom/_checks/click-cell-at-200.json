@@ -1,0 +1,26 @@
+{
+    "about": "At 200% the 3x3 table takes about 722 px on screen, twice its 361 px, and a click on C3 puts the caret there, so the typing lands in C3. The browser places the caret from the click; no editor code reads the zoom, and no test clicks a cell, so these are assumptions.",
+    "checks": [
+        {
+            "id": "typed-in-c3",
+            "kind": "table",
+            "basis": "assumption",
+            "expect": {
+                "cells": [
+                    ["", "", ""],
+                    ["", "", ""],
+                    ["", "", "C3"]
+                ]
+            }
+        },
+        {
+            "id": "table-shows-twice-as-wide",
+            "kind": "layout",
+            "basis": "assumption",
+            "selector": "table",
+            "expect": { "width": { "min": 718, "max": 726 } }
+        },
+        { "id": "one-undo-undoes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

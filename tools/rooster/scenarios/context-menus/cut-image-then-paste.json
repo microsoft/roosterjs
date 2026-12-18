@@ -1,0 +1,12 @@
+{
+    "about": "Paste _image.html from the images scenarios, press Escape to close the \"(Ctrl)\" paste-options button, select the image from the keyboard (Ctrl+Home, then Shift+ArrowRight), press Shift+F10, and pick Cut image. The image leaves the first paragraph. Then press Ctrl+End and Ctrl+V: the image comes back at the end, with its alt text and size.",
+    "paste": "../images/_image.html",
+    "steps": [
+        { "key": "Escape" },
+        { "key": ["Control+Home", "Shift+ArrowRight"] },
+        { "key": "Shift+F10" },
+        { "click": { "label": "Cut image" } },
+        { "key": "Control+End" },
+        { "key": "ControlOrMeta+v" }
+    ]
+}
