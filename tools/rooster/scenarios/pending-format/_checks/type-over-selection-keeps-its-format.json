@@ -1,0 +1,32 @@
+{
+    "about": "#2886: a word typed over a selection takes the deleted text's own format, plain and black here, not the bold blue of the text right before it. The bug report #2862, which #2886 fixed, expects that. keyboardInputTest.ts asserts the model #2886 leaves for the browser to type into, but no test can type, so the typed word's check is the report's. Blue is the Text color grid's #0c64c0.",
+    "checks": [
+        {
+            "id": "typed-word-plain",
+            "kind": "css",
+            "basis": "report",
+            "textContains": "Short",
+            "piece": "Short",
+            "expect": { "fontWeight": "400", "color": "rgb(0, 0, 0)" }
+        },
+        {
+            "id": "question-stays-bold-blue",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "Short",
+            "piece": "What is it?",
+            "expect": { "fontWeight": "700", "color": "rgb(12, 100, 192)" }
+        },
+        {
+            "id": "rest-plain",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "Short",
+            "piece": "answer",
+            "expect": { "fontWeight": "400", "color": "rgb(0, 0, 0)" }
+        },
+        { "id": "one-undo-takes-back-the-enter", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["typed-word-plain"]
+}

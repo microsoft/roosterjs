@@ -1,0 +1,11 @@
+{
+    "about": "Type a line, click Bold with just the caret at its end, press Enter, and type \"Gloves\" on the new line. Enter carries the pending bold to the new line, so \"Gloves\" comes out bold.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "click": { "label": "Bold" } },
+        { "key": "Enter" },
+        { "type": "Gloves" }
+    ]
+}
