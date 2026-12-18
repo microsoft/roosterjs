@@ -19,6 +19,7 @@ yarn rooster verify word-online-table-padding --base c785db6 --candidate 69bbe67
 yarn rooster verify --sample my-sample.json --checks my-checks.json --base c785db6 --candidate 69bbe67
 yarn rooster selftest --quick                  # after changing tools/rooster: the first drive, about 3 minutes
 yarn rooster selftest
+yarn rooster mapcheck --area tables            # replay one feature map on origin/master
 ```
 
 `yarn rooster` with no arguments prints every command and option, and `yarn rooster checks` prints every kind of check and its fields.
@@ -27,6 +28,7 @@ yarn rooster selftest
 -   **`play`** reloads the demo and plays a sample: it pastes a clipboard, like `paste`, or takes a [scenario](#scenarios)'s steps, and says what each step did. Each mapped area but paste is driven this way, from its folder in [`scenarios/`](scenarios/).
 -   **`key` and `click`** act like a user, then save what the editor shows, like `observe`. `key Control t` presses each key in order (Playwright key names; `Control,t` works as one argument too), and `click --text "(Ctrl)"`, `--title "Paste text (T)"`, `--label "Insert table"` (an element's exact label, such as its `aria-label`: the ribbon gives its buttons no title, and many show only an icon), `--selector <css>`, or `--cell <row>,<cell>` (a table cell in the editor, see [Scenarios](#scenarios)) clicks one element on the page (`--nth` picks among several; `--table` picks a table for `--cell`). A disabled element is blocked, since a user can't click it. That's how to reach the paste types other than `normal`: after a Ctrl+V, Control then P, T, M, or I picks the "(Ctrl)" paste option (Paste as is, Paste text, merge format, or Paste as image). Each reply says whether the editor pasted again, and with which paste type, and what happened to the "(Ctrl)" paste options (`step.pasteOptions` in `observation.json`: `none`, `button`, or `options`, before and after). While the button shows, Control opens its options, even in a shortcut such as Ctrl+I, which still reaches the editor; while they're open, the next P, T, M, or I, or Enter, pastes again. `key Escape` closes them.
 -   **`run` and `verify`** check a kept case on one build, or on a base and a candidate. With `--sample <file> --checks <file>` instead of a case, they check any sample without keeping a case, for a one-off "does this fix work" answer. A plain list of checks lets `verify` count any failing check on the base; `{ "checks": [...], "expectedBaseFailures": ["<id>"] }` names the ones that must fail, like a case, and `"expectedBaseFailures": []` makes a control that must pass on both builds. Each check can say where its expectation comes from with `basis`; when every check the candidate fails is an `assumption`, `verify` says needs judgment instead of not fixed.
+-   **`mapcheck`** replays every feature map on one build and says where the map and the editor disagree (see [Map check](#map-check)). CI runs it every night.
 -   **`diff`** plays every sample in two builds and reports every difference.
 -   **`selftest`** runs the documented first drive through the command line, then re-proves every kept case, the wrong-build check, and a zero-difference diff. The first drive starts with `build`, then runs every other step behind a firewall that blocks every host but this machine, the way Copilot's cloud agent runs after its setup steps (see [What the page loads from the internet](#what-the-page-loads-from-the-internet)). It also checks what its steps save and say, for what agents ran into in real use, such as the "(Ctrl)" paste options after a key and `verify` with one build on both sides. `selftest --quick` runs just the first drive, on the commit where the branch left `origin/master`.
 -   **`build`** and **`builds`** warm, list, or clear the build cache. `build` also saves everything its demo page can load from the internet, and exits 2 if it can't.
@@ -116,7 +118,7 @@ Builds older than the DevTools hook (#3455) still paste and record HTML, text, s
 
 ## Checks
 
-`--checks <file>` takes a JSON list, or an object: `{ "about": "<what these checks are for>", "checks": [...], "expectedBaseFailures": ["<id>"] }`. `about` is recorded with the results, `expectedBaseFailures` only matters to `verify` (an empty list makes a control), and any other field is an error, so a misspelled one can't quietly change a verdict. A case uses the same list. Paste once without checks and read `editor.html` before writing selectors: the editor often writes the sample's text with different elements.
+`--checks <file>` takes a JSON list, or an object: `{ "about": "<what these checks are for>", "checks": [...], "expectedBaseFailures": ["<id>"], "failsOnPurpose": { "<id>": "<page section or issue>" } }`. `about` is recorded with the results, `expectedBaseFailures` only matters to `verify` (an empty list makes a control), `failsOnPurpose` only matters to `mapcheck` (see [Map check](#map-check)), and any other field is an error, so a misspelled one can't quietly change a verdict. A case uses the same list. Paste once without checks and read `editor.html` before writing selectors: the editor often writes the sample's text with different elements.
 
 Every check can say where its expectation comes from, with `"basis"`: `report` (the bug report asks for it), `map` (the feature map expects it; `undo` and `noPageErrors` checks are `map` unless they say otherwise), or `assumption` (nobody asked for it yet). An assumption can guard a fix but not reject one on its own: when every check the candidate fails is an assumption, `verify` says needs judgment.
 
@@ -264,3 +266,23 @@ Each case is `cases/<id>/case.js`: the sample, an optional required `pasteSource
 | `table-insert-row-span`     | scenario steps (ribbon, menus, cells, typing, a drag), with `table` and `dom` | `7285f40` → `7fd6465` (#3453), DOM only: these builds predate the DevTools hook |
 
 The three Word cases also require the paste to take the `wordDesktop` or `wacComponents` path, so a run that takes another path is blocked, not failed.
+
+## Map check
+
+`yarn rooster mapcheck` replays every feature map on one build, `origin/master` unless `--sha` names another (`--patch` works as for `run`), and says where the map and the editor disagree. `--area tables` replays one map, and still checks the whole map's pages and files. CI runs it on master every night, and on pull requests that change rooster or the map ([`nightly-map-check.yml`](../../.github/workflows/nightly-map-check.yml)), on Windows, where the maps were proven: Linux has no Calibri, the demo's default font, so a run there can disagree with the map for reasons that have nothing to do with the editor.
+
+It plays every checks file in a `_checks/` folder under `scenarios/` or `samples/` with the sample it checks, and every kept case, in the area of the page that names it. A checks file checks the sample with its name, or with `_` before its name, or else the sample with the longest name that begins its own, followed by a hyphen: `_checks/shade-cell-black-text-color.json` adds checks to `shade-cell-black.json`. Each run lands in one group:
+
+-   **pass**: every check passed, and none of them fails on purpose.
+-   **drift**: a check the map expects to pass failed. The editor changed, or the map did.
+-   **newly passing**: a check that fails on purpose passed, so its page, issue, or question needs updating.
+-   **still open**: a check that fails on purpose still fails.
+-   **blocked**: the run couldn't validly happen, so it's neither a pass nor drift.
+
+A check fails on purpose, for an open question or a known bug, only when its checks file says so: `"failsOnPurpose": { "<id>": "<link>" }`, where the link is the page section, such as `.claude/skills/verify-roosterjs/features/tables.md#gotchas`, or the issue that tracks it. A run that doesn't match the map plays once more on a fresh page, and a check counts as drift or newly passing only when both plays agree. One that changed between them is flaky, and counts as the map expects. A blocked play never makes drift.
+
+It also checks the map itself: every page is in the index, every file a page names exists (paths under `tools/rooster/`, `_checks/` files, `_` helper files, and each scenario in a page's list of them), every scenario folder has a page, every scenario has a checks file, every checks file has a sample, and every `failsOnPurpose` link leads somewhere.
+
+It writes `mapcheck.md`, the report the nightly issue shows, and `mapcheck.json`, with a folder per run holding what `run` saves. Both name the commit checked, the OS, and, with `--last-healthy <sha>` (or `none`), the last commit on record where every map was healthy, which the nightly workflow looks up from its last successful run on master. Each finding, a check that drifted or newly passes or a run that was blocked, comes with its area, scenario, checks file, check id and basis, page, the issue or page section that tracks it when it fails on purpose, and the command that plays it again on the same build, so the issue is enough to start from. When the build fails, the report says so once, as `diff` does, instead of blocking every run. Exit 0: healthy. 1: drift, newly passing, or a problem in the map. 2: blocked.
+
+The full `selftest` checks mapcheck's retry rules and how it pairs checks files and reads `failsOnPurpose`, and runs it on a fixture map with a run in each group but blocked.
