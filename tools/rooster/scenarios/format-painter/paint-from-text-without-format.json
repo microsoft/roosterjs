@@ -1,0 +1,18 @@
+{
+    "about": "Click Show side pane, Presets, and All Text Formats, whose first five lines have no font, size, or color of their own, so they show the editor's own: Segoe UI at 14px, black. Then Hide side pane, click at the end of the first line, click Format painter on the Text tab, and drag from the end of the second line to the end of the third, which selects all of the italic line. Since #2998, the painter copies the font and size the first line shows, so the italic line comes out like it, upright Segoe UI at 14px. Before #2998, it got the demo's default format instead, Calibri at 11pt.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "text": "All Text Formats" } },
+        { "click": { "text": "Hide side pane" } },
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(1)" } },
+        { "click": { "label": "Format painter" } },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv > div:nth-child(2)" },
+                "to": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" }
+            }
+        }
+    ]
+}

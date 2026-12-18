@@ -1,0 +1,35 @@
+{
+    "about": "#2850 expects the copied style on the item whose text is selected, so Two turns bold and italic (basis report). #3521 made a list item's own italic show, on its text and its number. Its number taking the paint at all is an assumption: applySegmentFormat includes a list item's format holder, which joins the selection when all of the item's text is selected (packages/roosterjs-content-model-dom/test/modelApi/selection/iterateSelectionsTest.ts 'Selection includes format holder from a list item'), but no test paints a list item. Item 1 doesn't change (applySegmentFormatTest.ts 'With separate selection').",
+    "checks": [
+        {
+            "id": "item-text-takes-the-format",
+            "kind": "css",
+            "basis": "report",
+            "selector": "li",
+            "text": "Two",
+            "piece": "Two",
+            "expect": { "fontWeight": "700", "fontStyle": "italic" }
+        },
+        {
+            "id": "item-number-takes-the-format",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "li",
+            "text": "Two",
+            "pseudo": "::marker",
+            "expect": { "fontWeight": "700", "fontStyle": "italic" }
+        },
+        {
+            "id": "first-item-as-it-was",
+            "kind": "css",
+            "basis": "map",
+            "selector": "li",
+            "text": "One",
+            "piece": "One",
+            "expect": { "fontWeight": "400", "fontStyle": "normal" }
+        },
+        { "id": "one-undo-takes-the-paint-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["item-text-takes-the-format", "item-number-takes-the-format"]
+}
