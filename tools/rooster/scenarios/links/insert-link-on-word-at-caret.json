@@ -1,0 +1,12 @@
+{
+    "about": "Type Read the docs, put the caret inside docs with ArrowLeft twice, then Insert, Insert link. Insert link selects the word around the caret, so Display as starts as docs. Type https://www.example.com/docs in Web address (URL) and press Enter, which submits the dialog like OK: docs becomes the link.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Read the docs" },
+        { "key": ["ArrowLeft", "ArrowLeft"] },
+        { "click": { "label": "Insert" } },
+        { "click": { "label": "Insert link" } },
+        { "type": "https://www.example.com/docs" },
+        { "key": "Enter" }
+    ]
+}

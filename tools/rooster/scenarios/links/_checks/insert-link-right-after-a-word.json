@@ -1,0 +1,27 @@
+{
+    "about": "With the caret right after a word, Insert link selects nothing (adjustWordSelectionTest.ts 'Adjust Single Word - After', under both 'No format -' and 'Formatted -': Word| selects no word), so insertLink puts the address in at the caret as a link whose text is the address (insertLinkTest.ts 'Valid url'), with no space before it.",
+    "checks": [
+        {
+            "id": "one-link-to-the-address",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "expect": { "count": 1, "attributes": { "href": "https://www.example.com/" } }
+        },
+        {
+            "id": "address-is-the-link-not-the-word",
+            "kind": "text",
+            "basis": "map",
+            "selector": "a",
+            "expect": { "equals": "https://www.example.com/" }
+        },
+        {
+            "id": "address-right-after-the-word",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Read the docshttps://www.example.com/" }
+        },
+        { "id": "one-undo-removes-the-link", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,27 @@
+{
+    "about": "With text selected, a new Display as replaces the selected text with a link that shows the new text (insertLinkTest.ts 'Valid url on existing text, with display text and target').",
+    "checks": [
+        {
+            "id": "one-link-to-the-address",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "expect": { "count": 1, "attributes": { "href": "https://www.example.com/guide" } }
+        },
+        {
+            "id": "new-text-is-the-link",
+            "kind": "text",
+            "basis": "map",
+            "selector": "a",
+            "expect": { "equals": "the guide" }
+        },
+        {
+            "id": "new-text-replaces-the-selection",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "See the guide" }
+        },
+        { "id": "one-undo-removes-the-link", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
