@@ -78,7 +78,7 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 -   🟢 [images](images.md), 13 scenarios and two past fixes caught: Insert and change images; set size, text wrap, border, shadow, and alt text. `api/image/`.
 -   🟢 [image-edit](image-edit.md), 10 scenarios and three past fixes caught: Resize, rotate, crop, and flip an image. `plugins/imageEdit/`. Platform: touch, Safari.
 -   🟢 [tables](tables.md), 12 scenarios and four past fixes caught: Insert and format tables, including a total row and last column; shade, border, merge, split, insert and delete rows and columns, set cell size, distribute rows and columns, and align. `api/table/`.
--   ⬜ table-edit: Use hover handles to insert rows and columns, resize, move, and select rows or columns. `plugins/tableEdit/`. Platform: touch.
+-   🟢 [table-edit](table-edit.md), 18 scenarios and four past fixes caught: Use hover handles to insert rows and columns, resize, move, and select rows or columns. `plugins/tableEdit/`. Platform: touch.
 -   ⬜ horizontal-lines: Insert a horizontal line (Insert tab), then click it and resize it with its handles or the arrow keys. `api/block/insertHorizontalLine.ts`, `plugins/horizontalLineEdit/`.
 -   ⬜ entities: Embedded content the editor treats as one unit (demo SampleEntity plugin; API Playground Insert Entity). `api/entity/`, `core/corePlugin/entity/`.
 
@@ -93,14 +93,14 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 
 -   ⬜ find-replace: Find and replace text (API Playground Find and Replace). `plugins/findReplace/`.
 -   ⬜ context-menus: Right-click menus for lists, tables, and images. `react/contextMenu/`, `plugins/contextMenuBase/`, `core/corePlugin/contextMenu/`.
--   ⬜ ribbon-ui: Ribbon buttons, color picker, and input dialogs. `react/ribbon/`, `react/colorPicker/`, `react/inputDialog/`.
+-   🟢 [ribbon-ui](ribbon-ui.md), 13 scenarios and two past fixes caught: Ribbon buttons, color picker, and input dialogs. `react/ribbon/`, `react/colorPicker/`, `react/inputDialog/`.
 -   ⬜ watermark: Placeholder text in an empty editor. `plugins/watermark/`.
 
 ### Editor-wide behavior
 
 -   🟢 [dark-mode](dark-mode.md), 10 scenarios and two past changes caught: Switch to dark mode and back (title bar Dark Mode). `core/editor/Editor.ts` (`setDarkModeState`), `packages/roosterjs-color-utils/`.
 -   ⬜ zoom: Zoom the editor (title bar Zoom scales it and fires `zoomChanged`). `controlsV2/demoButtons/zoomButton.ts`.
--   ⬜ announcements: Screen reader announcements, such as table selection and list auto-correct. `plugins/announce/`, `core/coreApi/announce/`.
+-   🟢 [announcements](announcements.md), 14 scenarios and three past fixes caught: Screen reader announcements, such as table selection and list auto-correct. `plugins/announce/`, `core/coreApi/announce/`.
 -   ⬜ hidden-properties: Hidden properties, such as undeletable links, survive a reset from HTML (demo Undeleteable Text preset). `plugins/hiddenProperty/`.
 -   ⬜ logical-root: Edit inside a logical root or a shadow root (demo Logical Root preset). `core/coreApi/setLogicalRoot/`, experimental `ShadowDom`.
 -   ⬜ popout: Keep editing in a separate window (title bar Open in a separate window; demo). `controlsV2/demoButtons/popoutButton.ts`.
