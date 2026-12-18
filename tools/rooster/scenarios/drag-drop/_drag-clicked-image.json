@@ -1,5 +1,5 @@
 {
-    "about": "Paste a small image, type Below on the next line, click the image so its editing frame shows, then drag the image in the frame to the end of Below. #2772 made this move the image. Its _ name keeps it out of diff: on every build checked, one Ctrl+Z after the drag doesn't put the editor back as it was before the drag.",
+    "about": "Paste a small image, type Below on the next line, click the image so its editing frame shows, then drag the image in the frame to the end of Below, holding the button 120 ms before it moves, as a hand does. #2772 made this move the image. Its _ name keeps it out of diff: on every build checked, one Ctrl+Z after the drag doesn't put the editor back as it was before the drag.",
     "paste": "../../samples/paste/image-png-only.json",
     "steps": [
         { "key": "Enter" },
@@ -8,7 +8,8 @@
         {
             "drag": {
                 "from": { "selector": "#RoosterJsContentDiv img", "nth": 1 },
-                "to": { "selector": "#RoosterJsContentDiv > div:last-child" }
+                "to": { "selector": "#RoosterJsContentDiv > div:last-child" },
+                "hold": 120
             }
         }
     ]
