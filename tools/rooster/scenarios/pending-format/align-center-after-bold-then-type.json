@@ -1,0 +1,12 @@
+{
+    "about": "Type a line, click Bold with just the caret at its end, click Align center on the Paragraph tab, then type \" and gloves\". The line is centered, but on master the words come out regular: Align center doesn't keep the pending bold, unlike Bulleted list and Increase indent. _checks/align-center-after-bold-then-type-bold.json adds the bold words that a kept pending format would give.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "click": { "label": "Bold" } },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Align center" } },
+        { "type": " and gloves" }
+    ]
+}

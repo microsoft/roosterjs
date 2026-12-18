@@ -1,0 +1,30 @@
+{
+    "about": "Make a bulleted list from the Paragraph tab with Apple and Banana, end it, and type Fruit on the line after it. Click the end of Banana, select it with Shift+Left, and drag it to the end of Fruit. Banana moves there, and the list keeps only Apple, with no empty bullet where Banana was (#3436).",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Bulleted list" } },
+        { "type": "Apple" },
+        { "key": "Enter" },
+        { "type": "Banana" },
+        { "key": ["Enter", "Enter"] },
+        { "type": "Fruit" },
+        { "click": { "selector": "#RoosterJsContentDiv li:nth-child(2)" } },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv li:nth-child(2)" },
+                "to": { "selector": "#RoosterJsContentDiv > div:last-child" }
+            }
+        }
+    ]
+}

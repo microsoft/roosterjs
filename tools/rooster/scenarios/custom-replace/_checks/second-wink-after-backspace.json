@@ -1,0 +1,7 @@
+{
+    "about": "The house rules for typing a second ;) after Backspace kept the first one. Which ;) should turn into 😉 needs maintainer confirmation; the assumption is in second-wink-after-backspace-replaces-the-new-one.json, which fails on master on purpose.",
+    "checks": [
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

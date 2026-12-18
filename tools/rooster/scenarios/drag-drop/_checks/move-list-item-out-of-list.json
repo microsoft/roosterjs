@@ -1,0 +1,20 @@
+{
+    "about": "Dragging a whole list item's text out of the list moves it and leaves no empty bullet: #3436 asks that the content moves 'without leaving duplicate or trailing list blocks behind'. reorderListTest.ts 'removes the selected paragraph and following blocks from the list item' asserts the step that takes the paragraph out of its item, and handleDroppedInternalContentTest.ts 'should reorder list items when moving a list item out of the list' asserts the order of the text for this case: two items, the second dragged to a line after the list. That Banana joins the end of Fruit's line is an assumption.",
+    "checks": [
+        {
+            "id": "no-empty-bullet-left",
+            "kind": "list",
+            "basis": "report",
+            "expect": { "items": [{ "level": 1, "listType": "UL", "text": "Apple" }] }
+        },
+        {
+            "id": "banana-after-fruit",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Apple FruitBanana" }
+        },
+        { "id": "one-undo-puts-banana-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["no-empty-bullet-left"]
+}

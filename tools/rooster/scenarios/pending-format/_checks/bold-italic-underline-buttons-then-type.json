@@ -1,0 +1,27 @@
+{
+    "about": "With just a caret after text, Bold, Italic, and Underline change no text and put their format on the caret instead (toggleBoldTest.ts, toggleItalicTest.ts, and toggleUnderlineTest.ts 'Collapsed selection'; formatSegmentWithContentModelTest.ts 'Collapsed selection' sets it as the pending format, and formatContentModelTest.ts 'No pending format, callback returns false, new format' keeps it at the caret). The caret's model takes the pending format, so each button adds to it (buildSelectionMarkerTest.ts 'no exiting para, has pending format, has default format, has segment format'). The next text typed takes it (FormatPluginTest.ts 'no selection, trigger input event'), and the text before keeps its own (applyPendingFormatTest.ts 'Has pending format').",
+    "checks": [
+        {
+            "id": "typed-words-bold-italic-underlined",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "gloves",
+            "piece": "and gloves",
+            "expect": {
+                "fontWeight": "700",
+                "fontStyle": "italic",
+                "textDecorationLine": "underline"
+            }
+        },
+        {
+            "id": "line-before-plain",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "gloves",
+            "piece": "Bring a warm hat",
+            "expect": { "fontWeight": "400", "fontStyle": "normal", "textDecorationLine": "none" }
+        },
+        { "id": "one-undo-takes-back-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

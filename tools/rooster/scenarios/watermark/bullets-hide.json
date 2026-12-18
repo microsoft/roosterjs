@@ -1,0 +1,7 @@
+{
+    "about": "Click in the empty editor and click Bulleted list. The empty line becomes a bulleted item, and the watermark goes away.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Bulleted list" } }
+    ]
+}

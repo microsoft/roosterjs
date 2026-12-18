@@ -1,0 +1,15 @@
+{
+    "about": "Heading 1 makes the paragraph an h1 (setHeadingLevelTest.ts 'setHeadingLevel to 1', 'Collapsed selection', whose paragraph has text rather than an empty line). isModelEmptyFast doesn't look at a paragraph's heading, so one paragraph with only a line break still counts as empty (isModelEmptyFastTest.ts 'Single Paragraph block - one BR segment', which has no heading) and the watermark stays; no test covers a heading, so that needs maintainer confirmation. No check can read the watermark, the editor's own ::before, so these pin the content that decides it; the run's screenshot shows it.",
+    "checks": [
+        {
+            "id": "empty-heading",
+            "kind": "dom",
+            "selector": "h1",
+            "basis": "map",
+            "expect": { "count": 1 }
+        },
+        { "id": "still-no-text", "kind": "text", "basis": "map", "expect": { "equals": "" } },
+        { "id": "one-undo-unheads", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

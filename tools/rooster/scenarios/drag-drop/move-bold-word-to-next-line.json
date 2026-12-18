@@ -1,0 +1,18 @@
+{
+    "about": "Type Plain bold, then Next on a second line. Click the end of the first line, select bold with Shift+Left, make it bold with Ctrl+B, and drag it to the end of the second line. The word moves there and stays bold.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Plain bold" },
+        { "key": "Enter" },
+        { "type": "Next" },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(1)" } },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "key": "ControlOrMeta+b" },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv b" },
+                "to": { "selector": "#RoosterJsContentDiv > div:nth-child(2)" }
+            }
+        }
+    ]
+}

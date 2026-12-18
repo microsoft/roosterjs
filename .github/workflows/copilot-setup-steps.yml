@@ -39,16 +39,21 @@ jobs:
               run: node node_modules/playwright-core/cli.js install ffmpeg
 
             # Copilot's firewall doesn't cover setup steps, so build the starting commit's demo now.
-            # Later builds with the same yarn.lock, such as a patched one, reuse its install.
+            # Later builds with the same yarn.lock, such as a patched one, reuse its install. build
+            # also saves everything the demo page loads from the internet (React and Fluent UI from
+            # cdnjs, and Fluent UI's fonts), and fails if it can't. Every later run serves those
+            # saved files, so the firewall, which blocks those hosts, doesn't stop the editor from
+            # loading.
             - name: Build the demo for yarn rooster
               run: yarn rooster build --sha "$(git rev-parse HEAD)"
 
-            # Node, playwright-core, git, Edge, Chrome, and cdnjs, which the demo loads React from.
-            # Outside the firewall, it can't tell whether a session can reach cdnjs.
+            # Node, playwright-core, git, Edge, Chrome, and the files the build step saved.
             - name: Check yarn rooster's setup
               run: yarn rooster doctor
 
-            # Proves the setup end to end when this file changes. Copilot's own runs skip it.
+            # Proves the setup end to end when this file changes: after a build, the first drive
+            # runs behind a firewall that blocks every host but this machine, which is stricter
+            # than Copilot's. Copilot's own runs skip it.
             - name: Drive the demo once
               if: github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
               run: yarn rooster selftest --quick --sha "$(git rev-parse HEAD)"

@@ -1,0 +1,35 @@
+{
+    "about": "Export, as HTML, renders the Content Model, whose colors are light ones in either mode, into a separate element (exportContentTest.ts 'HTML'), so the editor itself should stay dark: dark gray with white text, the red text in its dark version (#ff6847, as getDarkColorTest.ts 'textColors' gives for the Text color picker's Red), var() colors in the HTML, and the light red in the Content Model. No test exports from a live editor and reads it back, so these are assumptions. One Ctrl+Z undoes the typing before the export.",
+    "checks": [
+        {
+            "id": "editor-still-dark",
+            "kind": "css",
+            "basis": "assumption",
+            "expect": { "backgroundColor": "rgb(51, 51, 51)", "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "red-still-dark-red",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "Red text",
+            "piece": "Red text",
+            "expect": { "color": "rgb(255, 104, 71)" }
+        },
+        {
+            "id": "still-var-colors",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "[style*=\"--darkColor\"]",
+            "expect": { "min": 1 }
+        },
+        {
+            "id": "model-keeps-light-red",
+            "kind": "model",
+            "basis": "assumption",
+            "path": "blocks[0].segments[0].format.textColor",
+            "expect": { "equals": "rgb(200, 38, 19)" }
+        },
+        { "id": "one-undo-undoes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

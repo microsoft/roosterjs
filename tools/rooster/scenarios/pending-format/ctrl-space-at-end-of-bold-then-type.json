@@ -1,0 +1,14 @@
+{
+    "about": "Bold \"hat\", keep typing \" and\" after it, which stays bold, then with just the caret at the end press Ctrl+Space (Clear format) and type \" gloves\". On master, \" gloves\" comes out bold: Clear format clears the caret's format in the model but doesn't keep it for the next text typed. _checks/ctrl-space-at-end-of-bold-then-type-regular.json adds the regular \" gloves\" that a reset would give.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "click": { "label": "Bold" } },
+        { "key": "ArrowRight" },
+        { "type": " and" },
+        { "key": "ControlOrMeta+Space" },
+        { "type": " gloves" }
+    ]
+}

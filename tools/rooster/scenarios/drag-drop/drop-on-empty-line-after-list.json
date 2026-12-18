@@ -1,0 +1,29 @@
+{
+    "about": "Make a bulleted list from the Paragraph tab with Apple and Banana, end it, leave an empty line after it, and type Cherry on the next line. Select Cherry with Shift+Left and drag it onto the empty line right after the list. Cherry joins the list as its last item (#3440).",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Bulleted list" } },
+        { "type": "Apple" },
+        { "key": "Enter" },
+        { "type": "Banana" },
+        { "key": ["Enter", "Enter", "Enter"] },
+        { "type": "Cherry" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv > div:last-child" },
+                "to": { "selector": "#RoosterJsContentDiv > ul + div" }
+            }
+        }
+    ]
+}

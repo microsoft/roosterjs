@@ -1,0 +1,41 @@
+{
+    "about": "Both dragged lines land where they're dropped (handleDroppedInternalContentTest.ts 'should merge multiple dropped paragraphs into model'). How they land is an assumption: the first joins the end of the line it's dropped on, the second follows on a line of its own, and the two lines they came from leave one empty line.",
+    "checks": [
+        {
+            "id": "both-lines-land",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "contains": ["Two", "Three"] }
+        },
+        {
+            "id": "two-joins-one",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(1)",
+            "expect": { "equals": "OneTwo" }
+        },
+        {
+            "id": "three-on-its-own-line",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(2)",
+            "expect": { "equals": "Three" }
+        },
+        {
+            "id": "one-empty-line-left",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(3)",
+            "expect": { "equals": "" }
+        },
+        {
+            "id": "three-lines",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": ":scope > div",
+            "expect": { "count": 3 }
+        },
+        { "id": "one-undo-puts-the-lines-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

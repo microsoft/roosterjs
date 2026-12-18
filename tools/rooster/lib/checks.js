@@ -142,7 +142,7 @@ const TEXT_EXPECTATIONS = ['equals', 'contains', 'notContains'];
 const PASTE_SOURCE_BASES = ['path', 'editor', 'clipboard'];
 
 // The fields a checks file can have when it isn't a plain list.
-const CHECKS_FILE_FIELDS = ['about', 'checks', 'expectedBaseFailures'];
+const CHECKS_FILE_FIELDS = ['about', 'checks', 'expectedBaseFailures', 'failsOnPurpose'];
 
 // Where a check's expectation comes from: the bug report, the feature map (house rules included),
 // or the reproducer's own assumption. An assumption can guard a fix, but it can't reject one by
@@ -155,9 +155,12 @@ const HOUSE_RULE_KINDS = ['undo', 'noPageErrors'];
 
 /**
  * Read a --checks file: a list of checks, or { "about": "<what they're for>", "checks": [...],
- * "expectedBaseFailures": ["<id>", ...] }. expectedBaseFailures is null when the file doesn't name
- * any; an empty list means every check must pass on both builds. Any other field is an error, so
- * a misspelled one can't quietly change what verify means.
+ * "expectedBaseFailures": ["<id>", ...], "failsOnPurpose": { "<id>": "<link>" } }.
+ * expectedBaseFailures is null when the file doesn't name any; an empty list means every check
+ * must pass on both builds. failsOnPurpose names the checks that fail on master on purpose, for an
+ * open question or a known bug, each with the page section or issue that tracks it; mapcheck reads
+ * it, and it's {} when the file names none. Any other field is an error, so a misspelled one can't
+ * quietly change what verify or mapcheck means.
  */
 function readChecksFile(file) {
     let data;
@@ -169,7 +172,12 @@ function readChecksFile(file) {
     }
 
     if (Array.isArray(data)) {
-        return { about: null, checks: normalizeChecks(data, file), expectedBaseFailures: null };
+        return {
+            about: null,
+            checks: normalizeChecks(data, file),
+            expectedBaseFailures: null,
+            failsOnPurpose: {},
+        };
     } else if (!data || typeof data != 'object') {
         throw new UsageError(`${file} must hold a list of checks, or { "checks": [...] }.`);
     }
@@ -192,20 +200,39 @@ function readChecksFile(file) {
         )
     ) {
         throw new UsageError(`${file}: expectedBaseFailures must be a list of check ids.`);
+    } else if (
+        data.failsOnPurpose !== undefined &&
+        !(
+            data.failsOnPurpose &&
+            typeof data.failsOnPurpose == 'object' &&
+            !Array.isArray(data.failsOnPurpose) &&
+            Object.values(data.failsOnPurpose).every(
+                link => typeof link == 'string' && link.trim().length > 0
+            )
+        )
+    ) {
+        throw new UsageError(
+            `${file}: failsOnPurpose maps each check that fails on purpose to the page section or issue that tracks it, such as { "<id>": ".claude/skills/verify-roosterjs/features/<area>.md#gotchas" }.`
+        );
     }
 
     const checks = normalizeChecks(data.checks, file);
 
-    (data.expectedBaseFailures || []).forEach(id => {
-        if (!checks.some(check => check.id == id)) {
-            throw new UsageError(`${file}: expectedBaseFailures names ${id}, which isn't a check.`);
-        }
+    ['expectedBaseFailures', 'failsOnPurpose'].forEach(field => {
+        const ids = Array.isArray(data[field]) ? data[field] : Object.keys(data[field] || {});
+
+        ids.forEach(id => {
+            if (!checks.some(check => check.id == id)) {
+                throw new UsageError(`${file}: ${field} names ${id}, which isn't a check.`);
+            }
+        });
     });
 
     return {
         about: data.about || null,
         checks,
         expectedBaseFailures: data.expectedBaseFailures || null,
+        failsOnPurpose: data.failsOnPurpose || {},
     };
 }
 

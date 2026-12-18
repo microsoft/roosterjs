@@ -1,0 +1,13 @@
+{
+    "about": "Assumption: the demo's handler (replaceEmojis in controlsV2/sidePane/editorOptions/getReplacements.ts, demo code with no test) replaces a string only when it's the whole last word before the caret, so a ;) or <3 at the end of a longer word stays as typed.",
+    "checks": [
+        {
+            "id": "inside-a-word-stays-as-typed",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Try x;) and A<3 here" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

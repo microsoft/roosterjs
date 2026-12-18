@@ -1,0 +1,25 @@
+{
+    "about": "Type Apple and Banana on two lines, select Banana with Shift+Left, and drag it to the end of the first line. Banana moves to the end of Apple, and the line it came from is left empty.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Apple" },
+        { "key": "Enter" },
+        { "type": "Banana" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv > div:nth-child(2)" },
+                "to": { "selector": "#RoosterJsContentDiv > div:nth-child(1)" }
+            }
+        }
+    ]
+}

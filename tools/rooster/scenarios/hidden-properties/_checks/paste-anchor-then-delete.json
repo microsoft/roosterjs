@@ -1,0 +1,16 @@
+{
+    "about": "A pasted anchor named DemoUndeletable is undeletable: the demo's link parser marks it when the paste reads the clipboard (demo/scripts/controlsV2/options/demoUndeletableAnchorParser.ts), and Delete on a selection that holds it deletes its text and keeps it, empty (deleteSelectionTest.ts 'Single paragraph, has undeletable segment and other segments'). #2973 added the code that keeps it.",
+    "checks": [
+        {
+            "id": "anchor-stays",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a[name='DemoUndeletable']",
+            "expect": { "count": 1 }
+        },
+        { "id": "line-text-is-gone", "kind": "text", "basis": "map", "expect": { "equals": "" } },
+        { "id": "one-undo-brings-the-line-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["anchor-stays"]
+}
