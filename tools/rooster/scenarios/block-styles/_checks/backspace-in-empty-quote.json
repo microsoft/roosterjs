@@ -1,0 +1,22 @@
+{
+    "about": "Backspace in a quote whose only line is empty, at the top of the editor. deleteSteps/deleteEmptyQuoteTest.ts 'should delete empty quote' asserts that, with the quote as the only block, the quote goes and the empty line stays. Below another line, Backspace joins the empty line to that line instead, which this scenario doesn't check.",
+    "checks": [
+        {
+            "id": "no-quote-left",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "blockquote",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "empty-line-stays",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "div",
+            "text": "",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-brings-the-quote-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

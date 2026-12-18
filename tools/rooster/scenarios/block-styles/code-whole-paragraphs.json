@@ -1,0 +1,12 @@
+{
+    "about": "Type npm install and npm test on two lines, select both with Ctrl+A (Cmd+A on a Mac), and click Code. Code is inline: each line's text becomes code, and the lines stay normal paragraphs, not a code block.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "npm install" },
+        { "key": "Enter" },
+        { "type": "npm test" },
+        { "key": "ControlOrMeta+a" },
+        { "click": { "label": "Code" } }
+    ]
+}

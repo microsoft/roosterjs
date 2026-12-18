@@ -1,0 +1,16 @@
+{
+    "about": "Type One, Two, and Three on three lines, select them all with Ctrl+A (Cmd+A on a Mac), and click Quote; then click in Two and click Quote again. With the caret in one line of a quote, Quote takes the whole quote away, all three lines.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "Enter" },
+        { "type": "Three" },
+        { "key": "ControlOrMeta+a" },
+        { "click": { "label": "Quote" } },
+        { "click": { "text": "Two" } },
+        { "click": { "label": "Quote" } }
+    ]
+}

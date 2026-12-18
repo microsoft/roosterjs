@@ -1,0 +1,12 @@
+{
+    "about": "Type One and Two on two lines, select both with Ctrl+A (Cmd+A on a Mac), and click Quote on the Paragraph tab. Both lines go into one quote, with a gray bar on its left.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "ControlOrMeta+a" },
+        { "click": { "label": "Quote" } }
+    ]
+}
