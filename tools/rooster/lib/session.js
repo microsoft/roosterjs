@@ -1008,12 +1008,12 @@ async function doctor(options) {
     // Optional: sessions and diff don't record, so they work without it.
     add(
         clipProblem === null,
-        'ffmpeg, which run and verify need to record their clips',
+        'ffmpeg, which run, verify, and mapcheck need to record their clips',
         clipProblem === null
             ? 'a page that records a clip opens'
             : clipProblem === undefined
             ? 'no browser to try it in'
-            : `run and verify are blocked: ${describeRecordingProblem(clipProblem)}`,
+            : `run, verify, and mapcheck are blocked: ${describeRecordingProblem(clipProblem)}`,
         true
     );
 

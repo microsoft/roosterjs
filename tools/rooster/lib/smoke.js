@@ -306,8 +306,9 @@ const SHOWING_SCENARIO = {
  * that opens a link in a new tab, a choice in a <select>, and one behind a dialog, a file picker,
  * and one a key cancels, and a clipboard put on without a paste, with checks that read the page,
  * a shadow root, the focus, what a Ctrl+V received, and the tab a click opened. And without
- * ffmpeg, doctor must say run and verify are blocked, and run must be. On a Mac, the steps that
- * press or hold such a key must be blocked, and the steps that build on them are skipped. It
+ * ffmpeg, doctor must say run, verify, and mapcheck are blocked, and run must be. On a Mac, the
+ * steps that press or hold such a key must be blocked, and the steps that build on them are
+ * skipped. It
  * starts with build, which saves what the demo loads from the internet, and runs every other step
  * behind a firewall that blocks every host but this machine (firewall.js), the way Copilot's cloud
  * agent runs after its setup steps: the page must get every file from another host from a saved
@@ -752,16 +753,16 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
                     /^✗ Files the demo loads from the internet: none saved yet, and cdnjs can't be reached \(getaddrinfo ENOTFOUND cdnjs\.cloudflare\.com\)/m
                 ),
         },
-        // run and verify record a clip with Playwright's ffmpeg, so doctor finds a missing one
-        // wherever Playwright looks: here, an empty folder. Sessions and diff don't record, so
-        // doctor stays healthy.
+        // run, verify, and mapcheck record a clip with Playwright's ffmpeg, so doctor finds a
+        // missing one wherever Playwright looks: here, an empty folder. Sessions and diff don't
+        // record, so doctor stays healthy.
         {
             args: ['doctor', '--session', session],
             env: { PLAYWRIGHT_BROWSERS_PATH: at('no-ffmpeg') },
             check: result =>
                 printedProblem(
                     result,
-                    /^- ffmpeg, which run and verify need to record their clips: run and verify are blocked: .+ Install Playwright's ffmpeg with node node_modules\/playwright-core\/cli\.js install ffmpeg\.$/m
+                    /^- ffmpeg, which run, verify, and mapcheck need to record their clips: run, verify, and mapcheck are blocked: .+ Install Playwright's ffmpeg with node node_modules\/playwright-core\/cli\.js install ffmpeg\.$/m
                 ),
         },
         {
