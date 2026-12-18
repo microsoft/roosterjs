@@ -102,7 +102,7 @@ Useful checks for undo and redo (every kind is in the [README](../../../../tools
 -   `css` with `direction` or `textAlign`, for what an undo took back from a paragraph.
 -   `undo` and `noPageErrors`.
 -   No check reads the side pane. Take a screenshot of the Undo Snapshots pane instead (`yarn rooster screenshot`), and click a line first to show it under Selected Snapshot: `click --selector "div:has(> h3:text-is('Undo Snapshots')) pre" --nth <n>`.
--   No check reads the ribbon either, but rooster blocks a click on a disabled button, so a click shows whether one is enabled. On `265593d`, on a fresh editor, `click --label Redo` and `click --label Undo` play, and `click --label "Remove link"` is blocked.
+-   With `"page": true`, a `dom` check reads the ribbon, such as the [ribbon-ui](ribbon-ui.md) map's `redo-disabled`, which reads Redo's `aria-disabled` ([`ribbon-ui/_checks/redo-after-typing-disabled.json`](../../../../tools/rooster/scenarios/ribbon-ui/_checks/redo-after-typing-disabled.json)). rooster also blocks a click on a disabled button, so a click shows whether one is enabled. On `265593d`, on a fresh editor, `click --label Redo` and `click --label Undo` play, and `click --label "Remove link"` is blocked.
 
 Fixes proven with `verify --sample <scenario> --checks <file>`, on 2026-12-18 with Microsoft Edge 159.0.4402.55 (headless) on Windows 11 and harness tree `6d0994a` (what `git rev-parse <commit>:tools/rooster` gives). Each scenario's checks are in [`_checks/`](../../../../tools/rooster/scenarios/undo-redo/_checks/), with the same name as the scenario and the `expectedBaseFailures` the fix names; for example:
 
@@ -156,7 +156,7 @@ Needs maintainer confirmation:
 -   Whether redo should bring back a single letter typed over a selection. On `master` it doesn't (see Gotchas); with two or more letters, it does, in two steps (seen with rooster on `265593d`).
 -   Whether undo should put the caret back where it was right before the change. Since #3079, it goes back where the restored text was first saved (see Gotchas).
 -   Whether a new editor in the demo should keep the typing the old one hadn't saved (see Gotchas).
--   Whether the demo's Undo and Redo should gray out with nothing to undo or redo, as their code asks (see Sub-features). rooster's checks can't read the ribbon yet.
+-   Whether the demo's Undo and Redo should gray out with nothing to undo or redo, as their code asks (see Sub-features). The [ribbon-ui](ribbon-ui.md#driving-it-with-rooster) map checks it: its `redo-disabled` reads Redo's `aria-disabled` with nothing to redo, and fails on `master` on purpose.
 -   Expected results in Safari, Firefox, Android, and iOS, and on a Mac.
 
 ## Gotchas
