@@ -1,0 +1,20 @@
+{
+    "about": "Dropping the table's mover at the start of a paragraph moves the table there, before that paragraph (tableMoverTest.ts 'Drop table inside editor between two texts': paragraph, table, paragraph). One Ctrl+Z puts the table back below Below.",
+    "checks": [
+        {
+            "id": "table-between-the-lines",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Above A1 Below" }
+        },
+        {
+            "id": "table-right-after-above",
+            "kind": "dom",
+            "basis": "map",
+            "selector": ":scope > div:first-child + table",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-moves-it-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

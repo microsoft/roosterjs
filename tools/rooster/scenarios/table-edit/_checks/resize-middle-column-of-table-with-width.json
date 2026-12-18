@@ -1,0 +1,23 @@
+{
+    "about": "Dragging a column's right border right widens that column and narrows the next one, as in a table without a width of its own (cellResizerTest.ts 'increases the width of the first column', which asserts which way each width moves). But every cellResizerTest context passes originalWidth 0, so no test covers a table with a width of its own, where onDraggingVertical also changes the table's width: these checks are assumptions here. Whether the table should keep its width is in resize-middle-column-of-table-with-width-keeps-the-table-width.json, which fails on master on purpose. The undo check undoes the drag.",
+    "checks": [
+        {
+            "id": "a1-wider",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "A1",
+            "expect": { "width": { "min": "121px" } }
+        },
+        {
+            "id": "b1-narrower",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "B1",
+            "expect": { "width": { "max": "119px" } }
+        },
+        { "id": "one-undo-undoes-the-drag", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

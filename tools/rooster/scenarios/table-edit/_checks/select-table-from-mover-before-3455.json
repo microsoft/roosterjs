@@ -1,0 +1,29 @@
+{
+    "about": "The checks of select-table-from-mover.json for builds from before #3455, such as #2727's base and fix, 9dc5f50 and bddd1d9 (June 2024). Those builds have no DevTools hook, so the whole-table selection is read from the cells' selection highlight, the editor's default gray for selected cells, #C6C6C6, on the first and last cells, instead of from the Content Model. There's no undo check: on both of those builds, one Ctrl+Z after typing C1 brings back B1 as bare text and C1 as an empty span instead of the HTML from before, the same with and without #2727. #2727: a click on the table's mover selects the whole table (tableMoverTest.ts 'On click event') and leaves the mover in place ('Do not dismiss the TableMover if only clicking the handler element'); before #2727, the click selected the table but removed the mover.",
+    "checks": [
+        {
+            "id": "first-cell-highlighted",
+            "kind": "css",
+            "basis": "map",
+            "selector": "tr:nth-child(1) > td:nth-child(1)",
+            "expect": { "backgroundColor": "rgb(198, 198, 198)" }
+        },
+        {
+            "id": "last-cell-highlighted",
+            "kind": "css",
+            "basis": "map",
+            "selector": "tr:nth-child(3) > td:nth-child(3)",
+            "expect": { "backgroundColor": "rgb(198, 198, 198)" }
+        },
+        {
+            "id": "mover-stays",
+            "kind": "dom",
+            "basis": "map",
+            "page": true,
+            "selector": "#_Table_Mover",
+            "expect": { "count": 1 }
+        },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["mover-stays"]
+}

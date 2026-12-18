@@ -1,0 +1,15 @@
+{
+    "about": "Click Show side pane, Editor Options, and Plugins, and clear TableEdit; then insert a 3x3 table from the ribbon, type A1, and point 1px below the top of B1. The demo builds the table edit plugin only while that option is on (pluginList.tableEdit in controlsV2/mainPane/MainPane.tsx), and changing an option recreates the editor, so the option steps come first. With it off, no handles show.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Editor Options" } },
+        { "click": { "text": "Plugins", "nth": 0 } },
+        { "click": { "selector": "#tableEdit" } },
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "hover": { "cell": [0, 1], "at": [10, 1] } }
+    ]
+}

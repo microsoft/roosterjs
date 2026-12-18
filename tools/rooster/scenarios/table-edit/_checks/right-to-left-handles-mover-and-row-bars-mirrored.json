@@ -1,0 +1,23 @@
+{
+    "about": "Adds the assumption that the mover and the row bars mirror too, as the other handles do: the mover flush past the table's top-right corner, at the table's right edge, where a left-to-right table has it flush before the top-left (TableMover.ts places its 14px box at the left edge minus 14), and the row bars past the table's right edge, 5px out, where a left-to-right table has them past its left edge. On master, TableMover.ts setDivPosition and TableRowColumnSelector.ts getInsertElementData place them from the left edges whatever the direction: the mover at 884, before the top-left corner, and the row bars at 1129, inside the table, 5 to 10px left of the first cell, A2. The bars show only while the pointer is within 6px of the right edge, so on the way to them they go away, and a person can't click them (seen with rooster on 265593d: after two more hovers in A2, toward the bars, none are left). Fails on master on purpose, on both checks. If either belongs where it is, drop its check.",
+    "checks": [
+        {
+            "id": "mover-past-the-top-right",
+            "kind": "layout",
+            "basis": "assumption",
+            "page": true,
+            "selector": "#_Table_Mover",
+            "tolerance": 2,
+            "expect": { "leftGap": 1259 }
+        },
+        {
+            "id": "row-bars-past-the-right-edge",
+            "kind": "layout",
+            "basis": "assumption",
+            "page": true,
+            "selector": "div[style*='pointer-events: auto']",
+            "tolerance": 2,
+            "expect": { "leftGap": 1264 }
+        }
+    ]
+}

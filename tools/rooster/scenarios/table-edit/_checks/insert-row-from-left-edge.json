@@ -1,0 +1,29 @@
+{
+    "about": "Clicking the insert-row button adds a row (tableInserterTest.ts 'adds a new row') below the cell the button belongs to, empty (insertTableRow's insertBelow, insertTableRowTest.ts 'table with single selection'). A hover in the upper half of A2's left edge gives the button to A1, the cell above, so it sits on the A1|A2 border and the row goes in there (TableEditor.ts onMouseMove); no test covers which cell a hover picks, so that check is an assumption. One Ctrl+Z takes the row back.",
+    "checks": [
+        {
+            "id": "a-row-is-added",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "tr",
+            "expect": { "count": 4 }
+        },
+        {
+            "id": "new-row-below-the-first",
+            "kind": "table",
+            "basis": "assumption",
+            "expect": {
+                "rows": 4,
+                "columns": 3,
+                "cells": [
+                    ["A1", "", ""],
+                    ["", "", ""],
+                    ["A2", "", ""],
+                    ["", "", ""]
+                ]
+            }
+        },
+        { "id": "one-undo-removes-the-row", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

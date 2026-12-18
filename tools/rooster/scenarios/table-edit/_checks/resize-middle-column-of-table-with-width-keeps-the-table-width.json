@@ -1,0 +1,40 @@
+{
+    "about": "Adds the assumption that a drag on the border between two columns moves only that border, as in a table without a width of its own (resize-column-by-its-border). The pasted table is 360px wide with columns about 119.7px wide on screen, so after the 30px drag A1 is about 149.7px, B1 about 89.7px, C1 still about 119.7px, and the table still 360px. Widths are layout widths, the cells' boxes on screen, so they compare across builds whose resize writes box-sizing: border-box on the cells and older ones whose resize doesn't, such as 9dbe329. Since #2940, CellResizer.ts adds the drag to a table's own width whichever border moves, so on master the table grows to 390px and the browser spreads the extra 30px over all three columns: A1 about 162px, B1 about 97px, and C1 about 130px, so the border lands about 42px right, past the pointer. The table's width has to grow for the last column's drag, which #2940 fixed (resize-last-column-of-table-with-width), but not for a border between two columns. On #2940's parent, 9dbe329, this file passes. Fails on master on purpose, on every check. If the table should grow here too, drop this file.",
+    "checks": [
+        {
+            "id": "table-keeps-its-width",
+            "kind": "layout",
+            "basis": "assumption",
+            "selector": "table",
+            "tolerance": 2,
+            "expect": { "width": 360 }
+        },
+        {
+            "id": "a1-follows-the-pointer",
+            "kind": "layout",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "A1",
+            "tolerance": 2,
+            "expect": { "width": 149.7 }
+        },
+        {
+            "id": "b1-gives-up-the-same",
+            "kind": "layout",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "B1",
+            "tolerance": 2,
+            "expect": { "width": 89.7 }
+        },
+        {
+            "id": "c1-keeps-its-width",
+            "kind": "layout",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "C1",
+            "tolerance": 2,
+            "expect": { "width": 119.7 }
+        }
+    ]
+}

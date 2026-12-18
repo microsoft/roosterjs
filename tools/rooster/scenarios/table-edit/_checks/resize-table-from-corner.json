@@ -1,0 +1,35 @@
+{
+    "about": "Dragging the square past the table's bottom-right corner down and right makes the table wider and taller (tableResizerTest.ts 'increases the width and height of the table', which asserts only that both grow). That every column and row scales by the drag's ratio of the table's size is an assumption: TableResizer.ts onDragging multiplies each width by 1 + 90/361 and each height by 1 + 44/67. The undo check undoes the drag.",
+    "checks": [
+        {
+            "id": "table-wider-and-taller",
+            "kind": "css",
+            "basis": "map",
+            "selector": "table",
+            "expect": { "width": { "min": "362px" }, "height": { "min": "68px" } }
+        },
+        {
+            "id": "table-follows-the-pointer",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "table",
+            "expect": {
+                "width": { "min": "449px", "max": "453px" },
+                "height": { "min": "108px", "max": "112px" }
+            }
+        },
+        {
+            "id": "columns-scale-alike",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "C1",
+            "expect": {
+                "width": { "min": "149px", "max": "151px" },
+                "height": { "min": "35px", "max": "38px" }
+            }
+        },
+        { "id": "one-undo-undoes-the-drag", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,16 @@
+{
+    "about": "Insert a 3x3 table from the ribbon, type A1, Tab past B1 and C1, and type A2. Point at A2's left edge, 1px in and 4px down, in its upper half: the insert-row button shows on the left, on the border between A1 and A2, outside the editor. Click it, and a new row goes in below the first row.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "key": "Tab" },
+        { "key": "Tab" },
+        { "type": "A2" },
+        { "hover": { "cell": [1, 0], "at": [1, 4] } },
+        { "click": { "selector": "#horizontalInserter" } }
+    ]
+}

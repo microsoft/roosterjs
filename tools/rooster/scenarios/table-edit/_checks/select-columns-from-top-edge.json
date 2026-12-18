@@ -1,0 +1,28 @@
+{
+    "about": "A drag from one column's bar to the next selects both whole columns (tableRowColumnSelectorTest.ts 'should create correct initial selection for column' and 'should expand column selection when dragging right'), and letting go keeps them selected ('should not restore selection when current selection is table'). Selecting takes no undo snapshot, so the undo check undoes typing C1.",
+    "checks": [
+        {
+            "id": "six-cells-selected",
+            "kind": "model",
+            "basis": "map",
+            "where": { "blockGroupType": "TableCell", "isSelected": true },
+            "expect": { "count": 6 }
+        },
+        {
+            "id": "b1-selected",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].rows[0].cells[1].isSelected",
+            "expect": { "equals": true }
+        },
+        {
+            "id": "c3-selected",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].rows[2].cells[2].isSelected",
+            "expect": { "equals": true }
+        },
+        { "id": "one-undo-removes-c1", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

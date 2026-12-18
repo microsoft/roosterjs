@@ -1,0 +1,47 @@
+{
+    "about": "With TableEdit cleared in Editor Options, the demo has no table edit plugin (pluginList.tableEdit in controlsV2/mainPane/MainPane.tsx; demo code, no test), so a hover over the table shows none of its handles: no insert button, mover, corner square, or cell border bar. Assumptions. The undo check undoes typing A1.",
+    "checks": [
+        {
+            "id": "option-cleared",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": "#tableEdit:not(:checked)",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "no-insert-button",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": "#verticalInserter",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "no-mover",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": "#_Table_Mover",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "no-corner-square",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": "#_Table_Resizer",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "no-border-bar",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": "#verticalResizer",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-removes-a1", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

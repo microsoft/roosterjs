@@ -1,0 +1,16 @@
+{
+    "about": "Insert a 3x3 table from the ribbon and type A1, B1, and C1. Point 1px below the top of B1, 10px in from its left edge: the insert-column button, a circled plus, shows on the border between A1 and B1, outside the editor. Click it, and a new column goes in right of A1.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Tab" },
+        { "type": "C1" },
+        { "hover": { "cell": [0, 1], "at": [10, 1] } },
+        { "click": { "selector": "#verticalInserter" } }
+    ]
+}

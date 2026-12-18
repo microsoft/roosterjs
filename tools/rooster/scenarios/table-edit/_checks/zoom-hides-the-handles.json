@@ -1,0 +1,31 @@
+{
+    "about": "A zoom takes the handles away: the plugin drops its table editor on zoomChanged (tableEditPluginTest.ts 'onPluginEvent - zoomChanged', which asserts the call with a spy), so the mover and the corner square that the hover showed are gone, though the pointer is still on the table. Without the last key step, both show (seen with rooster on 265593d). That the demo's Zoom menu scales the editor's box to 150% is the demo's code (controlsV2/demoButtons/zoomButton.ts), with no test, so that check is an assumption. Zooming doesn't change the editor's HTML, so the undo check undoes typing A1.",
+    "checks": [
+        {
+            "id": "mover-gone",
+            "kind": "dom",
+            "basis": "map",
+            "page": true,
+            "selector": "#_Table_Mover",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "corner-square-gone",
+            "kind": "dom",
+            "basis": "map",
+            "page": true,
+            "selector": "#_Table_Resizer",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "zoomed-to-150",
+            "kind": "css",
+            "basis": "assumption",
+            "page": true,
+            "selector": "#EditorContainer > div",
+            "expect": { "transform": "matrix(1.5, 0, 0, 1.5, 0, 0)" }
+        },
+        { "id": "one-undo-removes-a1", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

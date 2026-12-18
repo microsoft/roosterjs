@@ -1,0 +1,5 @@
+{
+    "about": "Paste a table whose first row is 3000px tall, with a short second row and a line of text after it. The paste leaves the caret after the text, so the editor scrolls down and the tall row's top is out of view. Point at A2's left edge, 1px in and 4px down, in its upper half, where a hover gives the insert-row button to the tall cell above. Since #3259, no button shows, because that cell's top is out of view; the corner square past the table's bottom right still shows.",
+    "paste": "_tall-first-row.html",
+    "steps": [{ "hover": { "cell": [1, 0], "at": [1, 4] } }]
+}

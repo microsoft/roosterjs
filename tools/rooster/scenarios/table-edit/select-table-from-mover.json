@@ -1,0 +1,16 @@
+{
+    "about": "Insert a 3x3 table from the ribbon and type A1, B1, and C1. Point at B2, which shows a small square before the table's top-left corner, and click the square without dragging it. The whole table is selected, and the square stays, ready to drag.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Tab" },
+        { "type": "C1" },
+        { "hover": { "cell": [1, 1] } },
+        { "click": { "selector": "#_Table_Mover" } }
+    ]
+}

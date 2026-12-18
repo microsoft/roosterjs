@@ -1,0 +1,54 @@
+{
+    "about": "Dragging a column's right border right widens that column and narrows the next one (cellResizerTest.ts 'increases the width of the first column', which asserts only which way each width moves). That they move by exactly the drag, and that C1 and the table keep their widths, are assumptions: CellResizer.ts adds the drag to A1's width and takes it from B1's. The undo check undoes the drag.",
+    "checks": [
+        {
+            "id": "a1-wider",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "A1",
+            "expect": { "width": { "min": "121px" } }
+        },
+        {
+            "id": "b1-narrower",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "B1",
+            "expect": { "width": { "max": "119px" } }
+        },
+        {
+            "id": "a1-follows-the-pointer",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "A1",
+            "expect": { "width": { "min": "159px", "max": "161px" } }
+        },
+        {
+            "id": "b1-gives-up-the-same",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "B1",
+            "expect": { "width": { "min": "79px", "max": "81px" } }
+        },
+        {
+            "id": "c1-keeps-its-width",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "C1",
+            "expect": { "width": "120px" }
+        },
+        {
+            "id": "table-keeps-its-width",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "table",
+            "expect": { "width": "361px" }
+        },
+        { "id": "one-undo-undoes-the-drag", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

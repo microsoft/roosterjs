@@ -1,0 +1,21 @@
+{
+    "about": "Type Above and Below on two lines, insert a 2x2 table from the ribbon on the third line, and type A1. Point at A1, which shows a small square before the table's top-left corner, and drag the square to the start of Below. The table moves up, between Above and Below.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Above" },
+        { "key": "Enter" },
+        { "type": "Below" },
+        { "key": "Enter" },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "A1" },
+        { "hover": { "cell": [0, 0] } },
+        {
+            "drag": {
+                "from": { "selector": "#_Table_Mover" },
+                "to": { "selector": "#RoosterJsContentDiv > div", "nth": 1, "at": [2, 8] }
+            }
+        }
+    ]
+}
