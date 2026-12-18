@@ -23,5 +23,8 @@
         },
         { "id": "one-undo-removes-the-new-line", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "anchor-stays": ".claude/skills/verify-roosterjs/features/hidden-properties.md#driving-it-with-rooster"
+    }
 }

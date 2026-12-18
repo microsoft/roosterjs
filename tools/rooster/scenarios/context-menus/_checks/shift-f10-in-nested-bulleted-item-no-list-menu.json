@@ -9,5 +9,8 @@
         },
         { "id": "one-undo-takes-back-the-last-change", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "x-reaches-the-editor": ".claude/skills/verify-roosterjs/features/context-menus.md#driving-it-with-rooster"
+    }
 }

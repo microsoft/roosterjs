@@ -8,5 +8,8 @@
             "expect": { "equals": "A dog, a dog, a category, a dog; done." }
         },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "cat-before-semicolon-replaced": ".claude/skills/verify-roosterjs/features/find-replace.md#gotchas"
+    }
 }

@@ -17,5 +17,9 @@
         },
         { "id": "one-undo-undoes-the-typing", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "line-stays": ".claude/skills/verify-roosterjs/features/zoom.md#gotchas",
+        "line-about-half": ".claude/skills/verify-roosterjs/features/zoom.md#gotchas"
+    }
 }

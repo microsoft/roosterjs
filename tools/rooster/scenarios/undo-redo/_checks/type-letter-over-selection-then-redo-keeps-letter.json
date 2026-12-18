@@ -15,5 +15,8 @@
         },
         { "id": "one-undo-takes-back-the-bang", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "letter-back-after-redo": ".claude/skills/verify-roosterjs/features/undo-redo.md#gotchas"
+    }
 }

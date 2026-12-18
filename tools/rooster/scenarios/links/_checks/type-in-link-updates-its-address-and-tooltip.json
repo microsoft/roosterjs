@@ -25,5 +25,8 @@
         },
         { "id": "one-undo-removes-the-letter", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "tooltip-drops-the-old-address": ".claude/skills/verify-roosterjs/features/links.md#gotchas"
+    }
 }

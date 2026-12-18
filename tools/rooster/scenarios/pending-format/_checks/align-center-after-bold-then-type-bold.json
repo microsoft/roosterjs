@@ -19,5 +19,8 @@
         },
         { "id": "one-undo-takes-back-the-last-word", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "typed-words-bold": ".claude/skills/verify-roosterjs/features/pending-format.md#driving-it-with-rooster"
+    }
 }
