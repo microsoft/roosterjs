@@ -1,0 +1,13 @@
+{
+    "about": "Code with just a caret after a space, then typing. toggleCodeTest.ts 'Collapsed selection' asserts only that the caret gets code in the Content Model, and no test covers the text typed next. These checks hold whichever way that's answered: the text comes out as typed.",
+    "checks": [
+        {
+            "id": "text-as-typed",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Run npm" }
+        },
+        { "id": "one-undo-takes-the-enter-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

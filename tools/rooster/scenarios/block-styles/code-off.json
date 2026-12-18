@@ -1,0 +1,11 @@
+{
+    "about": "Type npm test, select it with Ctrl+A (Cmd+A on a Mac), click Code, then click Code again with the same selection. The second click takes the code away.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "npm test" },
+        { "key": "ControlOrMeta+a" },
+        { "click": { "label": "Code" } },
+        { "click": { "label": "Code" } }
+    ]
+}

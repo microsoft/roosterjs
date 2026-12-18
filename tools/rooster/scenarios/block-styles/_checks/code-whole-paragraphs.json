@@ -1,0 +1,37 @@
+{
+    "about": "Code on two whole lines. toggleCodeTest.ts 'With selection' asserts that a paragraph's selected text becomes code. No test selects two paragraphs, so these checks are assumptions: each line's text gets code of its own, and the lines stay paragraphs rather than turning into one code block.",
+    "checks": [
+        {
+            "id": "code-in-each-line",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "div > code",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "first-line-is-code",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "code",
+            "nth": 0,
+            "expect": { "equals": "npm install" }
+        },
+        {
+            "id": "second-line-is-code",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "code",
+            "nth": 1,
+            "expect": { "equals": "npm test" }
+        },
+        {
+            "id": "no-code-block",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "pre",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-takes-the-code-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,29 @@
+{
+    "about": "Enter at the end of a quoted line, then Enter on the empty line it makes. The tests cover Enter on an empty line in the middle of a quote, which splits the quote around it (keyboardEnterTest.ts 'Empty paragraph in middle of quote'), and on a quote's only line, which takes the quote away ('Empty paragraph in quote'). No test covers its last line, or Enter at the end of a quoted line's text, so these checks are assumptions: the first Enter starts a new line in the quote, and the second moves that empty line out, below the quote.",
+    "checks": [
+        {
+            "id": "one-quote",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "blockquote",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "second-stays-in-quote",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "blockquote",
+            "expect": { "equals": "Quoted Second" }
+        },
+        {
+            "id": "empty-line-below-quote",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "blockquote + div",
+            "text": "",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-takes-the-line-back-into-the-quote", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

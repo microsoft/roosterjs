@@ -1,0 +1,36 @@
+{
+    "about": "Code on part of a line. publicApi/segment/toggleCodeTest.ts 'With separate selection' asserts that only the selected text becomes code, and 'With selection' that code gets the monospace font.",
+    "checks": [
+        {
+            "id": "one-code",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "code",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "selected-words-are-code",
+            "kind": "text",
+            "basis": "map",
+            "selector": "code",
+            "expect": { "equals": "npm test" }
+        },
+        {
+            "id": "code-is-monospace",
+            "kind": "css",
+            "basis": "map",
+            "selector": "code",
+            "expect": { "fontFamily": "monospace" }
+        },
+        {
+            "id": "rest-of-line-stays-calibri",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "piece": "now",
+            "expect": { "fontFamily": "Calibri" }
+        },
+        { "id": "one-undo-takes-the-code-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
