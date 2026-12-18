@@ -1,0 +1,41 @@
+{
+    "about": "Clicking a box makes it the logical root, and clicking the line between the boxes gives it back to the editor: the demo's Logical Root plugin calls setLogicalRoot on mousedown (demo/scripts/controlsV2/plugins/createLogicalRootPlugin.tsx), which makes only the logical root editable (setLogicalRootTest.ts 'is called with nested element', and 'is called with null' once a root has been set). That Enter splits the line inside the box is an assumption: no test types inside a logical root.",
+    "checks": [
+        {
+            "id": "two-lines-in-the-box",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "._EId_LogicalRoot_5 > div",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "box-text",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "._EId_LogicalRoot_5",
+            "expect": { "equals": "One Two" }
+        },
+        {
+            "id": "outside-text-between-the-boxes",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(3)",
+            "expect": { "equals": "Outside text" }
+        },
+        {
+            "id": "boxes-not-editable-after-the-click-between",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "._EType_LogicalRoot[contenteditable='false']",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "editor-editable-again",
+            "kind": "css",
+            "basis": "map",
+            "expect": { "webkitUserModify": "read-write" }
+        },
+        { "id": "one-undo-takes-back-the-last-word-typed-between-the-boxes", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

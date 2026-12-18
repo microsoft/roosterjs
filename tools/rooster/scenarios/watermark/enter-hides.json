@@ -1,0 +1,4 @@
+{
+    "about": "Click in the empty editor and press Enter. With two empty paragraphs, the watermark goes away.",
+    "steps": [{ "click": { "selector": "#RoosterJsContentDiv" } }, { "key": "Enter" }]
+}

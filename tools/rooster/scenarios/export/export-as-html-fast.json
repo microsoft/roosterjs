@@ -1,0 +1,5 @@
+{
+    "about": "Paste _image.html (a 200 x 100 image, then two lines of text), then click Export, then as HTML (fast version), which copies the editor's own DOM instead of going through the Content Model. In the editor, nothing changes, and one Ctrl+Z still undoes the paste.",
+    "paste": "../images/_image.html",
+    "steps": [{ "click": { "label": "Export" } }, { "click": { "text": "as HTML (fast version)" } }]
+}

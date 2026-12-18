@@ -1,0 +1,14 @@
+{
+    "about": "Switching to dark mode while the watermark shows gives it the dark version of its color (WatermarkPluginTest.ts 'WatermarkPlugin dark mode'). The editor's black text on white turns dark (LifecyclePluginTest.ts 'Handle ContentChangedEvent, change color'), with the demo's dark colors for those, white text on #333333 (getDarkColorTest.ts 'textColors' and 'backgroundColors'). No check can read the watermark, the editor's own ::before, so these pin dark mode and the empty editor; the run's screenshot shows the watermark's dimmer gray.",
+    "checks": [
+        {
+            "id": "editor-turns-dark",
+            "kind": "css",
+            "basis": "map",
+            "expect": { "backgroundColor": "rgb(51, 51, 51)", "color": "rgb(255, 255, 255)" }
+        },
+        { "id": "empty-again", "kind": "text", "basis": "map", "expect": { "equals": "" } },
+        { "id": "one-undo-brings-back-a", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

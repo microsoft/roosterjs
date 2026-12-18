@@ -1,0 +1,14 @@
+{
+    "about": "Nest a second numbered item with Alt+Shift+ArrowRight, as in alt-shift-right-nests-item, then press Alt+Shift+ArrowLeft with the caret still at its start. The item comes back out to the first level. Windows and Linux only.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "key": "ControlOrMeta+Slash" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": ["ArrowLeft", "ArrowLeft", "ArrowLeft"] },
+        { "key": "Alt+Shift+ArrowRight" },
+        { "key": "Alt+Shift+ArrowLeft" }
+    ]
+}

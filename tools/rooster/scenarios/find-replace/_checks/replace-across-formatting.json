@@ -1,0 +1,28 @@
+{
+    "about": "Find matches text that spans elements (getRangesByTextTest.ts 'Find text across multiple text nodes under different parents'). Replacing it puts the new text where the match starts and removes the formatted part in between (replaceTextInRangeTest.ts 'adjusts other ranges after replacement, replace with a different length of text, under multiple nodes'), so exam comes out plain and no bold is left. Replace All runs right after the find, when no match is marked; replaceTest.ts 'replace all' starts with the first one marked, and Replace All's first pass marks it, as 'initial replace' shows for Replace.",
+    "checks": [
+        {
+            "id": "replaced-across-pieces",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "One exam here." }
+        },
+        {
+            "id": "replacement-takes-the-start-format",
+            "kind": "css",
+            "textContains": "One exam here.",
+            "piece": "exam",
+            "basis": "map",
+            "expect": { "fontWeight": "400" }
+        },
+        {
+            "id": "bold-piece-removed",
+            "kind": "dom",
+            "selector": "b",
+            "basis": "map",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-unreplaces", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

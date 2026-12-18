@@ -1,0 +1,9 @@
+{
+    "about": "Click in the empty editor and click Dark Mode, then type a and delete it with Backspace, so the scenario ends with an edit. The watermark shows a dark gray, a dimmer version of its light gray.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Dark Mode" } },
+        { "type": "a" },
+        { "key": "Backspace" }
+    ]
+}

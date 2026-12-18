@@ -1,0 +1,12 @@
+{
+    "about": "Finding, needs maintainer confirmation: the text shows two three after one, so Find should match it and Replace All should change both. On master it doesn't: the editor writes the space after the bold two as &nbsp;, and getRangesByText compares the text as it is in the DOM, so a typed space doesn't match it. This fails on master on purpose.",
+    "checks": [
+        {
+            "id": "match-after-bold-word-replaced",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "one 2 3; 2 3." }
+        },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

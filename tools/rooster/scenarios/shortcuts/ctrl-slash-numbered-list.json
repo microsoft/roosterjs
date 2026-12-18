@@ -1,0 +1,9 @@
+{
+    "about": "Type a line and press Ctrl+Slash (Cmd+Slash on a Mac). The line turns into a numbered list, numbered 1. Like Ctrl+Period, and unlike the ribbon's Numbered List, the shortcut keeps the list's margin above and below it.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "key": "ControlOrMeta+Slash" }
+    ]
+}

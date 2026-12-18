@@ -1,0 +1,18 @@
+{
+    "about": "Load the Image 64x64 Black preset, click its image, and copy it. Load the Logical Root preset, click the first box, and paste twice, so the box holds two images. Click the first image, then the second, then the first again, as #3110 does. Each keeps its 64 x 64 size. Then click the line between the boxes and type.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Image 64x64 Black - jpeg')" } },
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "key": "ControlOrMeta+c" },
+        { "click": { "selector": "button:text-is('Logical Root')" } },
+        { "click": { "selector": "._EType_LogicalRoot", "nth": 0 } },
+        { "key": ["ControlOrMeta+v", "ControlOrMeta+v"] },
+        { "click": { "selector": "._EType_LogicalRoot img", "nth": 0 } },
+        { "click": { "selector": "._EType_LogicalRoot img", "nth": 1 } },
+        { "click": { "selector": "._EType_LogicalRoot img", "nth": 0 } },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "Outside text" }
+    ]
+}

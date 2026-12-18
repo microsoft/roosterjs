@@ -1,0 +1,20 @@
+{
+    "about": "Painting replaces the target's own format. The painter always paints a weight and a color, here the source's regular weight and black (applySegmentFormatTest.ts 'With selection'), and a field the source doesn't have, here italic and underline, takes the target's own value off (applySegmentFormatTest.ts 'With existing format', where a selection's own size and underline go). So \"Pack a scarf\" comes out regular, upright, without underline, and black, like \"Bring a warm hat\".",
+    "checks": [
+        {
+            "id": "second-line-plain-again",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Pack a scarf",
+            "piece": "Pack a scarf",
+            "expect": {
+                "fontWeight": "400",
+                "fontStyle": "normal",
+                "textDecorationLine": "none",
+                "color": "rgb(0, 0, 0)"
+            }
+        },
+        { "id": "one-undo-takes-the-paint-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

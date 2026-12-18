@@ -17,5 +17,9 @@
         },
         { "id": "one-undo-removes-the-paste", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "path-whole": "https://github.com/microsoft/roosterjs/issues/3629",
+        "one-line-after-the-heading": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
 }

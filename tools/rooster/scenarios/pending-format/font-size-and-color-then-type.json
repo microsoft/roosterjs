@@ -1,0 +1,15 @@
+{
+    "about": "Type a line, then with just the caret at its end, pick Font, Courier New; Font size, 20; and Text color, Red; and type \" and gloves\". Nothing changes on screen until the typing, which comes out in Courier New, 20pt, and red; the line before it keeps the demo's Calibri, 11pt, and black.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "click": { "label": "Font" } },
+        { "click": { "text": "Courier New" } },
+        { "click": { "label": "Font size" } },
+        { "click": { "text": "20" } },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Red" } },
+        { "type": " and gloves" }
+    ]
+}

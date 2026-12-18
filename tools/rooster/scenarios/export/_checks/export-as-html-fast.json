@@ -1,0 +1,20 @@
+{
+    "about": "Export, as HTML (fast version), copies the editor's DOM into a separate document and lets plugins clean the copy (DOMHelperImplTest.ts 'getClonedRoot'; exportContentTest.ts 'HTMLFast in light mode'), so the editor shouldn't change: the image keeps its size and the text stays. No test exports from a live editor and reads it back, so these are assumptions. One Ctrl+Z undoes the paste.",
+    "checks": [
+        {
+            "id": "image-unchanged",
+            "kind": "image",
+            "basis": "assumption",
+            "selector": "img",
+            "expect": { "count": 1, "loaded": true, "width": "200px", "height": "100px" }
+        },
+        {
+            "id": "text-unchanged",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Text after the image. The next paragraph." }
+        },
+        { "id": "one-undo-undoes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

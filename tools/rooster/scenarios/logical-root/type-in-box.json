@@ -1,0 +1,12 @@
+{
+    "about": "Load the Logical Root preset and click the first blue box: it becomes the editor's logical root, the only part you can edit. Type in it, then click the empty line between the boxes, which gives the logical root back to the whole editor, and type there.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Logical Root')" } },
+        { "click": { "selector": "._EType_LogicalRoot", "nth": 0 } },
+        { "type": "Inside one" },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "Outside text" }
+    ]
+}

@@ -1,0 +1,9 @@
+{
+    "about": "On the Paragraph tab, click in the empty editor and pick Heading, Heading 1. The empty line becomes a heading, and the watermark stays.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Heading" } },
+        { "click": { "text": "Heading 1" } }
+    ]
+}
