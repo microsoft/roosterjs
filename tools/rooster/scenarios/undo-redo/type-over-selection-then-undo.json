@@ -1,0 +1,20 @@
+{
+    "about": "Type Hello world, select world with five Shift+Left, type Earth over it, then press Ctrl+Z, Right, and type !. On master, typing over a selection is two undo steps: one for deleting the selection and one for the typing. So Ctrl+Z takes back Earth but leaves world deleted, with the invisible placeholder the delete leaves (a zero-width space) selected; Right moves past it, and the ! lands after it. Whether that should be one step needs maintainer confirmation (_checks/type-over-selection-then-undo-one-step.json).",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello world" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "type": "Earth" },
+        { "key": "ControlOrMeta+z" },
+        { "key": "ArrowRight" },
+        { "type": "!" }
+    ]
+}

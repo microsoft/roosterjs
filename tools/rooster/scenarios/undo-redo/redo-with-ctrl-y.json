@@ -1,0 +1,12 @@
+{
+    "about": "Type One two three, press Ctrl+Z twice, which leaves One, and Ctrl+Y, which brings back two. Then type !, which drops what's left to redo, so the second Ctrl+Y does nothing, and press Enter. Ctrl+Y is redo on Windows and Linux only; on a Mac the editor leaves Cmd+Y alone (ShortcutRedo is nonMac).",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One two three" },
+        { "key": ["ControlOrMeta+z", "ControlOrMeta+z"] },
+        { "key": "ControlOrMeta+y" },
+        { "type": "!" },
+        { "key": "ControlOrMeta+y" },
+        { "key": "Enter" }
+    ]
+}
