@@ -17,5 +17,9 @@
         },
         { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "plus-then-at-picks": "https://github.com/microsoft/roosterjs/issues/3629",
+        "plus-stays": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
 }

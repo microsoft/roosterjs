@@ -14,5 +14,8 @@
         },
         { "id": "one-undo-unconverts", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "keeps-its-start": "https://github.com/microsoft/roosterjs/issues/3621"
+    }
 }
