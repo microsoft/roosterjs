@@ -17,11 +17,14 @@ const {
     BUNDLE_FILE,
     ensureBuild,
     describeBuild,
+    cdnRoot,
     listBuilds,
     clearBuilds,
     waitForCleanups,
 } = require('./lib/builds');
 const { loadCase, adHocCase, runCase, EXIT_CODES, RESULT_SCHEMA } = require('./lib/runCase');
+const { saveWhatTheDemoLoads } = require('./lib/demo');
+const { summarizeCopies, describeFiles } = require('./lib/cdn');
 const { loadSample } = require('./lib/samples');
 const { basisLabel } = require('./lib/checks');
 const { normalizeTarget } = require('./lib/steps');
@@ -77,7 +80,9 @@ Check and compare (one command, fresh browser):
                                                       zero-difference diff, after a smoke test of the
                                                       documented first drive (--quick: only that, about
                                                       3 minutes with a cached build)
-  build --sha <sha> [--patch <file>]                  Build (or check the cached build of) a commit
+  build --sha <sha> [--patch <file>]                  Build (or check the cached build of) a commit, and
+                                                      save what its page loads from the internet, so
+                                                      later runs don't need it
   builds [--clear]                                    List (or remove) cached demo builds
 
 Options:
@@ -163,7 +168,7 @@ const COMMANDS = {
         switches: ['headed', 'keep-copies'],
     },
     selftest: { values: ['out', 'browser', 'sha'], switches: ['headed', 'quick'] },
-    build: { values: ['sha', 'patch'], switches: ['keep-copies'] },
+    build: { values: ['sha', 'patch', 'browser'], switches: ['keep-copies'] },
     builds: { switches: ['clear'] },
     __daemon: { positional: 'sessionFile' },
 };
@@ -824,7 +829,8 @@ function summarize(result, input, file) {
 }
 
 /**
- * Build (or check the cached build of) one commit, so later commands start right away.
+ * Build (or check the cached build of) one commit, so later commands start right away, and save
+ * everything its demo page can load from the internet, so they need none of it.
  */
 async function buildOne(options) {
     const log = createLogger(null);
@@ -841,13 +847,48 @@ async function buildOne(options) {
         log,
     });
 
-    log(
-        build.ok
-            ? `Ready: ${describeBuild(build)} in ${build.dir}`
-            : `Couldn't build ${options.sha}: ${build.error}`
-    );
+    if (!build.ok) {
+        log(`Couldn't build ${options.sha}: ${build.error}`);
+        return 2;
+    }
+
+    log(`Ready: ${describeBuild(build)} in ${build.dir}`);
+
+    // Copilot's setup steps run this outside its firewall, which blocks the hosts the demo loads
+    // React, Fluent UI, and its fonts from, so these copies serve every later run there.
+    let code = 0;
+
+    try {
+        const copies = await saveWhatTheDemoLoads({ build, channel: options.browser });
+        const files = summarizeCopies(copies);
+        const notSaved = [...files.missing, ...files.unsaveable];
+
+        log(
+            `Saved what its page loads from the internet: ${copies.saved.length} new, ${
+                copies.total
+            } in all, in ${cdnRoot()}. Every run serves these instead of fetching them.`
+        );
+        if (notSaved.length) {
+            log(
+                `Couldn't save ${
+                    notSaved.length == 1 ? 'a file' : `${notSaved.length} files`
+                } its page loads, so a run that can't reach the internet can't load ${
+                    notSaved.length == 1 ? 'it' : 'them'
+                }: ${describeFiles(notSaved)}`
+            );
+            code = 2;
+        }
+    } catch (error) {
+        log(
+            `Couldn't save what its page loads from the internet: ${
+                error instanceof common.Blocked ? error.message : common.firstLine(error)
+            }`
+        );
+        code = 2;
+    }
+
     await waitForCleanups();
-    return build.ok ? 0 : 2;
+    return code;
 }
 
 function listOrClearBuilds(options) {
