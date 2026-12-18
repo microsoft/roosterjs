@@ -53,6 +53,12 @@ export function createHorizontalLineResizeContext(
         widthAdjustment:
             horizontalBorderWidth + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight),
         horizontalBorderWidth,
+        originalBorderColors: {
+            borderTop: style.borderTopColor,
+            borderRight: style.borderRightColor,
+            borderBottom: style.borderBottomColor,
+            borderLeft: style.borderLeftColor,
+        },
         originalVerticalFormat: {
             borderTop: preview.style.borderTop,
             borderBottom: preview.style.borderBottom,

@@ -1,3 +1,4 @@
+import { BorderKeys, combineBorderValue, extractBorderValues } from 'roosterjs-content-model-dom';
 import type { DragAndDropHandler } from '../../pluginUtils/DragAndDrop/DragAndDropHandler';
 import type { ContentModelDividerFormat } from 'roosterjs-content-model-types';
 import type {
@@ -66,20 +67,27 @@ export function updateHorizontalLinePreview(context: HorizontalLineResizeContext
 
 /**
  * @internal
- * Use a gray outline with a transparent center for a vertically resized divider.
+ * Normalize the outline thickness while preserving colors for a vertically resized divider.
  */
-export function getHorizontalLineHeightFormat({
-    dimensions,
-    useBorderBox,
-}: HorizontalLineResizeContext): ContentModelDividerFormat {
-    return {
-        borderTop: '1px solid gray',
-        borderBottom: '1px solid gray',
-        borderLeft: '1px solid gray',
-        borderRight: '1px solid gray',
-        backgroundColor: 'transparent',
+export function getHorizontalLineHeightFormat(
+    { dimensions, useBorderBox, originalBorderColors }: HorizontalLineResizeContext,
+    format?: ContentModelDividerFormat
+): ContentModelDividerFormat {
+    const result: ContentModelDividerFormat = {
         height: dimensions.height - (useBorderBox ? 0 : 2) + 'px',
         paddingTop: '0px',
         paddingBottom: '0px',
     };
+
+    BorderKeys.forEach(key => {
+        const color = extractBorderValues(format?.[key]).color;
+        result[key] = combineBorderValue({
+            width: '1px',
+            style: 'solid',
+            color:
+                color && color.toLowerCase() != 'currentcolor' ? color : originalBorderColors[key],
+        });
+    });
+
+    return result;
 }
