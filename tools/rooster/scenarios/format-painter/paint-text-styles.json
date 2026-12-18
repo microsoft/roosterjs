@@ -1,0 +1,36 @@
+{
+    "about": "Type three lines, select \"warm\" in the last one, and click Bold, Italic, Underline, Strikethrough, and Superscript on the Text tab. Click Format painter, then drag from the end of the first line to the end of the second, which selects all of \"Pack a scarf\". It takes all five.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Packing list" },
+        { "key": "Enter" },
+        { "type": "Pack a scarf" },
+        { "key": "Enter" },
+        { "type": "Bring a warm hat" },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Bold" } },
+        { "click": { "label": "Italic" } },
+        { "click": { "label": "Underline" } },
+        { "click": { "label": "Strikethrough" } },
+        { "click": { "label": "Superscript" } },
+        { "click": { "label": "Format painter" } },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv > div:nth-child(1)" },
+                "to": { "selector": "#RoosterJsContentDiv > div:nth-child(2)" }
+            }
+        }
+    ]
+}

@@ -1,0 +1,20 @@
+{
+    "about": "A javascript: address is unsafe (packages/roosterjs-content-model-dom/test/domUtils/isUnsafeUrlTest.ts 'Unsafe protocols'), and insertLink makes no change for an unsafe address (insertLinkTest.ts 'Invalid url'). OK changes nothing, so the undo check undoes the typing before it.",
+    "checks": [
+        {
+            "id": "no-link",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "text-unchanged",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Click me" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

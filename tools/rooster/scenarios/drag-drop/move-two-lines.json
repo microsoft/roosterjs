@@ -1,0 +1,27 @@
+{
+    "about": "Type One, Two, and Three on three lines, select Two and Three with Shift+Left and Shift+Up, and drag them to the end of the first line. Two joins the end of One, Three follows on a line of its own, and the two lines they came from leave one empty line.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "Enter" },
+        { "type": "Three" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowUp"
+            ]
+        },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" },
+                "to": { "selector": "#RoosterJsContentDiv > div:nth-child(1)" }
+            }
+        }
+    ]
+}

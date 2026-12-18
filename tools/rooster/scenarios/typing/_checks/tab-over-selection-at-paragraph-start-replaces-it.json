@@ -17,5 +17,8 @@
         },
         { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "selection-replaced-by-one-en-space": "https://github.com/microsoft/roosterjs/issues/3618"
+    }
 }

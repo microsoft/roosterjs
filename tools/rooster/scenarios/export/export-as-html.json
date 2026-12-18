@@ -1,0 +1,13 @@
+{
+    "about": "Click Numbered List on the Paragraph tab, type First, press Enter, type Second, then click Export, then as HTML. The demo opens the HTML in a new window, which rooster can't read; in the editor, nothing changes, and one Ctrl+Z still undoes the typing before the export. The menu's as HTML (fast version) also contains the text as HTML, so the step picks the first match.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Numbered List" } },
+        { "type": "First" },
+        { "key": "Enter" },
+        { "type": "Second" },
+        { "click": { "label": "Export" } },
+        { "click": { "text": "as HTML", "nth": 0 } }
+    ]
+}

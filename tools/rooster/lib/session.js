@@ -6,7 +6,8 @@ const path = require('path');
 const crypto = require('crypto');
 const { spawn, spawnSync } = require('child_process');
 const common = require('./common');
-const { ensureBuild, isProcessAlive, describeBuild, describeCache } = require('./builds');
+const { ensureBuild, isProcessAlive, describeBuild, describeCache, cdnRoot } = require('./builds');
+const { countCopies, summarizeCopies, describeFiles, describeMissing } = require('./cdn');
 const { Demo, saveContentModels } = require('./demo');
 const { loadSample, indexEntryFor, sampleDigests } = require('./samples');
 const { INFERRED_SOURCE, UNREACHABLE_SOURCES } = require('./pasteSource');
@@ -200,6 +201,9 @@ async function up(options) {
 function announceReady(session, log) {
     log(`Session ${session.name} is ready: ${session.demoUrl}`);
     log(session.buildCheck);
+    if (session.filesWarning) {
+        log(`Warning: ${session.filesWarning}`);
+    }
     log(
         `${session.browser.name} ${session.browser.version}${
             session.headed ? '' : ' (headless)'
@@ -340,6 +344,7 @@ async function runDaemon(file, onReady, preparedBuild) {
         });
 
         await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        const missing = summarizeCopies(demo.copies).missing;
         update({
             status: 'ready',
             controlPort: server.address().port,
@@ -348,6 +353,11 @@ async function runDaemon(file, onReady, preparedBuild) {
             bundleSha256: demo.buildCheck.bundleSha256,
             hasHook: demo.hasHook,
             browser: demo.browserInfo,
+            filesWarning: missing.length
+                ? `${describeMissing(missing, build.sha)} Until then, what ${
+                      missing.length == 1 ? 'that file draws' : 'those files draw'
+                  }, such as icons, fonts, or badges, doesn't show.`
+                : null,
             readyAt: new Date().toISOString(),
         });
         resetIdle();
@@ -558,7 +568,7 @@ async function observe(demo, session, request, count) {
 
 async function doctorChecks(demo, session) {
     const items = [];
-    const add = (ok, label, detail) => items.push({ ok, label, detail });
+    const add = (ok, label, detail, optional) => items.push({ ok, label, detail, optional });
     const page = demo.page;
 
     add(
@@ -610,7 +620,23 @@ async function doctorChecks(demo, session) {
         demo.pageErrors.map(error => error.message).join(' | ') || 'none'
     );
 
-    const ok = items.every(item => item.ok);
+    const files = summarizeCopies(demo.copies);
+    // What a missing font, icon, or badge draws doesn't show, but the editor works, so it warns.
+    add(
+        !files.missing.length && !files.unsaveable.length,
+        'Files from other hosts',
+        [
+            `${files.served} from saved copies`,
+            `${files.fetched || 'none'} fetched`,
+            files.unsaveable.length ? `couldn't save ${describeFiles(files.unsaveable)}` : null,
+            files.missing.length ? `couldn't get ${describeFiles(files.missing)}` : null,
+        ]
+            .filter(Boolean)
+            .join(', '),
+        true
+    );
+
+    const ok = items.every(item => item.ok || item.optional);
     return {
         verdict: ok ? 'pass' : 'blocked',
         exitCode: ok ? 0 : 2,
@@ -815,7 +841,8 @@ function send(session, request, timeoutMs = 300000) {
 }
 
 /**
- * Check the setup (Node, playwright-core, git, the browser, cdnjs) and every running session.
+ * Check the setup (Node, playwright-core, git, the browser, and the files the demo loads from the
+ * internet) and every running session.
  */
 async function doctor(options) {
     const items = [];
@@ -836,17 +863,45 @@ async function doctor(options) {
         }
     }
 
+    // Pages load React, Fluent UI, and fonts from rooster's copies (see cdn.js), so only with no
+    // copies yet does the next page load need the internet, and only then does doctor ask cdnjs.
+    const copiesLabel = 'Files the demo loads from the internet';
+    let copies = null;
+
     try {
-        const response = await httpGet(
-            'https://cdnjs.cloudflare.com/ajax/libs/react/16.14.0/umd/react.production.min.js'
-        );
-        add(
-            response.status >= 200 && response.status < 300,
-            'cdnjs (the demo loads React and Fluent UI from it)',
-            `HTTP ${response.status}`
-        );
+        copies = countCopies();
     } catch (error) {
-        add(false, 'cdnjs (the demo loads React and Fluent UI from it)', firstLine(error));
+        add(false, copiesLabel, `can't read ${cdnRoot()}: ${firstLine(error)}`);
+    }
+
+    if (copies) {
+        add(
+            true,
+            copiesLabel,
+            `${copies} saved in ${cdnRoot()}, which every run serves instead of fetching them`
+        );
+    } else if (copies === 0) {
+        try {
+            const response = await httpGet(
+                'https://cdnjs.cloudflare.com/ajax/libs/react/16.14.0/umd/react.production.min.js'
+            );
+            const ok = response.status >= 200 && response.status < 300;
+            add(
+                ok,
+                copiesLabel,
+                ok
+                    ? 'none saved yet, and cdnjs answers, so the first page load saves them'
+                    : `none saved yet, and cdnjs answers HTTP ${response.status}`
+            );
+        } catch (error) {
+            add(
+                false,
+                copiesLabel,
+                `none saved yet, and cdnjs can't be reached (${firstLine(
+                    error
+                )}): run yarn rooster build --sha <sha> where it can`
+            );
+        }
     }
 
     add(true, 'Build cache', describeCache());
@@ -881,7 +936,12 @@ async function doctor(options) {
             try {
                 const reply = await send(session, { command: 'doctor' }, 60000);
                 reply.items.forEach(item =>
-                    add(item.ok, `Session ${session.name}: ${item.label}`, item.detail)
+                    add(
+                        item.ok,
+                        `Session ${session.name}: ${item.label}`,
+                        item.detail,
+                        item.optional
+                    )
                 );
             } catch (error) {
                 add(false, `Session ${session.name}: answers`, firstLine(error));

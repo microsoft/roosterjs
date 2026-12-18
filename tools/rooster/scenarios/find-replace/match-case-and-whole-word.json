@@ -1,0 +1,20 @@
+{
+    "about": "Type a line with test, Test, and testing; open Find and Replace, find test, turn on Match Case and Whole Word, and replace all with exam. Only the lowercase, whole-word test changes.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One test. One Test. One testing." },
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "API Playground" } },
+        { "click": { "selector": "h3:text-is('Select an API to try') + select" } },
+        { "key": "Escape" },
+        { "key": "F" },
+        { "click": { "selector": "div:text-is('Find:') > input" } },
+        { "type": "test" },
+        { "click": { "label": "Match Case" } },
+        { "click": { "label": "Whole Word" } },
+        { "click": { "label": "Replace" } },
+        { "click": { "selector": "div:text-is('Replace with:') > input" } },
+        { "type": "exam" },
+        { "click": { "selector": "button:text-is('Replace All')" } }
+    ]
+}

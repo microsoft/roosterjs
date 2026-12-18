@@ -1,0 +1,19 @@
+{
+    "about": "Type three cats; open Find and Replace, find cat, turn on Replace, type dog, and click Replace twice. The first click only marks the first cat; the second replaces it.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "cat, cat, cat." },
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "API Playground" } },
+        { "click": { "selector": "h3:text-is('Select an API to try') + select" } },
+        { "key": "Escape" },
+        { "key": "F" },
+        { "click": { "selector": "div:text-is('Find:') > input" } },
+        { "type": "cat" },
+        { "click": { "label": "Replace" } },
+        { "click": { "selector": "div:text-is('Replace with:') > input" } },
+        { "type": "dog" },
+        { "click": { "selector": "button:text-is('Replace')" } },
+        { "click": { "selector": "button:text-is('Replace')" } }
+    ]
+}

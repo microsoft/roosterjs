@@ -1,0 +1,22 @@
+{
+    "about": "Type See the script, select script with Shift+ArrowLeft, then Insert, Insert link, type https://example.com/script:.js in Web address (URL), and click OK: script becomes the link. ArrowRight then puts the caret after it, so the link shows unselected. Before #3276, Insert link turned down any address with script: in it, so this one got no link.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "See the script" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Insert" } },
+        { "click": { "label": "Insert link" } },
+        { "type": "https://example.com/script:.js" },
+        { "click": { "text": "OK" } },
+        { "key": "ArrowRight" }
+    ]
+}

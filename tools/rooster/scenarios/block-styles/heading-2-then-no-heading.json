@@ -1,0 +1,12 @@
+{
+    "about": "Type Title, make it Heading 2 from the Paragraph tab's Heading menu, then pick No heading from the same menu. Title turns back into a normal paragraph.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Title" },
+        { "click": { "label": "Heading" } },
+        { "click": { "text": "Heading 2" } },
+        { "click": { "label": "Heading" } },
+        { "click": { "text": "No heading" } }
+    ]
+}

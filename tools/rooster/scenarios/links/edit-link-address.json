@@ -1,0 +1,17 @@
+{
+    "about": "Type Example, select it with Ctrl+A, and link it to https://www.example.com/ with Insert, Insert link. Then click the link, a plain click that puts the caret in it, and click Insert link again: the dialog starts from the link's address and text. Select the address with Ctrl+A, type https://www.example.org/, and click OK: the link keeps its text and gets the new address.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Example" },
+        { "key": "ControlOrMeta+a" },
+        { "click": { "label": "Insert" } },
+        { "click": { "label": "Insert link" } },
+        { "type": "https://www.example.com/" },
+        { "click": { "text": "OK" } },
+        { "click": { "selector": "#RoosterJsContentDiv a" } },
+        { "click": { "label": "Insert link" } },
+        { "key": "ControlOrMeta+a" },
+        { "type": "https://www.example.org/" },
+        { "click": { "text": "OK" } }
+    ]
+}

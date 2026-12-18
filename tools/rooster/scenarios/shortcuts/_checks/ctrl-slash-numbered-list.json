@@ -1,0 +1,24 @@
+{
+    "about": "Ctrl+Slash calls toggleNumbering with only the editor (ShortcutPluginTest.ts 'numbering list'), which passes removeMargins false on to setListType (toggleNumberingTest.ts 'toggleNumbering'). That turns a selected paragraph into a numbered item starting at 1 and leaves the list's top and bottom margins unset, unlike with removeMargins (setListTypeTest.ts 'Group with single paragraph selection' and 'Group with single paragraph selection remove margins'). The browser's own margin then shows, 14px in the demo.",
+    "checks": [
+        {
+            "id": "line-is-item-1",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "Bring a warm hat", "markerText": "1." }
+                ]
+            }
+        },
+        {
+            "id": "list-keeps-its-margins",
+            "kind": "css",
+            "basis": "map",
+            "selector": "ol",
+            "expect": { "marginTop": { "min": "1px" }, "marginBottom": { "min": "1px" } }
+        },
+        { "id": "one-undo-takes-the-number-off", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

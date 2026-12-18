@@ -1,0 +1,13 @@
+{
+    "about": "Without Match Case or Whole Word, Find matches test inside testing and in any case (getRangesByTextTest.ts 'Find text without matchCase and wholeWord'), and Replace All replaces every match (replaceTest.ts 'replace all'). check is longer than test, so each replacement moves the matches after it in the same text, which replaceTextInRange adjusts (replaceTextInRangeTest.ts 'adjusts other ranges after replacement, replace with a different length of text'); all three come out whole. Replace All runs right after the find, when no match is marked; replaceTest.ts 'replace all' starts with the first one marked, and Replace All's first pass marks it, as 'initial replace' shows for Replace.",
+    "checks": [
+        {
+            "id": "all-three-replaced",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "One check, one check, one checking." }
+        },
+        { "id": "one-undo-unreplaces", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

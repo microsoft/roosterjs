@@ -1,0 +1,13 @@
+{
+    "about": "Paste _address-with-a-tab.json, a plain-text clipboard written by hand that holds a javascript: address with a tab hidden inside script (javas, a tab, then cript:alert(1)); a browser ignores a tab in an address. A person makes the same clipboard by typing javas, a Tab, and cript:alert(1) in Notepad and copying it. Press Escape to close the paste options, select the pasted text with Ctrl+A, then Insert, Insert link, paste the same address into Web address (URL) with Ctrl+V, which keeps the tab, and click OK. ArrowRight then puts the caret at the end, so the text shows unselected. #3475 makes no link. Before it, Insert link's check looked for script: with only line feeds inside it, so the tab got through, and the address went in with http:// in front.",
+    "paste": "_address-with-a-tab.json",
+    "steps": [
+        { "key": "Escape" },
+        { "key": "ControlOrMeta+a" },
+        { "click": { "label": "Insert" } },
+        { "click": { "label": "Insert link" } },
+        { "key": "ControlOrMeta+v" },
+        { "click": { "text": "OK" } },
+        { "key": "ArrowRight" }
+    ]
+}

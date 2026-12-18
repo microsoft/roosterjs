@@ -1,0 +1,45 @@
+{
+    "about": "Quote on two selected lines. modelApi/block/toggleModelBlockQuoteTest.ts 'Has multiple selection, wrap together' asserts that the selected paragraphs go into one quote, and publicApi/block/toggleBlockQuoteTest.ts 'toggleBlockQuote' that the quote gets margins of 1em above and below and 40px on each side, and 10px of padding on the left. Those tests pass a format of their own, so none asserts the default bar, 3px solid rgb(200, 200, 200), and it's an assumption.",
+    "checks": [
+        {
+            "id": "one-quote",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "blockquote",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "both-lines-quoted",
+            "kind": "text",
+            "basis": "map",
+            "selector": "blockquote",
+            "expect": { "equals": "One Two" }
+        },
+        {
+            "id": "quote-margins-and-padding",
+            "kind": "css",
+            "basis": "map",
+            "selector": "blockquote",
+            "expect": {
+                "marginTop": "14px",
+                "marginBottom": "14px",
+                "marginLeft": "40px",
+                "marginRight": "40px",
+                "paddingLeft": "10px"
+            }
+        },
+        {
+            "id": "gray-bar-on-the-left",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "blockquote",
+            "expect": {
+                "borderLeftWidth": "3px",
+                "borderLeftStyle": "solid",
+                "borderLeftColor": "rgb(200, 200, 200)"
+            }
+        },
+        { "id": "one-undo-takes-the-quote-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

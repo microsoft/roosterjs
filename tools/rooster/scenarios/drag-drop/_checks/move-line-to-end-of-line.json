@@ -1,0 +1,35 @@
+{
+    "about": "Dragging selected text without Ctrl moves it: the editor deletes it where it was (handleDroppedInternalContentTest.ts 'should delete the original selection when ctrl key is not pressed') and inserts it where the mouse let go ('should insert dropped content at the correct position'). That Banana joins the end of Apple, stays selected, and leaves its line behind, empty, are assumptions: 'should set selection after merging dropped content' would pass even if nothing dropped were selected, though #3412's description says the moved content stays selected.",
+    "checks": [
+        {
+            "id": "banana-at-end-of-first-line",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(1)",
+            "expect": { "equals": "AppleBanana" }
+        },
+        {
+            "id": "banana-gone-from-second-line",
+            "kind": "text",
+            "basis": "map",
+            "selector": ":scope > div:nth-child(2)",
+            "expect": { "equals": "" }
+        },
+        {
+            "id": "banana-stays-selected",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "segmentType": "Text", "text": "Banana", "isSelected": true },
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "empty-line-stays",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": ":scope > div",
+            "expect": { "count": 2 }
+        },
+        { "id": "one-undo-puts-banana-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

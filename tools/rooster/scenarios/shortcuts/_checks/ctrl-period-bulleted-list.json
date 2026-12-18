@@ -1,0 +1,24 @@
+{
+    "about": "Ctrl+Period calls toggleBullet with only the editor (ShortcutPluginTest.ts 'bullet list'), so it keeps the list's margins: toggleBullet passes removeMargins false on to setListType (toggleBulletTest.ts 'toggleBullet'), which leaves the level's top and bottom margins unset ('turn on list on indented paragraph' in setListTypeTest.ts, for a bulleted list; 'Group with single paragraph selection remove margins' sets them to 0px, as the ribbon's buttons ask). The browser's own margin then shows, 14px in the demo.",
+    "checks": [
+        {
+            "id": "line-is-a-bullet",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "UL", "text": "Bring a warm hat", "markerText": "•" }
+                ]
+            }
+        },
+        {
+            "id": "list-keeps-its-margins",
+            "kind": "css",
+            "basis": "map",
+            "selector": "ul",
+            "expect": { "marginTop": { "min": "1px" }, "marginBottom": { "min": "1px" } }
+        },
+        { "id": "one-undo-takes-the-bullet-off", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

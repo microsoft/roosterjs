@@ -1,0 +1,7 @@
+{
+    "about": "Click in the empty editor and type \"Kiss ;*then *bold* now\". The asterisk that ends ;* is also the Markdown plugin's bold marker, and no space comes right after it to cancel it. ;* turns into 😘, and that replacement cancels the asterisk as a marker, so \"*bold*\" opens and closes a pair of its own and turns bold. If that asterisk stayed open, the asterisk before \"bold\" would close it, find no opening asterisk left, and \"*bold*\" would stay as typed.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Kiss ;*then *bold* now" }
+    ]
+}

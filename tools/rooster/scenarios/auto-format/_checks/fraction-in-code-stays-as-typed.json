@@ -18,5 +18,8 @@
         },
         { "id": "one-undo-removes-the-new-line", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "code-keeps-what-was-typed": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
 }

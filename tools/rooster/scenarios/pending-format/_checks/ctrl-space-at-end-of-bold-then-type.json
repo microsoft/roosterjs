@@ -1,0 +1,23 @@
+{
+    "about": "The setup for the finding in ctrl-space-at-end-of-bold-then-type-regular.json: Bold turns the selected word bold (toggleBoldTest.ts 'With selection'), and \" and\", typed right after it, stays bold because the browser types into the <b> (an assumption). These checks leave out what the next words typed after Ctrl+Space should be.",
+    "checks": [
+        {
+            "id": "selected-word-bold",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "gloves",
+            "piece": "hat",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "words-typed-after-it-bold",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "gloves",
+            "piece": "and",
+            "expect": { "fontWeight": "700" }
+        },
+        { "id": "one-undo-takes-back-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

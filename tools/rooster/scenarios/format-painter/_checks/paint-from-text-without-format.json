@@ -1,0 +1,29 @@
+{
+    "about": "#2998: text with no font, size, or color of its own reads as the editor's own (retrieveModelFormatStateTest.ts 'No format in model, with dom helper'), so the painter copies what the first line shows. #2998's description says the format state used to fall back to the default format, which showed the wrong font and size, and the paint took it; it expects the editor's computed style instead, so the painted line shows Segoe UI at 14px like the first line (basis report). The italic comes off, since the source reads as upright and the painter paints that (applySegmentFormatTest.ts 'With selection').",
+    "checks": [
+        {
+            "id": "takes-the-font-the-source-shows",
+            "kind": "css",
+            "basis": "report",
+            "selector": "div",
+            "textContains": "- Italic",
+            "piece": "jumps",
+            "expect": {
+                "fontFamily": "\"Segoe UI\", \"Segoe UI Web (West European)\", \"Segoe UI\", -apple-system, BlinkMacSystemFont, Roboto, \"Helvetica Neue\", sans-serif",
+                "fontSize": "14px"
+            }
+        },
+        {
+            "id": "italic-comes-off",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "textContains": "- Italic",
+            "piece": "jumps",
+            "expect": { "fontStyle": "normal" }
+        },
+        { "id": "one-undo-takes-the-paint-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["takes-the-font-the-source-shows"]
+}

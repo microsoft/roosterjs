@@ -1,0 +1,20 @@
+{
+    "about": "Insert a 2x2 table from the ribbon and fill it with Tab between the cells. Select A1 and B1 from the keyboard (ArrowUp into B1, then Shift+ArrowLeft three times), press Shift+F10, and press the keys that reach Merge selected cells in the table menu: ArrowDown twice to Merge, ArrowRight for its submenu, ArrowUp to wrap to its last item, and Enter. On master no menu opens for selected cells, so these keys go to the editor: the arrows leave the caret in B1, between B and 1, and Enter breaks B1's text into two lines.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Tab" },
+        { "type": "A2" },
+        { "key": "Tab" },
+        { "type": "B2" },
+        { "key": "ArrowUp" },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "key": "Shift+F10" },
+        { "key": ["ArrowDown", "ArrowDown", "ArrowRight", "ArrowUp", "Enter"] }
+    ]
+}

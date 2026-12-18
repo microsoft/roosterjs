@@ -1,0 +1,13 @@
+{
+    "about": "Assumption: the demo's handler (replaceEmojis in controlsV2/sidePane/editorOptions/getReplacements.ts, demo code with no test) replaces a string that is the last word before the caret, after a space, not only one that starts the line. The plugin's tests use a handler of their own that replaces only when the whole text matches.",
+    "checks": [
+        {
+            "id": "wink-after-a-word-becomes-emoji",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Hi 😉 there" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

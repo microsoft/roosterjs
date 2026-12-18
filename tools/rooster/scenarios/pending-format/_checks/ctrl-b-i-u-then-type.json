@@ -1,0 +1,27 @@
+{
+    "about": "Ctrl+B, Ctrl+I, and Ctrl+U call toggleBold, toggleItalic, and toggleUnderline (ShortcutPluginTest.ts 'bold', 'italic', and 'underline', under Windows). With just a caret after text, those change no text and put their format on the caret (toggleBoldTest.ts, toggleItalicTest.ts, and toggleUnderlineTest.ts 'Collapsed selection'), where it waits for the next text typed (formatSegmentWithContentModelTest.ts 'Collapsed selection'; buildSelectionMarkerTest.ts 'no exiting para, has pending format, has default format, has segment format'; FormatPluginTest.ts 'no selection, trigger input event'; applyPendingFormatTest.ts 'Has pending format').",
+    "checks": [
+        {
+            "id": "typed-words-bold-italic-underlined",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "gloves",
+            "piece": "and gloves",
+            "expect": {
+                "fontWeight": "700",
+                "fontStyle": "italic",
+                "textDecorationLine": "underline"
+            }
+        },
+        {
+            "id": "line-before-plain",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "gloves",
+            "piece": "Bring a warm hat",
+            "expect": { "fontWeight": "400", "fontStyle": "normal", "textDecorationLine": "none" }
+        },
+        { "id": "one-undo-takes-back-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

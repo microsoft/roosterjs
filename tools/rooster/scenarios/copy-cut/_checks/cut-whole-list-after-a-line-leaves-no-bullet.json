@@ -16,5 +16,8 @@
         },
         { "id": "one-undo-restores-the-items", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "no-empty-bullet-left": "https://github.com/microsoft/roosterjs/issues/3620"
+    }
 }

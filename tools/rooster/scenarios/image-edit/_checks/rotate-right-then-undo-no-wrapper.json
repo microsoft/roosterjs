@@ -21,5 +21,8 @@
             "expect": { "count": 0 }
         },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "no-editing-wrapper-left": "https://github.com/microsoft/roosterjs/issues/3624"
+    }
 }

@@ -17,11 +17,14 @@ const {
     BUNDLE_FILE,
     ensureBuild,
     describeBuild,
+    cdnRoot,
     listBuilds,
     clearBuilds,
     waitForCleanups,
 } = require('./lib/builds');
 const { loadCase, adHocCase, runCase, EXIT_CODES, RESULT_SCHEMA } = require('./lib/runCase');
+const { saveWhatTheDemoLoads } = require('./lib/demo');
+const { summarizeCopies, describeFiles } = require('./lib/cdn');
 const { loadSample } = require('./lib/samples');
 const { basisLabel } = require('./lib/checks');
 const { normalizeTarget } = require('./lib/steps');
@@ -73,20 +76,30 @@ Check and compare (one command, fresh browser):
                                                       Play every sample in both builds (paste each
                                                       clipboard, take each scenario's steps) and
                                                       report every difference
+  mapcheck [--sha <sha>] [--patch <file>] [--area <name>] [--last-healthy <sha>|none]
+                                                      Replay every feature map's scenarios and kept
+                                                      checks on one build (default: origin/master), and
+                                                      say where the map and the editor disagree
   selftest [--sha <sha>] [--quick]                    Re-prove every case, the wrong-build check, and a
                                                       zero-difference diff, after a smoke test of the
                                                       documented first drive (--quick: only that, about
                                                       3 minutes with a cached build)
-  build --sha <sha> [--patch <file>]                  Build (or check the cached build of) a commit
+  build --sha <sha> [--patch <file>]                  Build (or check the cached build of) a commit, and
+                                                      save what its page loads from the internet, so
+                                                      later runs don't need it
   builds [--clear]                                    List (or remove) cached demo builds
 
 Options:
   --session <name>              Session to drive (default: the only one running)
   --out <dir>                   New or empty folder for results (default: a new folder in .personal/rooster/)
   --checks <file>               JSON list of checks to run (see tools/rooster/README.md), or
-                                { "about": "...", "checks": [...], "expectedBaseFailures": ["<id>"] };
-                                each check can say its "basis": "report", "map", or "assumption"
+                                { "about": "...", "checks": [...], "expectedBaseFailures": ["<id>"],
+                                "failsOnPurpose": { "<id>": "<page section or issue>" } }; each
+                                check can say its "basis": "report", "map", or "assumption"
   --samples <dir>               Folder of samples for diff (default: tools/rooster/samples)
+  --area <name>                 mapcheck: replay only one area's runs, such as tables
+  --last-healthy <sha>|none     mapcheck: the last commit on record where every map was healthy,
+                                for the report (none: there isn't one); the nightly workflow gives it
   --patch, --base-patch, --candidate-patch <file>
                                 Apply a patch to the build's disposable copy (to plant a bug for a
                                 self-test; it's never committed)
@@ -101,8 +114,8 @@ Options:
 
 Exit codes: run, paste, play, and observe 0 pass, 1 fail, 2 blocked. verify 0 verified, 1 not
 fixed, 2 needs judgment (the candidate fails only checks whose basis is assumption) or inconclusive.
-diff 0 no differences, 1 differences or broken house rules, 2 blocked. Session commands and
-doctor 0 ok, 2 not.`;
+diff 0 no differences, 1 differences or broken house rules, 2 blocked. mapcheck 0 healthy, 1 drift,
+newly passing, or a problem in the map, 2 blocked. Session commands and doctor 0 ok, 2 not.`;
 
 const COMMANDS = {
     up: {
@@ -162,8 +175,12 @@ const COMMANDS = {
         values: ['base', 'candidate', 'base-patch', 'candidate-patch', 'samples', 'out', 'browser'],
         switches: ['headed', 'keep-copies'],
     },
+    mapcheck: {
+        values: ['sha', 'patch', 'area', 'last-healthy', 'out', 'browser'],
+        switches: ['headed', 'keep-copies'],
+    },
     selftest: { values: ['out', 'browser', 'sha'], switches: ['headed', 'quick'] },
-    build: { values: ['sha', 'patch'], switches: ['keep-copies'] },
+    build: { values: ['sha', 'patch', 'browser'], switches: ['keep-copies'] },
     builds: { switches: ['clear'] },
     __daemon: { positional: 'sessionFile' },
 };
@@ -261,11 +278,21 @@ function parseArgs(argv) {
     if (!['browser', 'synthetic-event'].includes(options.mode)) {
         throw new UsageError('--mode must be browser or synthetic-event.');
     }
+    if (command == 'mapcheck' && options.sha === undefined) {
+        options.sha = masterHead();
+    }
+    if (
+        options.lastHealthy !== undefined &&
+        !/^([0-9a-f]{7,40}|none)$/i.test(options.lastHealthy)
+    ) {
+        throw new UsageError('Give --last-healthy as a commit SHA, or none.');
+    }
 
     const required = {
         up: ['sha'],
         run: ['sha'],
         build: ['sha'],
+        mapcheck: ['sha'],
         verify: ['base', 'candidate'],
         diff: ['base', 'candidate'],
     }[command];
@@ -316,15 +343,30 @@ function parseArgs(argv) {
         }
     }
 
-    if (['run', 'verify', 'diff', 'selftest'].includes(command)) {
+    if (['run', 'verify', 'diff', 'selftest', 'mapcheck'].includes(command)) {
         const name =
             options.case ||
+            options.area ||
             (options.sample && path.basename(options.sample, path.extname(options.sample)));
         options.out = path.resolve(options.out || common.defaultOutDir(command, name));
         common.assertFreshDir(options.out);
     }
 
     return options;
+}
+
+/**
+ * mapcheck's build when --sha doesn't name one: the head of origin/master, as this clone last
+ * fetched it.
+ */
+function masterHead() {
+    try {
+        return common.git(repoRoot, ['rev-parse', '--verify', '--quiet', 'origin/master^{commit}']);
+    } catch {
+        throw new UsageError(
+            'mapcheck checks origin/master unless --sha names a commit, and this clone has no origin/master. Fetch it (git fetch origin master), or give --sha.'
+        );
+    }
 }
 
 async function main(argv) {
@@ -349,6 +391,8 @@ async function main(argv) {
                 return await require('./lib/diff').runDiff(options);
             case 'selftest':
                 return await require('./lib/selftest').runSelftest(options, { runOrVerify });
+            case 'mapcheck':
+                return await require('./lib/mapcheck').runMapcheck(options);
             case 'build':
                 return await buildOne(options);
             case 'checks':
@@ -824,7 +868,8 @@ function summarize(result, input, file) {
 }
 
 /**
- * Build (or check the cached build of) one commit, so later commands start right away.
+ * Build (or check the cached build of) one commit, so later commands start right away, and save
+ * everything its demo page can load from the internet, so they need none of it.
  */
 async function buildOne(options) {
     const log = createLogger(null);
@@ -841,13 +886,48 @@ async function buildOne(options) {
         log,
     });
 
-    log(
-        build.ok
-            ? `Ready: ${describeBuild(build)} in ${build.dir}`
-            : `Couldn't build ${options.sha}: ${build.error}`
-    );
+    if (!build.ok) {
+        log(`Couldn't build ${options.sha}: ${build.error}`);
+        return 2;
+    }
+
+    log(`Ready: ${describeBuild(build)} in ${build.dir}`);
+
+    // Copilot's setup steps run this outside its firewall, which blocks the hosts the demo loads
+    // React, Fluent UI, and its fonts from, so these copies serve every later run there.
+    let code = 0;
+
+    try {
+        const copies = await saveWhatTheDemoLoads({ build, channel: options.browser });
+        const files = summarizeCopies(copies);
+        const notSaved = [...files.missing, ...files.unsaveable];
+
+        log(
+            `Saved what its page loads from the internet: ${copies.saved.length} new, ${
+                copies.total
+            } in all, in ${cdnRoot()}. Every run serves these instead of fetching them.`
+        );
+        if (notSaved.length) {
+            log(
+                `Couldn't save ${
+                    notSaved.length == 1 ? 'a file' : `${notSaved.length} files`
+                } its page loads, so a run that can't reach the internet can't load ${
+                    notSaved.length == 1 ? 'it' : 'them'
+                }: ${describeFiles(notSaved)}`
+            );
+            code = 2;
+        }
+    } catch (error) {
+        log(
+            `Couldn't save what its page loads from the internet: ${
+                error instanceof common.Blocked ? error.message : common.firstLine(error)
+            }`
+        );
+        code = 2;
+    }
+
     await waitForCleanups();
-    return build.ok ? 0 : 2;
+    return code;
 }
 
 function listOrClearBuilds(options) {

@@ -1,0 +1,18 @@
+{
+    "about": "With the caret at the end of a list item's text, Alt+Shift+ArrowRight changes nothing (setShortcutIndentationCommandTest.ts 'should not indent', where the caret is at the end of the second item's text). The plugin still prevents the key's default.",
+    "checks": [
+        {
+            "id": "items-stay-at-level-1",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "One" },
+                    { "level": 1, "listType": "OL", "text": "Two" }
+                ]
+            }
+        },
+        { "id": "one-undo-takes-back-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
