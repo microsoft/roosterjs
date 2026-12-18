@@ -1,0 +1,10 @@
+{
+    "about": "Press Ctrl+M, select everything with Ctrl+A, press Ctrl+B, then press Ctrl+Z. The undo takes the bold off the empty lines, but the entity's Count: 0 stays bold: undo puts back the entity's own element, which the format changed (needs maintainer confirmation). It ends with Ctrl+Z, so rooster can't check one more Ctrl+Z.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "key": "Control+m" },
+        { "key": "ControlOrMeta+a" },
+        { "key": "ControlOrMeta+b" },
+        { "key": "ControlOrMeta+z" }
+    ]
+}

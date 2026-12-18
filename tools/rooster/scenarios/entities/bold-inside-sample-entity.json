@@ -1,0 +1,11 @@
+{
+    "about": "Press Ctrl+M, select everything with Ctrl+A, and press Ctrl+B. The sample offers its Count text for formatting (#2896), so Count: 0 turns bold; the Test entity button, which it doesn't offer, stays as it was. Then click the empty line below the entity and type Done. One Ctrl+Z doesn't take the bold off the entity's text (see undo-bold-inside-sample-entity), so the scenario ends by typing, and the house rule's Ctrl+Z checks that.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "key": "Control+m" },
+        { "key": "ControlOrMeta+a" },
+        { "key": "ControlOrMeta+b" },
+        { "click": { "selector": "#RoosterJsContentDiv > div:last-child" } },
+        { "type": "Done" }
+    ]
+}

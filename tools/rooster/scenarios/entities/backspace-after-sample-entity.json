@@ -1,0 +1,10 @@
+{
+    "about": "Press Ctrl+M, click the empty line below the entity, and press Backspace. One Backspace deletes the whole entity, and the caret stays on its line. Then type Next there. The demo's sample adds an empty span each time it fills in an entity, so after Ctrl+Z brings the entity back, its HTML differs; the scenario ends by typing so the house rule's Ctrl+Z has a change it can check.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "key": "Control+m" },
+        { "click": { "selector": "#RoosterJsContentDiv > div:last-child" } },
+        { "key": "Backspace" },
+        { "type": "Next" }
+    ]
+}

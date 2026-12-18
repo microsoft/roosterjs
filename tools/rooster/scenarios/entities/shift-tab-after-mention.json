@@ -1,0 +1,10 @@
+{
+    "about": "Type @ab at the start of the line and press Enter to pick a mention, so the mention is the only thing before the caret. Press Shift+Tab, then type x. There's nothing to outdent, so the editor leaves Shift+Tab to the browser, which moves focus out of the editor, and the x doesn't land in it (#3474). Before #3474, the editor swallowed Shift+Tab and kept focus, so the x went in after the mention. No check reads focus, so the typed x shows where it went. If focus ever went to the page itself, rooster would put it back in the editor before typing, and the x would land there even on a correct build.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "@ab" },
+        { "key": "Enter" },
+        { "key": "Shift+Tab" },
+        { "type": "x" }
+    ]
+}
