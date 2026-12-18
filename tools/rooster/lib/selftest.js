@@ -51,7 +51,7 @@ async function runSelftest(options, { runOrVerify }) {
         name: `first drive (${smokeSha.slice(
             0,
             7
-        )}): up, doctor, paste, observe, checks, screenshot, key, click, undo, play, down, run, verify`,
+        )}): build, then behind a firewall: up, doctor, paste, observe, checks, screenshot, key, click, undo, play, down, run, verify`,
         expected: 'every step exits as expected and saves what it should',
         actual: smoke.ok ? 'every step did' : smoke.failed,
         ok: smoke.ok,
