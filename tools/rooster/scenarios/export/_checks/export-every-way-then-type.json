@@ -1,0 +1,13 @@
+{
+    "about": "After all three exports, the editor is as it was and keeps working: a click below the text puts the caret at its end, and the typing lands there. No test exports from a live editor, so the text check is an assumption. One Ctrl+Z undoes the last word typed.",
+    "checks": [
+        {
+            "id": "typed-after-the-exports",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Before and after" }
+        },
+        { "id": "one-undo-undoes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

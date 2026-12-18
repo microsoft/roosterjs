@@ -1,0 +1,15 @@
+{
+    "about": "Type Before, export it every way the menu offers (as HTML, as HTML (fast version), and as Plain Text), then click in the editor below the text and type more. Three exports leave the editor as it was, and it keeps working: the click puts the caret at the end of the text, and the typing lands there.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Before" },
+        { "click": { "label": "Export" } },
+        { "click": { "text": "as HTML", "nth": 0 } },
+        { "click": { "label": "Export" } },
+        { "click": { "text": "as HTML (fast version)" } },
+        { "click": { "label": "Export" } },
+        { "click": { "text": "as Plain Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": " and after" }
+    ]
+}

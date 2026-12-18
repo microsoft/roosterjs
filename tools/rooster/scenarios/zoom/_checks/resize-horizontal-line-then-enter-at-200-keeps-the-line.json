@@ -1,0 +1,21 @@
+{
+    "about": "An assumption that needs maintainer confirmation, and fails on 265593d on purpose: after a mouse drag on a handle, Enter should apply the new size and keep the line, about half as wide, as it does when Enter goes to a handle (HorizontalLineEditPluginTest.ts 'accounts for editor zoom' and 'supports keyboard resizing and commits on Enter'). After a mouse drag, the focus stays in the editor, so Enter isn't a handle key: the plugin applies the size and passes Enter on, as 'commits before EditPlugin processes Enter in the editor' expects, a test that moves the selection into text first. Here the line is still selected, so Enter replaces it with an empty line, and no hr is left.",
+    "checks": [
+        {
+            "id": "line-stays",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "hr",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "line-about-half",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "hr",
+            "expect": { "width": { "min": "280px", "max": "292px" } }
+        },
+        { "id": "one-undo-undoes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

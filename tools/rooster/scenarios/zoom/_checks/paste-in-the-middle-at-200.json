@@ -1,0 +1,16 @@
+{
+    "about": "A paste of text asks the editor to scroll the caret into view (mergePasteContentTest.ts 'should scroll caret into view when fragment is a paragraph'), and the editor scrolls by the distance on screen divided by the zoom (scrollRectIntoViewTest.ts 'need to scroll down, with zoom'). Since #2777, a paste of block content ends with an empty paragraph that holds the caret: on 265593d, that line ends at the bottom edge, and the pasted Line 70, the first div with that text, one line above it. f8a23bb and a9dd82c predate #2777, so there Line 70 holds the caret and ends at the bottom edge. The range covers both, and the first paste's lines are still below, so nothing stops a scroll that goes too far. layout measures on screen from the editor's top plus its 1px border and 10px padding as written in CSS, so in rooster's 1280 x 800 window, where the editor is 648 px tall, a 36 px line that ends at the bottom edge has a topGap of about 601. #2685 gave paste this scroll back: before it, mergePasteContent passed scrollCaretIntoView: false, #2634's stopgap for #2633's unexpected scrolling, and Line 70 stayed far below the view. The undo check undoes the second paste.",
+    "checks": [
+        {
+            "id": "pasted-end-at-the-bottom",
+            "kind": "layout",
+            "basis": "map",
+            "selector": "div",
+            "text": "Line 70",
+            "expect": { "topGap": { "min": 558, "max": 604 } }
+        },
+        { "id": "one-undo-undoes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["pasted-end-at-the-bottom"]
+}

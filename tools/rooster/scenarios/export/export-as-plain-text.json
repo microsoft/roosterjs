@@ -1,0 +1,18 @@
+{
+    "about": "Insert a 2x2 table from the Table tab and type in each cell, with Tab between them, then click Export, then as Plain Text. In the editor, the table is as it was, and one Ctrl+Z still undoes the typing before the export.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Tab" },
+        { "type": "A2" },
+        { "key": "Tab" },
+        { "type": "B2" },
+        { "click": { "label": "Export" } },
+        { "click": { "text": "as Plain Text" } }
+    ]
+}
