@@ -1,0 +1,37 @@
+{
+    "about": "#3007: Insert below with the caret in B1 adds an empty row under the first row and selects it, instead of leaving the selection in B1 (insertTableRowTest.ts 'table with single selection': the new row's cells are selected, and the old cell isn't; clearSelectedCellsTest.ts 'clear selection marker' clears a caret in a cell of a table with no column widths). A selected cell shows the selection's gray, #C6C6C6, which a style rule with !important draws (setDOMSelectionTest.ts 'Select Table Cells TBODY'). Before #3007, the editor's model of a table often had no column widths, since #2988, and the code that clears the old selection counted the columns by them, so the selection stayed on the old cell (#3005). b1-not-selected guards against B1 joining the selected cells; a caret isn't gray, so it passes on the base too.",
+    "checks": [
+        {
+            "id": "row-inserted-below",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 3,
+                "columns": 2,
+                "cells": [
+                    ["A1", "B1"],
+                    ["", ""],
+                    ["", ""]
+                ]
+            }
+        },
+        {
+            "id": "new-row-selected",
+            "kind": "css",
+            "basis": "map",
+            "selector": "tr:nth-child(2) > td",
+            "expect": { "backgroundColor": "rgb(198, 198, 198)" }
+        },
+        {
+            "id": "b1-not-selected",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "B1",
+            "expect": { "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        { "id": "one-undo-removes-the-row", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["new-row-selected"]
+}

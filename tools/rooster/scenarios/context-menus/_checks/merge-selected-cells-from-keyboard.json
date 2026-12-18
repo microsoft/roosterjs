@@ -1,0 +1,7 @@
+{
+    "about": "Shift+F10 with A1 and B1 selected as cells. No test asserts which menu opens for selected cells: ContextMenuPluginTest.ts 'Trigger contextmenu event using keyboard' covers a text range only. These checks keep only the house rules; _checks/merge-selected-cells-from-keyboard-merged.json adds the assumption that the keys merge the cells.",
+    "checks": [
+        { "id": "one-undo-takes-back-the-enter", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

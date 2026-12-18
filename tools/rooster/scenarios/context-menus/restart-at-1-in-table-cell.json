@@ -1,0 +1,16 @@
+{
+    "about": "Insert a 2x2 table from the ribbon, make a numbered list of two items in A1 from the Paragraph tab, and with the caret at the end of Two, press Shift+F10. The menu has the list's items first, Restart at 1 and Set numbering value, then a divider and the table's items. Pick Restart at 1: Two starts a new list at 1 inside A1, and the table stays as it was.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Numbered List" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "Shift+F10" },
+        { "click": { "text": "Restart at 1" } }
+    ]
+}
