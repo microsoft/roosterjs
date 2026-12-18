@@ -1,0 +1,57 @@
+{
+    "about": "#3110's steps: in a logical root with two images, click one image, then the other, and back again. Each image keeps its size, as the issue asks ('The image retains its size even when selected'), so these checks use the report as their basis; #3113 fixed it, and its ImageEditPluginTest.ts 'Image not loaded 2' asserts that editing info measured at 0 x 0 takes the image's rendered size. Clicking the line between the boxes moves the logical root, which ends image editing and takes the image's editing frame away (ImageEditPluginTest.ts 'should call applyFormatWithContentModel and clean up on beforeLogicalRootChange when editing', #3077). A click away from an image ends editing too, so that check doesn't single out #3077's cleanup.",
+    "checks": [
+        {
+            "id": "two-images-in-the-box",
+            "kind": "image",
+            "basis": "assumption",
+            "selector": "._EId_LogicalRoot_5 img",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "first-image-keeps-its-size",
+            "kind": "image",
+            "basis": "report",
+            "selector": "._EId_LogicalRoot_5 img",
+            "nth": 0,
+            "expect": { "width": "64px", "height": "64px" }
+        },
+        {
+            "id": "second-image-keeps-its-size",
+            "kind": "image",
+            "basis": "report",
+            "selector": "._EId_LogicalRoot_5 img",
+            "nth": 1,
+            "expect": { "width": "64px", "height": "64px" }
+        },
+        {
+            "id": "image-editing-ends-when-the-root-moves",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "._EId_LogicalRoot_5 span[style*='inline-block']",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "outside-text-between-the-boxes",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(3)",
+            "expect": { "equals": "Outside text" }
+        },
+        {
+            "id": "boxes-not-editable-after-the-click-between",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "._EType_LogicalRoot[contenteditable='false']",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "editor-editable-again",
+            "kind": "css",
+            "basis": "map",
+            "expect": { "webkitUserModify": "read-write" }
+        },
+        { "id": "one-undo-takes-back-the-last-word-typed-between-the-boxes", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

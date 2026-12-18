@@ -14,5 +14,8 @@
         },
         { "id": "one-undo-takes-back-the-tab", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "two-back-at-the-first-level": "https://github.com/microsoft/roosterjs/issues/3616"
+    }
 }

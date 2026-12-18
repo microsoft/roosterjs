@@ -16,5 +16,9 @@
         },
         { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "red-heart-picked-after-the-heart": "https://github.com/microsoft/roosterjs/issues/3629",
+        "no-new-line": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
 }

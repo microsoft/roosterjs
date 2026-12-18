@@ -1,0 +1,28 @@
+{
+    "about": "An anchor with no child, right after the caret: Backspace goes through the Content Model instead of the browser when the anchor is marked undeletable on the page (keyboardDeleteTest.ts 'Next sibling is undeletable'), and HiddenPropertyPlugin marks it again after Ctrl+Z puts it back from HTML (HiddenPropertyPluginTest.ts 'Call fixupHiddenProperties when setContent'; fixupHiddenPropertiesTest.ts 'should call checker for each element'). Two Backspaces delete the space and the period before the anchor, and the Content Model keeps the empty anchor's segment (normalizeParagraphTest.ts 'Paragraph has empty anchor'), so the anchor stays. That it still has no child, and which characters the two Backspaces take, are assumptions: they're this scenario's own setup.",
+    "checks": [
+        {
+            "id": "anchor-stays",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a[name='DemoUndeletable']",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "anchor-has-no-child",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "a[name='DemoUndeletable']:empty",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "backspace-deletes-before-the-anchor",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(2)",
+            "expect": { "equals": "Normal text 2" }
+        },
+        { "id": "one-undo-brings-the-period-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

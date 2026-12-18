@@ -1,0 +1,35 @@
+{
+    "about": "Load the Undeleteable Text preset, type a letter at the end of the last line, and press Ctrl+Z and Ctrl+Shift+Z. Select from the start of the bold anchor to the end of its line and cut it with Ctrl+X. The cut leaves the anchor, empty, as Delete does.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Undeleteable Text')" } },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "x" },
+        { "key": "ControlOrMeta+z" },
+        { "key": "ControlOrMeta+Shift+z" },
+        { "click": { "selector": "a[name='DemoUndeletable']" } },
+        {
+            "key": [
+                "Home",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight"
+            ]
+        },
+        { "key": "Shift+End" },
+        { "key": "ControlOrMeta+x" }
+    ]
+}

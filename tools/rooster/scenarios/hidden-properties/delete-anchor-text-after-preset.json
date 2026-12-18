@@ -1,0 +1,33 @@
+{
+    "about": "Load the Undeleteable Text preset, type a letter at the end of the last line, then select from the start of the bold anchor to the end of its line and press Delete. The anchor goes with its text: Delete edits the editor's cached Content Model, which still holds the preset's link with its name but without the undeletable mark the demo adds when it reads the page, and typing doesn't make the editor read the page again. Compare delete-anchor-text-after-undo-redo.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Undeleteable Text')" } },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "x" },
+        { "click": { "selector": "a[name='DemoUndeletable']" } },
+        {
+            "key": [
+                "Home",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight"
+            ]
+        },
+        { "key": "Shift+End" },
+        { "key": "Delete" }
+    ]
+}

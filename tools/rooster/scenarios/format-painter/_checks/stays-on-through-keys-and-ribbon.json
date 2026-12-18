@@ -1,0 +1,23 @@
+{
+    "about": "Assumptions about the demo's sample (controlsV2/plugins/FormatPainterPlugin.ts, which no test covers): it paints only on the editor's mouse-up, which comes only after a press in the editor (core/corePlugin/domEvent/DOMEventPlugin.ts), so keys and a click on the ribbon neither paint nor turn it off, and the drag afterward paints \"Pack a scarf\" bold and red. \"Bring a\" doesn't change.",
+    "checks": [
+        {
+            "id": "drag-after-keys-and-ribbon-paints",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "Pack a scarf",
+            "piece": "Pack a scarf",
+            "expect": { "fontWeight": "700", "color": "rgb(200, 38, 19)" }
+        },
+        {
+            "id": "rest-of-last-line-as-it-was",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "Bring a",
+            "piece": "Bring a",
+            "expect": { "fontWeight": "400", "color": "rgb(0, 0, 0)" }
+        },
+        { "id": "one-undo-takes-the-paint-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

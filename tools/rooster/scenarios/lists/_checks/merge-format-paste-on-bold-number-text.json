@@ -22,5 +22,8 @@
         },
         { "id": "one-undo-takes-back-the-merge", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "text-stays-regular-weight": "https://github.com/microsoft/roosterjs/issues/3595"
+    }
 }
