@@ -1,0 +1,26 @@
+{
+    "about": "Restart at 1 with the caret in Three gives Three's level a start number of 1 (setListStartNumberTest.ts 'single selected list item'). A level with a start number of its own starts a new list (handleListTest.ts 'Context has UL and OL, 2 level OL list item, reuse level 1 and restart number'), written as start=\"1\" (listLevelThreadFormatHandlerTest.ts 'OL with start number override').",
+    "checks": [
+        {
+            "id": "three-restarts-at-1",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "One", "markerText": "1." },
+                    { "level": 1, "listType": "OL", "text": "Two", "markerText": "2." },
+                    { "level": 1, "listType": "OL", "text": "Three", "markerText": "1." }
+                ]
+            }
+        },
+        {
+            "id": "three-starts-a-second-list",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "ol + ol",
+            "expect": { "count": 1, "attributes": { "start": "1" } }
+        },
+        { "id": "one-undo-takes-back-the-restart", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

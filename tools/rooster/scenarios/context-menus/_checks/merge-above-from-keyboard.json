@@ -1,0 +1,23 @@
+{
+    "about": "Merge above, picked from the keyboard with the caret in B2, makes B2 span up into B1 (mergeTableRowTest.ts 'table with row selection'), and the merged cell keeps both cells' text, B1 then B2 (normalizeTableTest.ts 'Normalize a table with mixed above-spanned cells' moves a spanned cell's blocks into the cell above it). A1 and A2 stay as they were.",
+    "checks": [
+        {
+            "id": "b1-spans-two-rows",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "td[rowspan]",
+            "expect": { "count": 1, "attributes": { "rowspan": "2" } }
+        },
+        {
+            "id": "b2-merged-into-b1",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 2,
+                "cells": [["A1", "B1 B2"], ["A2"]]
+            }
+        },
+        { "id": "one-undo-takes-back-the-merge", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

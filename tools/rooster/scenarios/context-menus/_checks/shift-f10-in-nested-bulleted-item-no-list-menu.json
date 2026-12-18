@@ -1,0 +1,13 @@
+{
+    "about": "Needs maintainer confirmation. A bulleted item wouldn't get the list menu, whose items set the start of a numbered list and change nothing on a bulleted level (listLevelThreadFormatHandlerTest.ts 'UL with start number override, nothing should be changed'). With no menu to offer, Shift+F10 would open none in rooster's headless browser, and X would reach the editor: TwoX. That's an assumption: no test asserts it, and on master this check fails, because getEditingList in createListEditMenuProvider.ts finds the numbered list's ol above the item, so the list menu opens and takes the X.",
+    "checks": [
+        {
+            "id": "x-reaches-the-editor",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "contains": ["TwoX"] }
+        },
+        { "id": "one-undo-takes-back-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

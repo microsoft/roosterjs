@@ -1,0 +1,18 @@
+{
+    "about": "Insert a 2x2 table from the ribbon and fill it with Tab between the cells. With the caret in B2, use the menu from the keyboard only: Shift+F10 opens it with Insert focused, ArrowDown twice moves to Merge, ArrowRight opens its submenu on Merge above, and Enter picks it. B2 merges into B1. With just a caret, only the menu offers Merge above, below, left, and right: the Table tab's Merge stays disabled (#3629, item 14).",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Tab" },
+        { "type": "A2" },
+        { "key": "Tab" },
+        { "type": "B2" },
+        { "key": "Shift+F10" },
+        { "key": ["ArrowDown", "ArrowDown", "ArrowRight", "Enter"] }
+    ]
+}
