@@ -1,11 +1,11 @@
 ---
 name: verify-roosterjs
-description: Check RoosterJS editor behavior the way a user hits it, in a real browser on exact commits, with `yarn rooster`. Use to verify a paste or table fix, compare two builds, reproduce a paste or table bug, or check a change before a PR. Paste and tables are mapped.
+description: Check RoosterJS editor behavior the way a user hits it, in a real browser on exact commits, with `yarn rooster` and a feature map of what correct looks like. Use for any bug, fix, or feature that changes what a user sees or does in the editor, to reproduce a bug, prove a fix, compare two builds, check a change before a PR, or update the map when behavior changes.
 ---
 
 # Verify RoosterJS
 
-`yarn rooster` drives the RoosterJS demo in an installed Edge or Chrome, on the commits you name, and answers with evidence and a verdict an agent can act on: JSON results, an exit code, and **blocked** instead of a guess when a run couldn't validly happen. The feature map in [`features/`](features/README.md) says what each area does, how to reach it, and what correct looks like. Two areas are mapped: [`features/paste.md`](features/paste.md) and [`features/tables.md`](features/tables.md).
+`yarn rooster` drives the RoosterJS demo in an installed Edge or Chrome, on the commits you name, and answers with evidence and a verdict an agent can act on: JSON results, an exit code, and **blocked** instead of a guess when a run couldn't validly happen. The feature map in [`features/`](features/README.md) says what each area does, how to reach it, and what correct looks like; its index lists every area and links the ones that have a page. In an area with no page yet, `up`, `key`, `click`, `observe`, and `screenshot` still work on any part of the demo.
 
 `yarn rooster` with no arguments lists every command. [`tools/rooster/README.md`](../../../tools/rooster/README.md) has the details: check kinds, sample formats, and result files. `yarn rooster` runs `node tools/rooster/rooster.js`, so in a checkout whose `package.json` doesn't have the `rooster` script, run that instead.
 
@@ -26,7 +26,7 @@ Run `yarn rooster doctor` before every drive and again after anything surprising
 -   `yarn rooster undo` presses Ctrl+Z and says whether the editor went back to how it was before the last change: the paste, or a later click, key press, or scenario step that changed the editor, including one that pastes again, such as a "(Ctrl)" paste option. A step that makes several changes, such as typing "Hello world", counts only its last; the README's [Scenarios](../../../tools/rooster/README.md#scenarios) section says how rooster splits a step. After `undo`, rooster can't tell what one more Ctrl+Z undoes, so another `undo` says so instead of comparing. An `undo` check in `paste --checks`, `play --checks`, or `observe --checks` presses Ctrl+Z too, and the session then presses redo, so the change is back for your next step; the reply says whether redo worked.
 -   `yarn rooster observe [--checks <file>]` saves what the editor shows now. `yarn rooster screenshot [<file>]` saves a screenshot; `--selector <css> --scale 4` crops to one element in the editor at 4 times the pixel density, so a 1px difference is easy to see. A list's bullets and numbers sit outside its items, so crop to the list (`ul`, `ol`, or its cell), or add `--padding 24`.
 -   `yarn rooster key <key> [<key> ...] [--checks <file>]` presses keys in order like a user, and `yarn rooster click --text <text> | --title <title> | --label <label> | --selector <css> | --cell <row>,<cell> [--checks <file>]` clicks one element on the page; both then save what the editor shows. `--label` is an element's exact label, such as its `aria-label`, which is how the ribbon names its buttons, and `--cell 1,0` is the first cell of the second row of the first table in the editor. After a paste, `key Control t` picks the "(Ctrl)" paste option Paste text (`asPlainText`), and Control then M, I, or P picks merge format, Paste as image, or Paste as is; `click --text "(Ctrl)"` then `click --title "Paste text (T)"` is the mouse way. The reply says whether the editor pasted again, and with which paste type, and what happened to the "(Ctrl)" paste options. While the button shows, Control opens them, even in a shortcut such as Ctrl+I, which still reaches the editor, and while they're open, the next P, T, M, or I, or Enter, pastes again over the paste. To type or format right after a paste, press `key Escape` first.
--   `yarn rooster play <scenario> [--checks <file>]` reloads the demo and plays a scenario: a JSON file of steps a user takes (click, key, type, and drag), after an optional paste. It's how to drive what a paste can't reach, such as the Table tab; it says what each step did, and an `undo` check undoes its last change. The scenarios for tables are in `tools/rooster/scenarios/tables/`, and the README's [Scenarios](../../../tools/rooster/README.md#scenarios) section has the format.
+-   `yarn rooster play <scenario> [--checks <file>]` reloads the demo and plays a scenario: a JSON file of steps a user takes (click, key, type, and drag), after an optional paste. It's how to drive what a paste can't reach, such as the Table tab; it says what each step did, and an `undo` check undoes its last change. An area's scenarios are in `tools/rooster/scenarios/<area>/`, with their checks in its `_checks/`, and the README's [Scenarios](../../../tools/rooster/README.md#scenarios) section has the format.
 -   Samples are `.html` files (pasted as `text/html`) or the JSON the demo's Paste pane exports. The library is [`tools/rooster/samples/paste/`](../../../tools/rooster/samples/paste/README.md); its `index.json` says where each sample came from, how it was made (`provenance`), and which paste source it should take. A sample written by hand, or copied from an app a script drove, can't be the only evidence that a bug reproduces (see [Bugs a person can hit](#bugs-a-person-can-hit)).
 -   Checks are a JSON list of typed expectations: `css` (add `"pseudo": "::marker"`, with a `selector` such as `li`, for list markers; without a `selector`, it reads the outermost element with its `text` or `textContains`, or else the editor itself), `text`, `dom`, `list` (each item's `markerText` is its bullet or number as it shows, such as `"2.1"` or `"•"`; with `"markersMatchText": ["fontSize", "fontFamily"]`, every bullet or number must look like its own item's text, but an item whose text sits right in its `li` can't fail it, and the result names those items), `table`, `layout` (where an element sits in the editor, and whether it's centered), `model`, `image`, `undo` (add `"expect": { "empty": true }` to require an empty editor), `noPageErrors`, and `pasteSource`. Text color and alignment are `css` checks. `yarn rooster checks` lists every field. Prefer relational expectations and selectors that don't depend on markup: a fixed build may write the same text with different elements. Give every check a `basis` (see [Where correct comes from](#where-correct-comes-from)). For example, `[{ "kind": "list", "basis": "report", "expect": { "items": [{ "level": 1, "text": "One" }, { "level": 2, "text": "Two" }] } }, { "kind": "undo" }]`.
 -   A checks file can also be `{ "about": "<what these checks are for>", "checks": [...], "expectedBaseFailures": ["<id>"] }`. Sessions run its `checks` and record its `about`; `verify` also uses `expectedBaseFailures`. Any other field is an error, so a typo can't quietly change a verdict.
@@ -79,19 +79,19 @@ Before you call a fix done, sweep its edges:
     - It doesn't work for underline. An underline is a decoration the element draws across everything inside it, and [CSS doesn't let a child remove it](https://developer.mozilla.org/en-US/docs/Web/CSS/text-decoration).
     - So with the underline on the `<li>`, Ctrl+U on part of the item's text couldn't take it off, and the fix for list items' own underline keeps it on the text.
 2. List every value that goes through each changed line: on, off, and unset, both inside something that already has the format and outside it.
-3. Test each one before and after the fix: with a sample and `verify` where a paste can reach it, and with a unit test where it can't.
+3. Test each one before and after the fix: with a sample or scenario and `verify` where rooster can reach it, and with a unit test where it can't.
 4. Say why the existing tests missed the bug.
 
 For example, a fix stopped a list item from passing `italic` to its text as already shown, since the `<li>` couldn't show `italic: true`. It dropped `italic: false` too, which the `<li>` does show, as `font-style: normal`. So where the surroundings already imply italic, an item that turns italic off, with one italic word, shows that word upright. No sample, frozen check, or unit test covered the off side, and with that fix in, no paste in the demo builds that context, so only a unit test can catch it.
 
-Every miss becomes a test. When a reviewer finds something a fix broke, add the sample that would have shown it, or a unit test when no paste can reach it.
+Every miss becomes a test. When a reviewer finds something a fix broke, add the sample or scenario that would have shown it, or a unit test when rooster can't reach it.
 
 ## Checking a fix
 
 Do your own sweep. Don't rely on the fixer's.
 
 -   Check that the bug reproduces from something a person does, not only from a sample written by hand or copied from an app a script drove (see [Bugs a person can hit](#bugs-a-person-can-hit)). With nobody to ask, check that the PR says a person still has to see it.
--   Run `verify` with the reproducer's checks, and `diff` the base and the candidate across every sample.
+-   Run `verify` with the reproducer's checks, and `diff` the base and the candidate across every sample, and across the area's scenarios with `--samples tools/rooster/scenarios/<area>`.
 -   Read the patch. For each changed line, ask what else goes through it, not only whether it fixes the report: sweep its values and contexts as in [Fixing a bug](#fixing-a-bug), and test the ones no sample covers.
 -   Explain every behavior change beyond what the report asks for: intended and why, or a bug. A change nobody can explain sends the fix back.
 
@@ -100,12 +100,9 @@ Do your own sweep. Don't rely on the fixer's.
 A maintainer should be able to see the bug and the fix without asking for anything. An agent's PR for a bug includes:
 
 -   **Evidence:** before-and-after screenshots, or a short video, of the bug on the public demo or the base build, and of the fix. `yarn rooster screenshot` takes them on any build, and `run` records `paste.webm`. `gh pr create` and `gh pr edit` upload them with `--attach <file>`, images and videos only, and point the body's `![…](<file>)` at the upload.
--   **Try it yourself:**
-    -   The sample the bug reproduces from, as the Paste pane's `clipboardData.json`, added to `tools/rooster/samples/paste/` in the same PR with its `provenance` (see [Add a sample](../../../tools/rooster/samples/paste/README.md#add-a-sample)), and linked by a permalink to its file at the PR's head commit (refresh it after a force-push), whose page has a download button. Replace the user name in its file paths with `<USER>`.
-    -   The steps to import it on the public demo, which shows the bug, and on the PR's preview, which shows the fix. **Paste** calls `paste()` directly, skipping the browser's paste event, so a bug that needs Ctrl+V may not show this way.
-    -   What each one shows.
-    -   The steps in the real app, like Word's, when a person can follow them.
--   **A bug that isn't about paste:** the same, with its starting content in the form its map's samples use, then the keys or clicks that show the bug.
+-   **Try it yourself:** the bug's starting content in the form its area's page uses, added in the same PR and linked by a permalink to its file at the PR's head commit (refresh it after a force-push); the steps a person takes on the public demo, which shows the bug, and on the PR's preview, which shows the fix; and what each one shows.
+    -   **A scenario**, for a bug a person reaches by clicking, typing, or pressing keys: add it to `tools/rooster/scenarios/<area>/`, with its checks in `_checks/`, and write its steps out as what a person clicks, types, and presses, from an empty editor as `play` starts, with the labels they see. [tables](features/tables.md#driving-it-with-rooster) has an example. A scenario that pastes first points its `paste` at a paste sample, as in the next point, which a person imports in the Paste pane before the steps.
+    -   **A paste sample**, for a paste bug: the clipboard the bug reproduces from, as the Paste pane's `clipboardData.json`, in `tools/rooster/samples/paste/` with its `provenance` (see [Add a sample](../../../tools/rooster/samples/paste/README.md#add-a-sample)). Its file's page has a download button, and the steps import it in the Paste pane. Replace the user name in its file paths with `<USER>`. **Paste** calls `paste()` directly, skipping the browser's paste event, so a bug that needs Ctrl+V may not show this way. When a person can follow them, add the steps in the real app, like Word's.
 
 The public demo, <https://microsoft.github.io/roosterjs/index.html>, is deployed from `master` when master's tests pass, so it can lag. Check that it shows the bug before using it as the "before", or show the base build instead. A PR's preview, which the PR Preview bot links in a comment, is `https://microsoft.github.io/roosterjs/pr-preview/pr-<number>/` until the PR closes. A PR from a fork gets none.
 
@@ -116,6 +113,17 @@ The public demo, <https://microsoft.github.io/roosterjs/index.html>, is deployed
 | ----------------------------------------- | ------------------------------------------ |
 | ![The bug on the public demo](before.png) | ![The fix on this PR's preview](after.png) |
 
+## Try it yourself
+
+Scenario: [`<name>.json`](https://github.com/microsoft/roosterjs/blob/<commit>/tools/rooster/scenarios/<area>/<name>.json), <where its steps come from, such as "the steps in #<issue>">
+
+1. Open the [public demo](https://microsoft.github.io/roosterjs/index.html), then <each click, key, and text, with the labels a person sees>. <What shows the bug.>
+2. Do the same on [this PR's preview](https://microsoft.github.io/roosterjs/pr-preview/pr-<number>/). <What shows the fix.>
+```
+
+For a paste bug, the sample takes the scenario's place:
+
+```markdown
 ## Try it yourself
 
 Sample: [`<id>.json`](https://github.com/microsoft/roosterjs/blob/<commit>/tools/rooster/samples/paste/<id>.json), <how it was made, such as "copied from Word 16.0.20810, opened normally">
@@ -134,9 +142,9 @@ Everything goes in `.personal/rooster/`, the repo's gitignored folder for local 
 ## Proof bar
 
 -   Paste through the user path. `--mode browser` (Ctrl+V) is the default and the only mode that proves it; every result records its mode.
--   A result counts only after a healthy doctor, and only if it records the requested commit, the bundle digest the page loaded, the paste mode, the browser and version, and the paste path.
+-   A result counts only after a healthy doctor, and only if it records the requested commit, the bundle digest the page loaded, the browser and version, and, when it pastes, the paste mode and the paste path.
 -   Blocked means couldn't run, never a pass. Missing or malformed output is never a pass.
--   Trust a kind of check only after it has failed on a known bug and passed on its fix. The kept cases in `tools/rooster/cases/` do that, one per kind of check or way of driving the demo. Cases test the tool, not RoosterJS: a fix keeps its regression test in the package tests (`yarn test:fast`), and one-off repros and screenshots stay in `.personal/`, except the sample its PR links (see [The PR for a bug](#the-pr-for-a-bug)). Add a case only for a new kind of check, or a new way of driving the demo.
+-   Trust a kind of check only after it has failed on a known bug and passed on its fix. The kept cases in `tools/rooster/cases/` do that, one per kind of check or way of driving the demo. Cases test the tool, not RoosterJS: a fix keeps its regression test in the package tests (`yarn test:fast`), and one-off repros and screenshots stay in `.personal/`, except the sample or scenario its PR links (see [The PR for a bug](#the-pr-for-a-bug)). Add a case only for a new kind of check, or a new way of driving the demo.
 -   `yarn rooster selftest` first runs the documented first drive through the command line (`up`, `doctor`, `paste` with and without checks, `observe`, `screenshot`, `key`, `click`, `undo`, `play` with an undo check, `down`, `run`, a control `verify`, and a `verify` with one build on both sides, which must be inconclusive), checking what the steps save and say, then re-proves every kept case, the wrong-build check, and a zero-difference diff. On a cold build cache it builds about a dozen commits and takes over half an hour, so start it in the background early. Its zero-difference diff builds whatever `HEAD` is when it gets there; pass `--sha` to pin it.
 -   After changing `tools/rooster/`, run `yarn rooster selftest --quick`: just the first drive, on the commit where your branch left `origin/master`, in about 3 minutes with a cached build. Run the full `selftest` before you push.
 
@@ -148,7 +156,7 @@ Everything goes in `.personal/rooster/`, the repo's gitignored folder for local 
 
 -   Doctor still isn't healthy after one fix and retry: stop and report what's failing.
 -   Blocked twice for the same reason: stop and report it. Don't switch to `synthetic-event` mode to get a result.
--   Two builds behave the same when they shouldn't: check the paste path, the mode, and the build identity first. Never weaken a check or copy a fix into the base.
+-   Two builds behave the same when they shouldn't: check the build identity first, and for a paste, the paste path and the mode. Never weaken a check or copy a fix into the base.
 -   Never edit product code to make a check pass, unless fixing that bug is your task, as in [Fixing a bug](#fixing-a-bug). A product regression goes to the user, not into the map.
 
 ## Command surface
@@ -162,8 +170,7 @@ Everything goes in `.personal/rooster/`, the repo's gitignored folder for local 
 
 A feature map rots as soon as the editor changes, so the map and the tool get upkeep on four rhythms:
 
--   **Every PR that changes paste behavior** updates [`features/paste.md`](features/paste.md) and runs `yarn rooster diff --base <merge-base> --candidate <head>`. Each difference is either intended (say so in the PR) or a bug.
--   **Every PR that changes table behavior** updates [`features/tables.md`](features/tables.md) and runs the same `diff` with `--samples tools/rooster/scenarios/tables`.
+-   **Every PR that changes what a user sees or does in a mapped area**, new features included, updates that area's page and its scenarios or samples, and runs `yarn rooster diff --base <merge-base> --candidate <head>`, with `--samples tools/rooster/scenarios/<area>` for an area that has scenarios. Each difference is either intended (say so in the PR) or a bug. [Where a new behavior goes](features/README.md#where-a-new-behavior-goes) says which page.
 -   **Every drive** starts with `yarn rooster doctor`.
 -   **Every real use ends with a tune-up.** If the tool or the map slowed you down, made you guess, or gave a false result, write down what happened and what would have helped. A small fix to this folder or `tools/rooster/` can land with the work. Anything bigger goes to the next maintain pass. If `diff` couldn't see a change you know about, that's a missing sample: add one.
 -   **A periodic maintain pass**, for example before a release: re-read each mapped feature's code for drift, run `selftest` and a `diff` of `master` against the last release (the tip of the `release` branch, where version bumps land), fix doc or harness drift, and report product regressions without papering over them. It ends with one outcome: **clean** (nothing to change), **changed** (one PR of proven corrections), or **blocked** (say exactly what blocked it). It edits only this folder and `tools/rooster/`, never product code.

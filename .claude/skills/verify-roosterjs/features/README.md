@@ -128,6 +128,16 @@ Read from `master` at `be9e310` (2026-11-16), then updated for the 15 commits up
 
 Internal plumbing with no user-visible behavior (caching, core API wiring, DOM conversion) isn't listed. To update the list, re-read the same sources, add new folders or exports as ⬜ lines, and remove lines whose code is gone.
 
+## Where a new behavior goes
+
+When a change adds or alters something a user does or sees, find its area in [Areas](#areas):
+
+-   It goes on that area's page, even when a new API, button, option, or shortcut is how a user reaches it: add the new way to the page's sub-features, next to the old ones, with a scenario or sample. An area has one page, so don't start a second one, such as a "V2".
+-   An area marked ⬜ has no page yet: keep its line here true.
+-   Start a new area only when none fits: add its line here, and its page once it's mapped, following the [Entry contract](#entry-contract).
+
+For example, the special list markers that auto-format makes belong on [lists](lists.md), and the typing that makes them on [auto-format](auto-format.md). When an API for the markers lands, it's a new sub-feature and scenario on `lists.md`, not a second lists map.
+
 ## Entry contract
 
 Each feature page is `features/<area>.md`, named after its area id above. It opens with a short paragraph on what the feature does from the user's point of view, then uses exactly these four H2s, in order:
