@@ -1,0 +1,16 @@
+{
+    "about": "Load the Logical Root preset, click the first box, type two lines, press Ctrl+A, and type a letter. Ctrl+A selects only what's in the box, so the letter replaces the box's two lines and nothing else. Then click the line between the boxes and type.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Logical Root')" } },
+        { "click": { "selector": "._EType_LogicalRoot", "nth": 0 } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "ControlOrMeta+a" },
+        { "type": "Z" },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "Outside text" }
+    ]
+}

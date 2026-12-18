@@ -1,0 +1,41 @@
+{
+    "about": "Ctrl+Z inside a box. An undo snapshot leaves a readonly entity's content to its owner: putting a snapshot back reuses the entity's element as it is, since new entities persist by default (restoreSnapshotHTML.ts; EntityPlugin.ts), and a snapshot taken in a logical root inside an entity asks the entity's owner for its state (addUndoSnapshotTest.ts 'Has custom logical root inside entity'). The demo's Logical Root plugin keeps no state. So after Ctrl+Z, the box still holds both words. That Ctrl+Z should take back the second word, as it does outside a box, is an assumption: no test undoes typing in a logical root. It fails on master on purpose.",
+    "checks": [
+        {
+            "id": "box-has-the-first-word",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "._EId_LogicalRoot_5",
+            "expect": { "contains": ["One"] }
+        },
+        {
+            "id": "undo-takes-back-the-second-word",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "._EId_LogicalRoot_5",
+            "expect": { "equals": "One" }
+        },
+        {
+            "id": "outside-text-between-the-boxes",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(3)",
+            "expect": { "equals": "Outside text" }
+        },
+        {
+            "id": "boxes-not-editable-after-the-click-between",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "._EType_LogicalRoot[contenteditable='false']",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "editor-editable-again",
+            "kind": "css",
+            "basis": "map",
+            "expect": { "webkitUserModify": "read-write" }
+        },
+        { "id": "one-undo-takes-back-the-last-word-typed-between-the-boxes", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
