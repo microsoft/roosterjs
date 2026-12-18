@@ -1,0 +1,13 @@
+{
+    "about": "While a find is on, typing in a paragraph finds the matches in it again (FindReplacePluginTest.ts 'input event with current find'; updateHighlightTest.ts 'searching, has existing ranges, has removed elements, has added elements'), so Replace All (replaceTest.ts 'replace all') replaces the cat typed after the find too. Replace All runs right after the find, when no match is marked; replaceTest.ts 'replace all' starts with the first one marked, and Replace All's first pass marks it, as 'initial replace' shows for Replace.",
+    "checks": [
+        {
+            "id": "typed-match-replaced-too",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "dog and dog" }
+        },
+        { "id": "one-undo-unreplaces", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

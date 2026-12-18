@@ -1,0 +1,13 @@
+{
+    "about": "Match Case alone matches only the same case, inside words too. No test checks which matches Match Case finds without Whole Word, so this is an assumption that needs maintainer confirmation.",
+    "checks": [
+        {
+            "id": "same-case-replaced-inside-words-too",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "A dog, a Cat, a dogegory." }
+        },
+        { "id": "one-undo-unreplaces", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
