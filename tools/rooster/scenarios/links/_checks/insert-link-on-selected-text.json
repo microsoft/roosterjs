@@ -1,0 +1,27 @@
+{
+    "about": "Insert link with text selected and Display as unchanged links the selected text and keeps it (insertLinkTest.ts 'Valid url on existing text, no display text').",
+    "checks": [
+        {
+            "id": "one-link-to-the-address",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "expect": { "count": 1, "attributes": { "href": "https://www.example.com/docs" } }
+        },
+        {
+            "id": "docs-is-the-link",
+            "kind": "text",
+            "basis": "map",
+            "selector": "a",
+            "expect": { "equals": "docs" }
+        },
+        {
+            "id": "text-unchanged",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Read the docs" }
+        },
+        { "id": "one-undo-removes-the-link", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
