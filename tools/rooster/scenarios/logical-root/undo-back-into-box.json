@@ -1,0 +1,17 @@
+{
+    "about": "Load the Logical Root preset, click the first box and type two words, then click the line between the boxes and type. Ctrl+Z takes back the typing between the boxes, and a second Ctrl+Z goes back to the snapshot taken between the two words in the box, which puts the logical root and the caret back in the box, so the next letter typed goes there. Then click the line between the boxes and type.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Logical Root')" } },
+        { "click": { "selector": "._EType_LogicalRoot", "nth": 0 } },
+        { "type": "One two" },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "Out" },
+        { "key": "ControlOrMeta+z" },
+        { "key": "ControlOrMeta+z" },
+        { "type": "X" },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "Outside text" }
+    ]
+}

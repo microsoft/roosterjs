@@ -1,0 +1,40 @@
+{
+    "about": "Clicking a box makes it the logical root, and clicking the line between the boxes gives it back to the editor: the demo's Logical Root plugin calls setLogicalRoot on mousedown (demo/scripts/controlsV2/plugins/createLogicalRootPlugin.tsx), which makes only the logical root editable (setLogicalRootTest.ts 'is called with nested element', and 'is called with null' once a root has been set). That Ctrl+A selects only the box's content, so typing replaces just that, is an assumption: no test selects inside a logical root.",
+    "checks": [
+        {
+            "id": "letter-replaces-the-box-lines",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "._EId_LogicalRoot_5",
+            "expect": { "equals": "Z" }
+        },
+        {
+            "id": "other-box-empty",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "._EId_LogicalRoot_6",
+            "expect": { "equals": "" }
+        },
+        {
+            "id": "editor-text",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Z Outside text" }
+        },
+        {
+            "id": "boxes-not-editable-after-the-click-between",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "._EType_LogicalRoot[contenteditable='false']",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "editor-editable-again",
+            "kind": "css",
+            "basis": "map",
+            "expect": { "webkitUserModify": "read-write" }
+        },
+        { "id": "one-undo-takes-back-the-last-word-typed-between-the-boxes", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
