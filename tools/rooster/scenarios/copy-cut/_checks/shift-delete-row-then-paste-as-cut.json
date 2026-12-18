@@ -16,5 +16,8 @@
         },
         { "id": "one-undo-removes-the-paste", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "deleted-row-pastes-back": "https://github.com/microsoft/roosterjs/issues/3625"
+    }
 }

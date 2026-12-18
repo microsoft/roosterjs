@@ -1,0 +1,9 @@
+{
+    "about": "Paste _image.html (a 200 x 100 image, then two lines of text), click Zoom, then 200%, and type at the end. The demo scales the editor's wrapper with a CSS transform, so the editor shows everything twice as big, but the content keeps its own sizes: the image is still 200 x 100 px, and the text keeps its font size. Zoom isn't an edit, so one Ctrl+Z undoes the typing after it.",
+    "paste": "../images/_image.html",
+    "steps": [
+        { "click": { "label": "Zoom" } },
+        { "click": { "text": "200%" } },
+        { "type": " Zoomed in." }
+    ]
+}

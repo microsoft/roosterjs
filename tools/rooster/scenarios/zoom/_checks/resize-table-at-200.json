@@ -1,0 +1,28 @@
+{
+    "about": "The corner square sits just past the table's bottom-right corner, and the middle of B3 is about halfway across the table, so the drag shrinks every column by about half: 120 px to about 59 px. The table resizer turns the drag into a ratio of the table's width on screen, multiplying by the zoom to undo the drag helper's division (tableEdit/editors/features/TableResizer.ts onDragging), so the result is the same at any zoom. The rows would shrink too, but they're already at the 22 px minimum. No test drags at a zoom other than 1 (tableResizerTest.ts uses zoomScale 1), so these are assumptions. The undo check undoes the drag.",
+    "checks": [
+        {
+            "id": "a1-about-half",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "tr:nth-child(1) > td:nth-child(1)",
+            "expect": { "width": { "min": "54px", "max": "64px" } }
+        },
+        {
+            "id": "b1-about-half",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "tr:nth-child(1) > td:nth-child(2)",
+            "expect": { "width": { "min": "54px", "max": "64px" } }
+        },
+        {
+            "id": "c1-about-half",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "tr:nth-child(1) > td:nth-child(3)",
+            "expect": { "width": { "min": "54px", "max": "64px" } }
+        },
+        { "id": "one-undo-undoes-the-drag", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
