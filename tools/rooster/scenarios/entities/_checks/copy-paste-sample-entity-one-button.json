@@ -10,5 +10,8 @@
         },
         { "id": "one-undo-removes-the-paste", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "one-button-each": ".claude/skills/verify-roosterjs/features/entities.md#driving-it-with-rooster"
+    }
 }

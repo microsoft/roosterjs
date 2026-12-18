@@ -11,5 +11,8 @@
             "expect": { "fontWeight": "400" }
         },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "count-text-not-bold": ".claude/skills/verify-roosterjs/features/entities.md#driving-it-with-rooster"
+    }
 }

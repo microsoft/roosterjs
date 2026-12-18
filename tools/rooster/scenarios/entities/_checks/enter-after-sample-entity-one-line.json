@@ -11,5 +11,8 @@
         },
         { "id": "one-undo-removes-the-typing", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "after-right-below-the-entity": ".claude/skills/verify-roosterjs/features/entities.md#driving-it-with-rooster"
+    }
 }
