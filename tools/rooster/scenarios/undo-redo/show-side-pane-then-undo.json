@@ -1,0 +1,11 @@
+{
+    "about": "Type One two, click Show side pane, click back in the editor, press Ctrl+Z, then type !. Show side pane recreates the editor, and the demo hands the new editor the same undo snapshots, but two, typed after the last snapshot, was never in one. On master, Ctrl+Z goes back past it to the empty editor, and redo can only bring back One. Whether the editor should keep that typing in its undo history needs maintainer confirmation; show-side-pane-then-undo-keeps-typing.json expects it to.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One two" },
+        { "click": { "text": "Show side pane" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "key": "ControlOrMeta+z" },
+        { "type": "!" }
+    ]
+}

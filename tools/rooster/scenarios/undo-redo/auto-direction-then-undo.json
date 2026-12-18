@@ -1,0 +1,11 @@
+{
+    "about": "Click Paragraph, Right to left on the empty line, type abc, press Ctrl+Z twice, then press Enter. The demo turns on auto direction, so the a, a left-to-right letter, turns the line left to right again, in an undo step of its own that ends the typing before it: the first Ctrl+Z takes back bc, and the second takes back the turn, leaving a in a right-to-left line. All three letters are on a US keyboard, so each sends a keypress, as a person's keyboard does.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Right to left" } },
+        { "type": "abc" },
+        { "key": ["ControlOrMeta+z", "ControlOrMeta+z"] },
+        { "key": "Enter" }
+    ]
+}

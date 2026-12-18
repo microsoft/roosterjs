@@ -1,0 +1,13 @@
+{
+    "about": "A paste is an undo step of its own, and the typing before it stays when it's undone: Ctrl+Z takes back the second Pasted only, and the ! lands after typed. A paste goes through formatContentModel (packages/roosterjs-content-model-core/lib/command/paste/mergePasteContent.ts), which saves the typing after the last snapshot before it changes anything, and takes a snapshot after (packages/roosterjs-content-model-core/test/coreApi/formatContentModel/formatContentModelTest.ts 'trigger addUndoSnapshot when hasNewContent').",
+    "checks": [
+        {
+            "id": "second-paste-undone-typing-kept",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Pasted typed!" }
+        },
+        { "id": "one-undo-takes-back-the-bang", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

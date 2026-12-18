@@ -1,0 +1,28 @@
+{
+    "about": "Backspace at the start of a heading's text, with a normal line above it. deleteSteps/deleteCollapsedSelectionTest.ts 'Single selection marker at beginning of paragraph' asserts that Backspace there joins the line to the one above; no test has a heading in it, so these checks are assumptions: Title joins the end of Intro, and the joined line keeps Intro's format, so no heading is left.",
+    "checks": [
+        {
+            "id": "title-joins-intro",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "IntroTitle" }
+        },
+        {
+            "id": "one-line",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "div",
+            "text": "IntroTitle",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "no-heading-left",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "h1",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-takes-the-backspace-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

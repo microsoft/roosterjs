@@ -1,0 +1,22 @@
+{
+    "about": "Code, then Code again with the same selection. toggleCodeTest.ts 'With selection, turn off code' asserts that Code on text that's all code takes the code away.",
+    "checks": [
+        {
+            "id": "no-code-left",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "code",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "text-back-in-calibri",
+            "kind": "css",
+            "basis": "map",
+            "text": "npm test",
+            "effective": true,
+            "expect": { "fontFamily": "Calibri" }
+        },
+        { "id": "one-undo-brings-the-code-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
