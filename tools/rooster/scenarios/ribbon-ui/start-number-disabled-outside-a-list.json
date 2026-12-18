@@ -1,0 +1,8 @@
+{
+    "about": "On the Paragraph tab, type One in a plain paragraph. Set list start number is disabled, since the caret isn't in a numbered list.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" }
+    ]
+}

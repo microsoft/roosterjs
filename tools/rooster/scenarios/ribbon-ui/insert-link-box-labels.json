@@ -1,0 +1,17 @@
+{
+    "about": "Select Hello with Shift+ArrowLeft and click Insert link. The dialog's two boxes are named for their labels, Web address (URL) and Display as (#3387).",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Insert link" } }
+    ]
+}

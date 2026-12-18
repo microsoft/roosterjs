@@ -1,0 +1,16 @@
+{
+    "about": "After typing, there's something to undo and nothing to redo: getFormatState sets canUndo when there's new content or a snapshot behind, and canRedo only when there's a snapshot ahead (getFormatState.ts; getFormatStateTest.ts 'Single node', whose snapshots can't move either way, gets both false). Undo and Redo sit in the row of tabs, and Undo is enabled. Nothing tests the ribbon's drawing, so the button check is an assumption. Whether Redo should be disabled is redo-after-typing-disabled.json.",
+    "checks": [
+        { "id": "hello", "kind": "text", "basis": "assumption", "expect": { "equals": "Hello" } },
+        {
+            "id": "undo-enabled",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": "button[aria-label='Undo']",
+            "expect": { "count": 1, "attributes": { "aria-disabled": null } }
+        },
+        { "id": "one-undo-takes-the-typing-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

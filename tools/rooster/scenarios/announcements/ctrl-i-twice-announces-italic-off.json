@@ -1,0 +1,18 @@
+{
+    "about": "Type Hello, select it with Shift+ArrowLeft, and press Ctrl+I (Cmd+I on a Mac) twice. The second press announces Italic Off.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "key": "ControlOrMeta+i" },
+        { "key": "ControlOrMeta+i" }
+    ]
+}

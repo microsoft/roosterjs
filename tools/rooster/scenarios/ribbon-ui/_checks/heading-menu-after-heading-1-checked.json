@@ -1,0 +1,32 @@
+{
+    "about": "The same as heading-menu-after-heading-1.json, plus an assumption: like Font and Font size, the Heading menu checks the current heading. On master it checks nothing, since setHeadingLevelButton.ts's getSelectedItemKey returns heading1 and noHeading while the items are keyed buttonNameHeading1 and buttonNameNoHeading. This file fails on purpose. Needs maintainer confirmation.",
+    "checks": [
+        {
+            "id": "title-is-h1",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "h1",
+            "text": "Title",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "menu-open-with-seven-items",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": ".ms-ContextualMenu [role='menuitemcheckbox']",
+            "expect": { "count": 7 }
+        },
+        {
+            "id": "heading-1-checked",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": ".ms-ContextualMenu [role='menuitemcheckbox'][aria-checked='true']",
+            "text": "Heading 1",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-takes-the-heading-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

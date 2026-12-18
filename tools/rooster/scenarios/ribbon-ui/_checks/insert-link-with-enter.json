@@ -1,0 +1,29 @@
+{
+    "about": "Insert link opens a dialog whose Web address (URL) box has the focus (insertLinkButton.ts sets autoFocus), with Display as filled from the selection. Enter in a box is OK (InputDialogItem.tsx): the dialog closes, the button links the selected Hello (insertLinkTest.ts 'Valid url on existing text, no display text'), and editor.focus() puts the focus back in the editor. Nothing tests the dialog (roosterjs-react has no tests), so those checks are assumptions.",
+    "checks": [
+        {
+            "id": "hello-linked",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "text": "Hello",
+            "expect": { "count": 1, "attributes": { "href": "https://www.example.com" } }
+        },
+        {
+            "id": "dialog-closed",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": ".ms-Dialog-main",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "focus-back-in-the-editor",
+            "kind": "focus",
+            "basis": "assumption",
+            "expect": { "inEditor": true }
+        },
+        { "id": "one-undo-takes-the-link-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

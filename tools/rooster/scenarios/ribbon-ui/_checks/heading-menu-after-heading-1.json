@@ -1,0 +1,23 @@
+{
+    "about": "Heading 1 makes Title an h1 (setHeadingLevelTest.ts 'setHeadingLevel to 1', 'Collapsed selection'), and the Heading menu opens again with its seven items, Heading 1 to 6 and No heading. Nothing tests the menu (roosterjs-react has no tests), so that check is an assumption. Whether it should check Heading 1 is heading-menu-after-heading-1-checked.json.",
+    "checks": [
+        {
+            "id": "title-is-h1",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "h1",
+            "text": "Title",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "menu-open-with-seven-items",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": ".ms-ContextualMenu [role='menuitemcheckbox']",
+            "expect": { "count": 7 }
+        },
+        { "id": "one-undo-takes-the-heading-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

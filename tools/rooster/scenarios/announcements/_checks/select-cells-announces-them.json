@@ -1,0 +1,31 @@
+{
+    "about": "Selecting cells announces selected with the selected cells' text, each as a space, the text, and a comma (AnnouncePluginTest.ts 'should announce when table selection changes from no selection' and 'should announce when expanding table selection'). The demo's string is {0}, selected, so it reads A1, B1,, selected, with the space in front collapsed. A selected cell shows the selection's gray (setDOMSelectionTest.ts 'Select Table Cells TBODY').",
+    "checks": [
+        {
+            "id": "announces-a1-b1-selected",
+            "kind": "text",
+            "basis": "map",
+            "page": true,
+            "selector": "body > div[aria-live]",
+            "expect": { "equals": "A1, B1,, selected" }
+        },
+        {
+            "id": "a1-selected",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "A1",
+            "expect": { "backgroundColor": "rgb(198, 198, 198)" }
+        },
+        {
+            "id": "b1-selected",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "B1",
+            "expect": { "backgroundColor": "rgb(198, 198, 198)" }
+        },
+        { "id": "one-undo-takes-b1-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

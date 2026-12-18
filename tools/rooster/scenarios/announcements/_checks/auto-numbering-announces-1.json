@@ -1,0 +1,22 @@
+{
+    "about": "1) and a space make a numbered list and set its announcement, announceListItemNumbering with 1 (keyboardListTriggerTest.ts 'trigger numbering list'). The demo's string is Auto corrected {0}, and the editor puts the number in for {0} (announceTest.ts 'announce a default string with format').",
+    "checks": [
+        {
+            "id": "announces-auto-corrected-1",
+            "kind": "text",
+            "basis": "map",
+            "page": true,
+            "selector": "body > div[aria-live]",
+            "expect": { "equals": "Auto corrected 1" }
+        },
+        {
+            "id": "numbered-list",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "ol > li",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-takes-the-list-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

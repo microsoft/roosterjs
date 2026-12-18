@@ -1,0 +1,32 @@
+{
+    "about": "#3228: a selection dragged backwards, from C3 to A1, announces every selected cell, row by row from A1 (tableSelectionUtilsTest.ts 'should work with actual parsed table when lastCo is before firstCo', this case). Before #3228, the loop ran from the first cell to the last only forward, so a backward selection announced no cells: just , selected.",
+    "checks": [
+        {
+            "id": "all-nine-cells-announced",
+            "kind": "text",
+            "basis": "map",
+            "page": true,
+            "selector": "body > div[aria-live]",
+            "expect": { "equals": "A1, B1, C1, A2, B2, C2, A3, B3, C3,, selected" }
+        },
+        {
+            "id": "a1-selected",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "A1",
+            "expect": { "backgroundColor": "rgb(198, 198, 198)" }
+        },
+        {
+            "id": "c3-selected",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "C3",
+            "expect": { "backgroundColor": "rgb(198, 198, 198)" }
+        },
+        { "id": "one-undo-takes-the-paste-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["all-nine-cells-announced"]
+}

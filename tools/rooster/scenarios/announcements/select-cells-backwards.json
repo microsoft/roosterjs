@@ -1,0 +1,5 @@
+{
+    "about": "Paste _3x3.html, a 3x3 table of A1 to C3, then drag from C3 back to A1. The editor announces all nine cells, row by row from A1 (#3228). It pastes the table rather than typing it, since before #3265 the editor kept text typed across cells as one undo step.",
+    "paste": "_3x3.html",
+    "steps": [{ "drag": { "from": { "cell": [2, 2] }, "to": { "cell": [0, 0] } } }]
+}

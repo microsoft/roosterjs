@@ -1,0 +1,8 @@
+{
+    "about": "Click the Main tab, which puts the focus in the row of tabs. ArrowRight twice moves to Paragraph, and Enter shows its buttons. Tab twice moves past the row with Undo to Bulleted list, the tab's first button, ArrowRight moves to Numbered List, and Enter makes a numbered list and puts the focus in the editor.",
+    "steps": [
+        { "click": { "label": "Main" } },
+        { "key": ["ArrowRight", "ArrowRight", "Enter"] },
+        { "key": ["Tab", "Tab", "ArrowRight", "Enter"] }
+    ]
+}

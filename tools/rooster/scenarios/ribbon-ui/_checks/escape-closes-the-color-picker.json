@@ -1,0 +1,30 @@
+{
+    "about": "Escape closes the Text color picker without picking a color, and Fluent UI gives the focus back to the button that opened it. Nothing tests the picker (roosterjs-react has no tests), so those checks are assumptions.",
+    "checks": [
+        {
+            "id": "hello-still-black",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "div",
+            "text": "Hello",
+            "effective": true,
+            "expect": { "color": "rgb(0, 0, 0)" }
+        },
+        {
+            "id": "picker-closed",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": ".ms-ContextualMenu",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "focus-on-text-color",
+            "kind": "focus",
+            "basis": "assumption",
+            "expect": { "inEditor": false, "matches": "button[aria-label='Text color']" }
+        },
+        { "id": "one-undo-takes-the-typing-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

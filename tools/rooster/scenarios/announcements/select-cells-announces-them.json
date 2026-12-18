@@ -1,0 +1,13 @@
+{
+    "about": "Insert a 2x2 table from the ribbon and type A1 and B1 with Tab between them, then drag from A1 to B1. The editor announces the selected cells: A1, B1, selected.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [0, 1] } } }
+    ]
+}

@@ -1,0 +1,17 @@
+{
+    "about": "Type Hello, select it with Shift+ArrowLeft, and press Ctrl+B (Cmd+B on a Mac). The editor announces Bold On, in the demo's words, through its live region at the top-left corner of the page.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "key": "ControlOrMeta+b" }
+    ]
+}

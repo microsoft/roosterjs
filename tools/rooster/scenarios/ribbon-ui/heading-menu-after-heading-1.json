@@ -1,0 +1,11 @@
+{
+    "about": "On the Paragraph tab, type Title, pick Heading 1 from Heading, then open Heading again. Title is a Heading 1, and the menu checks none of its items.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Title" },
+        { "click": { "label": "Heading" } },
+        { "click": { "text": "Heading 1" } },
+        { "click": { "label": "Heading" } }
+    ]
+}

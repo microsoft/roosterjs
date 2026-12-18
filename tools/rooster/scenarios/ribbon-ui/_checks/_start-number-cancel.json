@@ -1,0 +1,27 @@
+{
+    "about": "Cancel in Start numbering value: assumptions that the dialog closes, the list keeps its numbering, no page error comes up, and the focus goes back to the editor, as it does after Cancel in Insert link. On master, Cancel resolves the dialog with null, and listStartNumberButton.ts reads values.startNumber from it without checking, so the page reports a TypeError, and the focus is left on the page. This file fails on purpose. Needs maintainer confirmation.",
+    "checks": [
+        {
+            "id": "dialog-closed",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": ".ms-Dialog-main",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "list-unchanged",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "ol",
+            "expect": { "count": 1, "attributes": { "start": "1" } }
+        },
+        { "id": "no-page-errors", "kind": "noPageErrors", "basis": "assumption" },
+        {
+            "id": "focus-back-in-the-editor",
+            "kind": "focus",
+            "basis": "assumption",
+            "expect": { "inEditor": true }
+        }
+    ]
+}

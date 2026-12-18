@@ -1,0 +1,4 @@
+{
+    "about": "Type Hello. There's something to undo but nothing to redo.",
+    "steps": [{ "click": { "selector": "#RoosterJsContentDiv" } }, { "type": "Hello" }]
+}

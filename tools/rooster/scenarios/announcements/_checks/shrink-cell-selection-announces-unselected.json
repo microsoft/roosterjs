@@ -1,0 +1,31 @@
+{
+    "about": "When a cell selection shrinks, the editor announces unselected with the text of the cells that are still selected, not the ones that left it (AnnouncePluginTest.ts 'should announce when contracting table selection': from Cell 1 and Cell 2 to Cell 1, it announces unselected with Cell 1). With the demo's {0}, unselected, Shift+ArrowLeft from A1 and B1 reads A1,, unselected.",
+    "checks": [
+        {
+            "id": "announces-a1-unselected",
+            "kind": "text",
+            "basis": "map",
+            "page": true,
+            "selector": "body > div[aria-live]",
+            "expect": { "equals": "A1,, unselected" }
+        },
+        {
+            "id": "a1-still-selected",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "A1",
+            "expect": { "backgroundColor": "rgb(198, 198, 198)" }
+        },
+        {
+            "id": "b1-not-selected",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "B1",
+            "expect": { "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        { "id": "one-undo-takes-b1-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,4 @@
+{
+    "about": "Type 1) and a space. Auto-format makes a numbered list, and the editor announces Auto corrected 1.",
+    "steps": [{ "click": { "selector": "#RoosterJsContentDiv" } }, { "type": "1) " }]
+}

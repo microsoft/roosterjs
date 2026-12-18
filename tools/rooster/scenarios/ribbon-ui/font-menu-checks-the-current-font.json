@@ -1,0 +1,11 @@
+{
+    "about": "Double-click Hello to select it, pick Courier New from Font, then open Font again. The menu checks Courier New.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        { "doubleClick": { "selector": "#RoosterJsContentDiv div", "at": [12, 8] } },
+        { "click": { "label": "Font" } },
+        { "click": { "text": "Courier New" } },
+        { "click": { "label": "Font" } }
+    ]
+}

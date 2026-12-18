@@ -1,0 +1,40 @@
+{
+    "about": "Resting the mouse on a font in the Font menu previews it on the selection in shadow edit, and closing the menu ends the shadow edit, which takes the preview back (startLivePreview and stopLivePreview in createRibbonPlugin.ts). So after Escape, Hello is in the demo's Calibri again, not Courier New. Nothing tests live preview (roosterjs-react has no tests), so those checks are assumptions. Bold, clicked after it, makes Hello bold (toggleBoldTest.ts 'With selection'), so the scenario ends with a change of its own.",
+    "checks": [
+        {
+            "id": "hello-back-in-calibri",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "div",
+            "text": "Hello",
+            "effective": true,
+            "expect": { "fontFamily": "Calibri" }
+        },
+        {
+            "id": "no-courier-new-left",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "[style*='Courier']",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "hello-bold",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "text": "Hello",
+            "effective": true,
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "menu-closed",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": ".ms-ContextualMenu",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-takes-the-bold-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

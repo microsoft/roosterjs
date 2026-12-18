@@ -1,0 +1,24 @@
+{
+    "about": "The same as redo-after-typing.json, plus an assumption: with nothing to redo, Redo is disabled, as redoButton.ts asks (isDisabled when !formatState.canRedo). On master it never is: the demo's three ribbons share one RibbonPlugin, which keeps one format callback (registerFormatChangedCallback in createRibbonPlugin.ts), so only the last ribbon to register, the tab's buttons, gets the format state, and the row with Undo and Redo never does. This file fails on purpose. Needs maintainer confirmation.",
+    "checks": [
+        { "id": "hello", "kind": "text", "basis": "assumption", "expect": { "equals": "Hello" } },
+        {
+            "id": "undo-enabled",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": "button[aria-label='Undo']",
+            "expect": { "count": 1, "attributes": { "aria-disabled": null } }
+        },
+        {
+            "id": "redo-disabled",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": "button[aria-label='Redo']",
+            "expect": { "count": 1, "attributes": { "aria-disabled": "true" } }
+        },
+        { "id": "one-undo-takes-the-typing-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

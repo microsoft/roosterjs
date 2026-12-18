@@ -1,0 +1,36 @@
+{
+    "about": "Once the focus is in the ribbon, the keyboard works it: each of the three bars is one Tab stop, the arrow keys move along a bar (Fluent UI's CommandBar), and Enter clicks. Enter on Paragraph shows the Paragraph tab, whose first button is Bulleted list. No Format painter, which Main and Text have, and a pressed Numbered List, which only Main and Paragraph have, together mean the Paragraph tab is open. Enter on Numbered List, next to it, numbers the empty line, the only one selected (setListTypeTest.ts 'still turn on list for empty paragraphs if it is the only selected paragraph'; toggleNumberingTest.ts 'toggleNumbering'), and the focus goes to the editor. Nothing tests the ribbon's keys (roosterjs-react has no tests), so those checks are assumptions.",
+    "checks": [
+        {
+            "id": "numbered-list",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "ol > li",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "not-main-or-text",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": "button[aria-label='Format painter']",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "numbered-list-pressed",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": "button[aria-label='Numbered List'].is-checked",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "focus-in-the-editor",
+            "kind": "focus",
+            "basis": "assumption",
+            "expect": { "inEditor": true }
+        },
+        { "id": "one-undo-takes-the-list-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

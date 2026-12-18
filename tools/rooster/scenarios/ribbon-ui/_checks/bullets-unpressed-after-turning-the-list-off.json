@@ -1,0 +1,23 @@
+{
+    "about": "#2927, fixed in #2944: once the caret isn't in a list anymore, the Bulleted list button isn't pressed. The ribbon only redraws when the format state changes, and before #2944 it missed a value that had gone away, such as isBullet when the list is gone, so the button stayed pressed. #2927 deleted the list's text and bullet; turning the list off is the same change to the format state, and on #2944's builds, Backspace on the emptied item left its bullet. #2927 asks for the button not to be pressed; nothing tests the ribbon (roosterjs-react has no tests). That the list is gone is an assumption: setListTypeTest.ts 'Group with single list item selection in same type and then normalize' turns off a numbered item the same way, but no test turns off a bulleted one from the ribbon.",
+    "checks": [
+        {
+            "id": "list-gone",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "ul, li",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "bulleted-list-not-pressed",
+            "kind": "dom",
+            "basis": "report",
+            "page": true,
+            "selector": "button[aria-label='Bulleted list'].is-checked",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-brings-the-list-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["bulleted-list-not-pressed"]
+}

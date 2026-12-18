@@ -1,0 +1,24 @@
+{
+    "about": "Ctrl+I asks toggleItalic for an announcement (shortcutsTest.ts 'should call toggleItalic with announceFormatChange when onClick is executed'), and the second press, which turns italic off, says Italic Off (toggleItalicTest.ts 'turn off italic with announce'), in the demo's words.",
+    "checks": [
+        {
+            "id": "announces-italic-off",
+            "kind": "text",
+            "basis": "map",
+            "page": true,
+            "selector": "body > div[aria-live]",
+            "expect": { "equals": "Italic Off" }
+        },
+        {
+            "id": "hello-not-italic",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "text": "Hello",
+            "effective": true,
+            "expect": { "fontStyle": "normal" }
+        },
+        { "id": "one-undo-brings-italic-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
