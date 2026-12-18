@@ -1,0 +1,11 @@
+{
+    "about": "Open the side pane's Undo Snapshots, type One two three, press Ctrl+Z, then type !. The Undo plugin takes a snapshot before a space that follows another character, so Ctrl+Z takes back the last word and the space before it, and puts the caret back where that snapshot had it, after two: the ! lands there. The pane lists the snapshots as they're taken. Ctrl+Z first saves three as a new line at the bottom, then steps back to the line before it, so the bold current line ends up just above the new one; typing ! drops that line again. Show side pane recreates the editor, so it comes before the typing.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Undo Snapshots", "nth": 0 } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One two three" },
+        { "key": "ControlOrMeta+z" },
+        { "type": "!" }
+    ]
+}

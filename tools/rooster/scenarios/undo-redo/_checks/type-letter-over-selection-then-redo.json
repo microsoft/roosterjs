@@ -1,0 +1,13 @@
+{
+    "about": "One letter typed over a selection, then Ctrl+Z and Ctrl+Y. Ctrl+Z brings world back, and redo goes forward to the next snapshot (packages/roosterjs-content-model-core/test/command/redo/redoTest.ts 'Has snapshot to undo'): the one the Undo plugin took when the key was pressed with the delete's placeholder selected (packages/roosterjs-content-model-core/test/corePlugin/undo/UndoPluginTest.ts 'KeyPress event, other key, expanded selection'; packages/roosterjs-content-model-plugins/test/edit/keyboardInputTest.ts 'Letter input, expanded selection, no modifier key, deleteSelection returns range, do real deleting'). So after redo, world is deleted again. type-letter-over-selection-then-redo-keeps-letter.json adds the assumption that redo also brings back the X, and fails on master.",
+    "checks": [
+        {
+            "id": "redo-deletes-world-again",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "notContains": ["world"] }
+        },
+        { "id": "one-undo-takes-back-the-bang", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

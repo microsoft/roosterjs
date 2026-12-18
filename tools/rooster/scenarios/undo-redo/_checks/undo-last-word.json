@@ -1,0 +1,13 @@
+{
+    "about": "One Ctrl+Z after typing One two three takes back the last word and the space before it, and puts the caret back after two, where the ! lands. The Undo plugin takes a snapshot when a space follows another character (packages/roosterjs-content-model-core/test/corePlugin/undo/UndoPluginTest.ts 'KeyPress event, Space key, last key is not space'). Ctrl+Z calls undo (packages/roosterjs-content-model-plugins/test/shortcut/ShortcutPluginTest.ts, 'Windows' and 'Mac', 'undo 1'), which saves the typing after the last snapshot and then goes back one (packages/roosterjs-content-model-core/test/command/undo/undoTest.ts 'Nothing to undo, hasNewContent' and 'Has snapshot to undo'), with that snapshot's selection (packages/roosterjs-content-model-core/test/coreApi/restoreUndoSnapshot/restoreSnapshotSelectionTest.ts, 'Range selection'). Those are unit tests with mocks; the check reads what they add up to.",
+    "checks": [
+        {
+            "id": "last-word-undone-caret-after-two",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "One two!" }
+        },
+        { "id": "one-undo-takes-back-the-bang", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "about": "Type Hello world, move the caret back three characters, press Backspace twice, then Delete twice, which leaves Hello d. Then press Ctrl+Z twice and type !. A run of the same key is one undo step, and switching from Backspace to Delete starts a new one, so the first Ctrl+Z brings back rl and the second wo. On master, the ! then lands at the end of the line, not where the Backspaces started; whether it should needs maintainer confirmation (_checks/backspace-then-delete-caret-where-deleted.json).",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello world" },
+        { "key": ["ArrowLeft", "ArrowLeft", "ArrowLeft"] },
+        { "key": ["Backspace", "Backspace", "Delete", "Delete"] },
+        { "key": ["ControlOrMeta+z", "ControlOrMeta+z"] },
+        { "type": "!" }
+    ]
+}
