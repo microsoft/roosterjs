@@ -27,5 +27,8 @@
         },
         { "id": "one-undo-undoes-it", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "third-line-stays-a-paragraph": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
 }

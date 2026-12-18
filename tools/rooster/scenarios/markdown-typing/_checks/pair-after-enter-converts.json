@@ -16,5 +16,9 @@
         },
         { "id": "one-undo-removes-the-last-word", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "pair-converts": "https://github.com/microsoft/roosterjs/issues/3628",
+        "markers-gone": "https://github.com/microsoft/roosterjs/issues/3628"
+    }
 }
