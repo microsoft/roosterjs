@@ -1,0 +1,64 @@
+{
+    "about": "Heading 1 to Heading 6 on six typed lines. setHeadingLevelTest.ts 'Collapsed selection' asserts that Heading 1 makes the caret's paragraph an h1 with bold in its format. The tests set no other level, so the checks for Heading 2 to 6 are assumptions: setHeadingLevel gives each level its own tag the same way.",
+    "checks": [
+        {
+            "id": "one-is-heading-1",
+            "kind": "text",
+            "basis": "map",
+            "selector": "h1",
+            "expect": { "equals": "One" }
+        },
+        {
+            "id": "heading-1-is-bold",
+            "kind": "css",
+            "basis": "map",
+            "selector": "h1",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "two-is-heading-2",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "h2",
+            "expect": { "equals": "Two" }
+        },
+        {
+            "id": "three-is-heading-3",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "h3",
+            "expect": { "equals": "Three" }
+        },
+        {
+            "id": "four-is-heading-4",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "h4",
+            "expect": { "equals": "Four" }
+        },
+        {
+            "id": "five-is-heading-5",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "h5",
+            "expect": { "equals": "Five" }
+        },
+        {
+            "id": "six-is-heading-6",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "h6",
+            "expect": { "equals": "Six" }
+        },
+        {
+            "id": "body-stays-a-paragraph",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "div",
+            "text": "Body",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-takes-heading-6-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

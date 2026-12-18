@@ -1,0 +1,19 @@
+{
+    "about": "Type-over-selection-then-undo, plus the assumption that one Ctrl+Z after typing a word over a selection brings the selection's text back, as the Edit plugin's keyboardInput.ts says it means to ('so that we don't add another undo snapshot in middle of this replace operation'). On master it takes two: since #2886, the delete leaves a selected zero-width space for the letter to replace, and the Undo plugin takes a second snapshot when the key is pressed with it selected (UndoPluginTest.ts 'KeyPress event, other key, expanded selection'). On 64eb364, the commit before #2886, these checks pass. On master this file fails on purpose, on world-back-after-one-undo. If two steps are intended, drop that check, and with it this file.",
+    "checks": [
+        {
+            "id": "earth-undone",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "notContains": ["Earth"] }
+        },
+        {
+            "id": "world-back-after-one-undo",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Hello world!" }
+        },
+        { "id": "one-undo-takes-back-the-bang", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,20 @@
+{
+    "about": "Enter is an undo step of its own, between the typing before it and after it: the first Ctrl+Z takes back Two, the second takes back the new line, and the ! lands after One, in the one line left. When the browser handles Enter, the Undo plugin takes a snapshot and marks the new line as new content (packages/roosterjs-content-model-core/test/corePlugin/undo/UndoPluginTest.ts 'KeyPress event, Enter key'). In the demo the Edit plugin handles it, through formatContentModel with no skipUndoSnapshot (packages/roosterjs-content-model-plugins/lib/edit/keyboardEnter.ts), which saves the typing before the change and takes a snapshot after it (packages/roosterjs-content-model-core/test/coreApi/formatContentModel/formatContentModelTest.ts 'trigger addUndoSnapshot when hasNewContent' and 'Callback return true').",
+    "checks": [
+        {
+            "id": "two-and-the-new-line-undone",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "One!" }
+        },
+        {
+            "id": "one-line-left",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "div",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-takes-back-the-bang", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

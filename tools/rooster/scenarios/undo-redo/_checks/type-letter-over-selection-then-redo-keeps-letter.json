@@ -1,0 +1,19 @@
+{
+    "about": "One letter typed over a selection, then Ctrl+Z and Ctrl+Y, plus the assumption that redo brings back what Ctrl+Z took away: the X in place of world. On master redo brings back only the delete. The last snapshot before Ctrl+Z was the one the Undo plugin took when X was pressed with the placeholder selected (UndoPluginTest.ts 'KeyPress event, other key, expanded selection', which leaves hasNewContent false), so nothing marked the X as new content, and Ctrl+Z didn't save it before going back. With two or more letters, the second marks new content, and redo brings them all back, in two steps (seen with rooster on 265593d). The placeholder came with #2886, which keeps the deleted text's format for the letter; on its parent, 64eb364, these checks pass. On master this file fails on purpose, on letter-back-after-redo. If losing the letter is intended, drop that check, and with it this file.",
+    "checks": [
+        {
+            "id": "redo-deletes-world-again",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "notContains": ["world"] }
+        },
+        {
+            "id": "letter-back-after-redo",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "contains": ["Hello X"] }
+        },
+        { "id": "one-undo-takes-back-the-bang", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
