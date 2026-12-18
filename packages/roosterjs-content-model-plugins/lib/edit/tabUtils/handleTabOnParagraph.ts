@@ -65,13 +65,16 @@ export function handleTabOnParagraph(
 
             paragraph.segments.forEach((segment, index) => {
                 if (segment.isSelected) {
-                    if (!firstSelectedSegmentIndex) {
+                    if (firstSelectedSegmentIndex === undefined) {
                         firstSelectedSegmentIndex = index;
                     }
                     lastSelectedSegmentIndex = index;
                 }
             });
-            if (firstSelectedSegmentIndex && lastSelectedSegmentIndex) {
+            if (
+                firstSelectedSegmentIndex !== undefined &&
+                lastSelectedSegmentIndex !== undefined
+            ) {
                 const firstSelectedSegment = paragraph.segments[firstSelectedSegmentIndex];
                 const spaceText = createText(
                     rawEvent.shiftKey ? tabSpaces : space,
