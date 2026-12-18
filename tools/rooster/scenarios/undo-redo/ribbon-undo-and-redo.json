@@ -1,5 +1,5 @@
 {
-    "about": "Type One two three, click the ribbon's Undo twice, which leaves One, and Redo once, which brings back two, then type !. The buttons sit at the right end of the row of tabs; Redo is disabled until there's something to redo, and rooster blocks a click on a disabled button.",
+    "about": "Type One two three, click the ribbon's Undo twice, which leaves One, and Redo once, which brings back two, then type !. The buttons sit at the right end of the row of tabs.",
     "steps": [
         { "click": { "selector": "#RoosterJsContentDiv" } },
         { "type": "One two three" },
