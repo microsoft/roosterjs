@@ -28,5 +28,8 @@
         },
         { "id": "one-undo-takes-the-heading-back", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "heading-1-checked": ".claude/skills/verify-roosterjs/features/ribbon-ui.md#driving-it-with-rooster"
+    }
 }

@@ -20,5 +20,8 @@
         },
         { "id": "one-undo-takes-the-typing-back", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "redo-disabled": ".claude/skills/verify-roosterjs/features/ribbon-ui.md#driving-it-with-rooster"
+    }
 }

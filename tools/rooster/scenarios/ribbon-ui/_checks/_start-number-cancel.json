@@ -23,5 +23,9 @@
             "basis": "assumption",
             "expect": { "inEditor": true }
         }
-    ]
+    ],
+    "failsOnPurpose": {
+        "no-page-errors": ".claude/skills/verify-roosterjs/features/ribbon-ui.md#driving-it-with-rooster",
+        "focus-back-in-the-editor": ".claude/skills/verify-roosterjs/features/ribbon-ui.md#driving-it-with-rooster"
+    }
 }
