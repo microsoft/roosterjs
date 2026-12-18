@@ -1,0 +1,8 @@
+{
+    "about": "The watermark shows the text the host passes (WatermarkPluginTest.ts 'No format, empty editor, with text', where its rule's content is that text), and the demo passes Editor Options' Watermark text when it recreates the editor. No check can read the watermark, the editor's own ::before, so these pin the empty editor; the run's screenshot shows Say hi.",
+    "checks": [
+        { "id": "empty-again", "kind": "text", "basis": "map", "expect": { "equals": "" } },
+        { "id": "one-undo-brings-back-a", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

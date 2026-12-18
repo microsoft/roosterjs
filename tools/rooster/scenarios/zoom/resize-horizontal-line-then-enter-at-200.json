@@ -1,0 +1,20 @@
+{
+    "about": "Zoom to 200%, type a line, insert a horizontal line from the Insert tab, click the line to show its handles, drag the right handle to the bottom one, press Enter, and type After. After a mouse drag, the focus stays in the editor, so Enter isn't a handle key: the plugin applies the new size, then passes Enter on to the editor, with the line still selected, so Enter replaces the line with an empty line, and the typing lands there. _checks/resize-horizontal-line-then-enter-at-200-keeps-the-line.json asks whether the line should stay.",
+    "steps": [
+        { "click": { "label": "Zoom" } },
+        { "click": { "text": "200%" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Above the line" },
+        { "click": { "label": "Insert" } },
+        { "click": { "label": "Insert horizontal line" } },
+        { "click": { "selector": "#RoosterJsContentDiv hr" } },
+        {
+            "drag": {
+                "from": { "selector": "[data-resize-handle='e']" },
+                "to": { "selector": "[data-resize-handle='s']" }
+            }
+        },
+        { "key": "Enter" },
+        { "type": "After" }
+    ]
+}

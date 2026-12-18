@@ -1,0 +1,13 @@
+{
+    "about": "Type See, then drag the Wiki link from the demo's title bar to the end of that line. The editor inserts it as a link, through the drop handler for content from outside the editor.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "See" },
+        {
+            "drag": {
+                "from": { "text": "Wiki" },
+                "to": { "selector": "#RoosterJsContentDiv > div" }
+            }
+        }
+    ]
+}

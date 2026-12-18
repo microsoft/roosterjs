@@ -1,0 +1,12 @@
+{
+    "about": "Check Bold under Editor Options, Default Format, then click in the editor and type a line. The option click re-creates the editor from its current content, and on master the line typed after it isn't bold. _checks/default-format-bold-option-typed-bold.json adds the typed line being bold.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Editor Options" } },
+        { "click": { "selector": "summary:has-text('Default Format')" } },
+        { "click": { "selector": "#fontWeight" } },
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" }
+    ]
+}

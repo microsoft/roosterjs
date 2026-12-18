@@ -1,0 +1,21 @@
+{
+    "about": "The same as empty-anchor-backspace-after-undo, with Hidden Property turned off in Editor Options. Nothing marks the anchor on the page after Ctrl+Z puts it back from HTML, so the browser handles Backspace. That Edge keeps an anchor with no child is an assumption: it's the browser's own editing, which no RoosterJS test covers.",
+    "checks": [
+        {
+            "id": "anchor-stays",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "a[name='DemoUndeletable']",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "backspace-deletes-before-the-anchor",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(2)",
+            "expect": { "equals": "Normal text 2" }
+        },
+        { "id": "one-undo-brings-the-period-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

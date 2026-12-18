@@ -1,0 +1,20 @@
+{
+    "about": "Find doesn't match text that runs across two blocks (getRangesByTextTest.ts 'Find text across multiple blocks'), so Replace All (replaceTest.ts 'replace all') changes only the test inside the first paragraph, and the te and st on either side of the break stay. Replace All runs right after the find, when no match is marked; replaceTest.ts 'replace all' starts with the first one marked, and Replace All's first pass marks it, as 'initial replace' shows for Replace. That the two paragraphs stay two is an assumption: no test replaces next to a paragraph break.",
+    "checks": [
+        {
+            "id": "only-in-paragraph-match-replaced",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "exam te st" }
+        },
+        {
+            "id": "still-two-paragraphs",
+            "kind": "model",
+            "where": { "blockType": "Paragraph" },
+            "basis": "assumption",
+            "expect": { "count": 2 }
+        },
+        { "id": "one-undo-unreplaces", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

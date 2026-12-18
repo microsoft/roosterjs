@@ -35,5 +35,8 @@
         },
         { "id": "one-undo-removes-the-shade", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "text-shows-white": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
 }

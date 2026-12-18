@@ -1,0 +1,15 @@
+{
+    "about": "Make a numbered list of three items from the Paragraph tab. With the caret at the end of Three, press Shift+F10, the keyboard's way to open the right-click menu, and pick Restart at 1. The list splits before Three, which starts a new list at 1: 1., 2., 1.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Numbered List" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "Enter" },
+        { "type": "Three" },
+        { "key": "Shift+F10" },
+        { "click": { "text": "Restart at 1" } }
+    ]
+}

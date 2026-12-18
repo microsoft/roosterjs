@@ -1,0 +1,16 @@
+{
+    "about": "Open the side pane's Markdown Editor, then type Keep Move in the editor, select Move with Shift+Left, and drag it into the pane's text box. The editor deletes Move itself, as one change that one Ctrl+Z undoes (#3424).",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Markdown Editor" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Keep Move" },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv > div" },
+                "to": { "selector": "textarea[title='Plain Text Editor']" }
+            }
+        }
+    ]
+}

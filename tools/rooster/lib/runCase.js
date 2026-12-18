@@ -37,7 +37,7 @@ function loadCase(caseDir) {
 /**
  * A case made on the spot from a sample and a checks file, for a one-off check (see
  * readChecksFile). Without expectedBaseFailures, verify accepts any failing check on the base; an
- * empty list makes it a control that must pass on both builds.
+ * empty list makes it a control that must pass on both builds. failsOnPurpose is for mapcheck.
  */
 function adHocCase(sampleFile, checksFile) {
     const file = readChecksFile(checksFile);
@@ -52,6 +52,7 @@ function adHocCase(sampleFile, checksFile) {
         sample: path.basename(sampleFile),
         checks: file.checks,
         expectedBaseFailures: file.expectedBaseFailures,
+        failsOnPurpose: file.failsOnPurpose,
     };
 }
 

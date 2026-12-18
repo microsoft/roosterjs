@@ -1,0 +1,34 @@
+{
+    "about": "Type three lines, select \"warm\" in the last one, and make it bold and red from the Text tab. Click Format painter, then drag from the end of the first line to the end of the second, which selects all of \"Pack a scarf\". On the mouse-up, the painter gives that text the source's format, so it turns bold and red, and the other lines stay as they were.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Packing list" },
+        { "key": "Enter" },
+        { "type": "Pack a scarf" },
+        { "key": "Enter" },
+        { "type": "Bring a warm hat" },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Bold" } },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Red" } },
+        { "click": { "label": "Format painter" } },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv > div:nth-child(1)" },
+                "to": { "selector": "#RoosterJsContentDiv > div:nth-child(2)" }
+            }
+        }
+    ]
+}

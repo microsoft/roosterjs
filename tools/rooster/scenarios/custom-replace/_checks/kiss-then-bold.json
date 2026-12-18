@@ -1,0 +1,21 @@
+{
+    "about": "Assumption: a replacement whose string ends in a Markdown marker leaves no marker open. In the demo, the Markdown plugin comes before Custom Replace (controlsV2/mainPane/MainPane.tsx), so it opens a marker on the asterisk of ;* first; then the replacement, a Format content change, cancels every open marker (packages/roosterjs-content-model-plugins/test/markdown/markdownPluginTest.ts 'Event change - should not trigger setFormat for bold'). No test runs the two plugins together. So ;* becomes 😘, and *bold* turns bold without its asterisks.",
+    "checks": [
+        {
+            "id": "kiss-becomes-emoji",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Kiss 😘then bold now" }
+        },
+        {
+            "id": "bold-still-converts",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "Kiss",
+            "piece": "bold",
+            "expect": { "fontWeight": "700" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

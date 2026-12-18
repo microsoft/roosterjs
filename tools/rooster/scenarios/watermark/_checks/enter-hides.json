@@ -1,0 +1,15 @@
+{
+    "about": "Enter in an empty paragraph makes two empty paragraphs (keyboardEnterTest.ts 'Single paragraph, only have selection marker'), and more than one block isn't empty (isModelEmptyFastTest.ts 'Multiple blocks'), so the watermark hides, though neither paragraph has text. No check can read the watermark, the editor's own ::before, so these pin the content that decides it; the run's screenshot shows it gone.",
+    "checks": [
+        {
+            "id": "two-paragraphs",
+            "kind": "model",
+            "where": { "blockType": "Paragraph" },
+            "basis": "map",
+            "expect": { "count": 2 }
+        },
+        { "id": "still-no-text", "kind": "text", "basis": "map", "expect": { "equals": "" } },
+        { "id": "one-undo-unsplits", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

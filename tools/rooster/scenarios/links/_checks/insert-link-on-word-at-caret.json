@@ -1,0 +1,27 @@
+{
+    "about": "With the caret inside a word, Insert link selects that word and starts Display as from it (adjustLinkSelectionTest.ts 'Doc without link, expand for word'), and the link goes on the selected word, which keeps its text (insertLinkTest.ts 'Valid url on existing text, no display text').",
+    "checks": [
+        {
+            "id": "one-link-to-the-address",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "expect": { "count": 1, "attributes": { "href": "https://www.example.com/docs" } }
+        },
+        {
+            "id": "the-word-is-the-link",
+            "kind": "text",
+            "basis": "map",
+            "selector": "a",
+            "expect": { "equals": "docs" }
+        },
+        {
+            "id": "text-unchanged",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Read the docs" }
+        },
+        { "id": "one-undo-removes-the-link", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

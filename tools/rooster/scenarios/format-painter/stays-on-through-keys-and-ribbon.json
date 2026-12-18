@@ -1,0 +1,36 @@
+{
+    "about": "Type three lines, select \"warm\" in the last one, and make it bold and red from the Text tab. Click Format painter, press Shift+ArrowLeft twice, which changes the selection with the keyboard, and click the Paragraph tab, a press outside the editor. Neither paints, and Format painter stays on, so the drag from the end of the first line to the end of the second paints \"Pack a scarf\" bold and red.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Packing list" },
+        { "key": "Enter" },
+        { "type": "Pack a scarf" },
+        { "key": "Enter" },
+        { "type": "Bring a warm hat" },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Bold" } },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Red" } },
+        { "click": { "label": "Format painter" } },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "click": { "label": "Paragraph" } },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv > div:nth-child(1)" },
+                "to": { "selector": "#RoosterJsContentDiv > div:nth-child(2)" }
+            }
+        }
+    ]
+}

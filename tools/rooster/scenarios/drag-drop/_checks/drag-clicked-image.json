@@ -1,0 +1,21 @@
+{
+    "about": "#2772: dragging an image while its editing frame shows moves it. Before the fix, 'the drop behavior' was broken and 'the dragged image' wasn't 'removed in the original position'; with it, the image lands where it's dropped, once. While the frame shows, the page has two img elements, so the drag starts from the second, the one in the frame. No undo check: one Ctrl+Z after this drag doesn't put the editor back on any build checked (see the drag-drop map's Gotchas).",
+    "checks": [
+        {
+            "id": "image-on-below-line",
+            "kind": "dom",
+            "basis": "report",
+            "selector": ":scope > div:has(img)",
+            "textContains": "Below",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "one-image",
+            "kind": "image",
+            "basis": "report",
+            "expect": { "count": 1 }
+        },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["image-on-below-line"]
+}

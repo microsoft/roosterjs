@@ -1,0 +1,29 @@
+{
+    "about": "Type \"Bring a warm hat\", underline \"hat\", and make \"warm\" bold from the Text tab. Click Format painter, press Escape, then click inside \"hat\" (a drag from \"hat\" to itself; see paint-word-by-click). On master, Escape doesn't turn the painter off, so the click paints \"hat\" bold and takes its underline off. Whether Escape should cancel it needs maintainer confirmation; the assumption is in _checks/escape-then-click-word-stays.json.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "click": { "label": "Underline" } },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Bold" } },
+        { "click": { "label": "Format painter" } },
+        { "key": "Escape" },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv u" },
+                "to": { "selector": "#RoosterJsContentDiv u" }
+            }
+        }
+    ]
+}

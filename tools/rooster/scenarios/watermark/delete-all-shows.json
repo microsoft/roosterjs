@@ -1,0 +1,9 @@
+{
+    "about": "Type Hello world, select everything with Ctrl+A, and press Backspace. The watermark comes back.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello world" },
+        { "key": "ControlOrMeta+a" },
+        { "key": "Backspace" }
+    ]
+}

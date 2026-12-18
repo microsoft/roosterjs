@@ -1,0 +1,4 @@
+{
+    "about": "Click in the empty editor and type Hello. The watermark goes away as you type.",
+    "steps": [{ "click": { "selector": "#RoosterJsContentDiv" } }, { "type": "Hello" }]
+}

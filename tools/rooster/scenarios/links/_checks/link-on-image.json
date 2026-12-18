@@ -1,0 +1,27 @@
+{
+    "about": "#3027: Insert link with just an image selected puts the link on the image, which stays an image, rather than replacing it with the link's text (insertLinkTest.ts 'Valid url and image selection'). Builds from before the DevTools hook (#3455) can't run model checks, so these read the DOM.",
+    "checks": [
+        {
+            "id": "image-is-the-link",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a[href=\"https://www.example.com/photo\"] > img",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "image-stays",
+            "kind": "image",
+            "basis": "map",
+            "expect": { "count": 1, "alt": "Four colored squares" }
+        },
+        {
+            "id": "no-address-text",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "notContains": ["https://www.example.com/photo"] }
+        },
+        { "id": "one-undo-removes-the-link", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["image-is-the-link", "image-stays", "no-address-text"]
+}

@@ -1,0 +1,32 @@
+{
+    "about": "Cut image on the image menu runs the browser's cut command, so the editor's cut handler copies the selected image and deletes it (CopyPastePluginTest.ts, Cut, 'Selection not Collapsed and image selection'). Ctrl+V at the end pastes it back. No test pastes a cut image back, so what the pasted image keeps is an assumption.",
+    "checks": [
+        {
+            "id": "image-left-the-first-paragraph",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "p:first-child img",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "image-pasted-at-the-end",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "p:last-of-type img",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "pasted-image-keeps-alt-and-size",
+            "kind": "image",
+            "basis": "assumption",
+            "expect": {
+                "count": 1,
+                "alt": "Four colored squares",
+                "width": "200px",
+                "height": "100px"
+            }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

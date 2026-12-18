@@ -1,0 +1,17 @@
+{
+    "about": "Delete row with the caret in B2, in the last row, removes that row and keeps the rows above it (deleteTableRowTest.ts 'table with selection at end').",
+    "checks": [
+        {
+            "id": "second-row-deleted",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 1,
+                "columns": 2,
+                "cells": [["A1", "B1"]]
+            }
+        },
+        { "id": "one-undo-brings-the-row-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

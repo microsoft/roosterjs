@@ -1,0 +1,4 @@
+{
+    "about": "Click in the empty editor and type \";) see you\". When the closing parenthesis goes in, the text before the caret is exactly \";)\", one of the demo's replacements, so it turns into 😉. The words typed after it stay as typed.",
+    "steps": [{ "click": { "selector": "#RoosterJsContentDiv" } }, { "type": ";) see you" }]
+}

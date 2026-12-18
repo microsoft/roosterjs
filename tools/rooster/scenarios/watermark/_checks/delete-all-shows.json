@@ -1,0 +1,22 @@
+{
+    "about": "Deleting a paragraph's only text when it's all selected leaves one paragraph with the caret (deleteSelectionTest.ts 'Single text selection'), and an empty paragraph gets a line break (normalizeParagraphTest.ts 'Add Br for empty paragraph'). That counts as empty (isModelEmptyFastTest.ts 'Single Paragraph block - one selection marker and one BR segment'), and the watermark shows when the editor becomes empty (WatermarkPluginTest.ts 'No format, not empty editor, with text'). No check can read the watermark, the editor's own ::before, so these pin the content that decides it; the run's screenshot shows it back.",
+    "checks": [
+        { "id": "no-text-left", "kind": "text", "basis": "map", "expect": { "equals": "" } },
+        {
+            "id": "one-paragraph",
+            "kind": "model",
+            "where": { "blockType": "Paragraph" },
+            "basis": "map",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "one-line-break",
+            "kind": "dom",
+            "selector": "br",
+            "basis": "map",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-undeletes", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
