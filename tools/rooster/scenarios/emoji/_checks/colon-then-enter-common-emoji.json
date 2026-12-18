@@ -9,5 +9,8 @@
         },
         { "id": "one-undo-unpicks", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "first-common-emoji-picked": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
 }

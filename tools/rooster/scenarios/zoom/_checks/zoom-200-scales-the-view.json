@@ -1,0 +1,35 @@
+{
+    "about": "At 200%, the demo scales the editor's wrapper with transform: scale(2) (controlsV2/mainPane/MainPane.tsx), so the 200 x 100 image takes 400 x 200 px on screen (layout reads the box on screen) while its own size, which the image check reads from the computed style, stays 200 x 100, and the typed text keeps the demo's 11pt (14.6667px). The editor works out the zoom from those two sizes, the box on screen divided by its own width (DOMHelperImplTest.ts 'calculateZoomScale 1'), but no test drives the demo's Zoom button, so these are assumptions. The undo check undoes the typing after the zoom: zoom isn't an edit.",
+    "checks": [
+        {
+            "id": "image-keeps-its-size",
+            "kind": "image",
+            "basis": "assumption",
+            "selector": "img",
+            "expect": { "width": "200px", "height": "100px" }
+        },
+        {
+            "id": "image-shows-twice-as-big",
+            "kind": "layout",
+            "basis": "assumption",
+            "selector": "img",
+            "expect": { "width": 400, "height": 200 }
+        },
+        {
+            "id": "text-keeps-its-font-size",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "Zoomed in.",
+            "piece": "Zoomed in.",
+            "expect": { "fontSize": "14.6667px" }
+        },
+        {
+            "id": "typed-at-the-caret",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Text after the image. The next paragraph. Zoomed in." }
+        },
+        { "id": "one-undo-undoes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

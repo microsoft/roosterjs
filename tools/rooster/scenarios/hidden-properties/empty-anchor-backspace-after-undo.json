@@ -1,0 +1,39 @@
+{
+    "about": "Load the Undeleteable Text preset, type a letter at the end of the last line, and press Ctrl+Z and Ctrl+Shift+Z. Select from the start of the bold anchor to the end of its line, press Ctrl+B twice to take the bold off, and press Delete, so the anchor is left with no child at all. Type a letter and press Ctrl+Z: the editor puts the empty anchor back from HTML, and the Hidden Property plugin marks it undeletable again. Then press Backspace twice right before it. The Content Model handles both keys: they delete the space and the period before the anchor, and the anchor stays.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Undeleteable Text')" } },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "x" },
+        { "key": "ControlOrMeta+z" },
+        { "key": "ControlOrMeta+Shift+z" },
+        { "click": { "selector": "a[name='DemoUndeletable']" } },
+        {
+            "key": [
+                "Home",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight"
+            ]
+        },
+        { "key": "Shift+End" },
+        { "key": ["ControlOrMeta+b", "ControlOrMeta+b"] },
+        { "key": "Delete" },
+        { "type": "y" },
+        { "key": "ControlOrMeta+z" },
+        { "key": ["Backspace", "Backspace"] }
+    ]
+}

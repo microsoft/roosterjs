@@ -17,5 +17,8 @@
         },
         { "id": "one-undo-restores-the-indent", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "one-step-of-indent-left": "https://github.com/microsoft/roosterjs/issues/3623"
+    }
 }

@@ -16,5 +16,8 @@
         },
         { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "enter-starts-a-new-line": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
 }

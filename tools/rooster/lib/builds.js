@@ -13,6 +13,7 @@ const {
     personalRoot,
     writeJson,
     readJson,
+    renameWithRetry,
 } = require('./common');
 
 // Bump when the way builds are made changes, so older cache entries get rebuilt.
@@ -498,6 +499,11 @@ function installsRoot() {
     return path.join(sharedCache() || personalRoot, 'installs');
 }
 
+// The copies of what the demo page loads from the internet (see cdn.js), next to the builds.
+function cdnRoot() {
+    return path.join(sharedCache() || personalRoot, 'cdn');
+}
+
 /**
  * The workspace folders the root package.json names, such as packages/roosterjs-content-model-dom,
  * or null when it uses a pattern this can't expand (then nothing is kept).
@@ -639,21 +645,6 @@ function relinkWorkspaces(copyDir, workspaces) {
             }
         }
     });
-}
-
-function renameWithRetry(from, to) {
-    for (let attempt = 0; ; attempt++) {
-        try {
-            fs.renameSync(from, to);
-            return;
-        } catch (error) {
-            // A virus scanner can hold a file in a fresh node_modules for a moment.
-            if (attempt >= 10 || !['EPERM', 'EBUSY', 'EACCES'].includes(error.code)) {
-                throw error;
-            }
-            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300);
-        }
-    }
 }
 
 /**
@@ -948,6 +939,7 @@ module.exports = {
     ensureBuild,
     describeBuild,
     describeCache,
+    cdnRoot,
     hashFiles,
     listBuilds,
     clearBuilds,

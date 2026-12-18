@@ -1,0 +1,25 @@
+{
+    "about": "At 200%, the image and its handles show twice as big as at 100%, so the drag from the bottom-right handle to the image's middle covers twice as many screen pixels. The plugin's drag helper divides every drag by the zoom (pluginUtils/DragAndDrop/DragAndDropHelper.ts), so the image shrinks to about half, about 100 x 50, and keeps its shape, as resize-with-corner-handle does at 100% in the image-edit map. No test drags at a zoom other than 1 (DragAndDropHelperTest.ts passes 1), so the size check is an assumption, as the image-edit map's is at 100%. The on-screen check shows the zoom took effect: the image and its 1px dashed border take twice their size on screen. The undo check undoes the dashed border.",
+    "checks": [
+        {
+            "id": "about-half-same-shape",
+            "kind": "image",
+            "basis": "assumption",
+            "selector": "img",
+            "expect": {
+                "count": 1,
+                "width": { "min": "98px", "max": "106px" },
+                "height": { "min": "49px", "max": "53px" }
+            }
+        },
+        {
+            "id": "shows-at-the-zoom",
+            "kind": "layout",
+            "basis": "assumption",
+            "selector": "img",
+            "expect": { "width": { "min": 204, "max": 212 } }
+        },
+        { "id": "one-undo-removes-the-border", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
