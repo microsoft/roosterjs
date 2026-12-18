@@ -1,0 +1,23 @@
+{
+    "about": "Content dragged in from outside the editor goes where the mouse let go (handleDroppedExternalContentTest.ts 'should create range at correct position'). That the link joins the end of the line, and stays a link with the title bar's address, are assumptions: no test drops a link.",
+    "checks": [
+        {
+            "id": "wiki-at-end-of-line",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "SeeWiki" }
+        },
+        {
+            "id": "wiki-stays-a-link",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "a",
+            "expect": {
+                "count": 1,
+                "attributes": { "href": "https://github.com/Microsoft/roosterjs/wiki" }
+            }
+        },
+        { "id": "one-undo-removes-the-link", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

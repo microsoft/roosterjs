@@ -1,0 +1,37 @@
+{
+    "about": "A dragged word keeps its bold where it's dropped (handleDroppedInternalContentTest.ts 'should merge dropped bold text into model' and 'should merge partially dragged text preserving its formatting') and leaves the line it came from ('should delete the original selection when ctrl key is not pressed'). That it joins the end of Next, and that Next stays plain, are assumptions.",
+    "checks": [
+        {
+            "id": "bold-at-end-of-second-line",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(2)",
+            "expect": { "equals": "Nextbold" }
+        },
+        {
+            "id": "moved-word-stays-bold",
+            "kind": "css",
+            "basis": "map",
+            "selector": ":scope > div:nth-child(2)",
+            "piece": "bold",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "next-stays-plain",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(2)",
+            "piece": "Next",
+            "expect": { "fontWeight": "400" }
+        },
+        {
+            "id": "bold-gone-from-first-line",
+            "kind": "text",
+            "basis": "map",
+            "selector": ":scope > div:nth-child(1)",
+            "expect": { "equals": "Plain" }
+        },
+        { "id": "one-undo-puts-bold-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
