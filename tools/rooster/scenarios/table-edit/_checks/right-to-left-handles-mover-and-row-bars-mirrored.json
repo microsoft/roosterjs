@@ -19,5 +19,9 @@
             "tolerance": 2,
             "expect": { "leftGap": 1264 }
         }
-    ]
+    ],
+    "failsOnPurpose": {
+        "mover-past-the-top-right": ".claude/skills/verify-roosterjs/features/table-edit.md#gotchas",
+        "row-bars-past-the-right-edge": ".claude/skills/verify-roosterjs/features/table-edit.md#gotchas"
+    }
 }

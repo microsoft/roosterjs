@@ -14,5 +14,8 @@
                 ]
             }
         }
-    ]
+    ],
+    "failsOnPurpose": {
+        "new-column-right-of-c1": ".claude/skills/verify-roosterjs/features/table-edit.md#gotchas"
+    }
 }
