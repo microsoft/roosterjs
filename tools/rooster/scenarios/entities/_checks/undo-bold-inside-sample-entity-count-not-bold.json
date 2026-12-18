@@ -1,0 +1,15 @@
+{
+    "about": "Assumption: one Ctrl+Z after Ctrl+B also takes the bold off the entity's Count text, as it does everywhere else in the editor. Undo puts back the entity's own element, which the format changed in place, so on master Count: 0 stays bold and this fails on purpose. Needs maintainer confirmation.",
+    "checks": [
+        {
+            "id": "count-text-not-bold",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "._EType_SampleEntity span",
+            "text": "Count: 0",
+            "effective": true,
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

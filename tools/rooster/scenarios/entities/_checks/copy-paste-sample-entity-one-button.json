@@ -1,0 +1,14 @@
+{
+    "about": "Assumption: a pasted copy of the sample entity shows one Test entity button, like the entity it was copied from. On master, the copy carries the first entity's button, and the sample adds another when the pasted entity arrives (newEntity), so the copy shows two and this fails on purpose. Needs maintainer confirmation.",
+    "checks": [
+        {
+            "id": "one-button-each",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "._EType_SampleEntity button",
+            "expect": { "count": 2 }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

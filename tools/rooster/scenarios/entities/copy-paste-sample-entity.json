@@ -1,0 +1,11 @@
+{
+    "about": "Press Ctrl+M, select everything with Ctrl+A, copy with Ctrl+C, click the empty line below the entity, and paste with Ctrl+V. The paste adds a second read-only block entity with its own id, SampleEntity_1. The copy carries the first entity's Test entity button, and the sample adds another when the pasted entity arrives, so the copy shows two.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "key": "Control+m" },
+        { "key": "ControlOrMeta+a" },
+        { "key": "ControlOrMeta+c" },
+        { "click": { "selector": "#RoosterJsContentDiv > div:last-child" } },
+        { "key": "ControlOrMeta+v" }
+    ]
+}

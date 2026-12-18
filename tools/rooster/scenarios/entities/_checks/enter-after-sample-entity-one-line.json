@@ -1,0 +1,15 @@
+{
+    "about": "Assumption: one Enter right after a block entity adds one line, so After sits right below the entity. #3046's description says an Enter there shouldn't add an extra empty line, and its test splitParagraphTest.ts 'Implicit paragraph with selection marker only' has the split leave that paragraph empty and implicit by default, so it isn't written to the page. Since #3075, Enter keeps it (splitParagraphTest.ts 'Implicit paragraph with selection marker only and removeImplicitParagraph false'), so on master one Enter leaves an empty line between the entity and After, and this fails on purpose. Needs maintainer confirmation.",
+    "checks": [
+        {
+            "id": "after-right-below-the-entity",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "._E_EBlockEntityContainer + div",
+            "text": "After",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-removes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

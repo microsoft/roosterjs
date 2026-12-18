@@ -1,0 +1,20 @@
+{
+    "about": "One Ctrl+Z after Ctrl+B takes the bold off the empty lines (the map's house rule). Undo puts back the entity's own element rather than the copy in the snapshot (restoreSnapshotHTMLTest.ts 'HTML with block entity at root level, entity is already in editor | blockEntityContainer'), so whether the entity's Count text should lose its bold too is in undo-bold-inside-sample-entity-count-not-bold.json. No undo check: the scenario ends with Ctrl+Z.",
+    "checks": [
+        {
+            "id": "lines-not-bold",
+            "kind": "model",
+            "basis": "map",
+            "where": { "format": { "fontWeight": "bold" } },
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "entity-still-there",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "._EType_SampleEntity",
+            "expect": { "count": 1 }
+        },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

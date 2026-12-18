@@ -1,0 +1,49 @@
+{
+    "about": "A block entity inserted at the caret goes after the caret's paragraph, a new paragraph follows it when nothing did, and the caret stays where it was (insertEntityModelTest.ts 'insertEntityModel, block element, not focus after entity' > 'collapsed selection', the 'focus' position the sample uses). A new read-only entity gets contenteditable=false (EntityPluginTest.ts 'Handle conflict id'). What the entity shows is the demo sample's choice.",
+    "checks": [
+        {
+            "id": "one-entity",
+            "kind": "model",
+            "basis": "map",
+            "where": { "blockType": "Entity" },
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "entity-after-the-caret-line",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[1].entityFormat",
+            "expect": { "matches": { "entityType": "SampleEntity", "isReadonly": true } }
+        },
+        {
+            "id": "new-line-after-the-entity",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[2].blockType",
+            "expect": { "equals": "Paragraph" }
+        },
+        {
+            "id": "caret-stays-above",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments[0].segmentType",
+            "expect": { "equals": "SelectionMarker" }
+        },
+        {
+            "id": "read-only",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "._EType_SampleEntity",
+            "expect": { "count": 1, "attributes": { "contenteditable": "false" } }
+        },
+        {
+            "id": "sample-content-shows",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "._EType_SampleEntity",
+            "expect": { "contains": ["Count: 0", "Test entity"] }
+        },
+        { "id": "one-undo-removes-the-entity", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
