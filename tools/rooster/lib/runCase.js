@@ -11,7 +11,7 @@ const {
     finishChecks,
     verdictOf,
 } = require('./checks');
-const { Blocked, firstLine, writeJson, repoRoot } = require('./common');
+const { Blocked, firstLine, writeJson, repoRoot, oneLine } = require('./common');
 const { describeBuild } = require('./builds');
 
 const EXIT_CODES = { pass: 0, fail: 1, blocked: 2 };
@@ -246,7 +246,7 @@ async function drive(demo, result, { caseDef, sample, mode, outDir }) {
     result.observed.pageErrors = demo.pageErrors.slice();
     result.observed.consoleErrors = demo.consoleErrors.slice();
     result.observed.loadErrors = demo.loadErrors;
-    result.houseRules = await readHouseRules(demo, results, !!paste);
+    result.houseRules = await readHouseRules(demo, results, !!paste, state.text);
 
     const verdict = verdictOf(results);
     setVerdict(result, verdict.verdict, verdict.reasonCode, verdict.reason);
@@ -269,9 +269,10 @@ function describePlay({ paste, steps }, mode) {
  * blocked; only when the sample pastes), no page errors, and one Ctrl+Z undoes the last change.
  * They're reported, not part of the verdict; a check of kind undo or noPageErrors makes one count.
  * Without an undo check, this presses Ctrl+Z once more, after everything else is measured and
- * saved.
+ * saved. textBefore is the editor's text right before that Ctrl+Z, which undoRestores keeps with
+ * the text after it, for comparing two builds (see undoneChanges in common.js).
  */
-async function readHouseRules(demo, results, pasted) {
+async function readHouseRules(demo, results, pasted, textBefore) {
     const rules = {};
 
     if (pasted) {
@@ -298,18 +299,35 @@ async function readHouseRules(demo, results, pasted) {
     } else if (undoCheck) {
         const restored = undoCheck.undo.htmlRestored && undoCheck.undo.modelRestored !== false;
 
-        rules.undoRestores = {
-            ok: restored,
-            detail: restored
-                ? `One Ctrl+Z put the editor back to how it was before ${undoCheck.undo.change}.`
-                : `After one Ctrl+Z the editor still differs from before ${
-                      undoCheck.undo.change
-                  }. It shows: "${undoCheck.undo.textAfter.slice(0, 80)}"`,
-        };
+        try {
+            // The undo check's Ctrl+Z is the last thing the run did, so the editor still shows its
+            // result, all of it.
+            const after = await demo.readState({ styles: false });
+
+            rules.undoRestores = {
+                ok: restored,
+                detail: restored
+                    ? `One Ctrl+Z put the editor back to how it was before ${undoCheck.undo.change}.`
+                    : `After one Ctrl+Z the editor still differs from before ${
+                          undoCheck.undo.change
+                      }. It shows: "${undoCheck.undo.textAfter.slice(0, 80)}"`,
+                change: undoCheck.undo.change,
+                textBefore: oneLine(textBefore),
+                textAfter: oneLine(after.text),
+            };
+        } catch (error) {
+            rules.undoRestores = { ok: null, detail: `Couldn't check: ${firstLine(error)}` };
+        }
     } else {
         try {
             const undo = await demo.undo();
-            rules.undoRestores = { ok: undo.compared ? undo.restored : null, detail: undo.reason };
+            rules.undoRestores = {
+                ok: undo.compared ? undo.restored : null,
+                detail: undo.reason,
+                change: undo.change,
+                textBefore: oneLine(textBefore),
+                textAfter: oneLine(undo.after.text),
+            };
         } catch (error) {
             rules.undoRestores = { ok: null, detail: `Couldn't check: ${firstLine(error)}` };
         }

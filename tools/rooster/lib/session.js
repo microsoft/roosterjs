@@ -10,7 +10,7 @@ const { ensureBuild, isProcessAlive, describeBuild, describeCache } = require('.
 const { Demo, saveContentModels } = require('./demo');
 const { loadSample, indexEntryFor, sampleDigests } = require('./samples');
 const { INFERRED_SOURCE, UNREACHABLE_SOURCES } = require('./pasteSource');
-const { describeTarget } = require('./steps');
+const { describeTarget, macKeyWarnings } = require('./steps');
 const {
     normalizeChecks,
     readChecksFile,
@@ -20,7 +20,17 @@ const {
     basisLabel,
 } = require('./checks');
 
-const { repoRoot, personalRoot, Blocked, UsageError, firstLine, short, sleep, writeJson } = common;
+const {
+    repoRoot,
+    personalRoot,
+    Blocked,
+    UsageError,
+    firstLine,
+    short,
+    sleep,
+    writeJson,
+    describeRecordingProblem,
+} = common;
 const sessionsRoot = path.join(personalRoot, 'sessions');
 const roosterScript = path.join(__dirname, '..', 'rooster.js');
 const EXIT_CODES = { pass: 0, fail: 1, blocked: 2 };
@@ -381,6 +391,7 @@ async function handle(demo, session, request, count) {
                 request.file || path.join(session.evidenceDir, `${pad(count)}-screenshot.png`);
             await demo.screenshot(file, {
                 selector: request.selector,
+                onPage: request.page,
                 scale: request.scale,
                 padding: request.padding || 0,
             });
@@ -476,6 +487,7 @@ async function observe(demo, session, request, count) {
             }
         }
     } else if (request.command == 'key') {
+        record.warnings = macKeyWarnings([{ key: request.keys }], () => 'This key command');
         record.step = await demo.pressEach(`the keys ${request.keys.join(', ')}`, request.keys);
     } else if (request.command == 'click') {
         record.step = await demo.act(`the click on ${describeTarget(request.target)}`, () =>
@@ -518,7 +530,7 @@ async function observe(demo, session, request, count) {
 
         if (checks.some(check => check.kind == 'undo')) {
             // The undo check pressed Ctrl+Z; redo the last change so the session can keep going.
-            const redo = await demo.redo(state.html || '');
+            const redo = await demo.redo(state);
             record.redo = { restored: redo.restored, keys: redo.keys || null, reason: redo.reason };
         }
 
@@ -529,14 +541,24 @@ async function observe(demo, session, request, count) {
             return copy;
         });
         Object.assign(record, verdictOf(results));
+    } else if (request.command == 'undo') {
+        // Like an undo check: one Ctrl+Z that doesn't put the editor back fails, and one that
+        // rooster can't compare, after an undo or with nothing changed yet, is blocked.
+        Object.assign(record, {
+            verdict: !record.undo.compared ? 'blocked' : record.undo.restored ? 'pass' : 'fail',
+            reasonCode: !record.undo.compared
+                ? 'check-unavailable'
+                : record.undo.restored
+                ? 'observed'
+                : 'undo-mismatch',
+            reason: record.undo.reason,
+        });
     } else {
         Object.assign(record, {
             verdict: 'pass',
             reasonCode: 'observed',
             reason:
-                request.command == 'undo'
-                    ? record.undo.reason
-                    : request.command == 'key' || request.command == 'click'
+                request.command == 'key' || request.command == 'click'
                     ? `${describeStep(record.step)} Saved what the editor shows now.`
                     : `Saved what the editor shows${
                           record.steps ? ' after the steps' : record.paste ? ' after the paste' : ''
@@ -647,6 +669,7 @@ async function drive(options) {
     }
     if (options.command == 'screenshot') {
         request.selector = options.selector || null;
+        request.page = !!options.page;
         request.scale = options.scale ? Number(options.scale) : 1;
         request.padding = options.padding !== undefined ? Number(options.padding) : 0;
 
@@ -656,6 +679,10 @@ async function drive(options) {
             throw new UsageError('--padding must be a number of px from 0 to 400.');
         } else if (options.padding !== undefined && !request.selector) {
             throw new UsageError('--padding goes with --selector: room around that element.');
+        } else if (request.page && !request.selector) {
+            throw new UsageError(
+                '--page goes with --selector: look for that element anywhere on the page.'
+            );
         }
     }
     if (options.out) {
@@ -676,7 +703,6 @@ async function drive(options) {
 
 function printReply(reply) {
     if (reply.paste) {
-        const source = reply.paste.pasteSource;
         console.log(
             `Pasted ${reply.paste.sample} (${
                 reply.mode == 'browser' ? 'browser paste, Ctrl+V' : reply.mode
@@ -684,9 +710,17 @@ function printReply(reply) {
                 reply.browser.version
             }.`
         );
-        (reply.sample.warnings || []).forEach(warning =>
-            console.log(`${warning.level == 'warning' ? 'Warning' : 'Note'}: ${warning.text}`)
-        );
+    }
+    // What to know about the sample, such as a Word copy a script made, or the keys, such as one
+    // a Mac sends as something else.
+    [
+        ...((reply.sample && reply.sample.warnings) || []),
+        ...(reply.warnings || []),
+    ].forEach(warning =>
+        console.log(`${warning.level == 'warning' ? 'Warning' : 'Note'}: ${warning.text}`)
+    );
+    if (reply.paste) {
+        const source = reply.paste.pasteSource;
         console.log(
             source.source
                 ? `Paste path: ${source.source} (inferred: ${source.evidence})`
@@ -821,6 +855,7 @@ async function doctor(options) {
     const items = [];
     const add = (ok, label, detail, optional) => items.push({ ok, label, detail, optional });
     const { chromium } = require('playwright-core');
+    let clipProblem;
 
     add(true, 'Node', process.version);
     add(true, 'playwright-core', common.getHarnessInfo().playwrightCore);
@@ -830,6 +865,9 @@ async function doctor(options) {
         try {
             const browser = await chromium.launch({ channel, headless: true });
             add(true, `Browser ${channel}`, browser.version(), channel != 'msedge');
+            if (clipProblem === undefined) {
+                clipProblem = await recordingProblem(browser);
+            }
             await browser.close();
         } catch (error) {
             add(false, `Browser ${channel}`, firstLine(error), channel != 'msedge');
@@ -850,20 +888,15 @@ async function doctor(options) {
     }
 
     add(true, 'Build cache', describeCache());
-
-    const ffmpegRoot = path.join(
-        process.env.LOCALAPPDATA || path.join(require('os').homedir(), '.cache'),
-        'ms-playwright'
-    );
-    const hasFfmpeg =
-        fs.existsSync(ffmpegRoot) &&
-        fs.readdirSync(ffmpegRoot).some(name => name.startsWith('ffmpeg'));
+    // Optional: sessions and diff don't record, so they work without it.
     add(
-        hasFfmpeg,
-        'ffmpeg for clips',
-        hasFfmpeg
-            ? 'installed'
-            : 'missing: node node_modules/playwright-core/cli.js install ffmpeg',
+        clipProblem === null,
+        'ffmpeg, which run and verify need to record their clips',
+        clipProblem === null
+            ? 'a page that records a clip opens'
+            : clipProblem === undefined
+            ? 'no browser to try it in'
+            : `run and verify are blocked: ${describeRecordingProblem(clipProblem)}`,
         true
     );
 
@@ -900,6 +933,32 @@ async function doctor(options) {
     const ok = items.every(item => item.ok || item.optional);
     console.log(ok ? 'Healthy.' : 'Not healthy. Fix the ✗ items, then run doctor again.');
     return ok ? 0 : 2;
+}
+
+/**
+ * Why browser can't open a page that records a clip, as run and verify do, or null when it can.
+ * Playwright records with its own ffmpeg, from where it keeps its downloads
+ * (PLAYWRIGHT_BROWSERS_PATH, or its own folder), so this finds a missing one wherever it looks.
+ */
+async function recordingProblem(browser) {
+    let dir = null;
+    let context = null;
+
+    try {
+        dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'rooster-clip-'));
+        context = await browser.newContext({ recordVideo: { dir } });
+        await context.newPage();
+        return null;
+    } catch (error) {
+        return firstLine(error);
+    } finally {
+        if (context) {
+            await context.close().catch(() => {});
+        }
+        if (dir) {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    }
 }
 
 async function down(options) {

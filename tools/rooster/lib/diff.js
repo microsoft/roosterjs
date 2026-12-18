@@ -7,7 +7,19 @@ const { ensureBuild, describeBuild } = require('./builds');
 const { Demo } = require('./demo');
 const { findSamples, sampleDigests } = require('./samples');
 
-const { repoRoot, Blocked, UsageError, firstLine, seconds, short, writeJson } = common;
+const {
+    repoRoot,
+    Blocked,
+    UsageError,
+    firstLine,
+    seconds,
+    short,
+    writeJson,
+    oneLine,
+    clip,
+    showTextChange,
+    undoneChanges,
+} = common;
 const { INFERRED_SOURCE, UNREACHABLE_SOURCES } = require('./pasteSource');
 const DIFF_SCHEMA = 1;
 const MAX_LISTED = 12;
@@ -15,8 +27,8 @@ const MAX_LISTED = 12;
 /**
  * rooster diff: play every sample in the base and the candidate builds (paste each clipboard, take
  * each scenario's steps), then report every difference in the Content Model, rendered HTML,
- * computed styles, and text, plus the house rules on each side: a paste was handled, no page
- * errors, and one Ctrl+Z undoes the last change.
+ * computed styles, text, and what one Ctrl+Z takes back, plus the house rules on each side: a paste
+ * was handled, no page errors, and one Ctrl+Z undoes the last change.
  */
 async function runDiff(options) {
     const started = Date.now();
@@ -69,6 +81,7 @@ async function runDiff(options) {
             'HTML: compared one tag per line.',
             'Styles: computed values of key properties for every element, matched by tag path.',
             'Text styles: the style each character of visible text shows, with the words lined up.',
+            'Undo: when one Ctrl+Z put the editor back on both sides, the change it took back, and from the same text, the text it left.',
         ],
         warnings: [
             ...['base', 'candidate'].flatMap(side =>
@@ -107,60 +120,75 @@ async function runDiff(options) {
         return finish(report, out, log, started);
     }
 
-    let runs;
+    // Every browser the run starts, so each one closes however the run ends: one left open keeps
+    // the process from exiting.
+    const demos = [];
 
     try {
-        runs = await Promise.all(
+        // Both sides finish before a failure is reported, so neither keeps running unwatched.
+        const settled = await Promise.allSettled(
             ['base', 'candidate'].map(side =>
-                runSide(side, builds[side], Object.values(builds), samples, options, out, log)
+                runSide(
+                    side,
+                    builds[side],
+                    Object.values(builds),
+                    samples,
+                    options,
+                    out,
+                    log,
+                    demos
+                )
             )
         );
-    } catch (error) {
-        report.outcome = 'blocked';
-        report.summary = `Couldn't run: ${
-            error instanceof Blocked ? error.message : firstLine(error)
-        }`;
+        const failed = settled.find(result => result.status == 'rejected');
+
+        if (failed) {
+            report.outcome = 'blocked';
+            report.summary = `Couldn't run: ${
+                failed.reason instanceof Blocked ? failed.reason.message : firstLine(failed.reason)
+            }`;
+            return finish(report, out, log, started);
+        }
+
+        const [baseRuns, candidateRuns] = settled.map(result => result.value);
+
+        report.browser = baseRuns.browser;
+        samples.forEach((sample, index) => {
+            report.samples.push(
+                compareSample(sample, baseRuns.results[index], candidateRuns.results[index])
+            );
+        });
+
+        const changed = report.samples.filter(item => item.status == 'changed');
+        const broken = report.samples.filter(item => item.houseRuleFailures.length);
+        const blocked = report.samples.filter(item => item.status == 'blocked');
+        const noted = report.samples.filter(item => item.warnings.length);
+
+        for (const item of changed) {
+            item.sideBySide = await composeSideBySide(baseRuns.demo, item, report, out);
+        }
+
+        report.outcome = blocked.length
+            ? 'blocked'
+            : changed.length || broken.length
+            ? 'different'
+            : 'same';
+        const modelOnly = changed.filter(item => !item.visible && !item.differences.undo).length;
+        report.summary =
+            `${samples.length} samples: ${changed.length} changed${
+                modelOnly ? ` (${modelOnly} only in the Content Model)` : ''
+            }, ${samples.length - changed.length - blocked.length} the same` +
+            (blocked.length ? `, ${blocked.length} couldn't run` : '') +
+            (broken.length
+                ? `; house rules broken on ${broken.length}`
+                : '; house rules held on every sample') +
+            (noted.length ? `; notes on ${noted.length}` : '') +
+            '.';
+
         return finish(report, out, log, started);
+    } finally {
+        await Promise.all(demos.map(demo => demo.close()));
     }
-
-    const [baseRuns, candidateRuns] = runs;
-
-    report.browser = baseRuns.browser;
-    samples.forEach((sample, index) => {
-        report.samples.push(
-            compareSample(sample, baseRuns.results[index], candidateRuns.results[index])
-        );
-    });
-
-    const changed = report.samples.filter(item => item.status == 'changed');
-    const broken = report.samples.filter(item => item.houseRuleFailures.length);
-    const blocked = report.samples.filter(item => item.status == 'blocked');
-    const noted = report.samples.filter(item => item.warnings.length);
-
-    for (const item of changed) {
-        item.sideBySide = await composeSideBySide(baseRuns.demo, item, report, out);
-    }
-    await baseRuns.demo.close();
-    await candidateRuns.demo.close();
-
-    report.outcome = blocked.length
-        ? 'blocked'
-        : changed.length || broken.length
-        ? 'different'
-        : 'same';
-    const modelOnly = changed.filter(item => !item.visible).length;
-    report.summary =
-        `${samples.length} samples: ${changed.length} changed${
-            modelOnly ? ` (${modelOnly} only in the Content Model)` : ''
-        }, ${samples.length - changed.length - blocked.length} the same` +
-        (blocked.length ? `, ${blocked.length} couldn't run` : '') +
-        (broken.length
-            ? `; house rules broken on ${broken.length}`
-            : '; house rules held on every sample') +
-        (noted.length ? `; notes on ${noted.length}` : '') +
-        '.';
-
-    return finish(report, out, log, started);
 }
 
 function describeSide(build, input) {
@@ -179,7 +207,7 @@ function describeSide(build, input) {
     };
 }
 
-async function runSide(side, build, knownBuilds, samples, options, out, log) {
+async function runSide(side, build, knownBuilds, samples, options, out, log, demos) {
     const results = [];
     const demo = await Demo.launch({
         build,
@@ -187,6 +215,8 @@ async function runSide(side, build, knownBuilds, samples, options, out, log) {
         channel: options.browser,
         headed: options.headed,
     });
+
+    demos.push(demo);
 
     for (const sample of samples) {
         const dir = path.join(out, 'samples', safeName(sample.name), side);
@@ -257,7 +287,13 @@ async function runSide(side, build, knownBuilds, samples, options, out, log) {
             // can't be checked; compareSample notes that.
             if (played && demo.lastChange && demo.lastChange.before) {
                 const undo = await demo.undo();
-                result.houseRules.undoRestores = { ok: undo.restored, detail: undo.reason };
+                result.houseRules.undoRestores = {
+                    ok: undo.restored,
+                    detail: undo.reason,
+                    change: undo.change,
+                    textBefore: oneLine(state.text),
+                    textAfter: oneLine(undo.after.text),
+                };
             } else if (played && demo.lastChange) {
                 result.undoNotChecked = demo.lastChange.unknown;
             }
@@ -321,6 +357,7 @@ function compareSample(sample, base, candidate) {
             styles: [],
             textRuns: [],
             text: null,
+            undo: null,
         },
         summary: [],
         evidence: path.dirname(base.dir),
@@ -399,6 +436,22 @@ function compareSample(sample, base, candidate) {
             `Paste path: ${item.pasteSource.base || 'unavailable'} → ${
                 item.pasteSource.candidate || 'unavailable'
             }`
+        );
+    }
+
+    // On one build, the undo house rule takes an undo step the editor makes on its own while text
+    // is typed as the last change, so only a second build shows one coming or going.
+    item.differences.undo = undoneChanges(base.houseRules, candidate.houseRules);
+    if (item.differences.undo) {
+        const { base: before, candidate: after } = item.differences.undo;
+        // With the same change, it's the text it left that differs (see undoneChanges).
+        const left =
+            before.change == after.change && showTextChange(before.textAfter, after.textAfter);
+
+        item.summary.push(
+            left
+                ? `Undo: one Ctrl+Z took back ${before.change}, leaving "${left.base}" → "${left.candidate}"`
+                : `Undo: one Ctrl+Z took back ${before.change} → ${after.change}`
         );
     }
     if (item.differences.text) {
@@ -481,7 +534,10 @@ function compareSample(sample, base, candidate) {
         item.differences.html.length > 0;
 
     item.visible = hasVisibleDifferences;
-    item.status = hasVisibleDifferences || item.differences.model.length > 0 ? 'changed' : 'same';
+    item.status =
+        hasVisibleDifferences || item.differences.model.length > 0 || item.differences.undo
+            ? 'changed'
+            : 'same';
     return item;
 }
 
@@ -628,7 +684,11 @@ function diffTextRuns(baseRuns, candidateRuns, styleChanges) {
         }
         last = [i, j];
 
-        for (let k = 0; k < baseWords[i].text.length; k++) {
+        // shownChars holds a character to an entry, and an emoji is one character but two UTF-16
+        // units of a word's text, so count the word's characters.
+        const length = Array.from(baseWords[i].text).length;
+
+        for (let k = 0; k < length; k++) {
             const baseChar = baseChars[baseWords[i].start + k];
             const baseRun = baseRuns[baseChar.run];
             const candidateRun = candidateRuns[candidateChars[candidateWords[j].start + k].run];
@@ -788,39 +848,6 @@ function countChanges(baseStyles, candidateStyles) {
         .sort()
         .filter(tag => (base[tag] || 0) != (candidate[tag] || 0))
         .map(tag => ({ tag, base: base[tag] || 0, candidate: candidate[tag] || 0 }));
-}
-
-/**
- * The part of the text that changed, with a little context, on one line; null when the two read
- * the same on one line (only line breaks or spaces changed).
- */
-function showTextChange(baseText, candidateText) {
-    const a = oneLine(baseText);
-    const b = oneLine(candidateText);
-
-    if (a == b) {
-        return null;
-    }
-
-    let start = 0;
-    let endA = a.length;
-    let endB = b.length;
-
-    while (start < a.length && start < b.length && a[start] == b[start]) {
-        start++;
-    }
-    while (endA > start && endB > start && a[endA - 1] == b[endB - 1]) {
-        endA--;
-        endB--;
-    }
-
-    const from = Math.max(0, start - 20);
-    const piece = (text, end) => {
-        const to = Math.min(text.length, Math.max(end, start) + 20);
-        return clip(`${from ? '…' : ''}${text.slice(from, to)}${to < text.length ? '…' : ''}`, 80);
-    };
-
-    return { base: piece(a, endA), candidate: piece(b, endB) };
 }
 
 /**
@@ -999,15 +1026,6 @@ function safeName(name) {
 
 function show(value) {
     return value === undefined ? '(none)' : clip(JSON.stringify(value), 80);
-}
-
-function oneLine(text) {
-    return (text || '').replace(/\s+/g, ' ').trim();
-}
-
-function clip(text, length = 60) {
-    const value = String(text);
-    return value.length > length ? value.slice(0, length - 1) + '…' : value;
 }
 
 function escapeHtml(text) {

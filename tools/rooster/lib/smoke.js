@@ -21,6 +21,68 @@ const SCRIPTED_WORD_SAMPLE = wordCopy('<o:DoNotRelyOnCSS/><o:PixelsPerInch>0</o:
 const MASKED_SCRIPTED_WORD_SAMPLE = wordCopy('<o:PixelsPerInch>■</o:PixelsPerInch>');
 const NO_CSS_WORD_SAMPLE = wordCopy('<o:DoNotRelyOnCSS/><o:PixelsPerInch>120</o:PixelsPerInch>');
 const SCENARIO = 'tools/rooster/scenarios/tables/merge-row-with-outside-borders.json';
+// Each emoji is two UTF-16 code units but one character, before styled text.
+const EMOJI_SAMPLE = '<p>😊😊<b>Bold</b>Plain</p>';
+// A 40px red square. Clicking it starts an image edit, which wraps it in a span.
+const IMAGE_SAMPLE =
+    '<p>Before <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAIAAAADnC86AAAALklEQVR4nO3NMQ0AAAgDsImbfERhgoSnSf9m2hcRi8VisVgsFovFYrFYLBaL7yziWU15AyKD5gAAAABJRU5ErkJggg==" alt="red square"> after</p>';
+const click = target => ({ click: target });
+const inEditor = click({ selector: '#RoosterJsContentDiv' });
+// Home acts differently on a Mac. Typing that carries on from one step into the next is one undo
+// step in the editor, so one Ctrl+Z takes both steps' text away.
+const TYPE_ON_SCENARIO = {
+    about: 'rooster smoke test: press Home, then type on across two steps',
+    steps: [inEditor, { key: 'Home' }, { type: 'abc' }, { type: 'def' }],
+};
+// Auto-format makes the list an undo step of its own.
+const AUTO_FORMAT_SCENARIO = {
+    about: 'rooster smoke test: type "1. " to start a numbered list',
+    steps: [inEditor, { type: '1. ' }],
+};
+// A Hebrew letter is a key press, as a Hebrew layout sends it, so the editor's undo counts the
+// typing. After the first letter, auto direction makes the line right to left, an undo step of its
+// own, so one Ctrl+Z takes back only the typing after it.
+const HEBREW_SCENARIO = {
+    about: 'rooster smoke test: type Hebrew on a new line',
+    steps: [inEditor, { type: 'Hi' }, { key: 'Enter' }, { type: 'שלום' }],
+};
+// rooster types an emoji, a keycap, and CJK and fullwidth punctuation as text input, without a key
+// press, and the editor's undo doesn't count text input, so one Ctrl+Z goes back past the Enter
+// too. Any one of them sent as a key press would make the undo check pass.
+const TEXT_INPUT_SCENARIO = {
+    about: 'rooster smoke test: type an emoji, a keycap, and CJK punctuation on a new line',
+    steps: [inEditor, { type: 'Hi' }, { key: 'Enter' }, { type: '😀1️⃣。！' }],
+};
+// A Latin-1 symbol, such as ° or ±, has a key on some layouts, so it's a key press, which the
+// editor's undo counts, and one Ctrl+Z takes back just the symbols.
+const LATIN1_SCENARIO = {
+    about: 'rooster smoke test: type Latin-1 symbols on a new line',
+    steps: [inEditor, { type: 'Hi' }, { key: 'Enter' }, { type: '°±' }],
+};
+// Code names, such as Digit1 and Period, type characters, so they split like typed text: "1." is
+// one part, and the space that starts the list is the next, the editor's own undo step.
+const CODE_KEYS_SCENARIO = {
+    about: 'rooster smoke test: press Digit1, Period, and Space to start a numbered list',
+    steps: [inEditor, { key: ['Digit1', 'Period', 'Space'] }],
+};
+// Four of the menu's items contain "LowerAlpha", and one is exactly that.
+const EXACT_TEXT_SCENARIO = {
+    about: 'rooster smoke test: a text target several visible items contain',
+    steps: [
+        click({ label: 'Paragraph' }),
+        inEditor,
+        click({ label: 'Numbered List' }),
+        { type: 'One' },
+        click({ label: 'Set ordered list style' }),
+        click({ text: 'LowerAlpha' }),
+    ],
+};
+// An emoji comes as text input without a key press, which the editor's undo doesn't count, so
+// the scenario ends with Enter, an undo step of its own.
+const EMOJI_SCENARIO = {
+    about: 'rooster smoke test: type an emoji, then Enter',
+    steps: [inEditor, { type: 'Hi 😀' }, { key: 'Enter' }],
+};
 
 /**
  * The documented first drive, run the way an agent runs it: every step is its own
@@ -33,7 +95,15 @@ const SCENARIO = 'tools/rooster/scenarios/tables/merge-row-with-outside-borders.
  * checks without a selector, the items that can't fail markersMatchText, the "(Ctrl)" paste
  * options after a key, an undo check after one pastes again, verify with one build on both
  * sides, and the warning and note for Word copies that look script-made or have "Rely on CSS"
- * off. Only a failed up stops the steps after it.
+ * off. It also covers what feature maps ran into: emoji in a css piece and in diff, an undo that
+ * doesn't put the editor back, auto-format's and auto direction's own undo steps, Hebrew and
+ * Latin-1 symbols typed as key presses and emoji and CJK punctuation as text input, code names
+ * such as Digit1 typed as characters, keys that act differently on a Mac, a text target several
+ * visible elements match, a click on a covered button, a screenshot of a dialog, which a selector
+ * without --page doesn't reach, and redo and Ctrl+X after an image edit starts. And without
+ * ffmpeg, doctor must say run and verify are blocked, and run must be. On a Mac, the steps that
+ * press such a key must be blocked, and the steps that build on them are skipped. Only a failed up
+ * stops the steps after it.
  */
 async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const started = Date.now();
@@ -50,6 +120,18 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const pseudoChecksFile = path.join(out, 'css-pseudo-checks.json');
     const scenarioChecksFile = path.join(out, 'scenario-checks.json');
     const undoChecksFile = path.join(out, 'undo-checks.json');
+    const emojiSample = path.join(out, 'emoji.html');
+    const imageSample = path.join(out, 'image.html');
+    const emojiChecksFile = path.join(out, 'emoji-checks.json');
+    const typeOnScenario = path.join(out, 'type-on.json');
+    const autoFormatScenario = path.join(out, 'auto-format-list.json');
+    const hebrewScenario = path.join(out, 'hebrew-on-a-new-line.json');
+    const textInputScenario = path.join(out, 'text-input-on-a-new-line.json');
+    const latin1Scenario = path.join(out, 'latin1-on-a-new-line.json');
+    const codeKeysScenario = path.join(out, 'code-keys-list.json');
+    const exactTextScenario = path.join(out, 'exact-text-target.json');
+    const exactTextChecksFile = path.join(out, 'exact-text-checks.json');
+    const emojiScenarios = path.join(out, 'emoji-scenarios');
     const checks = [
         { id: 'has-list', kind: 'dom', selector: 'li', expect: { min: 1 } },
         { id: 'no-errors', kind: 'noPageErrors' },
@@ -123,12 +205,56 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
         about: 'rooster smoke test: undo only',
         checks: [{ id: 'undo', kind: 'undo' }],
     });
+    fs.writeFileSync(emojiSample, EMOJI_SAMPLE);
+    fs.writeFileSync(imageSample, IMAGE_SAMPLE);
+    writeJson(emojiChecksFile, {
+        about: 'rooster smoke test: css pieces after emoji',
+        checks: [
+            { id: 'bold-piece', kind: 'css', piece: 'Bold', expect: { fontWeight: '700' } },
+            { id: 'plain-piece', kind: 'css', piece: 'Plain', expect: { fontWeight: '400' } },
+        ],
+    });
+    writeJson(typeOnScenario, TYPE_ON_SCENARIO);
+    writeJson(autoFormatScenario, AUTO_FORMAT_SCENARIO);
+    writeJson(hebrewScenario, HEBREW_SCENARIO);
+    writeJson(textInputScenario, TEXT_INPUT_SCENARIO);
+    writeJson(latin1Scenario, LATIN1_SCENARIO);
+    writeJson(codeKeysScenario, CODE_KEYS_SCENARIO);
+    writeJson(exactTextScenario, EXACT_TEXT_SCENARIO);
+    writeJson(exactTextChecksFile, {
+        about: 'rooster smoke test: the item whose whole text the target is',
+        checks: [
+            {
+                id: 'lower-alpha',
+                kind: 'css',
+                selector: 'ol',
+                expect: { listStyleType: 'lower-alpha' },
+            },
+        ],
+    });
+    writeJson(path.join(emojiScenarios, 'type-an-emoji.json'), EMOJI_SCENARIO);
 
     const at = name => path.join(out, name);
     const sampleSha256 = sha256(fs.readFileSync(path.join(repoRoot, SAMPLE)));
+
+    // An empty folder for Playwright's downloads, so it has no ffmpeg.
+    fs.mkdirSync(at('no-ffmpeg'), { recursive: true });
+
     const steps = [
         { args: ['up', '--sha', sha, '--session', session, '--browser', browser, '--detach'] },
         { args: ['doctor', '--session', session] },
+        // run and verify record a clip with Playwright's ffmpeg, so doctor finds a missing one
+        // wherever Playwright looks: here, an empty folder. Sessions and diff don't record, so
+        // doctor stays healthy.
+        {
+            args: ['doctor', '--session', session],
+            env: { PLAYWRIGHT_BROWSERS_PATH: at('no-ffmpeg') },
+            check: result =>
+                printedProblem(
+                    result,
+                    /^- ffmpeg, which run and verify need to record their clips: run and verify are blocked: .+ Install Playwright's ffmpeg with node node_modules\/playwright-core\/cli\.js install ffmpeg\.$/m
+                ),
+        },
         {
             args: ['paste', SAMPLE, '--session', session, '--out', at('paste')],
             check: () => [
@@ -237,11 +363,13 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
         // The "(Ctrl)" button still shows, so Control opens its options and leaves them open.
         {
             args: ['key', 'Control+i', '--session', session, '--out', at('key-options')],
+            mac: 'blocked',
             check: () =>
                 pasteOptionsProblem(at('key-options'), 'button', 'options', /pastes again/),
         },
         {
             args: ['key', 'Escape', '--session', session, '--out', at('key-close')],
+            mac: 'skip',
             check: () => pasteOptionsProblem(at('key-close'), 'options', 'none', /closed them/),
         },
         // Paste text from the "(Ctrl)" options pastes again, and the editor undoes each paste on
@@ -287,6 +415,235 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
                 printedProblem(result, /^Note: The sample was copied with Word's "Rely on CSS/m),
             ],
         },
+        // A css piece counts characters, and each emoji before it is one.
+        {
+            args: [
+                'paste',
+                emojiSample,
+                '--session',
+                session,
+                '--checks',
+                emojiChecksFile,
+                '--out',
+                at('paste-emoji'),
+            ],
+        },
+        // Home acts differently on a Mac, so play warns. The last step's typing carries on from
+        // the step before, so one undo doesn't put back what that step started from, and the
+        // next undo has nothing to compare.
+        {
+            args: ['play', typeOnScenario, '--session', session, '--out', at('play-type-on')],
+            mac: 'blocked',
+            check: result =>
+                printedProblem(
+                    result,
+                    /^Warning: Step 2 presses Home, which on a Mac scrolls to the top/m
+                ),
+        },
+        {
+            args: ['undo', '--session', session, '--out', at('undo-type-on')],
+            code: 1,
+            mac: 'skip',
+            check: result =>
+                printedProblem(result, /^FAIL: After one Ctrl\+Z the editor still differs/m),
+        },
+        { args: ['undo', '--session', session, '--out', at('undo-again')], code: 2, mac: 'skip' },
+        // Auto-format's list is an undo step of its own, so one Ctrl+Z undoes just that.
+        {
+            args: [
+                'play',
+                autoFormatScenario,
+                '--session',
+                session,
+                '--checks',
+                undoChecksFile,
+                '--out',
+                at('play-auto-format'),
+            ],
+        },
+        {
+            args: [
+                'play',
+                hebrewScenario,
+                '--session',
+                session,
+                '--checks',
+                undoChecksFile,
+                '--out',
+                at('play-hebrew'),
+            ],
+            check: result =>
+                printedProblem(
+                    result,
+                    /^PASS: One Ctrl\+Z put the editor back to how it was before the typing in step 4 \(type "שלום"\) after the editor's own Format change\./m
+                ),
+        },
+        {
+            args: [
+                'play',
+                textInputScenario,
+                '--session',
+                session,
+                '--checks',
+                undoChecksFile,
+                '--out',
+                at('play-text-input'),
+            ],
+            code: 1,
+            check: result =>
+                printedProblem(
+                    result,
+                    /^FAIL: After one Ctrl\+Z the editor still differs from before step 4 \(type "😀1️⃣。！"\)/m
+                ),
+        },
+        {
+            args: [
+                'play',
+                latin1Scenario,
+                '--session',
+                session,
+                '--checks',
+                undoChecksFile,
+                '--out',
+                at('play-latin1'),
+            ],
+            check: result =>
+                printedProblem(
+                    result,
+                    /^PASS: One Ctrl\+Z put the editor back to how it was before step 4 \(type "°±"\)\./m
+                ),
+        },
+        {
+            args: [
+                'play',
+                codeKeysScenario,
+                '--session',
+                session,
+                '--checks',
+                undoChecksFile,
+                '--out',
+                at('play-code-keys'),
+            ],
+            check: result =>
+                printedProblem(
+                    result,
+                    /^PASS: One Ctrl\+Z put the editor back to how it was before the editor's own AutoFormat change in Space, part 2 of step 2 \(press Digit1, Period, Space\)\./m
+                ),
+        },
+        {
+            args: ['key', 'Home', '--session', session, '--out', at('key-home')],
+            mac: 'blocked',
+            check: result =>
+                printedProblem(
+                    result,
+                    /^Warning: This key command presses Home, which on a Mac scrolls to the top/m
+                ),
+        },
+        // Of the visible items that contain the text, one is exactly it; with none, every
+        // visible one is named with its nth.
+        {
+            args: [
+                'play',
+                exactTextScenario,
+                '--session',
+                session,
+                '--checks',
+                exactTextChecksFile,
+                '--out',
+                at('play-exact'),
+            ],
+        },
+        {
+            args: ['click', '--label', 'Set ordered list style', '--session', session],
+        },
+        {
+            args: ['click', '--text', 'Alpha', '--session', session],
+            code: 2,
+            check: result =>
+                printedProblem(
+                    result,
+                    /visible elements match the text "Alpha": nth \d+ is <\w+> "LowerAlpha"/
+                ),
+        },
+        { args: ['key', 'Escape', '--session', session] },
+        // The Insert link dialog covers the ribbon, and a screenshot can crop to it.
+        { args: ['click', '--label', 'Insert', '--session', session] },
+        { args: ['click', '--label', 'Insert link', '--session', session] },
+        {
+            args: ['click', '--label', 'Insert table', '--session', session],
+            code: 2,
+            check: result =>
+                printedProblem(
+                    result,
+                    /Couldn't click the label "Insert table": <.+ covers it, so a user's click would land on that instead/
+                ),
+        },
+        // A selector looks only in the editor, unless --page.
+        {
+            args: [
+                'screenshot',
+                at('dialog-in-editor.png'),
+                '--session',
+                session,
+                '--selector',
+                '.ms-Dialog-main',
+            ],
+            code: 2,
+            check: result =>
+                printedProblem(
+                    result,
+                    /^BLOCKED: Nothing in the editor matches \.ms-Dialog-main\./m
+                ),
+        },
+        {
+            args: [
+                'screenshot',
+                at('dialog.png'),
+                '--session',
+                session,
+                '--selector',
+                '.ms-Dialog-main',
+                '--page',
+            ],
+        },
+        { args: ['key', 'Escape', '--session', session] },
+        // An image edit's wrapper isn't content, for redo either: the redo after the undo check
+        // brings back the paste, without the wrapper.
+        { args: ['paste', imageSample, '--session', session, '--out', at('paste-image')] },
+        { args: ['click', '--selector', '#RoosterJsContentDiv img', '--session', session] },
+        {
+            args: [
+                'observe',
+                '--session',
+                session,
+                '--checks',
+                undoChecksFile,
+                '--out',
+                at('observe-image-undo'),
+            ],
+            check: result =>
+                printedProblem(result, /^Redo after the undo check: \S+ redid the paste\./m),
+        },
+        // The Ctrl of Ctrl+X ends the image edit, which isn't content either, so one Ctrl+Z puts
+        // back what the keys cut.
+        { args: ['click', '--selector', '#RoosterJsContentDiv img', '--session', session] },
+        {
+            args: [
+                'key',
+                'ControlOrMeta+x',
+                '--session',
+                session,
+                '--checks',
+                undoChecksFile,
+                '--out',
+                at('key-cut-image'),
+            ],
+            check: result =>
+                printedProblem(
+                    result,
+                    /^PASS: One Ctrl\+Z put the editor back to how it was before the keys ControlOrMeta\+x\./m
+                ),
+        },
         { args: ['down', '--session', session] },
         { args: ['checks'] },
         {
@@ -306,6 +663,27 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
                 liveModelProblem(at('run'), 'result.json'),
                 sampleWarningsProblem(at('run'), 'result.json', []),
             ],
+        },
+        // Without ffmpeg, Playwright can't open the page run records its clip from.
+        {
+            args: [
+                'run',
+                '--sample',
+                SAMPLE,
+                '--checks',
+                checksFile,
+                '--sha',
+                sha,
+                '--out',
+                at('run-no-ffmpeg'),
+            ],
+            env: { PLAYWRIGHT_BROWSERS_PATH: at('no-ffmpeg') },
+            code: 2,
+            check: result =>
+                printedProblem(
+                    result,
+                    /run: BLOCKED: Couldn't open a page that records a clip: .+ Install Playwright's ffmpeg with node node_modules\/playwright-core\/cli\.js install ffmpeg\./
+                ),
         },
         {
             args: [
@@ -348,15 +726,45 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
                 ),
             ],
         },
+        // diff walks text by characters, and an emoji is one.
+        {
+            args: [
+                'diff',
+                '--base',
+                sha,
+                '--candidate',
+                sha,
+                '--samples',
+                emojiScenarios,
+                '--browser',
+                browser,
+                '--out',
+                at('diff-emoji'),
+            ],
+            check: () => {
+                const diff = common.readJson(at('diff-emoji/diff.json'));
+                return diff.outcome == 'same' ? null : `diff.json says ${diff.outcome}, not same`;
+            },
+        },
     ];
+    // On a Mac, a step that presses a key that acts differently there is blocked (see
+    // macKeyProblem in steps.js), and the steps that build on it are skipped.
+    const onMac = process.platform == 'darwin';
+    const toRun = steps.filter(step => !(onMac && step.mac == 'skip'));
     const results = [];
     let isUp = false;
 
     try {
-        for (const step of steps) {
+        for (const step of toRun) {
             const args = step.args;
-            const expectedCode = step.code === undefined ? 0 : step.code;
-            const result = await runStep(args, at(`${pad(results.length + 1)}-${args[0]}.log`));
+            const macBlocked = onMac && step.mac == 'blocked';
+            const expectedCode = macBlocked ? 2 : step.code === undefined ? 0 : step.code;
+            const check = macBlocked
+                ? result => printedProblem(result, /^BLOCKED: On a Mac, /m)
+                : step.check;
+            const result = await runStep(args, at(`${pad(results.length + 1)}-${args[0]}.log`), {
+                env: step.env,
+            });
             const problems = [];
 
             if (result.code !== expectedCode) {
@@ -364,9 +772,9 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
                     `exited ${result.code}, expected ${expectedCode}: ${result.lastLine}`
                 );
             }
-            if (step.check) {
+            if (check) {
                 try {
-                    problems.push(...[].concat(step.check(result)).filter(Boolean));
+                    problems.push(...[].concat(check(result)).filter(Boolean));
                 } catch (error) {
                     problems.push(`couldn't check what it saved: ${common.firstLine(error)}`);
                 }
@@ -394,7 +802,7 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const failures = results
         .filter(result => result.problems.length)
         .map(result => `${result.command}: ${result.problems.join('; ')}`);
-    const ok = !failures.length && results.length == steps.length;
+    const ok = !failures.length && results.length == toRun.length;
     const summary = {
         ok,
         sha,
@@ -495,6 +903,11 @@ function pastedAgainProblem(dir) {
         return `the keys didn't paste again: ${record.reason}`;
     } else if (undo.passed !== true) {
         return `one Ctrl+Z didn't leave the paste before them: ${undo.summary}`;
+    } else if (!(undo.undo && undo.undo.modelRestored === true)) {
+        // The paste is all the second part did, so the check compares the Content Model too.
+        return `the undo check didn't compare the Content Model: modelRestored is ${
+            undo.undo && undo.undo.modelRestored
+        }`;
     } else if (!(record.redo && record.redo.restored)) {
         return `redo didn't paste them again: ${record.redo && record.redo.reason}`;
     }
@@ -540,12 +953,16 @@ function verifyWarningProblem(dir, pattern) {
         : `verify.json's warnings don't include ${pattern}`;
 }
 
-function runStep(args, logFile) {
+/**
+ * Run one rooster command as its own process, with env added to its environment.
+ */
+function runStep(args, logFile, { env = {} } = {}) {
     const command = `rooster ${args.join(' ')}`.split(repoRoot + path.sep).join('');
 
     return new Promise(resolve => {
         const child = spawn(process.execPath, [roosterScript, ...args], {
             cwd: repoRoot,
+            env: { ...process.env, ...env },
             windowsHide: true,
         });
         let output = '';
