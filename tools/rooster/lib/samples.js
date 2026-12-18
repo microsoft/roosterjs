@@ -302,4 +302,11 @@ function sampleDigests(sample) {
     };
 }
 
-module.exports = { loadSample, findSamples, indexEntryFor, htmlToText, sampleDigests };
+module.exports = {
+    SAMPLE_EXTENSIONS,
+    loadSample,
+    findSamples,
+    indexEntryFor,
+    htmlToText,
+    sampleDigests,
+};
