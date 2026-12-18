@@ -25,8 +25,29 @@ const SCENARIO = 'tools/rooster/scenarios/tables/merge-row-with-outside-borders.
 // Each emoji is two UTF-16 code units but one character, before styled text.
 const EMOJI_SAMPLE = '<p>😊😊<b>Bold</b>Plain</p>';
 // A 40px red square. Clicking it starts an image edit, which wraps it in a span.
-const IMAGE_SAMPLE =
-    '<p>Before <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAIAAAADnC86AAAALklEQVR4nO3NMQ0AAAgDsImbfERhgoSnSf9m2hcRi8VisVgsFovFYrFYLBaL7yziWU15AyKD5gAAAABJRU5ErkJggg==" alt="red square"> after</p>';
+const RED_SQUARE_PNG =
+    'iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAIAAAADnC86AAAALklEQVR4nO3NMQ0AAAgDsImbfERhgoSnSf9m2hcRi8VisVgsFovFYrFYLBaL7yziWU15AyKD5gAAAABJRU5ErkJggg==';
+const IMAGE_SAMPLE = `<p>Before <img src="data:image/png;base64,${RED_SQUARE_PNG}" alt="red square"> after</p>`;
+// Two paragraphs, for the clicks that select: a double-click selects a word, a triple-click a
+// paragraph, and a Shift+click extends the selection from the caret. The second paragraph's bold
+// words end before its last word, so a Shift+click just inside their end shows where at put it.
+const TWO_PARAGRAPHS_SAMPLE = '<p>Hello world</p><p>Second <b>bold words</b> here</p>';
+// A table whose cells are 120px wide, so a drag 20px right from 10px inside one's right edge ends
+// in the next.
+const TABLE_SAMPLE = `<table><tbody>${[1, 2]
+    .map(
+        row =>
+            `<tr>${['A', 'B']
+                .map(
+                    column => `<td style="width:120px;border:1px solid black">${column}${row}</td>`
+                )
+                .join('')}</tr>`
+    )
+    .join('')}</tbody></table><p>After</p>`;
+// A clipboard to put on without pasting, as another app's copy would.
+const CLIPBOARD_SAMPLE = '<p>Pasted <b>from the clipboard</b></p>';
+// A link, which a Ctrl+click (Cmd+click on a Mac) opens in a new tab.
+const LINK_SAMPLE = '<p>Read <a href="https://www.example.com/docs">the docs</a> here</p>';
 const click = target => ({ click: target });
 const inEditor = click({ selector: '#RoosterJsContentDiv' });
 // Home acts differently on a Mac. Typing that carries on from one step into the next is one undo
@@ -84,6 +105,181 @@ const EMOJI_SCENARIO = {
     about: 'rooster smoke test: type an emoji, then Enter',
     steps: [inEditor, { type: 'Hi 😀' }, { key: 'Enter' }],
 };
+const firstParagraph = at => ({
+    selector: '#RoosterJsContentDiv p',
+    nth: 0,
+    ...(at ? { at } : {}),
+});
+const secondParagraph = at => ({
+    selector: '#RoosterJsContentDiv p',
+    nth: 1,
+    ...(at ? { at } : {}),
+});
+// Bold on the word a double-click selects, italic on the paragraph a triple-click selects, and an
+// underline from the start of the first paragraph to where a Shift+click just inside the end of
+// the bold words ends the selection, which leaves the last word out. Escape closes the "(Ctrl)"
+// paste options first.
+const CLICKS_SCENARIO = {
+    about: 'rooster smoke test: double-click a word, triple-click a paragraph, and Shift+click',
+    paste: 'two-paragraphs.html',
+    steps: [
+        { key: 'Escape' },
+        { doubleClick: firstParagraph([12, 8]) },
+        { key: 'ControlOrMeta+b' },
+        { tripleClick: secondParagraph() },
+        { key: 'ControlOrMeta+i' },
+        click(firstParagraph([1, 8])),
+        click({ selector: '#RoosterJsContentDiv p b', nth: 1, at: [-2, 8], with: 'Shift' }),
+        { key: 'ControlOrMeta+u' },
+    ],
+};
+// A drag 20px right from just inside the first cell's right edge selects it and the next, holding
+// the button a moment before it moves. Then the mouse rests at the top of the second cell, where
+// only a hover shows the insert-column button outside the editor: the drag ends 10px down, below
+// the 6px where it shows.
+const DRAG_SCENARIO = {
+    about: 'rooster smoke test: drag by a distance from a point, then hover at the top of a cell',
+    paste: 'table.html',
+    steps: [
+        { drag: { from: { cell: [0, 0], at: [-10, 10] }, by: [20, 0], hold: 50 } },
+        { hover: { cell: [0, 1], at: [10, 1] } },
+    ],
+};
+// A drag that holds Control copies the bold word: it stays, and a copy lands on the next line. One
+// that holds ControlOrMeta copies the copy back to the end of the first line. The editor takes
+// both drops and copies with Ctrl or Cmd on every platform.
+const COPY_DRAG_SCENARIO = {
+    about:
+        'rooster smoke test: drag a bold word to the next line holding Control, and back holding ControlOrMeta',
+    steps: [
+        inEditor,
+        { type: 'Plain bold' },
+        { key: 'Enter' },
+        { type: 'Next' },
+        click({ selector: '#RoosterJsContentDiv > div:nth-child(1)' }),
+        { key: ['Shift+ArrowLeft', 'Shift+ArrowLeft', 'Shift+ArrowLeft', 'Shift+ArrowLeft'] },
+        { key: 'ControlOrMeta+b' },
+        {
+            drag: {
+                from: { selector: '#RoosterJsContentDiv b' },
+                to: { selector: '#RoosterJsContentDiv > div:nth-child(2)' },
+                with: 'Control',
+            },
+        },
+        {
+            drag: {
+                from: { selector: '#RoosterJsContentDiv > div:nth-child(2) b' },
+                to: { selector: '#RoosterJsContentDiv > div:nth-child(1)' },
+                with: 'ControlOrMeta',
+            },
+        },
+    ],
+};
+// With HandleDropInternalContent off in Editor Options, the editor leaves a drop inside it to the
+// browser, which copies with Ctrl, or Option on a Mac, so a drag that holds Alt moves the word.
+const BROWSER_DROP_SCENARIO = {
+    about: 'rooster smoke test: drag a bold word holding Alt, with HandleDropInternalContent off',
+    steps: [
+        click({ text: 'Show side pane' }),
+        click({ text: 'Editor Options' }),
+        click({ text: 'Experimental features' }),
+        click({ label: 'HandleDropInternalContent' }),
+        ...COPY_DRAG_SCENARIO.steps.slice(0, 7),
+        {
+            drag: {
+                from: { selector: '#RoosterJsContentDiv b' },
+                to: { selector: '#RoosterJsContentDiv > div:nth-child(2)' },
+                with: 'Alt',
+            },
+        },
+    ],
+};
+// Format painter paints on the mouse-up, with the selection the editor has then, so a click that
+// presses and lets go at once paints the old selection. A click that holds the button, as a
+// person's does, lets the editor see the caret move into "hat" first.
+const PAINT_SCENARIO = {
+    about: 'rooster smoke test: Format painter, then a click that holds the button on a word',
+    steps: [
+        click({ label: 'Text' }),
+        inEditor,
+        { type: 'warm hat' },
+        { key: ['Shift+ArrowLeft', 'Shift+ArrowLeft', 'Shift+ArrowLeft'] },
+        click({ label: 'Underline' }),
+        {
+            key: [
+                'ArrowLeft',
+                'ArrowLeft',
+                'Shift+ArrowLeft',
+                'Shift+ArrowLeft',
+                'Shift+ArrowLeft',
+                'Shift+ArrowLeft',
+            ],
+        },
+        click({ label: 'Bold' }),
+        click({ label: 'Format painter' }),
+        click({ selector: '#RoosterJsContentDiv u', hold: 100 }),
+    ],
+};
+// A click that holds ControlOrMeta on a link opens it in a new tab. Escape closes the "(Ctrl)"
+// paste options first.
+const LINK_SCENARIO = {
+    about: 'rooster smoke test: Ctrl+click a link',
+    paste: 'link.html',
+    steps: [
+        { key: 'Escape' },
+        click({ selector: '#RoosterJsContentDiv a', with: 'ControlOrMeta' }),
+    ],
+};
+// Insert image opens a file picker, a file step picks the image, and a Ctrl+V pastes what a
+// clipboard step put on the clipboard.
+const PICK_SCENARIO = {
+    about:
+        'rooster smoke test: pick a file in Insert image, then paste a clipboard put on by itself',
+    steps: [
+        inEditor,
+        click({ label: 'Insert image' }),
+        { file: 'red-square.png' },
+        { key: 'ArrowRight' },
+        { clipboard: 'clipboard.html' },
+        { key: 'ControlOrMeta+v' },
+    ],
+};
+// The API Playground's list is a <select>, and choosing in it shows that API's pane.
+const CHOOSE_SCENARIO = {
+    about: 'rooster smoke test: choose an API in the side pane',
+    steps: [
+        click({ text: 'Show side pane' }),
+        click({ text: 'API Playground' }),
+        { select: { in: { selector: 'h3 + select' }, option: 'Find and Replace' } },
+    ],
+};
+
+// A font under the mouse shows on the selected word as a live preview, without an undo snapshot,
+// and Escape takes it back, so the change one Ctrl+Z undoes is still the typing.
+const PREVIEW_SCENARIO = {
+    about: 'rooster smoke test: a font previewed, then taken back',
+    steps: [
+        inEditor,
+        { type: 'Hello' },
+        { doubleClick: { selector: '#RoosterJsContentDiv div', at: [12, 8] } },
+        click({ label: 'Font' }),
+        { hover: { text: 'Courier New' } },
+        { key: 'Escape' },
+    ],
+};
+
+// A click on the previewed font applies it, though the page looks the same, so the change one
+// Ctrl+Z undoes is the click.
+const APPLY_SCENARIO = {
+    about: 'rooster smoke test: a font previewed, then applied',
+    steps: [...PREVIEW_SCENARIO.steps.slice(0, 5), click({ text: 'Courier New' })],
+};
+
+// The scenario ends while the preview shows, so an undo check's Ctrl+Z ends it, between steps.
+const SHOWING_SCENARIO = {
+    about: 'rooster smoke test: a font previewed, still showing',
+    steps: PREVIEW_SCENARIO.steps.slice(0, 5),
+};
 
 /**
  * The documented first drive, run the way an agent runs it: every step is its own
@@ -101,14 +297,22 @@ const EMOJI_SCENARIO = {
  * Latin-1 symbols typed as key presses and emoji and CJK punctuation as text input, code names
  * such as Digit1 typed as characters, keys that act differently on a Mac, a text target several
  * visible elements match, a click on a covered button, a screenshot of a dialog, which a selector
- * without --page doesn't reach, and redo and Ctrl+X after an image edit starts. And without
+ * without --page doesn't reach, and redo and Ctrl+X after an image edit starts. And the steps
+ * besides a left click: double-, triple-, Shift+, and right-clicks, a hover, a font previewed
+ * under the mouse and taken back, which isn't a change, applied, which is, or left showing for an
+ * undo to end, a drag by a distance from a point that holds the button a moment before it moves,
+ * drags that hold Control and ControlOrMeta to copy, which the editor drops, and one that holds
+ * Alt, which the browser drops, a click that holds the button for Format painter, a Ctrl+click
+ * that opens a link in a new tab, a choice in a <select>, and one behind a dialog, a file picker,
+ * and one a key cancels, and a clipboard put on without a paste, with checks that read the page,
+ * a shadow root, the focus, what a Ctrl+V received, and the tab a click opened. And without
  * ffmpeg, doctor must say run and verify are blocked, and run must be. On a Mac, the steps that
- * press such a key must be blocked, and the steps that build on them are skipped. It starts with
- * build, which saves what the demo loads from the internet, and runs every other step behind a
- * firewall that blocks every host but this machine (firewall.js), the way Copilot's cloud agent
- * runs after its setup steps: the page must get every file from another host from a saved copy,
- * a tab a title-bar link opens mustn't count as a file it couldn't get, and a canary proves the
- * firewall is on. Only a failed build or up stops the steps after it.
+ * press or hold such a key must be blocked, and the steps that build on them are skipped. It
+ * starts with build, which saves what the demo loads from the internet, and runs every other step
+ * behind a firewall that blocks every host but this machine (firewall.js), the way Copilot's cloud
+ * agent runs after its setup steps: the page must get every file from another host from a saved
+ * copy, a tab a title-bar link opens mustn't count as a file it couldn't get, and a canary proves
+ * the firewall is on. Only a failed build or up stops the steps after it.
  */
 async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const started = Date.now();
@@ -137,6 +341,37 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const exactTextScenario = path.join(out, 'exact-text-target.json');
     const exactTextChecksFile = path.join(out, 'exact-text-checks.json');
     const emojiScenarios = path.join(out, 'emoji-scenarios');
+    const twoParagraphsSample = path.join(out, 'two-paragraphs.html');
+    const tableSample = path.join(out, 'table.html');
+    const clipboardSample = path.join(out, 'clipboard.html');
+    const pngFile = path.join(out, 'red-square.png');
+    const clicksScenario = path.join(out, 'clicks.json');
+    const clicksChecksFile = path.join(out, 'clicks-checks.json');
+    const dragScenario = path.join(out, 'drag-and-hover.json');
+    const dragChecksFile = path.join(out, 'drag-checks.json');
+    const copyDragScenario = path.join(out, 'copy-drag.json');
+    const copyDragChecksFile = path.join(out, 'copy-drag-checks.json');
+    const browserDropScenario = path.join(out, 'browser-drop.json');
+    const browserDropChecksFile = path.join(out, 'browser-drop-checks.json');
+    const paintScenario = path.join(out, 'paint-by-click.json');
+    const paintChecksFile = path.join(out, 'paint-checks.json');
+    const linkSample = path.join(out, 'link.html');
+    const linkScenario = path.join(out, 'open-link.json');
+    const linkChecksFile = path.join(out, 'open-link-checks.json');
+    const pickScenario = path.join(out, 'pick-and-paste.json');
+    const pickChecksFile = path.join(out, 'pick-checks.json');
+    const chooseScenario = path.join(out, 'choose.json');
+    const chooseChecksFile = path.join(out, 'choose-checks.json');
+    const previewScenario = path.join(out, 'live-preview.json');
+    const previewChecksFile = path.join(out, 'live-preview-checks.json');
+    const applyScenario = path.join(out, 'apply-preview.json');
+    const applyChecksFile = path.join(out, 'apply-preview-checks.json');
+    const showingScenario = path.join(out, 'preview-showing.json');
+    const resizerChecksFile = path.join(out, 'resizer-checks.json');
+    const tableMenuChecksFile = path.join(out, 'table-menu-checks.json');
+    const handlesChecksFile = path.join(out, 'handles-checks.json');
+    const receivedChecksFile = path.join(out, 'received-checks.json');
+    const pickedChecksFile = path.join(out, 'picked-checks.json');
     const checks = [
         { id: 'has-list', kind: 'dom', selector: 'li', expect: { min: 1 } },
         { id: 'no-errors', kind: 'noPageErrors' },
@@ -238,6 +473,242 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
         ],
     });
     writeJson(path.join(emojiScenarios, 'type-an-emoji.json'), EMOJI_SCENARIO);
+    fs.writeFileSync(twoParagraphsSample, TWO_PARAGRAPHS_SAMPLE);
+    fs.writeFileSync(tableSample, TABLE_SAMPLE);
+    fs.writeFileSync(clipboardSample, CLIPBOARD_SAMPLE);
+    fs.writeFileSync(pngFile, Buffer.from(RED_SQUARE_PNG, 'base64'));
+    writeJson(clicksScenario, CLICKS_SCENARIO);
+    writeJson(clicksChecksFile, {
+        about: 'rooster smoke test: what each click selected',
+        checks: [
+            {
+                id: 'word-bold',
+                kind: 'css',
+                selector: 'p',
+                text: 'Hello world',
+                piece: 'Hello',
+                expect: { fontWeight: '700' },
+            },
+            {
+                id: 'next-word-regular',
+                kind: 'css',
+                selector: 'p',
+                text: 'Hello world',
+                piece: 'world',
+                expect: { fontWeight: '400' },
+            },
+            {
+                id: 'paragraph-italic',
+                kind: 'css',
+                selector: 'p',
+                text: 'Second bold words here',
+                effective: true,
+                expect: { fontStyle: 'italic' },
+            },
+            {
+                id: 'first-paragraph-underlined',
+                kind: 'css',
+                selector: 'p',
+                text: 'Hello world',
+                effective: true,
+                expect: { textDecorationLine: 'underline' },
+            },
+            {
+                id: 'underlined-to-the-end-of-bold',
+                kind: 'css',
+                selector: 'p',
+                text: 'Second bold words here',
+                piece: 'Second bold words',
+                expect: { textDecorationLine: 'underline' },
+            },
+            {
+                id: 'last-word-not-underlined',
+                kind: 'css',
+                selector: 'p',
+                text: 'Second bold words here',
+                piece: 'here',
+                expect: { textDecorationLine: 'none' },
+            },
+            { id: 'undo', kind: 'undo' },
+        ],
+    });
+    writeJson(dragScenario, DRAG_SCENARIO);
+    writeJson(dragChecksFile, {
+        about: 'rooster smoke test: the cells the drag selected, and the button the hover shows',
+        checks: [
+            {
+                id: 'two-cells',
+                kind: 'model',
+                where: { blockGroupType: 'TableCell', isSelected: true },
+                expect: { count: 2 },
+            },
+            {
+                id: 'insert-column-on-page',
+                kind: 'dom',
+                page: true,
+                selector: '#verticalInserter',
+                expect: { count: 1 },
+            },
+            {
+                id: 'not-in-editor',
+                kind: 'dom',
+                selector: '#verticalInserter',
+                expect: { count: 0 },
+            },
+        ],
+    });
+    writeJson(copyDragScenario, COPY_DRAG_SCENARIO);
+    writeJson(copyDragChecksFile, {
+        about: 'rooster smoke test: drags holding Control and ControlOrMeta copy',
+        checks: [
+            {
+                id: 'copy-back-lands',
+                kind: 'text',
+                selector: ':scope > div:nth-child(1)',
+                expect: 'Plain boldbold',
+            },
+            {
+                id: 'copy-lands',
+                kind: 'text',
+                selector: ':scope > div:nth-child(2)',
+                expect: 'Nextbold',
+            },
+            { id: 'undo', kind: 'undo' },
+        ],
+    });
+    writeJson(browserDropScenario, BROWSER_DROP_SCENARIO);
+    writeJson(browserDropChecksFile, {
+        about: 'rooster smoke test: the browser moves a word dragged holding Alt',
+        checks: [
+            {
+                id: 'feature-off',
+                kind: 'dom',
+                page: true,
+                selector: '#HandleDropInternalContent:not(:checked)',
+                expect: { count: 1 },
+            },
+            {
+                id: 'word-leaves',
+                kind: 'text',
+                selector: ':scope > div:nth-child(1)',
+                expect: 'Plain',
+            },
+            {
+                id: 'word-lands',
+                kind: 'text',
+                selector: ':scope > div:nth-child(2)',
+                expect: 'Nextbold',
+            },
+            { id: 'undo', kind: 'undo' },
+        ],
+    });
+    writeJson(paintScenario, PAINT_SCENARIO);
+    writeJson(paintChecksFile, {
+        about: 'rooster smoke test: the click that holds the button paints the word it clicks',
+        checks: [
+            {
+                id: 'hat-painted',
+                kind: 'css',
+                textContains: 'warm hat',
+                piece: 'hat',
+                expect: { fontWeight: '700', textDecorationLine: 'none' },
+            },
+            { id: 'undo', kind: 'undo' },
+        ],
+    });
+    fs.writeFileSync(linkSample, LINK_SAMPLE);
+    writeJson(linkScenario, LINK_SCENARIO);
+    writeJson(linkChecksFile, {
+        about: 'rooster smoke test: the tab the Ctrl+click opened',
+        checks: [
+            {
+                id: 'opened',
+                kind: 'opened',
+                expect: { count: 1, url: 'https://www.example.com/docs' },
+            },
+        ],
+    });
+    writeJson(pickScenario, PICK_SCENARIO);
+    writeJson(pickChecksFile, {
+        about: 'rooster smoke test: the picked image, what the Ctrl+V received, and the focus',
+        checks: [
+            { id: 'picked', kind: 'image', expect: { count: 1, loaded: true, naturalWidth: 40 } },
+            {
+                id: 'received',
+                kind: 'received',
+                expect: {
+                    types: { contains: ['text/html', 'text/plain'] },
+                    text: 'Pasted from the clipboard',
+                    html: { contains: ['<b>from the clipboard</b>'] },
+                },
+            },
+            { id: 'focus-in-editor', kind: 'focus', expect: { inEditor: true } },
+            { id: 'undo', kind: 'undo' },
+        ],
+    });
+    writeJson(chooseScenario, CHOOSE_SCENARIO);
+    writeJson(previewScenario, PREVIEW_SCENARIO);
+    writeJson(previewChecksFile, {
+        about: 'rooster smoke test: a live preview and its end are no change',
+        checks: [{ id: 'undo-skips-the-preview', kind: 'undo' }],
+    });
+    writeJson(applyScenario, APPLY_SCENARIO);
+    writeJson(applyChecksFile, {
+        about: 'rooster smoke test: applying a previewed font is the change',
+        checks: [{ id: 'undo-takes-the-font-back', kind: 'undo' }],
+    });
+    writeJson(showingScenario, SHOWING_SCENARIO);
+    writeJson(chooseChecksFile, {
+        about: 'rooster smoke test: the option, the pane it shows, and where the focus is',
+        checks: [
+            {
+                id: 'chosen',
+                kind: 'text',
+                page: true,
+                selector: 'h3 + select',
+                expect: 'Find and Replace',
+            },
+            {
+                id: 'its-pane',
+                kind: 'dom',
+                page: true,
+                selector: 'button',
+                text: 'Next',
+                expect: { count: 1 },
+            },
+            { id: 'focus', kind: 'focus', expect: { inEditor: false, matches: 'select' } },
+        ],
+    });
+    writeJson(resizerChecksFile, [
+        {
+            id: 'resizer',
+            kind: 'dom',
+            page: true,
+            selector: '#_Table_Resizer',
+            expect: { count: 1 },
+        },
+    ]);
+    // Read on the page, the menu leaves out its icon font's characters, so its words are next to
+    // each other.
+    writeJson(tableMenuChecksFile, [
+        {
+            id: 'table-menu',
+            kind: 'text',
+            page: true,
+            selector: '.ms-ContextualMenu',
+            expect: { contains: ['Insert Delete', 'Shading'] },
+        },
+    ]);
+    writeJson(handlesChecksFile, [
+        { id: 'handles', kind: 'dom', shadow: true, selector: '.r_resizeH', expect: { min: 4 } },
+        { id: 'not-without-shadow', kind: 'dom', selector: '.r_resizeH', expect: { count: 0 } },
+    ]);
+    writeJson(receivedChecksFile, [
+        { id: 'received', kind: 'received', expect: { text: 'Pasted from the clipboard' } },
+    ]);
+    writeJson(pickedChecksFile, [
+        { id: 'picked', kind: 'image', expect: { count: 1, loaded: true, naturalWidth: 40 } },
+    ]);
 
     const at = name => path.join(out, name);
     const sampleSha256 = sha256(fs.readFileSync(path.join(repoRoot, SAMPLE)));
@@ -682,6 +1153,349 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
                     /^PASS: One Ctrl\+Z put the editor back to how it was before the keys ControlOrMeta\+x\./m
                 ),
         },
+        // Steps besides a left click, keys, and typing, and checks that read outside the editor:
+        // on the page, in a shadow root, the focus, and what a Ctrl+V received.
+        ...[
+            [clicksScenario, clicksChecksFile, 'play-clicks'],
+            [
+                dragScenario,
+                dragChecksFile,
+                'play-drag',
+                {
+                    // The page saw the button held before the drag moved, not just the step's
+                    // words for it.
+                    check: result => {
+                        const step = common.readJson(path.join(at('play-drag'), 'observation.json'))
+                            .steps[0];
+
+                        return [
+                            printedProblem(
+                                result,
+                                /^Step 1, drag from cell 0 of row 0 at \[-10, 10\] by \[20, 0\], holding the button 50 ms before it moves: changed the editor/m
+                            ),
+                            step.heldMs >= 50
+                                ? null
+                                : `the page saw the button held ${step.heldMs} ms before the drag moved, not at least 50`,
+                        ];
+                    },
+                },
+            ],
+            // On a Mac, a press holding Control opens a context menu, so that drag is blocked
+            // before it starts. ControlOrMeta, which the editor drops, acts the same there.
+            [
+                copyDragScenario,
+                copyDragChecksFile,
+                'play-copy-drag',
+                {
+                    mac: 'blocked',
+                    check: result => [
+                        printedProblem(
+                            result,
+                            /^Warning: Step 8 holds Control, which on a Mac also opens a context menu, as a right-click does\. /m
+                        ),
+                        unwantedPrintProblem(
+                            result,
+                            /^Warning: Step 9 /m,
+                            'step 9 holds ControlOrMeta, and the editor takes its drop'
+                        ),
+                    ],
+                },
+            ],
+            // The browser's drop copies with Option on a Mac, so after it, a drag that holds Alt
+            // warns, and on a Mac it's blocked.
+            [
+                browserDropScenario,
+                browserDropChecksFile,
+                'play-browser-drop',
+                {
+                    mac: 'blocked',
+                    check: result =>
+                        printedProblem(
+                            result,
+                            /^Warning: Step 12 holds Alt, which on a Mac copies what it drags, since the page left this drop to the browser/m
+                        ),
+                },
+            ],
+            [paintScenario, paintChecksFile, 'play-paint'],
+            [linkScenario, linkChecksFile, 'play-open-link'],
+            [pickScenario, pickChecksFile, 'play-pick'],
+            [chooseScenario, chooseChecksFile, 'play-choose'],
+            // A live preview and its end are no change, so one Ctrl+Z undoes the typing.
+            [
+                previewScenario,
+                previewChecksFile,
+                'play-live-preview',
+                {
+                    check: result => [
+                        printedProblem(
+                            result,
+                            /^Step 5, hover over the text "Courier New": changed the editor/m
+                        ),
+                        printedProblem(
+                            result,
+                            /^✓ undo-skips-the-preview: One Ctrl\+Z put the editor back to how it was before step 2 \(type "Hello"\)\./m
+                        ),
+                    ],
+                },
+            ],
+            // A click that applies the previewed font is the change, though the page looks the
+            // same as the preview did.
+            [
+                applyScenario,
+                applyChecksFile,
+                'play-apply-preview',
+                {
+                    check: result => [
+                        printedProblem(
+                            result,
+                            /^Step 5, hover over the text "Courier New": changed the editor/m
+                        ),
+                        printedProblem(
+                            result,
+                            /^Step 6, click the text "Courier New": didn't change the editor/m
+                        ),
+                        printedProblem(
+                            result,
+                            /^✓ undo-takes-the-font-back: One Ctrl\+Z put the editor back to how it was before step 6 \(click the text "Courier New"\)\./m
+                        ),
+                    ],
+                },
+            ],
+        ].map(([scenario, checks, name, extra]) => ({
+            args: ['play', scenario, '--session', session, '--checks', checks, '--out', at(name)],
+            ...extra,
+        })),
+        // A scenario that ends while the preview shows: the undo check's Ctrl+Z ends the preview,
+        // and the redo brings back the typing. Then an undo, and a key after it, are measured from
+        // the editor as it is, not from before that preview.
+        {
+            args: [
+                'play',
+                showingScenario,
+                '--session',
+                session,
+                '--checks',
+                previewChecksFile,
+                '--out',
+                at('play-preview-showing'),
+            ],
+            check: result => [
+                printedProblem(
+                    result,
+                    /^✓ undo-skips-the-preview: One Ctrl\+Z put the editor back to how it was before step 2 \(type "Hello"\)\./m
+                ),
+                printedProblem(
+                    result,
+                    /^Redo after the undo check: \S+ redid step 2 \(type "Hello"\)\./m
+                ),
+            ],
+        },
+        {
+            args: ['undo', '--session', session, '--out', at('undo-after-preview')],
+            check: result =>
+                printedProblem(
+                    result,
+                    /^PASS: One Ctrl\+Z put the editor back to how it was before step 2 \(type "Hello"\)\./m
+                ),
+        },
+        {
+            args: [
+                'key',
+                'a',
+                '--session',
+                session,
+                '--checks',
+                undoChecksFile,
+                '--out',
+                at('key-after-preview'),
+            ],
+            check: result =>
+                printedProblem(
+                    result,
+                    /^PASS: One Ctrl\+Z put the editor back to how it was before the keys a\./m
+                ),
+        },
+        // Nothing opened a file picker, and the editor isn't a <select>.
+        {
+            args: ['file', pngFile, '--session', session],
+            code: 2,
+            check: result => printedProblem(result, /^BLOCKED: No file picker is open/m),
+        },
+        {
+            args: [
+                'select',
+                '--selector',
+                '#RoosterJsContentDiv',
+                '--option',
+                'Arial',
+                '--session',
+                session,
+            ],
+            code: 2,
+            check: result => printedProblem(result, /is a <div>, not a <select>/),
+        },
+        // The same from the command line, with a key that opens no menu on a Mac.
+        { args: ['paste', tableSample, '--session', session] },
+        {
+            args: ['hover', '--cell', '1,1', '--session', session, '--checks', resizerChecksFile],
+        },
+        {
+            args: [
+                'click',
+                '--right',
+                '--cell',
+                '0,0',
+                '--session',
+                session,
+                '--checks',
+                tableMenuChecksFile,
+            ],
+            check: result => printedProblem(result, /^Right-clicked cell 0 of row 0\./m),
+        },
+        // The mouse stays where the right-click left it, over the menu; moving it to the page's
+        // corner gets it out of the way of the menu's keys.
+        { args: ['hover', '--selector', 'html', '--at', '1,1', '--session', session] },
+        { args: ['key', 'Escape', '--session', session] },
+        {
+            args: ['key', 'Shift+F10', '--session', session],
+            mac: 'blocked',
+            check: result =>
+                printedProblem(
+                    result,
+                    /^Warning: This key command presses Shift\+F10, which on a Mac opens no context menu/m
+                ),
+        },
+        { args: ['key', 'Escape', '--session', session] },
+        {
+            args: ['click', '--double', '--cell', '0,1', '--at', '999,5', '--session', session],
+            code: 2,
+            check: result =>
+                printedProblem(
+                    result,
+                    /^BLOCKED: cell 1 of row 0 at \[999, 5\] is off the element, which is \d+ × \d+ px\./m
+                ),
+        },
+        {
+            args: ['clipboard', clipboardSample, '--session', session],
+            check: result => printedProblem(result, /^Put \S*clipboard\.html on the clipboard\./m),
+        },
+        {
+            args: ['key', 'ControlOrMeta+v', '--session', session, '--checks', receivedChecksFile],
+        },
+        // The other clicks, held keys, and a held button from the command line.
+        { args: ['paste', twoParagraphsSample, '--session', session] },
+        {
+            args: [
+                'click',
+                '--triple',
+                '--selector',
+                '#RoosterJsContentDiv p',
+                '--nth',
+                '1',
+                '--session',
+                session,
+            ],
+            check: result =>
+                printedProblem(result, /^Triple-clicked #RoosterJsContentDiv p \(match 1\)\./m),
+        },
+        {
+            args: [
+                'click',
+                '--with',
+                'Shift',
+                '--hold',
+                '50',
+                '--selector',
+                '#RoosterJsContentDiv p b',
+                '--at',
+                '-2,8',
+                '--session',
+                session,
+            ],
+            check: result =>
+                printedProblem(
+                    result,
+                    /^Shift\+clicked #RoosterJsContentDiv p b at \[-2, 8\], holding the button 50 ms\./m
+                ),
+        },
+        {
+            args: [
+                'click',
+                '--with',
+                'Control',
+                '--selector',
+                '#RoosterJsContentDiv p',
+                '--nth',
+                '0',
+                '--session',
+                session,
+            ],
+            mac: 'blocked',
+            check: result =>
+                printedProblem(
+                    result,
+                    /^Warning: This click command holds Control, which on a Mac also opens a context menu/m
+                ),
+        },
+        // A file picker is modal, so a key pressed while it's open cancels it, and only a file
+        // right after the click that opens it picks in it.
+        { args: ['click', '--label', 'Insert image', '--session', session] },
+        { args: ['key', 'Escape', '--session', session] },
+        {
+            args: ['file', pngFile, '--session', session],
+            code: 2,
+            check: result => printedProblem(result, /^BLOCKED: No file picker is open/m),
+        },
+        { args: ['click', '--label', 'Insert image', '--session', session] },
+        { args: ['file', pngFile, '--session', session, '--checks', pickedChecksFile] },
+        // A choice in a <select>, then the same <select> behind a dialog's overlay.
+        { args: ['click', '--text', 'Show side pane', '--session', session] },
+        { args: ['click', '--text', 'API Playground', '--session', session] },
+        {
+            args: [
+                'select',
+                '--selector',
+                'h3 + select',
+                '--option',
+                'Find and Replace',
+                '--session',
+                session,
+                '--checks',
+                chooseChecksFile,
+            ],
+        },
+        { args: ['click', '--label', 'Insert', '--session', session] },
+        { args: ['click', '--label', 'Insert link', '--session', session] },
+        {
+            args: [
+                'select',
+                '--selector',
+                'h3 + select',
+                '--option',
+                'Find and Replace',
+                '--session',
+                session,
+            ],
+            code: 2,
+            check: result =>
+                printedProblem(
+                    result,
+                    /^BLOCKED: Couldn't choose in h3 \+ select: .*ms-Overlay.* covers it, so a user's click on the list would land on that instead\./m
+                ),
+        },
+        { args: ['key', 'Escape', '--session', session] },
+        { args: ['paste', imageSample, '--session', session] },
+        {
+            args: [
+                'click',
+                '--selector',
+                '#RoosterJsContentDiv img',
+                '--session',
+                session,
+                '--checks',
+                handlesChecksFile,
+            ],
+        },
         // A tab a title-bar link opens is on another host, so it goes to the network as it is:
         // behind the firewall it doesn't load, and it isn't a file the page couldn't get.
         { args: ['click', '--text', 'Wiki', '--session', session, '--out', at('click-link')] },
@@ -858,6 +1672,8 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const summary = {
         ok,
         sha,
+        // The commands the first drive runs, each where it first runs.
+        commands: [...new Set(toRun.map(step => step.args[0]))],
         steps: results,
         failed: failures.length ? failures.join(' | ') : null,
         elapsedMs: Date.now() - started,
@@ -990,11 +1806,19 @@ function sampleWarningsProblem(dir, file, levels) {
         : `${file}'s sample warnings are ${actual}, expected ${expected}`;
 }
 
-// What the step printed, from its log.
+// A problem when the step didn't print what it should.
 function printedProblem(result, pattern) {
-    return pattern.test(fs.readFileSync(path.join(repoRoot, result.log), 'utf8'))
-        ? null
-        : `it didn't print ${pattern}`;
+    return pattern.test(printedBy(result)) ? null : `it didn't print ${pattern}`;
+}
+
+// A problem when the step printed what it mustn't: why says why it mustn't.
+function unwantedPrintProblem(result, pattern, why) {
+    return pattern.test(printedBy(result)) ? `it printed ${pattern}, but ${why}` : null;
+}
+
+// What the step printed, from its log.
+function printedBy(result) {
+    return fs.readFileSync(path.join(repoRoot, result.log), 'utf8');
 }
 
 function verifyWarningProblem(dir, pattern) {

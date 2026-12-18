@@ -10,7 +10,16 @@ const { serveCopies, countCopies, describeMissing } = require('./cdn');
 const { inferPasteSource, describePasteSource, WAC_IDENTIFY_SELECTOR } = require('./pasteSource');
 const { sampleDigests } = require('./samples');
 const { startServer } = require('./server');
-const { describeStep, describeTarget, macKeyProblem, characterOf } = require('./steps');
+const {
+    CLICKS,
+    describeStep,
+    describeTarget,
+    macKeyProblem,
+    macHeldKeyProblem,
+    macDropProblem,
+    macHeldWarning,
+    characterOf,
+} = require('./steps');
 const {
     Blocked,
     firstLine,
@@ -22,6 +31,9 @@ const {
 } = require('./common');
 
 const EDITOR_SELECTOR = '#RoosterJsContentDiv';
+// The Content Model's selection flags: any selected item's (Selectable), an image selected as an
+// image (ContentModelImage), and the document's (ContentModelDocument).
+const SELECTION_FLAGS = ['isSelected', 'isSelectedAsImageSelection', 'hasRevertedRangeSelection'];
 // How many of an ambiguous target's matches a message names.
 const MAX_NAMED_MATCHES = 10;
 const REQUIRED_FILES = ['index.html', BUNDLE_FILE];
@@ -163,6 +175,9 @@ class Demo {
                     demo.responses.push(readResponse(response));
                 }
             });
+            // rooster answers every file picker itself, so none shows, and a file step picks a
+            // file in the one the step before opened (see pickFile and takeStep).
+            demo.page.on('filechooser', chooser => (demo.fileChooser = chooser));
         } catch (error) {
             await demo.close();
             throw error;
@@ -193,7 +208,9 @@ class Demo {
         this.prePaste = null;
         this.lastPaste = null;
         this.lastChange = null;
+        this.preview = null;
         this.stateNote = null;
+        this.fileChooser = null;
         const failedBefore = this.copies.failed.length;
 
         try {
@@ -270,17 +287,10 @@ class Demo {
             imageDataUri: sample.imageDataUri,
             customTypes: sample.customTypes || [],
         };
-        let clipboardWrite = null;
+        let customTypes = null;
 
         if (mode == 'browser') {
-            try {
-                clipboardWrite = await page.evaluate(scripts.writeClipboard, input);
-            } catch (error) {
-                throw new Blocked(
-                    'clipboard-unavailable',
-                    `Couldn't put the sample on the clipboard: ${firstLine(error)}`
-                );
-            }
+            customTypes = await this.writeClipboard(sample);
             await page.keyboard.press('ControlOrMeta+V');
         } else if (mode == 'synthetic-event') {
             await page.evaluate(scripts.dispatchSyntheticPaste, input);
@@ -350,11 +360,11 @@ class Demo {
             customTypes: input.customTypes.length
                 ? {
                       requested: input.customTypes.map(item => item.type),
-                      written: clipboardWrite ? clipboardWrite.customTypesWritten : null,
+                      written: customTypes ? customTypes.written : null,
                       received: input.customTypes
                           .map(item => item.type)
                           .filter(type => pasteEvent.types.includes(type)),
-                      error: clipboardWrite ? clipboardWrite.error || null : null,
+                      error: customTypes ? customTypes.error : null,
                   }
                 : null,
             hasHook: this.hasHook,
@@ -653,16 +663,26 @@ class Demo {
     /**
      * Click one element on the page like a user: the element whose visible text contains text, the
      * one with exactly that title or accessible label (aria-label), a CSS selector, or a table cell
-     * in the editor (see findTarget). Returns the pastes the editor made meanwhile, like pressKeys,
-     * and the "(Ctrl)" paste options before and after.
+     * in the editor (see findTarget), in the middle or at the target's at point (see pointOn),
+     * holding the target's with keys, and holding the mouse button down for its hold ms. how is
+     * Playwright's click options for the kind of click (CLICKS in steps.js). Returns the pastes
+     * the editor made meanwhile, like pressKeys, and the "(Ctrl)" paste options before and after.
      */
-    async clickTarget(target) {
+    async clickTarget(target, how = {}) {
         const before = await this.pasteCount();
         const found = await this.findTarget(target);
+        blockMacHeldKeys(target.with, `the click on ${found.label}`);
+        const position = await pointOn(found, target.at);
         const optionsBefore = await this.page.evaluate(scripts.pasteOptionsState);
 
         try {
-            await found.element.click({ timeout: 5000 });
+            await found.element.click({
+                timeout: 5000,
+                ...how,
+                ...(position ? { position } : {}),
+                ...(target.with ? { modifiers: target.with.split('+') } : {}),
+                ...(target.hold ? { delay: target.hold } : {}),
+            });
         } catch (error) {
             const problem = clickProblem(error);
 
@@ -685,32 +705,239 @@ class Demo {
     }
 
     /**
-     * Drag the mouse like a user, from the middle of one target to the middle of another, such as
-     * across table cells to select them.
+     * Move the mouse over one element like a user, in the middle or at the target's at point, and
+     * leave it there, such as over a table to show its inserters. A disabled element shows its
+     * tooltip too, so it counts.
      */
-    async drag(from, to) {
+    async hoverTarget(target) {
+        const found = await this.findTarget(target, { enabledOnly: false });
+        const position = await pointOn(found, target.at);
+
+        try {
+            await found.element.hover({ timeout: 5000, ...(position ? { position } : {}) });
+        } catch (error) {
+            const problem = clickProblem(error, 'the mouse would be over that instead');
+
+            if (!problem) {
+                throw error;
+            }
+            throw new Blocked(
+                'target-unclickable',
+                `Couldn't hover over ${found.label}: ${problem}.`
+            );
+        }
+        await this.waitForSettle();
+
+        return { target: found.label, matched: found.matched };
+    }
+
+    /**
+     * Drag the mouse like a user, from the middle of one target, or its at point, to the middle or
+     * the at point of another, or by [x, y] px from where it started, such as across table cells
+     * to select them, holding the with keys from the press to the release, such as ControlOrMeta
+     * to copy what's dragged, and with hold, the button that many ms before it moves, as a hand
+     * does. Returns { dropProblem } when the page left the drop to the browser and the held keys
+     * copy by its rule on a Mac but move elsewhere, or the other way around (see macDropProblem in
+     * steps.js); on a Mac, that's blocked.
+     */
+    async drag({ from, to, by, with: held, hold }) {
         const page = this.page;
         const start = await this.findTarget(from);
-        const end = await this.findTarget(to);
+        const end = to ? await this.findTarget(to) : null;
 
+        blockMacHeldKeys(held, `the drag from ${start.label}`, { drag: true });
         await start.element.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});
 
         const points = [];
 
-        for (const found of [start, end]) {
+        for (const [found, at] of [[start, from.at], ...(end ? [[end, to.at]] : [])]) {
             const box = await found.element.boundingBox();
 
             if (!box) {
                 throw new Blocked('target-hidden', `${found.label} isn't on screen.`);
             }
-            points.push({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
+
+            const point = pointIn(box, at, found.label);
+            points.push({ x: box.x + point.x, y: box.y + point.y });
+        }
+        if (!end) {
+            points.push({ x: points[0].x + by[0], y: points[0].y + by[1] });
         }
 
+        const keys = held ? held.split('+') : [];
+        // A press the page saw before this drag isn't this drag's (see the hold it reports).
+        const dropsBefore = await page.evaluate(() => {
+            if (window.__rooster) {
+                window.__rooster.press = null;
+            }
+            return window.__roosterDrops ? window.__roosterDrops().length : 0;
+        });
+
         await page.mouse.move(points[0].x, points[0].y);
-        await page.mouse.down();
-        await page.mouse.move(points[1].x, points[1].y, { steps: 10 });
-        await page.mouse.up();
+
+        for (const key of keys) {
+            await page.keyboard.down(key);
+        }
+        try {
+            await page.mouse.down();
+            // The editor can change what's under the mouse right after the press, such as a
+            // clicked image's editing frame, which comes back on the next animation frame, so a
+            // drag that moves at once can race it.
+            if (hold) {
+                await sleep(hold);
+            }
+            await page.mouse.move(points[1].x, points[1].y, { steps: 10 });
+            await page.mouse.up();
+        } finally {
+            for (const key of keys.slice().reverse()) {
+                await page.keyboard.up(key);
+            }
+        }
         await this.waitForSettle();
+
+        // A drop the page didn't take with preventDefault, as the editor's own drop does, went by
+        // the browser's copy key. No drop event means nothing took it, on any platform. With hold,
+        // the step also says how long the page saw the button held before the mouse moved.
+        const seen = await page.evaluate(
+            from => ({
+                drop: window.__roosterDrops ? window.__roosterDrops()[from] || null : null,
+                stillFor:
+                    window.__rooster && window.__rooster.press
+                        ? window.__rooster.press.stillFor
+                        : null,
+            }),
+            dropsBefore
+        );
+        const dropProblem = seen.drop && !seen.drop.prevented ? macDropProblem(held) : null;
+
+        if (dropProblem && process.platform == 'darwin') {
+            throw new Blocked(
+                'mac-key',
+                `On a Mac, holding ${held} ${dropProblem.problem}, so the drag from ${start.label} didn't do there what it does on Windows and Linux. ${dropProblem.advice}`
+            );
+        }
+
+        return {
+            ...(dropProblem ? { dropProblem } : {}),
+            ...(hold ? { heldMs: seen.stillFor === null ? null : Math.round(seen.stillFor) } : {}),
+        };
+    }
+
+    /**
+     * Choose an option in a <select> like a user, by the text it shows (its label), such as a
+     * size in a dialog. Blocked when the target isn't a <select>, a user couldn't click it, as for
+     * a click, or none of its options, or more than one, shows that text; the message lists them.
+     */
+    async selectOption({ in: target, option }) {
+        const found = await this.findTarget(target);
+        const select = await found.element.evaluate(node => ({
+            tag: node.tagName.toLowerCase(),
+            options: node.tagName == 'SELECT' ? Array.from(node.options, item => item.label) : [],
+        }));
+        const matches = select.options.filter(label => label == option).length;
+        const listed = select.options.map(text => `"${text}"`).join(', ') || 'none';
+
+        if (select.tag != 'select') {
+            throw new Blocked(
+                'target-not-select',
+                `${found.label} is a <${select.tag}>, not a <select>, so it has no options to choose from.`
+            );
+        } else if (matches != 1) {
+            throw new Blocked(
+                matches ? 'option-ambiguous' : 'option-missing',
+                matches
+                    ? `${found.label} has ${matches} options "${option}", so rooster can't tell which one a user would choose. Its options are ${listed}.`
+                    : `${found.label} has no option "${option}". Its options are ${listed}.`
+            );
+        }
+
+        // A user clicks the list to choose, so it must be where a click would reach it, and that
+        // click gives it focus, which Playwright's choice alone doesn't.
+        try {
+            await found.element.click({ trial: true, timeout: 5000 });
+        } catch (error) {
+            const problem = clickProblem(
+                error,
+                "a user's click on the list would land on that instead"
+            );
+
+            if (!problem) {
+                throw error;
+            }
+            throw new Blocked(
+                'target-unclickable',
+                `Couldn't choose in ${found.label}: ${problem}.`
+            );
+        }
+        await found.element.focus();
+        await found.element.selectOption({ label: option }, { timeout: 5000 });
+        await this.waitForSettle();
+
+        return { target: found.label, matched: found.matched, option };
+    }
+
+    /**
+     * Pick a file in the file picker the step before opened, such as Insert image's, like a user:
+     * input is { file, sha256 } (see stepInputs in samples.js). rooster answers every file picker
+     * itself (see launch), so none shows; blocked when none is open.
+     */
+    async pickFile({ file, sha256 }) {
+        const chooser = this.fileChooser;
+
+        if (!chooser) {
+            throw new Blocked(
+                'no-file-picker',
+                'No file picker is open, so there is nothing to pick a file in. A file step comes right after the step that opens one, such as a click on Insert image.'
+            );
+        }
+
+        this.fileChooser = null;
+        await chooser.setFiles(file);
+        await this.waitForSettle();
+
+        return { file: { name: path.basename(file), sha256 } };
+    }
+
+    /**
+     * Put a clipboard sample on the clipboard as a copy in another app would, and say what the
+     * browser kept of its web custom types: { requested, written, error }, or null when it has
+     * none. Blocked when the page can't write the clipboard.
+     */
+    async writeClipboard(sample) {
+        const customTypes = sample.customTypes || [];
+        let write;
+
+        try {
+            write = await this.page.evaluate(scripts.writeClipboard, {
+                html: sample.html,
+                text: sample.text,
+                imageDataUri: sample.imageDataUri,
+                customTypes,
+            });
+        } catch (error) {
+            throw new Blocked(
+                'clipboard-unavailable',
+                `Couldn't put ${sample.name} on the clipboard: ${firstLine(error)}`
+            );
+        }
+
+        return customTypes.length
+            ? {
+                  requested: customTypes.map(item => item.type),
+                  written: write.customTypesWritten,
+                  error: write.error || null,
+              }
+            : null;
+    }
+
+    /**
+     * Put a clipboard sample on the clipboard without pasting it, like a copy in another app, for
+     * a later Ctrl+V or the ribbon's Paste (see writeClipboard).
+     */
+    async putOnClipboard(sample) {
+        return {
+            clipboard: { sample: sample.name, customTypes: await this.writeClipboard(sample) },
+        };
     }
 
     /**
@@ -719,10 +946,10 @@ class Demo {
      * the table and the cell's index in that row, as the DOM has them. Text, title, label, and
      * selector search the whole page. Of several matches, nth picks one (0 is the first, and
      * hidden ones count); without it, the target is the only visible match, or for text, the only
-     * visible one whose whole text it is (see pickMatch). A disabled element is blocked too: a user
-     * can't click it.
+     * visible one whose whole text it is (see pickMatch). A disabled element is blocked too, with
+     * enabledOnly: a user can't click it.
      */
-    async findTarget(target) {
+    async findTarget(target, { enabledOnly = true } = {}) {
         const page = this.page;
         const label = describeTarget(target);
         let element = null;
@@ -780,7 +1007,7 @@ class Demo {
                     : await pickMatch(locator, matched, target, label);
         }
 
-        if (await element.isDisabled()) {
+        if (enabledOnly && (await element.isDisabled())) {
             throw new Blocked('target-disabled', `${label} is disabled, so a user can't click it.`);
         }
 
@@ -800,8 +1027,8 @@ class Demo {
         const paste = sample.paste ? await this.paste(sample.paste, { mode }) : null;
         const steps = [];
 
-        for (const step of sample.steps) {
-            steps.push(await this.takeStep(step, steps.length + 1));
+        for (const [index, step] of sample.steps.entries()) {
+            steps.push(await this.takeStep(step, index + 1, sample.stepInputs[index]));
         }
 
         return { paste, steps };
@@ -809,25 +1036,58 @@ class Demo {
 
     /**
      * Take one step of a scenario and say what it did: whether the editor's HTML changed, the
-     * sources of the content changes the editor reported (null without the DevTools hook), and
-     * the paste types of any pastes.
+     * sources of the content changes the editor reported (null without the DevTools hook), the
+     * paste types of any pastes, and for a file step, the file it picked, or for a clipboard step,
+     * what went on the clipboard, and for a drag whose drop the browser took, a warning when the
+     * held keys copy or move by its rule on a Mac where they don't elsewhere (see drag), and for a
+     * drag that holds the button, how long the page saw it held before the mouse moved (heldMs,
+     * null when the page saw no press). input is what a file or clipboard step needs (stepInputs
+     * in samples.js). A file picker is modal: a user picks a file in it or cancels it before doing
+     * anything else, so any step but a file step cancels one that's open.
      */
-    async takeStep(step, number) {
+    async takeStep(step, number, input = null) {
         const changes = await this.contentChangedCount();
         const label = `step ${number} (${describeStep(step)})`;
-        const action = step.click
-            ? await this.act(label, () => this.clickTarget(step.click))
-            : step.key !== undefined
-            ? await this.pressEach(label, [].concat(step.key))
-            : step.type !== undefined
-            ? await this.typeEach(label, step.type)
-            : await this.act(label, () => this.drag(step.drag.from, step.drag.to));
+        const kind = Object.keys(step)[0];
+
+        if (kind != 'file') {
+            this.fileChooser = null;
+        }
+
+        const action =
+            kind == 'key'
+                ? await this.pressEach(label, [].concat(step.key))
+                : kind == 'type'
+                ? await this.typeEach(label, step.type)
+                : await this.act(label, () =>
+                      CLICKS[kind]
+                          ? this.clickTarget(step[kind], CLICKS[kind])
+                          : kind == 'hover'
+                          ? this.hoverTarget(step.hover)
+                          : kind == 'drag'
+                          ? this.drag(step.drag)
+                          : kind == 'select'
+                          ? this.selectOption(step.select)
+                          : kind == 'file'
+                          ? this.pickFile(input)
+                          : this.putOnClipboard(input)
+                  );
 
         return {
             step: describeStep(step),
             changed: action.changed,
             contentChanged: this.hasHook ? await this.contentChangedSince(changes) : null,
             pastes: action.pastes || [],
+            ...(action.file ? { file: action.file } : {}),
+            ...(action.clipboard ? { clipboard: action.clipboard } : {}),
+            ...(action.heldMs !== undefined ? { heldMs: action.heldMs } : {}),
+            ...(action.dropProblem
+                ? {
+                      warnings: [
+                          macHeldWarning(`Step ${number}`, step.drag.with, action.dropProblem),
+                      ],
+                  }
+                : {}),
         };
     }
 
@@ -904,7 +1164,10 @@ class Demo {
      * pastes again, such as a "(Ctrl)" paste option, counts too: the editor makes each paste its
      * own undo step. So does a change the editor makes on its own while text is typed in it (see
      * ownUndoStep). After an undo or redo key, rooster can't tell what one more Ctrl+Z undoes, so
-     * the last change is unknown.
+     * the last change is unknown. A live preview (shadow edit), such as a ribbon font under the
+     * mouse, shows on the page without an undo snapshot, and ending it puts the content back. So
+     * an action that leaves one showing isn't a change, and one that ends it, with Escape or a
+     * click that applies the font, is compared with the editor from before the preview.
      */
     async act(label, action, { undoesOrRedoes = false, typesText = false } = {}) {
         const changes = await this.contentChangedCount();
@@ -912,6 +1175,13 @@ class Demo {
         const result = (await action()) || {};
         const after = await this.readState({ styles: false });
         const changed = after.html != before.html;
+        // A step that starts in a live preview is compared with the editor from before the
+        // preview. One that starts after a preview ended between steps, such as when an undo
+        // focused the editor, is compared like any other step.
+        const beforePreview = before.inShadowEdit ? this.preview : null;
+        const from = beforePreview || before;
+
+        this.preview = after.inShadowEdit ? from : null;
 
         if (undoesOrRedoes) {
             this.lastChange = {
@@ -919,14 +1189,16 @@ class Demo {
                 unknown: `${label} pressed undo or redo, so rooster can't tell what one more Ctrl+Z undoes.`,
             };
         } else if (
-            changed &&
-            !(await this.sameHtml(contentOf(before), contentOf(after), {
+            !after.inShadowEdit &&
+            // Applying a previewed font leaves the page's HTML as the preview showed it.
+            (changed || !!beforePreview) &&
+            !(await this.sameHtml(contentOf(from), contentOf(after), {
                 ignoreSelectionIds: true,
             }))
         ) {
             this.lastChange = (typesText &&
-                (await this.ownUndoStep(label, changes, before, after))) || {
-                before,
+                (await this.ownUndoStep(label, changes, from, after))) || {
+                before: from,
                 label,
                 isStep: true,
             };
@@ -1514,10 +1786,26 @@ async function pickMatch(locator, matched, target, label) {
 }
 
 /**
- * Why Playwright couldn't click an element, from the log in its error: what covers it, or that it
- * isn't visible. Null when the log doesn't say.
+ * On a Mac, block a click or a drag that holds keys that act differently there (see
+ * macHeldKeyProblem in steps.js): it can't do there what it does on Windows and Linux.
  */
-function clickProblem(error) {
+function blockMacHeldKeys(keys, label, { drag = false } = {}) {
+    const found = process.platform == 'darwin' ? macHeldKeyProblem(keys, { drag }) : null;
+
+    if (found) {
+        throw new Blocked(
+            'mac-key',
+            `On a Mac, holding ${keys} ${found.problem}, so ${label} can't do there what it does on Windows and Linux. ${found.advice}`
+        );
+    }
+}
+
+/**
+ * Why Playwright couldn't click an element, from the log in its error: what covers it, or that it
+ * isn't visible. Null when the log doesn't say. landing says where the user's action would go
+ * instead of the covered element.
+ */
+function clickProblem(error, landing = "a user's click would land on that instead") {
     const log = String((error && error.message) || '')
         // Playwright dims its call log with terminal color codes.
         .replace(/\u001b\[\d+m/g, '')
@@ -1526,13 +1814,60 @@ function clickProblem(error) {
     const cover = log.filter(line => line.endsWith(' intercepts pointer events')).pop();
 
     return cover
-        ? `${cover.replace(
-              / intercepts pointer events$/,
-              ''
-          )} covers it, so a user's click would land on that instead`
+        ? `${cover.replace(/ intercepts pointer events$/, '')} covers it, so ${landing}`
         : log.includes('element is not visible')
         ? "it isn't visible"
         : null;
+}
+
+/**
+ * Where a target's at point is in box, from its top-left corner: [x, y] in px, where a negative
+ * number counts from the right or bottom edge. The middle without at. Blocked when the point is
+ * off the box.
+ */
+function pointIn(box, at, label) {
+    if (!at) {
+        return { x: box.width / 2, y: box.height / 2 };
+    }
+
+    const x = at[0] < 0 ? box.width + at[0] : at[0];
+    const y = at[1] < 0 ? box.height + at[1] : at[1];
+
+    if (x < 0 || y < 0 || x >= box.width || y >= box.height) {
+        throw new Blocked(
+            'target-point-outside',
+            `${label} is off the element, which is ${Math.round(box.width)} × ${Math.round(
+                box.height
+            )} px.`
+        );
+    }
+    return { x, y };
+}
+
+/**
+ * A target's at point on found's element as Playwright's click and hover position, which counts
+ * from inside the element's border: Playwright adds the computed border widths, as parseInt reads
+ * them (getElementBorderWidth), so this takes the same off. Null without at, for Playwright's
+ * own, the middle.
+ */
+async function pointOn(found, at) {
+    if (!at) {
+        return null;
+    }
+
+    const box = await found.element.boundingBox();
+
+    if (!box) {
+        throw new Blocked('target-hidden', `${found.label} isn't on screen.`);
+    }
+
+    const point = pointIn(box, at, found.label);
+    const [left, top] = await found.element.evaluate(node => {
+        const style = getComputedStyle(node);
+        return [parseInt(style.borderLeftWidth, 10), parseInt(style.borderTopWidth, 10)];
+    });
+
+    return { x: point.x - left, y: point.y - top };
 }
 
 function normalizeNewlines(text) {
@@ -1670,9 +2005,9 @@ function isUndoOrRedoKey(key) {
 }
 
 /**
- * A copy of a Content Model without its selection: no isSelected flags and no selection markers,
- * the text a marker split joined back up, and no id on a table or an image, which selecting it
- * can add (see Demo.sameHtml).
+ * A copy of a Content Model without its selection: no selection flags (SELECTION_FLAGS) and no
+ * selection markers, the text a marker split joined back up, and no id on a table or an image,
+ * which selecting it can add (see Demo.sameHtml).
  */
 function withoutSelection(value) {
     if (Array.isArray(value)) {
@@ -1702,7 +2037,7 @@ function withoutSelection(value) {
         const dropsId = value.blockType == 'Table' || value.segmentType == 'Image';
 
         Object.keys(value)
-            .filter(key => key != 'isSelected' && key != 'hasRevertedRangeSelection')
+            .filter(key => !SELECTION_FLAGS.includes(key))
             .forEach(key => (copy[key] = withoutSelection(value[key])));
 
         if (dropsId && copy.format) {

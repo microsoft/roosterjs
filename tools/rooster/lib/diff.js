@@ -280,6 +280,10 @@ async function runSide(side, build, knownBuilds, samples, options, out, log, dem
 
             if (played && played.steps) {
                 writeJson(path.join(dir, 'steps.json'), played.steps);
+                // What rooster could tell only after a step, such as who took a drag's drop.
+                result.stepWarnings = played.steps.flatMap(step =>
+                    (step.warnings || []).map(warning => warning.text)
+                );
             }
 
             // Nothing to undo when the sample changed nothing, such as a scenario that only selects
@@ -379,6 +383,8 @@ function compareSample(sample, base, candidate) {
         if (result.undoNotChecked) {
             item.warnings.push(`${side}: undoRestores not checked: ${result.undoNotChecked}`);
         }
+
+        (result.stepWarnings || []).forEach(text => item.warnings.push(`${side}: ${text}`));
 
         const source = result.expectedPasteSource;
 

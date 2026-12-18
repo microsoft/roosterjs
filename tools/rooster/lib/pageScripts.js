@@ -4,17 +4,25 @@
 // must be self-contained.
 
 /**
- * Installed before the demo's own scripts run. It only observes: paste events, plus the editor's
- * beforePaste, beforeAddUndoSnapshot, and contentChanged plugin events through the DevTools hook
- * (RoosterJsDevToolsHook), which reports each plugin event after every plugin has handled it. To
- * tell the undo steps the editor makes on its own (see Demo.ownUndoStep), it reads the editor
- * core's undo state through Editor's protected getCore: without it, no change counts as one.
- * wacSelector is RoosterJS's WAC_IDENTIFY_SELECTOR, for recording what detection saw.
+ * Installed before the demo's own scripts run. It only observes: paste events, drop events, the
+ * mouse button's last press, the tabs and windows the page's script opens with window.open (which
+ * still opens them), plus the editor's beforePaste, beforeAddUndoSnapshot, and contentChanged
+ * plugin events through the DevTools hook (RoosterJsDevToolsHook), which reports each plugin event
+ * after every plugin has handled it. To tell the undo steps the editor makes on its own (see
+ * Demo.ownUndoStep), it reads the editor core's undo state through Editor's protected getCore:
+ * without it, no change counts as one. wacSelector is RoosterJS's WAC_IDENTIFY_SELECTOR, for
+ * recording what detection saw.
  */
 function installObservers(options) {
     const wacSelector = (options && options.wacSelector) || null;
     const editorSelector = (options && options.editorSelector) || null;
-    const record = { pasteEvents: [], beforePaste: [], contentChanged: [] };
+    const record = {
+        pasteEvents: [],
+        beforePaste: [],
+        contentChanged: [],
+        opened: [],
+        press: null,
+    };
     const has = (root, selector) => {
         try {
             return !!(root && selector && root.querySelector(selector));
@@ -68,6 +76,46 @@ function installObservers(options) {
 
     window.__rooster = record;
     window.__roosterContentHtml = contentHtml;
+    // Each tab or window the page's script opens with window.open, such as the editor's link on
+    // Ctrl+click: the full address it asked for, or about:blank for none. The page's own
+    // window.open still opens it. An address that isn't a URL is kept as the page gave it.
+    const open = window.open;
+    window.open = function (url) {
+        let address = url === undefined || url === null || url === '' ? 'about:blank' : String(url);
+
+        try {
+            address = new URL(address, location.href).href;
+        } catch (error) {
+            // Kept as given.
+        }
+        record.opened.push({ url: address });
+        return open.apply(this, arguments);
+    };
+    // Each drop event, read after it's over, so a drag step can tell whether the page took the
+    // drop with preventDefault, as the editor's own drop does, or left it to the browser (see
+    // Demo.drag).
+    const drops = [];
+    window.addEventListener('drop', event => drops.push(event), true);
+    window.__roosterDrops = () => drops.map(event => ({ prevented: event.defaultPrevented }));
+    // The last press of the mouse button, and how long, in ms, the mouse stayed still after it
+    // before it first moved with the button down, so a drag step can say what the page saw of its
+    // hold (see Demo.drag).
+    window.addEventListener(
+        'mousedown',
+        event => {
+            record.press = { at: event.timeStamp, stillFor: null };
+        },
+        true
+    );
+    window.addEventListener(
+        'mousemove',
+        event => {
+            if (record.press && record.press.stillFor === null && event.buttons) {
+                record.press.stillFor = event.timeStamp - record.press.at;
+            }
+        },
+        true
+    );
     document.addEventListener(
         'paste',
         event => {
@@ -468,6 +516,10 @@ function readEditorState({ selector, styleProps, liveModel }) {
         // The HTML without an image edit's wrapper, when an image is being edited (see
         // installObservers).
         contentHtml: root && window.__roosterContentHtml ? window.__roosterContentHtml(root) : null,
+        // Whether the editor shows a live preview (shadow edit), such as a ribbon font under the
+        // mouse, which isn't content: it takes no undo snapshot, and ending it puts the content
+        // back.
+        inShadowEdit: !!editor && editor.isInShadowEdit(),
         text: root ? root.innerText : null,
         model: editor
             ? JSON.parse(JSON.stringify(editor.getContentModelCopy('disconnected')))
@@ -638,6 +690,57 @@ function probeChecks({ selector, checks }) {
         const rect = element.getBoundingClientRect();
         return { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
     };
+    // Every element under scope that matches css, in document order; with shadow, inside open
+    // shadow roots too, such as the image editor's handles. Outside shadow roots, the matches
+    // are querySelectorAll's, so :scope is scope itself, as without shadow.
+    const queryAll = (scope, css, shadow) => {
+        const light = Array.from(scope.querySelectorAll(css));
+
+        if (!shadow) {
+            return light;
+        }
+        const inLight = new Set(light);
+        const found = [];
+        const visit = (parent, inShadow) =>
+            Array.from(parent.children).forEach(child => {
+                if (inShadow ? child.matches(css) : inLight.has(child)) {
+                    found.push(child);
+                }
+                if (child.shadowRoot) {
+                    visit(child.shadowRoot, true);
+                }
+                visit(child, inShadow);
+            });
+        visit(scope, false);
+        return found;
+    };
+    // What a form control shows, its value or its chosen options, or else the text it reads.
+    const shownValue = element =>
+        element.tagName == 'INPUT' || element.tagName == 'TEXTAREA'
+            ? element.value
+            : element.tagName == 'SELECT'
+            ? Array.from(element.selectedOptions, option => option.label).join(', ')
+            : element.innerText;
+    // Icon fonts, such as Fluent UI's in the ribbon and menus, draw with private-use characters,
+    // which a reader doesn't see (pickMatch in demo.js drops them too). Text in the editor keeps
+    // them: a Word list's Symbol-font bullets paste as private-use characters.
+    const withoutIcons = text => (text || '').replace(/[\uE000-\uF8FF]/g, '');
+    const readable = (text, check) => (check.page ? withoutIcons(text) : text);
+    // How a result names an element: its tag, plus its id, label, or a little of what it shows.
+    const describeElement = element => {
+        if (!element) {
+            return 'nothing';
+        }
+        const name =
+            element.getAttribute('aria-label') ||
+            element.getAttribute('title') ||
+            Array.from(normalize(withoutIcons(shownValue(element))))
+                .slice(0, 40)
+                .join('');
+        return `<${element.tagName.toLowerCase()}${element.id ? ` id="${element.id}"` : ''}>${
+            name ? ` "${name}"` : ''
+        }`;
+    };
     // Text as it reads on screen: a <br> or a block boundary counts as a space, which
     // textContent leaves out ("First item<br>Wrapped line" reads "First item Wrapped line").
     // Each character keeps the text node it came from, so part of the text can be found again.
@@ -693,14 +796,16 @@ function probeChecks({ selector, checks }) {
 
         return (
             (check.text === undefined && check.textContains === undefined) ||
-            fits(normalize(element.textContent)) ||
-            fits(shownText(element))
+            fits(normalize(readable(element.textContent, check))) ||
+            fits(normalize(readable(shownText(element), check)))
         );
     };
     const find = check =>
-        Array.from(root.querySelectorAll(check.selector || '*')).filter(element =>
-            matchesText(element, check)
-        );
+        queryAll(
+            check.page ? document : root,
+            check.selector || '*',
+            check.shadow
+        ).filter(element => matchesText(element, check));
     // What every piece of text inside the element shows. RoosterJS writes bold, italic, and
     // underline as <b>, <i>, and <u> inside spans, so the element's own style can miss them.
     // With piece, only the text nodes behind the first place that text shows are read.
@@ -824,7 +929,7 @@ function probeChecks({ selector, checks }) {
                     // inner border edge: inside its border, with its padding.
                     const ancestor =
                         element.parentElement && element.parentElement.closest(check.within);
-                    if (!ancestor || !root.contains(ancestor)) {
+                    if (!ancestor || !(check.page || root.contains(ancestor))) {
                         return { found: true, noAncestor: true, rect: rectOf(element) };
                     }
                     const box = ancestor.getBoundingClientRect();
@@ -832,6 +937,11 @@ function probeChecks({ selector, checks }) {
                     contentLeft = box.left + parseFloat(style.borderLeftWidth);
                     contentRight = box.right - parseFloat(style.borderRightWidth);
                     contentTop = box.top + parseFloat(style.borderTopWidth);
+                } else if (check.page) {
+                    // Measure against the window, inside its scrollbars.
+                    contentLeft = 0;
+                    contentRight = document.documentElement.clientWidth;
+                    contentTop = 0;
                 } else {
                     // Measure against the editor's content box, so gaps don't include its padding.
                     const box = root.getBoundingClientRect();
@@ -864,7 +974,11 @@ function probeChecks({ selector, checks }) {
             case 'text': {
                 const element = check.selector ? find(check)[check.nth || 0] : root;
                 return element
-                    ? { found: true, text: normalize(element.innerText), rect: rectOf(element) }
+                    ? {
+                          found: true,
+                          text: normalize(readable(shownValue(element), check)),
+                          rect: rectOf(element),
+                      }
                     : { found: false };
             }
             case 'dom': {
@@ -1007,6 +1121,48 @@ function probeChecks({ selector, checks }) {
                     attributes,
                     rect: rectOf(image),
                 };
+            }
+            case 'focus': {
+                // The focused element, inside open shadow roots too.
+                let active = document.activeElement;
+                while (active && active.shadowRoot && active.shadowRoot.activeElement) {
+                    active = active.shadowRoot.activeElement;
+                }
+                let inEditor = false;
+                for (let node = active; node && !inEditor; node = node.parentNode || node.host) {
+                    inEditor = node == root;
+                }
+                return {
+                    found: true,
+                    element: describeElement(active == document.body ? null : active),
+                    inEditor,
+                    matches:
+                        check.expect.matches !== undefined
+                            ? !!active && active.matches(check.expect.matches)
+                            : null,
+                    rect: active && active != document.body ? rectOf(active) : null,
+                };
+            }
+            case 'received': {
+                // What each paste event received, in order (installObservers).
+                const events = (window.__rooster && window.__rooster.pasteEvents) || [];
+                const event =
+                    check.nth !== undefined ? events[check.nth] : events[events.length - 1];
+                return event
+                    ? {
+                          found: true,
+                          count: events.length,
+                          types: event.types,
+                          text: normalize(event.text),
+                          html: event.html,
+                      }
+                    : { found: false, count: events.length };
+            }
+            case 'opened': {
+                // Each tab or window the page's script opened, in order (installObservers).
+                const opened = (window.__rooster && window.__rooster.opened) || [];
+                const tab = check.nth !== undefined ? opened[check.nth] : opened[opened.length - 1];
+                return { found: true, count: opened.length, tab: tab || null };
             }
             default:
                 return { found: true };

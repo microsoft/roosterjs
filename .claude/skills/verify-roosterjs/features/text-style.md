@@ -120,7 +120,7 @@ Needs maintainer confirmation:
 -   The public demo tracks `master`. Record the commit when you run locally.
 -   The ribbon starts on **Main**, which has the same buttons as the Text tab under the same labels. Scenarios click **Text** first, so a step can't match a button on another tab.
 -   The ribbon gives its buttons no `title`, and most Text tab buttons show only an icon, but each has its name as an `aria-label`, so steps click them with `label`. Change capitalization's choices are menu items, clicked by their text.
--   Whether a button shows as pressed comes from the format state, outside the editor. rooster's checks read only the editor, so they can't check it yet.
+-   Whether a button shows as pressed comes from the format state, outside the editor. A `dom` check with `"page": true` reads it: the ribbon gives a pressed button the class `is-checked`, such as `button[aria-label="Bold"].is-checked` after Ctrl+B and typing on `265593d`. No scenario here checks it yet.
 -   RoosterJS writes bold, italic, underline, and strikethrough as `<b>`, `<i>`, `<u>`, and `<s>` inside the paragraph, so the paragraph's own `fontWeight` reads 400 around a bold word. Check what the text shows with `css` and `"effective": true`.
 -   CSS can't take an underline off part of an element that draws it ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/text-decoration)): a word inside a `<u>` with its own `text-decoration: none` still shows the line. That's why, in #3597, a second Ctrl+U, which gives "planning" its own `text-decoration: none`, still changes nothing you can see.
 -   Ctrl+U in `ctrl-u-heading-own-underline` leaves the editor's HTML as it was, and one Ctrl+Z after it undoes the paste (seen with rooster on `3dafc3a`).

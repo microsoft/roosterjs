@@ -2,7 +2,7 @@
 
 A user puts an image in the editor by pasting it, or with Insert image, and changes it: its size, how text wraps around it, its border and shadow, and its alt text. They select it with a click or the keyboard, and delete it. Each change edits the image through the Content Model, and one Ctrl+Z undoes it. Resizing, rotating, cropping, and flipping, with the image's handles, the Image tab, or its menu, are a separate area, [`image-edit`](image-edit.md).
 
-Status: 🟢 completed. 13 scenarios pass with rooster on `3dafc3a` (2026-12-17), and checks on them caught two fixed bugs on the commits before the fixes: #3433 and #3418 (see [Driving it with rooster](#driving-it-with-rooster)). Still unchecked: Insert image and Change Image, which open a file picker rooster can't fill; dropping an image file; Text wrap: In line with text and Square right; the border styles other than dashed, the widths other than 12 pt, and the colors other than red; the shadows other than bottomRight; Remove image, Copy image, and Cut image on the image menu; Backspace on a selected image; the image presets; dark mode; browsers other than Edge; and macOS. Expected results come from existing tests; anything else is marked "needs maintainer confirmation". Paths use the code roots from the [map index](README.md#areas).
+Status: 🟢 completed. 13 scenarios pass with rooster on `3dafc3a` (2026-12-17), and checks on them caught two fixed bugs on the commits before the fixes: #3433 and #3418 (see [Driving it with rooster](#driving-it-with-rooster)). Still unchecked: Insert image and Change Image, which open a file picker that no scenario here fills yet; dropping an image file; Text wrap: In line with text and Square right; the border styles other than dashed, the widths other than 12 pt, and the colors other than red; the shadows other than bottomRight; Remove image, Copy image, and Cut image on the image menu; Backspace on a selected image; the image presets; dark mode; browsers other than Edge; and macOS. Expected results come from existing tests; anything else is marked "needs maintainer confirmation". Paths use the code roots from the [map index](README.md#areas).
 
 ## Sub-features
 
@@ -35,7 +35,7 @@ Elsewhere:
 
 ## Driving it with rooster
 
-`yarn rooster` ([`tools/rooster`](../../../../tools/rooster/README.md); start at [`SKILL.md`](../SKILL.md)) drives images with scenarios, as for [tables](tables.md#driving-it-with-rooster): JSON files of steps a user takes, played with `play`. Insert image and Change Image open the browser's file picker, which rooster can't fill, so every scenario puts its image in by pasting: `_image.html`, a 200 x 100 PNG embedded as a data: URI, with alt text and text after it, like a copy from a web page; or the paste library's `image-png-only.json`, a clipboard with only a PNG on it, like a screenshot tool's copy (hand-written, as its `provenance` says). rooster can't right-click either, but Shift+F10 on a selected image opens the same image menu, so scenarios reach it from the keyboard.
+`yarn rooster` ([`tools/rooster`](../../../../tools/rooster/README.md); start at [`SKILL.md`](../SKILL.md)) drives images with scenarios, as for [tables](tables.md#driving-it-with-rooster): JSON files of steps a user takes, played with `play`. Insert image and Change Image open the browser's file picker, which a `file` step fills (Insert image checked on `265593d`), but every scenario here puts its image in by pasting, as written before that: `_image.html`, a 200 x 100 PNG embedded as a data: URI, with alt text and text after it, like a copy from a web page; or the paste library's `image-png-only.json`, a clipboard with only a PNG on it, like a screenshot tool's copy (hand-written, as its `provenance` says). The scenarios reach the image menu from the keyboard, with Shift+F10 on a selected image, which opens no menu on a Mac; a `rightClick` step on the image opens it too.
 
 Explore one build:
 
@@ -91,7 +91,7 @@ All four builds predate the DevTools hook (#3455), so these checks read the DOM 
 
 On `3dafc3a`, #3602's head, whose packages and demo are `master` at `11d5a33`, with the same harness tree, browser, and OS, all 13 scenarios passed their checks in `_checks/` (`run --sample <scenario> --checks _checks/<scenario>.json --sha 3dafc3a`), whose basis is the map, apart from the checks listed under Needs maintainer confirmation below. `diff` of `3dafc3a` against itself, with `--samples tools/rooster/scenarios/images`, found no differences, and the house rules held on every sample.
 
-For anything rooster can't drive yet, use the demo by hand: Insert image and Change Image with a file from your disk, an image file dragged in from the desktop (the drag-drop area), and a right-click on the image. The Content Model pane shows an image's format, and the Format State pane shows "In Image" when an image is selected.
+For anything rooster can't drive yet, use the demo by hand: an image file dragged in from the desktop (the drag-drop area). The Content Model pane shows an image's format, and the Format State pane shows "In Image" when an image is selected.
 
 An image bug's PR gives its starting content as a scenario, as tables describes (see [The PR for a bug](../SKILL.md#the-pr-for-a-bug)): it adds the scenario to `tools/rooster/scenarios/images/`, with its checks in `_checks/`, lists it under Scenarios above, and links it by a permalink at the PR's head. Its "Try it yourself" writes the steps out for a person: for `_image.html`, open the file in a browser, copy the image and its text, and paste them into the editor. `yarn rooster play <scenario>` replays the same steps.
 
@@ -108,7 +108,7 @@ What the RoosterJS team expects, as asserted by existing tests. Test files are i
 -   Delete removes a selected image, leaves the caret in its place, and keeps the text after it. `packages/roosterjs-content-model-dom/test/modelApi/editing/deleteSelectionTest.ts` 'Delete image with border', for the image and the caret, and `deleteSegmentTest.ts` 'paragraph has segments, deleting image', in the same folder, for the text. ✅ on `3dafc3a`.
 -   Shift+ArrowRight across just an image selects it as an image (`packages/roosterjs-content-model-core/test/corePlugin/selection/SelectionPluginTest.ts` 'onSelectionChange on image | 4'), and Shift+F10 on a range that holds just an image selects the image (same file, 'From Range, Press Shift+F10 with a single image in selection', #3418). ✅ on `3dafc3a`.
 -   One Ctrl+Z undoes each of these changes. That's the map's house rule; no test asserts it for images. It held in every scenario.
--   Insert image puts the file's image at the caret and selects it: `publicApi/image/insertImageTest.ts` 'Insert image with selection'. Change Image replaces the source and clears the size and alt text: `publicApi/image/changeImageTest.ts` 'Doc with selection and image'. Not checked with rooster: both need the file picker.
+-   Insert image puts the file's image at the caret and selects it: `publicApi/image/insertImageTest.ts` 'Insert image with selection'. Change Image replaces the source and clears the size and alt text: `publicApi/image/changeImageTest.ts` 'Doc with selection and image'. Not checked with rooster yet: no scenario here picks a file.
 
 Needs maintainer confirmation:
 
@@ -133,5 +133,5 @@ Needs maintainer confirmation:
 -   Add alternate text's box has no label and isn't focused when the dialog opens, so a step clicks it with `[role='dialog'] input`.
 -   With a table first in the editor, Ctrl+Home puts the caret before the table, outside its cells. `image-in-table-cell` reaches the image from the next cell: Home, ArrowLeft, then Shift+ArrowLeft.
 -   The `image` check reads the computed width and height, so a border or a shadow doesn't change them.
--   rooster can't load `?preset=` URLs, right-click, or pick a file yet: make images with a paste, and reach the image menu with Shift+F10.
+-   rooster can't load `?preset=` URLs yet: make images with a paste or a `file` step.
 -   A headless browser has its own clipboard, so `yarn rooster` doesn't touch yours. With `--headed`, the browser uses the system clipboard, which a scenario that pastes overwrites.
