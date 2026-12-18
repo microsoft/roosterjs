@@ -1,0 +1,29 @@
+{
+    "about": "The bold start of a list item, dragged to the end of a line after the list, keeps its bold (handleDroppedInternalContentTest.ts 'should merge dropped bold text into model') and leaves the list ('should delete the original selection when ctrl key is not pressed'). That it joins the end of Fruit is an assumption. What happens to the rest of the item is a finding (move-start-of-list-item-out-of-list-keeps-the-rest.json).",
+    "checks": [
+        {
+            "id": "ban-stays-bold",
+            "kind": "css",
+            "basis": "map",
+            "selector": ":scope > div:last-child",
+            "piece": "Ban",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "ban-leaves-the-list",
+            "kind": "text",
+            "basis": "map",
+            "selector": "ul",
+            "expect": { "notContains": ["Ban"] }
+        },
+        {
+            "id": "ban-joins-fruit",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": ":scope > div:last-child",
+            "expect": { "equals": "FruitBan" }
+        },
+        { "id": "one-undo-puts-ban-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,34 @@
+{
+    "about": "After an undo and a redo put the editor back from HTML, Ctrl+A and Delete delete everything but the undeletable anchor, which stays, empty, on the one line left (deleteSelectionTest.ts 'Multiple paragraphs, undeletable segment is in the middle paragraph').",
+    "checks": [
+        {
+            "id": "anchor-stays",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a[name='DemoUndeletable']",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "anchor-text-is-gone",
+            "kind": "text",
+            "basis": "map",
+            "selector": "a[name='DemoUndeletable']",
+            "expect": { "equals": "" }
+        },
+        {
+            "id": "everything-else-is-gone",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "" }
+        },
+        {
+            "id": "one-line-left",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "div",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-brings-everything-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

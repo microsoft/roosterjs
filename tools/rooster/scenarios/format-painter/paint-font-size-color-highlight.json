@@ -1,0 +1,39 @@
+{
+    "about": "Type three lines, select \"warm\" in the last one, and give it Font Courier New, Font size 20, Text color Red, and Background color Yellow from the Text tab. Click Format painter, then drag from the end of the first line to the end of the second, which selects all of \"Pack a scarf\". It takes the same font, size, color, and highlight.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Packing list" },
+        { "key": "Enter" },
+        { "type": "Pack a scarf" },
+        { "key": "Enter" },
+        { "type": "Bring a warm hat" },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Font" } },
+        { "click": { "text": "Courier New" } },
+        { "click": { "label": "Font size" } },
+        { "click": { "text": "20" } },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Red" } },
+        { "click": { "label": "Background color" } },
+        { "click": { "title": "Yellow" } },
+        { "click": { "label": "Format painter" } },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv > div:nth-child(1)" },
+                "to": { "selector": "#RoosterJsContentDiv > div:nth-child(2)" }
+            }
+        }
+    ]
+}

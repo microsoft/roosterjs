@@ -1,0 +1,15 @@
+{
+    "about": "Insert a 2x2 table from the ribbon, then make a bulleted list in A1 from the Paragraph tab and type Item. Press Shift+F10 and pick Align cell, then Align center. The cell's text and its list item both center, bullet included: the item gets align-self: center in a flex list. #3275 made Align cell align a cell's list items too.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Bulleted list" } },
+        { "type": "Item" },
+        { "key": "Shift+F10" },
+        { "click": { "label": "Align cell" } },
+        { "click": { "selector": ".ms-ContextualMenu-link:has-text('Align center')" } }
+    ]
+}

@@ -1,0 +1,13 @@
+{
+    "about": "Load the Logical Root preset, click the first box, click Bulleted list on the ribbon, and type. The list goes in the box. Then click the line between the boxes and type.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Logical Root')" } },
+        { "click": { "selector": "._EType_LogicalRoot", "nth": 0 } },
+        { "click": { "label": "Bulleted list" } },
+        { "type": "Item" },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "Outside text" }
+    ]
+}

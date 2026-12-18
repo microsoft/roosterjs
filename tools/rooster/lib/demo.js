@@ -6,6 +6,7 @@ const path = require('path');
 const { chromium } = require('playwright-core');
 const scripts = require('./pageScripts');
 const { BUNDLE_FILE, describeBuild } = require('./builds');
+const { serveCopies, countCopies, describeMissing } = require('./cdn');
 const { inferPasteSource, describePasteSource, WAC_IDENTIFY_SELECTOR } = require('./pasteSource');
 const { sampleDigests } = require('./samples');
 const { startServer } = require('./server');
@@ -114,6 +115,8 @@ class Demo {
             }
 
             demo.context = demo.context || (await demo.browser.newContext(contextOptions));
+            // What the page loads from other hosts comes from rooster's copies (see cdn.js).
+            demo.copies = await serveCopies(demo.context, url => url.origin == demo.origin);
             await demo.context.grantPermissions(['clipboard-read', 'clipboard-write'], {
                 origin: demo.origin,
             });
@@ -168,6 +171,7 @@ class Demo {
         this.lastPaste = null;
         this.lastChange = null;
         this.stateNote = null;
+        const failedBefore = this.copies.failed.length;
 
         try {
             await page.goto(this.origin + '/', { waitUntil: 'load', timeout: 60000 });
@@ -175,11 +179,16 @@ class Demo {
                 timeout: 30000,
             });
         } catch (error) {
+            const missing = this.copies.failed.slice(failedBefore);
+
             throw new Blocked(
                 'demo-not-ready',
-                `The demo editor didn't load (it needs React and Fluent UI from cdnjs): ${firstLine(
-                    error
-                )}`
+                missing.length
+                    ? `The demo editor didn't load. ${describeMissing(
+                          missing,
+                          this.build.sha
+                      )} (${firstLine(error)})`
+                    : `The demo editor didn't load: ${firstLine(error)}`
             );
         }
 
@@ -1115,6 +1124,40 @@ class Demo {
 }
 
 /**
+ * Load the build's demo once, and every font its page can use, so rooster has a copy of all the
+ * page can load from the internet (see cdn.js): a font loads only when text first uses it, so a
+ * later page can use one this load didn't, such as a Segoe UI weight on a machine without Segoe
+ * UI (a machine that has it uses its own). Returns what happened to the files (see serveCopies),
+ * plus how many usable copies there are now.
+ */
+async function saveWhatTheDemoLoads({ build, channel }) {
+    const demo = await Demo.launch({ build, channel });
+
+    try {
+        await demo.open();
+        await demo.page.evaluate(() => {
+            // Fluent UI declares an icon font only when it first draws an icon from it, so ask it
+            // for every icon it knows, and every icon font is declared too.
+            const fluent = window.FluentUIReact;
+            const icons =
+                fluent && fluent.getIcon && fluent.GlobalSettings
+                    ? fluent.GlobalSettings.getValue('icons') || {}
+                    : {};
+
+            Object.keys(icons)
+                .filter(name => !name.startsWith('__'))
+                .forEach(name => fluent.getIcon(name));
+
+            return Promise.allSettled(Array.from(document.fonts).map(face => face.load()));
+        });
+
+        return { ...demo.copies, total: countCopies() };
+    } finally {
+        await demo.close();
+    }
+}
+
+/**
  * Compare what the browser actually loaded with the build of the requested commit.
  */
 function checkBuild(responses, expectedBuild, knownBuilds, nonce, origin) {
@@ -1352,4 +1395,11 @@ function withoutSelection(value) {
     return value;
 }
 
-module.exports = { Demo, EDITOR_SELECTOR, STYLE_PROPS, NO_HOOK_NOTE, saveContentModels };
+module.exports = {
+    Demo,
+    EDITOR_SELECTOR,
+    STYLE_PROPS,
+    NO_HOOK_NOTE,
+    saveContentModels,
+    saveWhatTheDemoLoads,
+};

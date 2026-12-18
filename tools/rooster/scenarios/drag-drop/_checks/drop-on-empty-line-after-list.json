@@ -1,0 +1,34 @@
+{
+    "about": "Content dropped on an empty line right after a list joins the list as its last item, and an empty line stays after the list (handleDroppedInternalContentTest.ts and handleDroppedExternalContentTest.ts 'should merge dropped content on an empty line after a list as the last list item', #3440; the internal test's drag holds Ctrl, so it copies). That the line Cherry came from stays, empty, is an assumption.",
+    "checks": [
+        {
+            "id": "cherry-joins-the-list",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "UL", "text": "Apple" },
+                    { "level": 1, "listType": "UL", "text": "Banana" },
+                    { "level": 1, "listType": "UL", "text": "Cherry" }
+                ]
+            }
+        },
+        {
+            "id": "empty-line-after-the-list",
+            "kind": "text",
+            "basis": "map",
+            "selector": "ul + div",
+            "expect": { "equals": "" }
+        },
+        {
+            "id": "cherry-line-left-empty",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": ":scope > div",
+            "expect": { "count": 2 }
+        },
+        { "id": "one-undo-puts-cherry-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["cherry-joins-the-list", "empty-line-after-the-list"]
+}

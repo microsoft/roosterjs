@@ -1,0 +1,20 @@
+{
+    "about": "Remove link on part of a link removes the whole link and keeps the text: removeLink widens the selection to every link it touches (removeLinkTest.ts 'Expand selection with multiple links').",
+    "checks": [
+        {
+            "id": "whole-link-removed",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "text-stays",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Example" }
+        },
+        { "id": "one-undo-brings-back-the-link", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

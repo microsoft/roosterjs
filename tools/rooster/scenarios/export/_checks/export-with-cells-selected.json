@@ -1,0 +1,35 @@
+{
+    "about": "Export, as HTML, renders a copy of the Content Model without the selection (exportContentTest.ts 'HTML', getContentModelCopy('clean')), so the editor keeps its own selection: A1 and B1 still show the selection's gray, rgb(198, 198, 198), and the model still marks them selected, while A2 doesn't. No test exports from a live editor, so these are assumptions. Selecting cells isn't a change rooster's undo check counts, so one Ctrl+Z undoes the typing in B1.",
+    "checks": [
+        {
+            "id": "a1-still-selected",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "tr:nth-child(1) > td:nth-child(1)",
+            "expect": { "backgroundColor": "rgb(198, 198, 198)" }
+        },
+        {
+            "id": "b1-still-selected",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "tr:nth-child(1) > td:nth-child(2)",
+            "expect": { "backgroundColor": "rgb(198, 198, 198)" }
+        },
+        {
+            "id": "a2-not-selected",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "tr:nth-child(2) > td:nth-child(1)",
+            "expect": { "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        {
+            "id": "model-two-cells-selected",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "blockGroupType": "TableCell", "isSelected": true },
+            "expect": { "count": 2 }
+        },
+        { "id": "one-undo-undoes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

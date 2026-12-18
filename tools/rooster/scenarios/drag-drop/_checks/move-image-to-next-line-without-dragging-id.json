@@ -1,0 +1,21 @@
+{
+    "about": "Dragging an image moves it (move-image-to-next-line.json). A drag adds _dragging to the image's id, and #2893 takes it off when the drag ends ('If the image is never dropped, this suffix remains'). After a drop inside the editor, the moved image keeps it: its id is image_0_dragging, and one Ctrl+Z puts the image back with that id still on it. That no _dragging should be left is an assumption, and it fails on 265593d.",
+    "checks": [
+        {
+            "id": "image-at-end-of-below",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(2) img",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "no-dragging-left-in-the-id",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "img[id*='_dragging']",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-removes-done", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

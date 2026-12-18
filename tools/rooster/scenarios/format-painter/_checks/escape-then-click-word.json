@@ -1,0 +1,7 @@
+{
+    "about": "The house rules for clicking a word after Format painter and Escape. Whether Escape should cancel the painter needs maintainer confirmation; the assumption is in escape-then-click-word-stays.json, which fails on master on purpose.",
+    "checks": [
+        { "id": "one-undo-takes-the-paint-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

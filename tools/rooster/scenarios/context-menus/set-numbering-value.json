@@ -1,0 +1,20 @@
+{
+    "about": "Make a numbered list of three items from the Paragraph tab, move the caret up into Two, press Shift+F10, and pick Set numbering value. The dialog's Set value to box starts at 2, Two's number; select it, type 10, and click OK. The list splits before Two, which starts a new list at 10, and Three carries on: 1., 10., 11.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Numbered List" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "Enter" },
+        { "type": "Three" },
+        { "key": "ArrowUp" },
+        { "key": "Shift+F10" },
+        { "click": { "text": "Set numbering value" } },
+        { "click": { "label": "Set value to" } },
+        { "key": "ControlOrMeta+a" },
+        { "type": "10" },
+        { "click": { "text": "OK" } }
+    ]
+}

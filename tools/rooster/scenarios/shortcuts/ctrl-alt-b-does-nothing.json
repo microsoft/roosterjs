@@ -1,0 +1,10 @@
+{
+    "about": "Select \"hat\" and press Ctrl+Alt+B (Cmd+Option+B on a Mac). Nothing changes: a Ctrl shortcut doesn't fire while Alt is also held. That also keeps AltGr characters, which Windows reports with Ctrl and Alt held, from firing one.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "key": "ControlOrMeta+Alt+b" }
+    ]
+}

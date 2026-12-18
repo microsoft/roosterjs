@@ -1,0 +1,15 @@
+{
+    "about": "Insert a 2x2 table from the ribbon, type A1, press Tab, and type B1. With the caret in B1, press Shift+F10, pick Shading, and click Yellow in its color grid. B1 turns yellow, and the other cells stay unshaded.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Shift+F10" },
+        { "click": { "label": "Shading" } },
+        { "click": { "title": "Yellow" } }
+    ]
+}

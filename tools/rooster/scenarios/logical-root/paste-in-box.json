@@ -1,0 +1,16 @@
+{
+    "about": "Load the Logical Root preset, type a line on the last line of the editor, select it with Shift+Home, and copy it. Click the first box and paste: the copy goes in the box. Then click the line between the boxes and type.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Logical Root')" } },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(5)" } },
+        { "type": "Copy me" },
+        { "key": "Shift+Home" },
+        { "key": "ControlOrMeta+c" },
+        { "click": { "selector": "._EType_LogicalRoot", "nth": 0 } },
+        { "key": "ControlOrMeta+v" },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "Outside text" }
+    ]
+}

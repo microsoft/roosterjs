@@ -1,0 +1,15 @@
+{
+    "about": "Clear Shortcut under Editor Options, Plugins, then type a line, press Ctrl+Period, select \"hat\", and press Ctrl+B. Ctrl+Period does nothing with the plugin off, but Ctrl+B still bolds \"hat\": Edge has its own Ctrl+B, which writes the <b> itself, outside the Content Model, and the editor reports no content change for it.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Editor Options" } },
+        { "click": { "text": "Plugins", "nth": 0 } },
+        { "click": { "selector": "#shortcut" } },
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "key": "ControlOrMeta+Period" },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "key": "ControlOrMeta+b" }
+    ]
+}

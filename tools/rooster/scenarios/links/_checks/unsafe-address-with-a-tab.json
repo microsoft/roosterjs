@@ -1,0 +1,21 @@
+{
+    "about": "#3475, in its own description: script protocols hidden with characters that browsers ignore, such as java&#9;script:, are turned down, so a javascript: address with a tab inside it makes no link. packages/roosterjs-content-model-dom/test/domUtils/isUnsafeUrlTest.ts 'Unsafe protocols obfuscated with characters that browsers ignore' has a tab inside script only with line breaks around it, and none with just a tab there, so no-link's basis is the fix's description. An unsafe address leaves the text as it was (insertLinkTest.ts 'Invalid url'). These checks read the DOM, like the other calibrations'.",
+    "checks": [
+        {
+            "id": "no-link",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "a",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "pasted-text-stays",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "contains": ["alert(1)"] }
+        },
+        { "id": "one-undo-takes-back-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["no-link"]
+}

@@ -1,0 +1,12 @@
+{
+    "about": "Bold \"hat\" with Ctrl+B, then press Alt+Backspace, the second undo key. The bold comes off. The steps end with ArrowRight and Enter, since rooster doesn't know Alt+Backspace undoes. Windows and Linux only.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "key": "ControlOrMeta+b" },
+        { "key": "Alt+Backspace" },
+        { "key": ["ArrowRight", "Enter"] }
+    ]
+}

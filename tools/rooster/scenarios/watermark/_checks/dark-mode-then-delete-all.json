@@ -1,0 +1,14 @@
+{
+    "about": "Dark mode is on, with the editor's black text on white turned to white on #333333 (LifecyclePluginTest.ts 'Handle ContentChangedEvent, change color'; getDarkColorTest.ts 'textColors' and 'backgroundColors'), and the editor is empty again (deleteSelectionTest.ts 'Single text selection'; isModelEmptyFastTest.ts 'Single Paragraph block - one selection marker and one BR segment'), so the watermark shows. Its color is a finding no check can read: the plugin gets the dark color only when dark mode turns on while the watermark shows (WatermarkPlugin.ts onPluginEvent), so here its rule has no color, and it takes the editor's white. The run's screenshot shows it.",
+    "checks": [
+        {
+            "id": "editor-turns-dark",
+            "kind": "css",
+            "basis": "map",
+            "expect": { "backgroundColor": "rgb(51, 51, 51)", "color": "rgb(255, 255, 255)" }
+        },
+        { "id": "no-text-left", "kind": "text", "basis": "map", "expect": { "equals": "" } },
+        { "id": "one-undo-undeletes", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

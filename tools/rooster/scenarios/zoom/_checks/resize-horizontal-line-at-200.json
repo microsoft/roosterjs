@@ -1,0 +1,21 @@
+{
+    "about": "The plugin measures the line on screen and divides by the zoom when editing starts, and the drag helper divides the drag by the zoom too (horizontalLineEdit/utils/createHorizontalLineResizeContext.ts; HorizontalLineEditPluginTest.ts 'accounts for editor zoom', which drags at a zoom of 2). A new line is 98% wide, 581 px at 200% in rooster's window, and the drag from the right handle to the bottom one, which is at the middle, takes away half of it plus the handle's gap, so the line ends at about 286 px. The test applies the size with Enter; this scenario clicks the text above instead (see the zoom map's Gotchas), then types, and the undo check undoes the typing.",
+    "checks": [
+        {
+            "id": "line-about-half",
+            "kind": "css",
+            "basis": "map",
+            "selector": "hr",
+            "expect": { "width": { "min": "280px", "max": "292px" } }
+        },
+        {
+            "id": "still-one-line",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "hr",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-undoes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

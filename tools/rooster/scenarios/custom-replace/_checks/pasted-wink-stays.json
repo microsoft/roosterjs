@@ -1,0 +1,13 @@
+{
+    "about": "Assumption: a pasted ;) stays as it is. The plugin replaces only on an input event whose inputType is insertText (CustomReplacePluginTest.ts 'does not replace when inputType is not insertText' tries another input type), and the editor handles a paste itself, so no such event reaches the plugin; no test pastes a replacement's string.",
+    "checks": [
+        {
+            "id": "pasted-wink-stays",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Try x;) and ;) here" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
