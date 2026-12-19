@@ -17,5 +17,8 @@
         },
         { "id": "no-page-errors", "kind": "noPageErrors" }
     ],
-    "expectedBaseFailures": ["image-on-below-line"]
+    "expectedBaseFailures": ["image-on-below-line"],
+    "failsOnPurpose": {
+        "image-on-below-line": ".claude/skills/verify-roosterjs/features/drag-drop.md#driving-it-with-rooster"
+    }
 }
