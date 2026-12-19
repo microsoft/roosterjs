@@ -308,12 +308,11 @@ const SHOWING_SCENARIO = {
  * a shadow root, the focus, what a Ctrl+V received, and the tab a click opened. And without
  * ffmpeg, doctor must say run, verify, and mapcheck are blocked, and run must be. On a Mac, the
  * steps that press or hold such a key must be blocked, and the steps that build on them are
- * skipped. It
- * starts with build, which saves what the demo loads from the internet, and runs every other step
- * behind a firewall that blocks every host but this machine (firewall.js), the way Copilot's cloud
- * agent runs after its setup steps: the page must get every file from another host from a saved
- * copy, a tab a title-bar link opens mustn't count as a file it couldn't get, and a canary proves
- * the firewall is on. Only a failed build or up stops the steps after it.
+ * skipped. It starts with build, which saves what the demo loads from the internet, and runs every
+ * other step behind a firewall that blocks every host but this machine (firewall.js), the way
+ * Copilot's cloud agent runs after its setup steps: the page must get every file from another host
+ * from a saved copy, a tab a title-bar link opens mustn't count as a file it couldn't get, and a
+ * canary proves the firewall is on. Only a failed build or up stops the steps after it.
  */
 async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const started = Date.now();
