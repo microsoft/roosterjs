@@ -71,7 +71,7 @@ They aren't in the default `diff`, which plays `tools/rooster/samples/`. For any
 yarn rooster diff --base <merge-base> --candidate <head> --samples tools/rooster/scenarios/find-replace
 ```
 
-Checks can't see the pane, its count, or the highlights (see Gotchas), so they read what Replace leaves in the editor:
+Checks can't see the highlights, and the ones here don't read the pane or its count (see Gotchas), so they read what Replace leaves in the editor:
 
 -   `text` for the editor's text after the replacements.
 -   `css` with `piece` for the format the new text takes, and `dom` for what's left of the formatting, such as no `b`.
@@ -111,8 +111,8 @@ Needs maintainer confirmation:
 
 -   The public demo tracks `master`. Record the commit when you run locally.
 -   Ctrl+F is the browser's own find, which searches the whole page and doesn't replace. The editor has no find shortcut; the demo's pane is the way in.
--   The pane is an option in API Playground's list, a `<select>`, and rooster can't pick an option in one. The scenarios click the list, press Escape, which closes its popup if one opened, and press F, which picks Find and Replace, the only option that starts with F. A person can do the same, or pick it with the mouse.
--   The pane isn't in the editor, and the highlights aren't elements, so checks, which read inside the editor, can't see the Find box, the count, or which matches are highlighted. Check what Replace leaves in the editor instead, and take a screenshot, which shows the whole page, for the highlights and the count.
+-   The pane is an option in API Playground's list, a `<select>`. A `select` step picks it now, but the scenarios here were written before it: they click the list, press Escape, which closes its popup if one opened, and press F, which picks Find and Replace, the only option that starts with F. A person can do the same, or pick it with the mouse.
+-   The highlights aren't elements, so no check can see which matches are highlighted. The pane isn't in the editor, so a check reads the Find box and the count only with `"page": true`, which the checks here were written before. Check what Replace leaves in the editor instead, and take a screenshot, which shows the whole page, for the highlights and the count.
 -   The pane's boxes and buttons have no labels, so steps click them with Playwright selectors, such as `div:text-is('Find:') > input` and `button:text-is('Replace All')`. The checkboxes do have labels: `{ "label": "Match Case" }` works, and `{ "label": "Replace" }` is the Replace checkbox, not the button.
 -   Typing in the pane is slow: rooster reads the editor after each keystroke typed outside it, under two keystrokes a second. Keep what you find short.
 -   The Find box finds again on every keystroke, which clears the mark, so type what to find before you click Next or Previous.

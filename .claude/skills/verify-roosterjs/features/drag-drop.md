@@ -72,12 +72,12 @@ Useful checks for drag and drop (every kind is in the [README](../../../../tools
 -   `dom` with `:has()`, such as `:scope > div:has(img)` with `textContains`, for the line an image landed on.
 -   `undo` and `noPageErrors`.
 
-What rooster can't do yet, and the manual route:
+What rooster can't do yet, or no scenario here does yet, and the manual route:
 
--   Hold a key during a drag, so Ctrl+drag (#3428) is unchecked. By hand: select a word, drag it to another line, and hold Ctrl as you let go. The word should stay where it was, with a copy where you let go.
+-   Hold a key during a drag. A drag's `"with"` does it now, but no scenario here does yet, so Ctrl+drag (#3428) is unchecked. By hand: select a word, drag it to another line, and hold Ctrl as you let go. The word should stay where it was, with a copy where you let go.
 -   Drag something in from outside the page: a file from the desktop, a selection in another app or browser window, or HTML with something to sanitize (#3429, #3319, #3501). A drag from the demo page itself, like the title bar's Wiki link, is as far as a scenario reaches, and its HTML has nothing to remove. By hand: drag an image file from the desktop, or a selection from another web page, into the editor.
--   Press or drop anywhere but the middle of an element. A drop between two words, or a press on a selected word in the middle of a line, needs an element of its own around that spot, like the bold word in `move-bold-word-to-next-line`. By hand: drag a selected word to the middle of another line.
--   Read what landed outside the editor, such as in the Markdown Editor's text box. By hand: look at the box after the drag.
+-   Press or drop anywhere but the middle of an element. A drag's `"at"` points do it now, but no scenario here does yet. Before them, a drop between two words, or a press on a selected word in the middle of a line, needed an element of its own around that spot, like the bold word in `move-bold-word-to-next-line`. By hand: drag a selected word to the middle of another line.
+-   Read what landed outside the editor, such as in the Markdown Editor's text box. A `text` check with `"page": true` reads a box's value now, but no scenario here does yet. By hand: look at the box after the drag.
 -   Touch: rooster drives a mouse.
 
 Fixes proven with `verify --sample <scenario> --checks <file>`, on 2026-12-18 with Microsoft Edge 159.0.4402.55 (headless) on Windows 11 and harness tree `e6aa1e3` (what `git rev-parse <commit>:tools/rooster` gives). These builds predate the DevTools hook (#3455), so the checks read the DOM only. Each scenario's checks are in [`_checks/`](../../../../tools/rooster/scenarios/drag-drop/_checks/), with the same name as the scenario, without the `_`, and the `expectedBaseFailures` the fix names; for example:
@@ -99,7 +99,7 @@ Every scenario also kept the house rules on both builds, except where the fix is
 Checked, and not calibrated:
 
 -   #3412 and #3421 added the drop of content dragged inside the editor, and put it behind `HandleDropInternalContent`. Before them, the browser dropped that content itself: a new way to drop, not a fix.
--   #3428 needs a key held during the drag.
+-   #3428 needs a key held during the drag, which a drag's `"with"` does now, but no scenario here does yet.
 -   #3429, #3319, and #3501 change drops from outside the editor, but a drag from the demo page carries nothing for #3319 or #3501 to remove, and it's HTML, which drops took before #3429 too.
 -   #2893 takes `_dragging` off an image's id when a drag ends without a drop, which nobody sees in the editor. A drop in the editor still leaves it (see Needs maintainer confirmation).
 -   #3435 is touch, for the image and table handles.

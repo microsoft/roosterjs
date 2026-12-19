@@ -65,7 +65,7 @@ Useful checks for image editing (every kind is in the [README](../../../../tools
 
 -   `image` on `img` after the edit ends: the rendered `width` and `height`, `src` (`{ "startsWith": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAIAAABM5Ohc" }` matches `_image.html`'s PNG header, which says 200 x 100 and RGB; the plugin's canvas writes RGBA, so a redrawn image doesn't match), and `"attributes": { "data-editing-info": null }` for an image with no edit info.
 -   `dom` with an attribute selector that reads the edit info, for what an edit did: `img[data-editing-info*='"angleRad":1.5707963267948966']` is a quarter turn, `img[data-editing-info*='"flippedHorizontal":true']` a horizontal flip, and `img[data-editing-info*='"leftPercent":0.05,']` a 5% crop from the left.
--   `layout` on `span:has(> img)` during an edit: the span that hosts the frame. Checks read the page's DOM, not the shadow root, so they can't see the frame itself; the span's box is the frame plus the room a rotation needs.
+-   `layout` on `span:has(> img)` during an edit: the span that hosts the frame. A check reads the frame itself, in the shadow root, only with `"shadow": true`, which came after these checks; the span's box is the frame plus the room a rotation needs.
 -   `undo` and `noPageErrors`.
 
 Fixes proven with `verify --sample <scenario> --checks <file>`, on 2026-12-17 with Microsoft Edge 159.0.4402.55 (headless) on Windows 11 and harness tree `ad52521` (what `git rev-parse <commit>:tools/rooster` gives). Each scenario's checks are in [`_checks/`](../../../../tools/rooster/scenarios/image-edit/_checks/), with the `expectedBaseFailures` the fix names; for example:
