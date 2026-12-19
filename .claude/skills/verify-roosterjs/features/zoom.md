@@ -103,7 +103,6 @@ On `265593d`, with the same browser and harness tree, all 14 scenarios passed th
 
 What rooster can't drive yet, by hand in the demo:
 
--   The table handles hiding when the zoom changes: point at a table so its handles show, then pick another size from **Zoom**. The handles go away until the pointer moves again. rooster's checks can't see them, since they're outside the editor.
 -   The browser's own zoom (Ctrl+plus) and pinch zoom: zoom the page, then drag an image's corner and paste below the view. Both scale the editor's width on screen and its own width together, so the editor's zoom should stay 1 (not checked yet).
 -   The separate window: click **Open in a separate window** after zooming; the editor there keeps the zoom.
 
@@ -138,7 +137,7 @@ Needs maintainer confirmation:
 -   The menu's 150% contains the text 50%: a rooster step that clicks 50% by its text needs `"nth": 0`.
 -   Zooming doesn't change the editor's HTML or take an undo step, so Ctrl+Z after zooming undoes the edit before it, and the editor stays zoomed.
 -   `layout` reads sizes on screen, which zoom scales; `css` and `image` read the content's own sizes, which it doesn't. Don't compare a `layout` value at one zoom with one at another.
--   The table handles are on the page's body, outside the editor, with fixed positions: they don't scale with the zoom, rooster's checks can't see them, and drag steps reach them by their ids, `#verticalResizer` (a cell's right border), `#horizontalResizer` (its bottom border), `#_Table_Resizer` (the square past the bottom-right corner), and `#_Table_Mover` (the square before the top-left corner). They show only while the pointer rests on the table, which a click on a cell does, and a zoom, scroll, or content change removes them.
+-   The table handles are on the page's body, outside the editor, with fixed positions: they don't scale with the zoom, checks read them only with `"page": true`, and drag steps reach them by their ids, `#verticalResizer` (a cell's right border), `#horizontalResizer` (its bottom border), `#_Table_Resizer` (the square past the bottom-right corner), and `#_Table_Mover` (the square before the top-left corner). They show only while the pointer rests on the table, which a click on a cell does, and a zoom, scroll, or content change removes them: [table-edit](table-edit.md)'s `zoom-hides-the-handles` checks the zoom.
 -   Image and horizontal line handles are in shadow roots inside the editor, so they scale with the zoom. Drag steps reach them with selectors such as `.r_resizeH[data-x='e'][data-y='s']` and `[data-resize-handle='e']`.
 -   Positions depend on the window and the fonts. `enter-at-the-bottom-at-50` and `paste-in-the-middle-at-200` give a line's position as a range for rooster's 1280 x 800 window, where the editor is 648 px tall, and Windows fonts.
 -   After Enter, the caret's line ends in the same place with or without the editor's division by the zoom (seen with `_planted-scroll-ignores-zoom.patch` on `265593d`), most likely because Edge keeps the caret in view itself, so a scenario that presses Enter can't tell whether the editor's scroll divided by the zoom. A paste with lines below the caret can.
