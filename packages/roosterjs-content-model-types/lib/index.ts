@@ -100,6 +100,7 @@ export {
     TableCellHorizontalAlignOperation,
     TableCellVerticalAlignOperation,
     TableCellShiftOperation,
+    TableDistributeOperation,
 } from './enum/TableOperation';
 export { PasteType } from './enum/PasteType';
 export { BorderOperations } from './enum/BorderOperations';

@@ -2,6 +2,7 @@ import { alignTableAndDivider } from '../../modelApi/block/alignTableAndDivider'
 import { deleteTable } from '../../modelApi/table/deleteTable';
 import { deleteTableColumn } from '../../modelApi/table/deleteTableColumn';
 import { deleteTableRow } from '../../modelApi/table/deleteTableRow';
+import { distributeTableSize } from '../../modelApi/table/distributeTableSize';
 import { formatTableWithContentModel } from '../utils/formatTableWithContentModel';
 import { insertTableColumn } from '../../modelApi/table/insertTableColumn';
 import { insertTableRow } from '../../modelApi/table/insertTableRow';
@@ -11,6 +12,7 @@ import { mergeTableRow } from '../../modelApi/table/mergeTableRow';
 import { shiftCells } from '../../modelApi/table/shiftCells';
 import { splitTableCellHorizontally } from '../../modelApi/table/splitTableCellHorizontally';
 import { splitTableCellVertically } from '../../modelApi/table/splitTableCellVertically';
+import { getFirstSelectedTable } from 'roosterjs-content-model-dom';
 import type { TableOperation, IEditor } from 'roosterjs-content-model-types';
 import {
     alignTableCellHorizontally,
@@ -19,11 +21,30 @@ import {
 
 /**
  * Format current focused table with the given format
+ *
+ * 'distributeColumns' and 'distributeRows' equalize the selected columns or rows.
+ * A selection covering only one column or row distributes the whole table instead.
+ * Merged cells include every column or row they span. Unselected sizes are preserved.
+ * Distributed row heights are minimum heights, so content can still grow.
  * @param editor The editor instance
  * @param operation The table operation to apply
  */
 export function editTable(editor: IEditor, operation: TableOperation) {
     editor.focus();
+
+    if (operation == 'distributeColumns' || operation == 'distributeRows') {
+        // Distribution preserves cell formatting and must not normalize or restyle the table.
+        editor.formatContentModel(
+            model => {
+                const [table] = getFirstSelectedTable(model);
+
+                return table ? distributeTableSize(table, operation) : false;
+            },
+            { apiName: 'editTable' },
+            { recalculateTableSize: 'selected' }
+        );
+        return;
+    }
 
     fixUpSafariSelection(editor);
 

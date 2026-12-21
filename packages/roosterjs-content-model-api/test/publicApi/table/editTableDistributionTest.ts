@@ -1,4 +1,4 @@
-import { distributeTableSize } from '../../../lib/publicApi/table/distributeTableSize';
+import { editTable } from '../../../lib/publicApi/table/editTable';
 import {
     contentModelToDom,
     createContentModelDocument,
@@ -14,7 +14,7 @@ import type {
     IEditor,
 } from 'roosterjs-content-model-types';
 
-describe('distributeTableSize', () => {
+describe('editTable distribution', () => {
     let editor: jasmine.SpyObj<IEditor>;
     let model: ContentModelDocument;
     let table: ContentModelTable;
@@ -73,15 +73,104 @@ describe('distributeTableSize', () => {
     }
 
     it('does not change an empty document', () => {
-        distributeTableSize(editor, 'columns');
+        editTable(editor, 'distributeColumns');
 
         expect(result).toBeFalse();
         expect(model.blocks).toEqual([]);
 
-        distributeTableSize(editor, 'rows');
+        editTable(editor, 'distributeRows');
 
         expect(result).toBeFalse();
         expect(model.blocks).toEqual([]);
+    });
+
+    (['distributeColumns', 'distributeRows'] as const).forEach(operation => {
+        it(`${operation} preserves styled table structure without normalization`, () => {
+            table = createTable(2);
+            table.widths = [10, 20];
+            table.dataset.editingInfo = '{}';
+            table.cachedElement = document.createElement('table');
+            table.rows.forEach((row, index) => {
+                row.height = [5, 15][index];
+                row.cachedElement = document.createElement('tr');
+                row.cells = [createTableCell(), createTableCell()];
+                row.cells.forEach(cell => {
+                    cell.isSelected = true;
+                    cell.cachedElement = document.createElement('td');
+                    cell.format = {
+                        borderTop: '3px dashed red',
+                        verticalAlign: 'bottom',
+                    };
+                });
+            });
+            model.blocks.push(table);
+
+            editTable(editor, operation);
+
+            expect(result).toBeTrue();
+            expect(model.blocks).toEqual([table]);
+            expect(table.dataset.editingInfo).toBe('{}');
+            expect(table.widths).toEqual(operation == 'distributeColumns' ? [15, 15] : [10, 20]);
+            expect(table.rows.map(row => row.height)).toEqual(
+                operation == 'distributeRows' ? [10, 10] : [5, 15]
+            );
+            expect(table.cachedElement).toBeUndefined();
+            table.rows.forEach(row => {
+                expect(row.cachedElement).toBeUndefined();
+                expect(row.cells.length).toBe(2);
+                row.cells.forEach(cell => {
+                    expect(cell.cachedElement).toBeUndefined();
+                    expect(cell.blocks).toEqual([]);
+                    expect(cell.isSelected).toBeTrue();
+                    expect(cell.format).toEqual({
+                        borderTop: '3px dashed red',
+                        verticalAlign: 'bottom',
+                        useBorderBox: true,
+                    });
+                });
+            });
+        });
+
+        it(`${operation} keeps caches and formatting untouched when sizes are unknown`, () => {
+            table = createTable(2);
+            table.widths = [0, 0];
+            table.dataset.editingInfo = '{}';
+            const tableElement = document.createElement('table');
+            const rowElements = [document.createElement('tr'), document.createElement('tr')];
+            const cellElements = [
+                [document.createElement('td'), document.createElement('td')],
+                [document.createElement('td'), document.createElement('td')],
+            ];
+            table.cachedElement = tableElement;
+            table.rows.forEach((row, rowIndex) => {
+                row.height = 0;
+                row.cachedElement = rowElements[rowIndex];
+                row.cells = [createTableCell(), createTableCell()];
+                row.cells.forEach((cell, columnIndex) => {
+                    cell.isSelected = true;
+                    cell.cachedElement = cellElements[rowIndex][columnIndex];
+                    cell.format = { width: '100px', height: '40px' };
+                });
+            });
+            model.blocks.push(table);
+
+            editTable(editor, operation);
+
+            expect(result).toBeFalse();
+            expect(table.widths).toEqual([0, 0]);
+            expect(table.rows.map(row => row.height)).toEqual([0, 0]);
+            expect(table.dataset.editingInfo).toBe('{}');
+            expect(table.cachedElement).toBe(tableElement);
+            table.rows.forEach((row, rowIndex) => {
+                expect(row.cachedElement).toBe(rowElements[rowIndex]);
+                row.cells.forEach((cell, columnIndex) => {
+                    expect(cell.cachedElement).toBe(cellElements[rowIndex][columnIndex]);
+                    expect(cell.format).toEqual({ width: '100px', height: '40px' });
+                    expect(cell.blocks).toEqual([]);
+                    expect(cell.isSelected).toBeTrue();
+                });
+            });
+        });
     });
 
     describe('columns', () => {
@@ -106,7 +195,7 @@ describe('distributeTableSize', () => {
             table.rows[0].cells[1].isSelected = true;
             table.rows[0].cells[2].isSelected = true;
 
-            distributeTableSize(editor, 'columns');
+            editTable(editor, 'distributeColumns');
 
             expect(table.widths).toEqual([120, 120, 120, 140]);
             expect(table.rows.map(row => row.height)).toEqual([40, 40]);
@@ -116,7 +205,7 @@ describe('distributeTableSize', () => {
             expect(editor.focus).toHaveBeenCalledTimes(1);
             expect(editor.formatContentModel).toHaveBeenCalledWith(
                 jasmine.any(Function),
-                { apiName: 'distributeTableSize' },
+                { apiName: 'editTable' },
                 { recalculateTableSize: 'selected' }
             );
         });
@@ -125,7 +214,7 @@ describe('distributeTableSize', () => {
             table.rows[1].cells[1].isSelected = true;
             table.rows[1].cells[2].isSelected = true;
 
-            distributeTableSize(editor, 'columns');
+            editTable(editor, 'distributeColumns');
 
             expect(table.widths).toEqual([100, 130, 130, 140]);
         });
@@ -133,7 +222,7 @@ describe('distributeTableSize', () => {
         it('distributes all columns for a caret in a cell', () => {
             addCaret(1, 2);
 
-            distributeTableSize(editor, 'columns');
+            editTable(editor, 'distributeColumns');
 
             expect(table.widths).toEqual([125, 125, 125, 125]);
             expect(result).toBeTrue();
@@ -143,7 +232,7 @@ describe('distributeTableSize', () => {
             table.rows[0].cells[3].isSelected = true;
             table.rows[1].cells[3].isSelected = true;
 
-            distributeTableSize(editor, 'columns');
+            editTable(editor, 'distributeColumns');
 
             expect(table.widths).toEqual([125, 125, 125, 125]);
         });
@@ -154,7 +243,7 @@ describe('distributeTableSize', () => {
             table.rows[0].cells[2].isSelected = true;
             table.rows[0].cells[3].isSelected = true;
 
-            distributeTableSize(editor, 'columns');
+            editTable(editor, 'distributeColumns');
 
             expect(table.widths).toEqual([100, 400 / 3, 400 / 3, 400 / 3]);
             expect(table.rows[0].cells[2].spanLeft).toBeTrue();
@@ -165,7 +254,7 @@ describe('distributeTableSize', () => {
             table.rows[0].cells[0].isSelected = true;
             table.rows[0].cells[1].isSelected = true;
 
-            distributeTableSize(editor, 'columns');
+            editTable(editor, 'distributeColumns');
 
             expect(table.widths).toEqual([120, 120, 120, 140]);
         });
@@ -174,7 +263,7 @@ describe('distributeTableSize', () => {
             table.rows[1].cells[0].spanAbove = true;
             addCaret(0, 0);
 
-            distributeTableSize(editor, 'columns');
+            editTable(editor, 'distributeColumns');
 
             expect(table.widths).toEqual([125, 125, 125, 125]);
         });
@@ -190,7 +279,7 @@ describe('distributeTableSize', () => {
                 })
             );
 
-            distributeTableSize(editor, 'columns');
+            editTable(editor, 'distributeColumns');
 
             table.rows.forEach(row =>
                 row.cells.forEach(cell => {
@@ -220,7 +309,7 @@ describe('distributeTableSize', () => {
             });
             addCaret(0, 0);
 
-            distributeTableSize(editor, 'columns');
+            editTable(editor, 'distributeColumns');
 
             table.rows.forEach(row =>
                 row.cells.forEach(cell => {
@@ -242,7 +331,7 @@ describe('distributeTableSize', () => {
 
             const before = renderAndMeasure(table);
 
-            distributeTableSize(editor, 'columns');
+            editTable(editor, 'distributeColumns');
 
             const after = renderAndMeasure(table);
 
@@ -250,7 +339,7 @@ describe('distributeTableSize', () => {
         });
 
         it('does not change a table without selection', () => {
-            distributeTableSize(editor, 'columns');
+            editTable(editor, 'distributeColumns');
 
             expect(result).toBeFalse();
             expect(table.widths).toEqual([100, 200, 60, 140]);
@@ -261,7 +350,7 @@ describe('distributeTableSize', () => {
             table.rows.forEach(row => (row.cells = [createTableCell()]));
             addCaret(0, 0);
 
-            distributeTableSize(editor, 'columns');
+            editTable(editor, 'distributeColumns');
 
             expect(result).toBeFalse();
             expect(table.widths).toEqual([100]);
@@ -271,7 +360,7 @@ describe('distributeTableSize', () => {
             table.widths = [0, 0, 0, 0];
             addCaret(0, 0);
 
-            distributeTableSize(editor, 'columns');
+            editTable(editor, 'distributeColumns');
 
             expect(result).toBeFalse();
             expect(table.widths).toEqual([0, 0, 0, 0]);
@@ -297,7 +386,7 @@ describe('distributeTableSize', () => {
             table.rows[1].cells[1].isSelected = true;
             table.rows[2].cells[1].isSelected = true;
 
-            distributeTableSize(editor, 'rows');
+            editTable(editor, 'distributeRows');
 
             expect(getHeights()).toEqual([60, 60, 60, 40]);
             expect(table.widths).toEqual([100, 120]);
@@ -307,7 +396,7 @@ describe('distributeTableSize', () => {
             expect(editor.focus).toHaveBeenCalledTimes(1);
             expect(editor.formatContentModel).toHaveBeenCalledWith(
                 jasmine.any(Function),
-                { apiName: 'distributeTableSize' },
+                { apiName: 'editTable' },
                 { recalculateTableSize: 'selected' }
             );
         });
@@ -315,7 +404,7 @@ describe('distributeTableSize', () => {
         it('distributes all rows for a caret in a cell', () => {
             addCaret(3, 0);
 
-            distributeTableSize(editor, 'rows');
+            editTable(editor, 'distributeRows');
 
             expect(getHeights()).toEqual([55, 55, 55, 55]);
             expect(result).toBeTrue();
@@ -325,7 +414,7 @@ describe('distributeTableSize', () => {
             table.rows[1].cells[0].isSelected = true;
             table.rows[1].cells[1].isSelected = true;
 
-            distributeTableSize(editor, 'rows');
+            editTable(editor, 'distributeRows');
 
             expect(getHeights()).toEqual([55, 55, 55, 55]);
         });
@@ -335,7 +424,7 @@ describe('distributeTableSize', () => {
             table.rows[0].cells[0].isSelected = true;
             table.rows[1].cells[0].isSelected = true;
 
-            distributeTableSize(editor, 'rows');
+            editTable(editor, 'distributeRows');
 
             expect(getHeights()).toEqual([60, 60, 60, 40]);
             expect(table.rows[2].cells[0].spanAbove).toBeTrue();
@@ -345,7 +434,7 @@ describe('distributeTableSize', () => {
             table.rows[1].cells[0].spanAbove = true;
             addCaret(0, 0);
 
-            distributeTableSize(editor, 'rows');
+            editTable(editor, 'distributeRows');
 
             expect(getHeights()).toEqual([60, 60, 60, 40]);
         });
@@ -361,7 +450,7 @@ describe('distributeTableSize', () => {
                 })
             );
 
-            distributeTableSize(editor, 'rows');
+            editTable(editor, 'distributeRows');
 
             table.rows.forEach(row =>
                 row.cells.forEach(cell => {
@@ -389,7 +478,7 @@ describe('distributeTableSize', () => {
             table.rows.forEach(row => row.cells.forEach(cell => (cell.format.width = '100px')));
             addCaret(0, 0);
 
-            distributeTableSize(editor, 'rows');
+            editTable(editor, 'distributeRows');
 
             table.rows.forEach(row =>
                 row.cells.forEach(cell => {
@@ -411,7 +500,7 @@ describe('distributeTableSize', () => {
 
             const before = renderAndMeasure(table);
 
-            distributeTableSize(editor, 'rows');
+            editTable(editor, 'distributeRows');
 
             const after = renderAndMeasure(table);
 
@@ -423,7 +512,7 @@ describe('distributeTableSize', () => {
             table.rows[0].cells[0].isSelected = true;
             table.rows[1].cells[0].isSelected = true;
 
-            distributeTableSize(editor, 'rows');
+            editTable(editor, 'distributeRows');
 
             const div = document.createElement('div');
             document.body.appendChild(div);
@@ -441,7 +530,7 @@ describe('distributeTableSize', () => {
         });
 
         it('does not change a table without selection', () => {
-            distributeTableSize(editor, 'rows');
+            editTable(editor, 'distributeRows');
 
             expect(result).toBeFalse();
             expect(getHeights()).toEqual([30, 90, 60, 40]);
@@ -451,7 +540,7 @@ describe('distributeTableSize', () => {
             table.rows = [table.rows[0]];
             addCaret(0, 0);
 
-            distributeTableSize(editor, 'rows');
+            editTable(editor, 'distributeRows');
 
             expect(result).toBeFalse();
             expect(getHeights()).toEqual([30]);
@@ -461,7 +550,7 @@ describe('distributeTableSize', () => {
             table.rows.forEach(row => (row.height = 0));
             addCaret(0, 0);
 
-            distributeTableSize(editor, 'rows');
+            editTable(editor, 'distributeRows');
 
             expect(result).toBeFalse();
             expect(getHeights()).toEqual([0, 0, 0, 0]);
