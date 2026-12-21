@@ -74,6 +74,19 @@ describe('handleTable', () => {
         ]);
     });
 
+    it('does not add column tracks without a positive table width', () => {
+        [undefined, 'auto', '0px'].forEach(width => {
+            const table = createTable(1, { width, tableLayout: 'fixed' });
+            table.widths = [50, 150];
+            table.rows[0].cells = [createTableCell(), createTableCell()];
+            const div = document.createElement('div');
+
+            handleTable(document, div, table, context, null);
+
+            expect(div.querySelector('colgroup')).toBeNull();
+        });
+    });
+
     it('does not reintroduce measured or parsed cell widths for content sizing', () => {
         const table = createTable(1, { width: 'auto', tableLayout: 'auto', maxWidth: '100%' });
         table.widths = [50, 150];

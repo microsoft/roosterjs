@@ -27,7 +27,10 @@ export const handleTable: ContentModelBlockHandler<ContentModelTable> = (
     }
 
     const totalWidth = table.widths.reduce((sum, width) => sum + width, 0);
-    const hasColumnTracks = table.format.tableLayout == 'fixed' && totalWidth > 0;
+    const hasColumnTracks =
+        table.format.tableLayout == 'fixed' &&
+        totalWidth > 0 &&
+        parseFloat(table.format.width || '') > 0;
     const usePercentWidth = hasColumnTracks && table.format.width?.endsWith('%');
     let tableNode = context.allowCacheElement ? table.cachedElement : undefined;
 
