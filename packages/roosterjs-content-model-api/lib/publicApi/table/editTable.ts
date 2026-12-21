@@ -20,11 +20,6 @@ import {
 
 /**
  * Format current focused table with the given format
- *
- * 'distributeColumns' and 'distributeRows' equalize the selected columns or rows.
- * A selection covering only one column or row distributes the whole table instead.
- * Merged cells include every column or row they span. Unselected sizes are preserved.
- * Distributed row heights are minimum heights, so content can still grow.
  * @param editor The editor instance
  * @param operation The table operation to apply
  */
