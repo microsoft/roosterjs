@@ -1,0 +1,28 @@
+{
+    "about": "The last chosen sizing mode must survive reparsing and mode switches; fixed columns use CSS fixed table layout and explicit column sizes.",
+    "checks": [
+        {
+            "id": "fixed-mode",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "table",
+            "expect": { "attributes": { "data-rooster-table-autofit": "fixed" } }
+        },
+        {
+            "id": "fixed-layout",
+            "kind": "css",
+            "basis": "report",
+            "selector": "table",
+            "expect": { "tableLayout": "fixed" }
+        },
+        {
+            "id": "explicit-columns",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "colgroup > col",
+            "expect": { "count": 2 }
+        },
+        { "id": "undo-fixed-to-window", "kind": "undo", "basis": "map" },
+        { "id": "no-page-errors", "kind": "noPageErrors", "basis": "map" }
+    ]
+}

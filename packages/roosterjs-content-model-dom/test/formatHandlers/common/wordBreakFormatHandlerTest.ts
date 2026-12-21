@@ -28,6 +28,12 @@ describe('wordBreakFormatHandler.parse', () => {
         wordBreakFormatHandler.parse(format, div, context, {});
         expect(format).toEqual({ wordBreak: 'break-word' });
     });
+
+    it('preserves explicit overflow wrapping through conversion', () => {
+        div.style.overflowWrap = 'normal';
+        wordBreakFormatHandler.parse(format, div, context, {});
+        expect(format).toEqual({ overflowWrap: 'normal' });
+    });
 });
 
 describe('wordBreakFormatHandler.apply', () => {
@@ -50,5 +56,11 @@ describe('wordBreakFormatHandler.apply', () => {
         format.wordBreak = 'break-word';
         wordBreakFormatHandler.apply(format, div, context);
         expect(div.outerHTML).toBe('<div style="word-break: break-word;"></div>');
+    });
+
+    it('overrides contenteditable inherited emergency word wrapping', () => {
+        format.overflowWrap = 'normal';
+        wordBreakFormatHandler.apply(format, div, context);
+        expect(div.style.overflowWrap).toBe('normal');
     });
 });

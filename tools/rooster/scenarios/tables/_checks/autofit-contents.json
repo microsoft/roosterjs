@@ -1,0 +1,35 @@
+{
+    "about": "AutoFit Contents uses intrinsic column widths rather than the equal insertion widths. Expectations come from the requested AutoFit behavior.",
+    "checks": [
+        {
+            "id": "contents-mode",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "table",
+            "expect": { "attributes": { "data-rooster-table-autofit": "contents" } }
+        },
+        {
+            "id": "short-id",
+            "kind": "css",
+            "basis": "report",
+            "selector": "tr:first-child > td:first-child",
+            "expect": { "width": { "max": 80 } }
+        },
+        {
+            "id": "wide-description",
+            "kind": "css",
+            "basis": "report",
+            "selector": "tr:first-child > td:nth-child(3)",
+            "expect": { "width": { "min": 150 } }
+        },
+        {
+            "id": "natural-layout",
+            "kind": "css",
+            "basis": "report",
+            "selector": "table",
+            "expect": { "tableLayout": "auto", "maxWidth": "100%" }
+        },
+        { "id": "undo-autofit", "kind": "undo", "basis": "map" },
+        { "id": "no-page-errors", "kind": "noPageErrors", "basis": "map" }
+    ]
+}

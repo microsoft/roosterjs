@@ -23,6 +23,19 @@ describe('tableLayoutFormatHandler.parse', () => {
         expect(format).toEqual({});
     });
 
+    it('parses each AutoFit mode and ignores unsupported values', () => {
+        ['contents', 'window', 'fixed'].forEach(mode => {
+            table.setAttribute('data-rooster-table-autofit', mode);
+            format = {};
+            tableLayoutFormatHandler.parse(format, table, context, {});
+            expect(format.tableAutoFit).toBe(mode);
+        });
+        table.setAttribute('data-rooster-table-autofit', 'unknown');
+        format = {};
+        tableLayoutFormatHandler.parse(format, table, context, {});
+        expect(format).toEqual({});
+    });
+
     it('Fixed Table Layout', () => {
         table.style.tableLayout = 'fixed';
         tableLayoutFormatHandler.parse(format, table, context, {});
@@ -62,5 +75,14 @@ describe('tableLayoutFormatHandler.apply', () => {
         format.tableLayout = 'fixed';
         tableLayoutFormatHandler.apply(format, table, context);
         expect(table.outerHTML).toEqual('<table style="table-layout: fixed;"></table>');
+    });
+
+    it('round trips the content sizing mode', () => {
+        format = { tableLayout: 'auto', tableAutoFit: 'contents' };
+        tableLayoutFormatHandler.apply(format, table, context);
+        const parsed: TableLayoutFormat = {};
+
+        tableLayoutFormatHandler.parse(parsed, table, createDomToModelContext(), {});
+        expect(parsed).toEqual(format);
     });
 });

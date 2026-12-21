@@ -65,10 +65,21 @@ export const tableProcessor: ElementProcessor<HTMLTableElement> = (
                 context
             );
             parseFormat(tableElement, context.formatParsers.dataset, table.dataset, context);
+
+            if (table.format.tableAutoFit) {
+                delete table.dataset.roosterTableAutofit;
+            }
+
             addBlock(group, table);
 
             const columnPositions: (number | undefined)[] = [0];
-            const hasColGroup = processColGroup(tableElement, context, columnPositions);
+            const hasColGroup = processColGroup(
+                tableElement,
+                context,
+                columnPositions,
+                !!table.format.tableAutoFit,
+                recalculateTableSize
+            );
             const rowPositions: number[] = [0];
             const zoomScale = context.zoomScale || 1;
             let maxColumns = 0;
@@ -360,7 +371,9 @@ function calcSizes(positions: (number | undefined)[]): number[] {
 function processColGroup(
     table: HTMLElement,
     context: DomToModelContext,
-    result: (number | undefined)[]
+    result: (number | undefined)[],
+    hasAutoFit: boolean,
+    recalculateTableSize: boolean
 ): boolean {
     let lastPos = 0;
     let hasColGroup = false;
@@ -379,11 +392,20 @@ function processColGroup(
                         if (colFormat.width === undefined) {
                             result.push(undefined);
                         } else {
-                            const width = parseValueWithUnit(
-                                colFormat.width ?? '',
-                                undefined /*element*/,
-                                'px'
-                            );
+                            const measuredWidth =
+                                hasAutoFit && recalculateTableSize
+                                    ? getBoundingClientRect(col).width / (context.zoomScale || 1)
+                                    : 0;
+                            // Detached responsive tables keep percentages as relative weights.
+                            const width =
+                                measuredWidth ||
+                                (hasAutoFit && colFormat.width?.endsWith('%')
+                                    ? parseFloat(colFormat.width)
+                                    : parseValueWithUnit(
+                                          colFormat.width ?? '',
+                                          undefined /*element*/,
+                                          'px'
+                                      ));
 
                             result.push(width + lastPos);
                             lastPos += width;

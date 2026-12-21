@@ -26,6 +26,15 @@ export const handleTable: ContentModelBlockHandler<ContentModelTable> = (
         return refNode;
     }
 
+    const autoFit = table.format.tableAutoFit;
+    const totalWidth = table.widths.reduce((sum, width) => sum + width, 0);
+    const tableFormat =
+        autoFit == 'window' || (autoFit == 'fixed' && totalWidth > 0)
+            ? {
+                  ...table.format,
+                  width: autoFit == 'window' ? '100%' : totalWidth + 'px',
+              }
+            : table.format;
     let tableNode = context.allowCacheElement ? table.cachedElement : undefined;
 
     if (tableNode) {
@@ -43,12 +52,30 @@ export const handleTable: ContentModelBlockHandler<ContentModelTable> = (
         context.rewriteFromModel.addedBlockElements.push(tableNode);
 
         applyFormat(tableNode, context.formatAppliers.block, table.format, context);
-        applyFormat(tableNode, context.formatAppliers.table, table.format, context);
+        applyFormat(tableNode, context.formatAppliers.table, tableFormat, context);
         applyFormat(tableNode, context.formatAppliers.tableBorder, table.format, context);
         applyFormat(tableNode, context.formatAppliers.dataset, table.dataset, context);
     }
 
     context.onNodeCreated?.(table, tableNode);
+
+    if ((autoFit == 'window' || autoFit == 'fixed') && totalWidth > 0) {
+        const colGroup = doc.createElement('colgroup');
+        tableNode.appendChild(colGroup);
+
+        for (const width of table.widths) {
+            const col = doc.createElement('col');
+            colGroup.appendChild(col);
+            applyFormat(
+                col,
+                context.formatAppliers.tableColumn,
+                {
+                    width: autoFit == 'window' ? (width / totalWidth) * 100 + '%' : width + 'px',
+                },
+                context
+            );
+        }
+    }
 
     const tbody = doc.createElement('tbody');
     tableNode.appendChild(tbody);
@@ -124,8 +151,11 @@ export const handleTable: ContentModelBlockHandler<ContentModelTable> = (
                 }
 
                 if (!cell.cachedElement || (cell.format.useBorderBox && hasMetadata(table))) {
-                    if (width > 0 && !td.style.width) {
-                        td.style.width = width + 'px';
+                    if (width > 0 && !td.style.width && autoFit != 'contents') {
+                        td.style.width =
+                            autoFit == 'window' && totalWidth > 0
+                                ? (width / totalWidth) * 100 + '%'
+                                : width + 'px';
                     }
 
                     if (height > 0 && !td.style.height) {
@@ -140,7 +170,14 @@ export const handleTable: ContentModelBlockHandler<ContentModelTable> = (
                         }
 
                         applyFormat(td, context.formatAppliers.block, cell.format, context);
-                        applyFormat(td, context.formatAppliers.tableCell, cell.format, context);
+                        applyFormat(
+                            td,
+                            context.formatAppliers.tableCell,
+                            autoFit == 'contents' || (autoFit && width > 0)
+                                ? { ...cell.format, width: undefined }
+                                : cell.format,
+                            context
+                        );
                         applyFormat(
                             td,
                             context.formatAppliers.tableCellBorder,

@@ -11,10 +11,18 @@ export const wordBreakFormatHandler: FormatHandler<WordBreakFormat> = {
         if (wordBreak) {
             format.wordBreak = wordBreak;
         }
+
+        const overflowWrap = element.style.overflowWrap || defaultStyle.overflowWrap;
+        if (overflowWrap) {
+            format.overflowWrap = overflowWrap;
+        }
     },
     apply: (format, element) => {
         if (format.wordBreak) {
             element.style.wordBreak = format.wordBreak;
+        }
+        if (format.overflowWrap) {
+            element.style.overflowWrap = format.overflowWrap;
         }
     },
 };

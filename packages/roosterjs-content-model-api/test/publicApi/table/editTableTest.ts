@@ -13,6 +13,7 @@ import * as shiftCells from '../../../lib/modelApi/table/shiftCells';
 import * as splitTableCellHorizontally from '../../../lib/modelApi/table/splitTableCellHorizontally';
 import * as splitTableCellVertically from '../../../lib/modelApi/table/splitTableCellVertically';
 import { editTable } from '../../../lib/publicApi/table/editTable';
+import { createTable, createTableCell } from 'roosterjs-content-model-dom';
 import { IEditor, TableOperation } from 'roosterjs-content-model-types';
 
 describe('editTable', () => {
@@ -56,6 +57,24 @@ describe('editTable', () => {
             setDOMSelection: setDOMSelectionSpy,
         } as any;
     });
+
+    ['autoFitContents', 'autoFitWindow', 'fixedColumnWidth'].forEach(
+        (operation: TableOperation, index) => {
+            it('applies ' + operation + ' through the existing table transaction', () => {
+                const table = createTable(1);
+                table.widths = [50, 150];
+                table.rows[0].cells = [createTableCell(), createTableCell()];
+                formatTableWithContentModelSpy.and.callFake((editorParam, apiParam, callback) =>
+                    callback(table)
+                );
+
+                editTable(editor, operation);
+
+                expect(table.format.tableAutoFit).toBe(['contents', 'window', 'fixed'][index]);
+                expect(table.widths).toEqual([50, 150]);
+            });
+        }
+    );
 
     describe('alignTableCellHorizontally', () => {
         let spy: jasmine.Spy;

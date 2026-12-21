@@ -9,6 +9,7 @@
         { "click": { "label": "Cell width" } },
         { "type": "200" },
         { "click": { "cell": [0, 0] } },
+        { "click": { "label": "More commands" } },
         { "click": { "label": "Distribute columns" } }
     ]
 }

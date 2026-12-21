@@ -171,6 +171,18 @@ export type TableCellShiftOperation =
  * Operations used by editTable() API
  */
 export type TableOperation =
+    /**
+     * Fit columns to their content, up to the container width
+     */
+    | 'autoFitContents'
+    /**
+     * Fill the container while preserving relative column widths
+     */
+    | 'autoFitWindow'
+    /**
+     * Lock columns at their current rendered pixel widths
+     */
+    | 'fixedColumnWidth'
     | TableVerticalInsertOperation
     | TableHorizontalInsertOperation
     | TableDeleteOperation

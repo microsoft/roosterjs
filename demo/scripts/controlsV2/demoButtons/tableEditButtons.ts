@@ -44,6 +44,30 @@ const TableEditOperationMap: Partial<Record<DemoTableEditMenuItemStringKey, Tabl
     menuNameTableShiftCellsLeft: 'shiftCellsLeft',
 };
 
+export const tableAutoFitButton: RibbonButton<
+    'ribbonButtonTableAutoFit' | 'autoFitContents' | 'autoFitWindow' | 'fixedColumnWidth'
+> = {
+    key: 'ribbonButtonTableAutoFit',
+    iconName: '',
+    unlocalizedText: 'AutoFit',
+    isDisabled: formatState => !formatState.isInTable,
+    dropDownMenu: {
+        items: {
+            autoFitContents: 'AutoFit Contents',
+            autoFitWindow: 'AutoFit Window',
+            fixedColumnWidth: 'Fixed Column Width',
+        },
+    },
+    onClick: (editor, key) => {
+        if (key != 'ribbonButtonTableAutoFit') {
+            editTable(editor, key);
+        }
+    },
+    commandBarProperties: {
+        iconOnly: false,
+    },
+};
+
 export const tableInsertButton: RibbonButton<
     'ribbonButtonTableInsert' | TableEditInsertMenuItemStringKey
 > = {

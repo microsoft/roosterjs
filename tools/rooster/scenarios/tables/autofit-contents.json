@@ -1,0 +1,28 @@
+{
+    "about": "Create a task table using the ribbon and AutoFit Contents. Short ID and Status columns shrink while Description and Notes receive more space.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "4 x 2 table" } },
+        { "type": "ID" },
+        { "key": "Tab" },
+        { "type": "Status" },
+        { "key": "Tab" },
+        { "type": "Task Description" },
+        { "key": "Tab" },
+        { "type": "Notes" },
+        { "key": "Tab" },
+        { "type": "1" },
+        { "key": "Tab" },
+        { "type": "Done" },
+        { "key": "Tab" },
+        {
+            "type": "Prepare the quarterly planning document and share the detailed proposal with the review team"
+        },
+        { "key": "Tab" },
+        { "type": "Review the proposed schedule and collect feedback before the next meeting" },
+        { "click": { "label": "AutoFit" } },
+        { "click": { "text": "AutoFit Contents" } }
+    ]
+}
