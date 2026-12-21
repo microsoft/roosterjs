@@ -1,0 +1,19 @@
+{
+    "about": "Type Hello world, select world with Shift+ArrowLeft five times, and press Shift+F10. A plain paragraph has no RoosterJS menu, so the browser's own menu would open; press Escape, as a person closing it would, and type X. On master, Shift+F10 has already collapsed the selection to its start, so X goes in before world instead of replacing it: Hello Xworld.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello world" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "key": "Shift+F10" },
+        { "key": "Escape" },
+        { "type": "X" }
+    ]
+}

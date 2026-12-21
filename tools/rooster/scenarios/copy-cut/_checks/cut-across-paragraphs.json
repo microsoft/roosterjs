@@ -1,0 +1,26 @@
+{
+    "about": "A cut across a line break deletes the selected text in one change, and keeps the text before it (CopyPastePluginTest.ts 'Cut | withCustomCopyCutEnabled | Selection not Collapsed'; deleteSelectionTest.ts 'Multiple text selection in multiple paragraphs'), so 'this' and 'and ' go, and one Ctrl+Z brings them and the line break back. That the text after the selection stays, and what's left of the two lines joins into one line, 'Keep that', is an assumption: no test cuts part of two paragraphs.",
+    "checks": [
+        {
+            "id": "selection-deleted",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "notContains": ["this", "and"] }
+        },
+        {
+            "id": "rest-joins-into-one-line",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Keep that" }
+        },
+        {
+            "id": "one-line-left",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": ":scope > div",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-restores-the-cut", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

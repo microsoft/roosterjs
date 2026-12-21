@@ -1,0 +1,15 @@
+{
+    "about": "Increase indent gives a paragraph a 40px left margin (setModelIndentationTest.ts 'indent' › 'Group with selected paragraph', whose paragraph has selected text rather than an empty line with the caret), and a paragraph with a left margin isn't empty (isModelEmptyFastTest.ts 'Single Paragraph block - left margin 0.25rem', from #2625), so the watermark hides. No check can read the watermark, the editor's own ::before, so these pin the content that decides it; the run's screenshot shows it gone.",
+    "checks": [
+        {
+            "id": "paragraph-indented",
+            "kind": "model",
+            "path": "blocks[0].format.marginLeft",
+            "basis": "map",
+            "expect": { "equals": "40px" }
+        },
+        { "id": "still-no-text", "kind": "text", "basis": "map", "expect": { "equals": "" } },
+        { "id": "one-undo-unindents", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

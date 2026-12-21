@@ -1,0 +1,7 @@
+{
+    "about": "Tab with all of one item's text selected nests the item, and Shift+Tab with the same selection leaves the key to the browser (handleTabOnList.ts sends a selection inside one paragraph to handleTabOnParagraph). No test asserts either, so this file keeps only the house rules; what Shift+Tab should do is in shift-tab-on-selected-item-level.json.",
+    "checks": [
+        { "id": "one-undo-takes-back-the-tab", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

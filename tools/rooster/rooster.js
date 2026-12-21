@@ -17,12 +17,17 @@ const {
     BUNDLE_FILE,
     ensureBuild,
     describeBuild,
+    cdnRoot,
     listBuilds,
     clearBuilds,
     waitForCleanups,
 } = require('./lib/builds');
 const { loadCase, adHocCase, runCase, EXIT_CODES, RESULT_SCHEMA } = require('./lib/runCase');
+const { saveWhatTheDemoLoads } = require('./lib/demo');
+const { summarizeCopies, describeFiles } = require('./lib/cdn');
+const { loadSample } = require('./lib/samples');
 const { basisLabel } = require('./lib/checks');
+const { normalizeTarget } = require('./lib/steps');
 
 const { repoRoot, UsageError, createLogger, seconds, short, writeJson } = common;
 const casesRoot = path.join(__dirname, 'cases');
@@ -37,12 +42,21 @@ Explore in a session (one build, one browser, driven step by step):
                                                       add --detach in a terminal
   doctor [--session <name>]                           Check the setup and the session
   paste <sample> [--checks <file>] [--out <dir>]      Paste a sample like a user and save what happened
+  play <sample> [--checks <file>] [--out <dir>]       Play a sample: a clipboard is pasted, a scenario's
+                                                      steps are taken like a user, then save what
+                                                      happened
   observe [--checks <file>] [--out <dir>]             Save what the editor shows now
-  undo [--out <dir>]                                  Press Ctrl+Z and compare with before the paste
+  undo [--out <dir>]                                  Press Ctrl+Z and compare with before the last
+                                                      change (the paste, or a later step, click, or
+                                                      key press that changed the editor without
+                                                      pasting)
   key <key> [<key> ...] [--checks <file>]             Press keys in order (Control, t, Enter, Control+Z),
                                                       then save what the editor shows
-  click --text <text> | --title <title> | --selector <css> [--nth <n>] [--checks <file>]
-                                                      Click one element on the page, then save what the
+  click --text <text> | --title <title> | --label <label> | --selector <css> [--nth <n>]
+        | --cell <row>,<cell> [--table <n>] [--checks <file>]
+                                                      Click one element on the page (--label: its
+                                                      aria-label, like a ribbon button; --cell: a cell
+                                                      of a table in the editor), then save what the
                                                       editor shows
   screenshot [<file>] [--selector <css> [--padding <px>]] [--scale <n>]
                                                       Save a screenshot, or one element in the editor
@@ -59,22 +73,33 @@ Check and compare (one command, fresh browser):
                                                       checks file names expectedBaseFailures; [] means
                                                       every check passes on both)
   diff --base <sha> --candidate <sha> [--samples <dir>]
-                                                      Paste every sample into both builds and report
-                                                      every difference
+                                                      Play every sample in both builds (paste each
+                                                      clipboard, take each scenario's steps) and
+                                                      report every difference
+  mapcheck [--sha <sha>] [--patch <file>] [--area <name>] [--last-healthy <sha>|none]
+                                                      Replay every feature map's scenarios and kept
+                                                      checks on one build (default: origin/master), and
+                                                      say where the map and the editor disagree
   selftest [--sha <sha>] [--quick]                    Re-prove every case, the wrong-build check, and a
                                                       zero-difference diff, after a smoke test of the
                                                       documented first drive (--quick: only that, about
-                                                      30 seconds with a cached build)
-  build --sha <sha> [--patch <file>]                  Build (or check the cached build of) a commit
+                                                      3 minutes with a cached build)
+  build --sha <sha> [--patch <file>]                  Build (or check the cached build of) a commit, and
+                                                      save what its page loads from the internet, so
+                                                      later runs don't need it
   builds [--clear]                                    List (or remove) cached demo builds
 
 Options:
   --session <name>              Session to drive (default: the only one running)
   --out <dir>                   New or empty folder for results (default: a new folder in .personal/rooster/)
   --checks <file>               JSON list of checks to run (see tools/rooster/README.md), or
-                                { "about": "...", "checks": [...], "expectedBaseFailures": ["<id>"] };
-                                each check can say its "basis": "report", "map", or "assumption"
+                                { "about": "...", "checks": [...], "expectedBaseFailures": ["<id>"],
+                                "failsOnPurpose": { "<id>": "<page section or issue>" } }; each
+                                check can say its "basis": "report", "map", or "assumption"
   --samples <dir>               Folder of samples for diff (default: tools/rooster/samples)
+  --area <name>                 mapcheck: replay only one area's runs, such as tables
+  --last-healthy <sha>|none     mapcheck: the last commit on record where every map was healthy,
+                                for the report (none: there isn't one); the nightly workflow gives it
   --patch, --base-patch, --candidate-patch <file>
                                 Apply a patch to the build's disposable copy (to plant a bug for a
                                 self-test; it's never committed)
@@ -87,10 +112,10 @@ Options:
   --keep-copies                 Keep the disposable copies of the commits
   --inject-wrong-build          Self-test for verify: serve the candidate's build for the base run
 
-Exit codes: run, paste, and observe 0 pass, 1 fail, 2 blocked. verify 0 verified, 1 not fixed,
-2 needs judgment (the candidate fails only checks whose basis is assumption) or inconclusive.
-diff 0 no differences, 1 differences or broken house rules, 2 blocked. Session commands and
-doctor 0 ok, 2 not.`;
+Exit codes: run, paste, play, and observe 0 pass, 1 fail, 2 blocked. verify 0 verified, 1 not
+fixed, 2 needs judgment (the candidate fails only checks whose basis is assumption) or inconclusive.
+diff 0 no differences, 1 differences or broken house rules, 2 blocked. mapcheck 0 healthy, 1 drift,
+newly passing, or a problem in the map, 2 blocked. Session commands and doctor 0 ok, 2 not.`;
 
 const COMMANDS = {
     up: {
@@ -99,10 +124,24 @@ const COMMANDS = {
     },
     doctor: { values: ['session'] },
     paste: { positional: 'sample', values: ['session', 'mode', 'out', 'checks'] },
+    play: { positional: 'sample', values: ['session', 'mode', 'out', 'checks'] },
     observe: { values: ['session', 'out', 'checks'] },
     undo: { values: ['session', 'out'] },
     key: { positional: 'keys', variadic: true, values: ['session', 'out', 'checks'] },
-    click: { values: ['session', 'out', 'checks', 'text', 'title', 'selector', 'nth'] },
+    click: {
+        values: [
+            'session',
+            'out',
+            'checks',
+            'text',
+            'title',
+            'label',
+            'selector',
+            'nth',
+            'cell',
+            'table',
+        ],
+    },
     screenshot: {
         positional: 'file',
         optionalPositional: true,
@@ -136,8 +175,12 @@ const COMMANDS = {
         values: ['base', 'candidate', 'base-patch', 'candidate-patch', 'samples', 'out', 'browser'],
         switches: ['headed', 'keep-copies'],
     },
+    mapcheck: {
+        values: ['sha', 'patch', 'area', 'last-healthy', 'out', 'browser'],
+        switches: ['headed', 'keep-copies'],
+    },
     selftest: { values: ['out', 'browser', 'sha'], switches: ['headed', 'quick'] },
-    build: { values: ['sha', 'patch'], switches: ['keep-copies'] },
+    build: { values: ['sha', 'patch', 'browser'], switches: ['keep-copies'] },
     builds: { switches: ['clear'] },
     __daemon: { positional: 'sessionFile' },
 };
@@ -191,18 +234,43 @@ function parseArgs(argv) {
         );
     }
     if (command == 'click') {
-        const targets = ['text', 'title', 'selector'].filter(key => options[key] !== undefined);
+        const targets = ['text', 'title', 'label', 'selector', 'cell'].filter(
+            key => options[key] !== undefined
+        );
+        const wholeNumber = name => {
+            if (!/^\d+$/.test(options[name])) {
+                throw new UsageError(`--${name} is a whole number from 0.`);
+            }
+            return Number(options[name]);
+        };
 
         if (targets.length != 1) {
-            throw new UsageError('click needs exactly one of --text, --title, or --selector.');
+            throw new UsageError(
+                'click needs exactly one of --text, --title, --label, --selector, or --cell.'
+            );
+        } else if (options.cell !== undefined && !/^\d+,\d+$/.test(options.cell)) {
+            throw new UsageError(
+                "--cell is <row>,<cell>: the row's index in the table and the cell's index in that row, from 0."
+            );
+        } else if (
+            options.cell !== undefined ? options.nth !== undefined : options.table !== undefined
+        ) {
+            throw new UsageError(
+                '--nth goes with --text, --title, --label, or --selector; --table with --cell.'
+            );
         }
-        if (options.nth !== undefined) {
-            options.nth = Number(options.nth);
 
-            if (!Number.isInteger(options.nth) || options.nth < 0) {
-                throw new UsageError('--nth is a whole number from 0.');
-            }
-        }
+        options.target = normalizeTarget(
+            {
+                [targets[0]]:
+                    targets[0] == 'cell'
+                        ? options.cell.split(',').map(Number)
+                        : options[targets[0]],
+                ...(options.nth !== undefined ? { nth: wholeNumber('nth') } : {}),
+                ...(options.table !== undefined ? { table: wholeNumber('table') } : {}),
+            },
+            'click'
+        );
     }
     if (!['msedge', 'chrome'].includes(options.browser)) {
         throw new UsageError('--browser must be msedge or chrome.');
@@ -210,11 +278,21 @@ function parseArgs(argv) {
     if (!['browser', 'synthetic-event'].includes(options.mode)) {
         throw new UsageError('--mode must be browser or synthetic-event.');
     }
+    if (command == 'mapcheck' && options.sha === undefined) {
+        options.sha = masterHead();
+    }
+    if (
+        options.lastHealthy !== undefined &&
+        !/^([0-9a-f]{7,40}|none)$/i.test(options.lastHealthy)
+    ) {
+        throw new UsageError('Give --last-healthy as a commit SHA, or none.');
+    }
 
     const required = {
         up: ['sha'],
         run: ['sha'],
         build: ['sha'],
+        mapcheck: ['sha'],
         verify: ['base', 'candidate'],
         diff: ['base', 'candidate'],
     }[command];
@@ -248,6 +326,8 @@ function parseArgs(argv) {
         options.sample = path.resolve(options.sample);
         options.caseDir = path.dirname(options.sample);
         options.adHocCase = adHocCase(options.sample, options.checks);
+        // A malformed sample or scenario fails now, not after a build.
+        loadSample(options.sample, repoRoot);
     }
 
     if (options.case) {
@@ -263,15 +343,30 @@ function parseArgs(argv) {
         }
     }
 
-    if (['run', 'verify', 'diff', 'selftest'].includes(command)) {
+    if (['run', 'verify', 'diff', 'selftest', 'mapcheck'].includes(command)) {
         const name =
             options.case ||
+            options.area ||
             (options.sample && path.basename(options.sample, path.extname(options.sample)));
         options.out = path.resolve(options.out || common.defaultOutDir(command, name));
         common.assertFreshDir(options.out);
     }
 
     return options;
+}
+
+/**
+ * mapcheck's build when --sha doesn't name one: the head of origin/master, as this clone last
+ * fetched it.
+ */
+function masterHead() {
+    try {
+        return common.git(repoRoot, ['rev-parse', '--verify', '--quiet', 'origin/master^{commit}']);
+    } catch {
+        throw new UsageError(
+            'mapcheck checks origin/master unless --sha names a commit, and this clone has no origin/master. Fetch it (git fetch origin master), or give --sha.'
+        );
+    }
 }
 
 async function main(argv) {
@@ -296,6 +391,8 @@ async function main(argv) {
                 return await require('./lib/diff').runDiff(options);
             case 'selftest':
                 return await require('./lib/selftest').runSelftest(options, { runOrVerify });
+            case 'mapcheck':
+                return await require('./lib/mapcheck').runMapcheck(options);
             case 'build':
                 return await buildOne(options);
             case 'checks':
@@ -345,6 +442,11 @@ async function runOrVerify(options) {
             harness.tree
         )}; results in ${out}`
     );
+    // A Word copy's warning or note doesn't stop the run; it says what to check.
+    loadSample(path.join(options.caseDir, caseDef.sample), repoRoot).warnings.forEach(warning => {
+        warnings.push(warning.text);
+        log(`${warning.level == 'warning' ? 'Warning' : 'Note'}: ${warning.text}`);
+    });
 
     try {
         for (const [role, sha, patchFile] of roles) {
@@ -381,7 +483,7 @@ async function runOrVerify(options) {
             const isFaulty = options.injectWrongBuild && role == 'base';
             const runDir = options.command == 'verify' ? path.join(out, role) : out;
 
-            log(`${role}: running ${caseDef.id} (${options.mode} paste, ${options.browser})`);
+            log(`${role}: running ${caseDef.id} (${options.mode} mode, ${options.browser})`);
             await runCase({
                 role,
                 caseDef,
@@ -538,7 +640,9 @@ function sameBundleWarning(base, candidate) {
  * not fixed: the candidate fails a check whose basis isn't assumption.
  * needs judgment: it would be verified, but the candidate fails checks whose basis is assumption.
  * Nobody asked for those, so they can't reject a fix on their own.
- * inconclusive: anything else, including any blocked run.
+ * inconclusive: anything else, including any blocked run, and two pages that loaded the same build
+ * byte for byte, unless the case is a control: a candidate that can't differ from the base tests
+ * no fix.
  */
 function compareRuns(caseDef, base, candidate) {
     const blocked = [
@@ -552,6 +656,7 @@ function compareRuns(caseDef, base, candidate) {
     const rejecting = candidateFailures.filter(check => check.basis != 'assumption');
     const named = checks => checks.map(check => `${check.id} [${basisLabel(check)}]`).join(', ');
     const said = checks => checks.map(check => sentence(check.summary)).join('. ') + '.';
+    const sameBuild = sameLoadedBuild(base, candidate);
 
     if (blocked.length) {
         return {
@@ -560,10 +665,27 @@ function compareRuns(caseDef, base, candidate) {
                 .map(([role, result]) => `The ${role} couldn't run: ${result.reason}`)
                 .join(' '),
         };
-    } else if (base.mode != candidate.mode || base.sample.sha256 != candidate.sample.sha256) {
+    } else if (
+        base.mode != candidate.mode ||
+        base.sample.clipboardSha256 != candidate.sample.clipboardSha256 ||
+        // A scenario's steps are in its file, not its clipboard.
+        base.sample.fileSha256 != candidate.sample.fileSha256
+    ) {
         return {
             outcome: 'inconclusive',
             reason: 'The two runs used different paste modes or samples.',
+        };
+    } else if (sameBuild && !isControl) {
+        return {
+            outcome: 'inconclusive',
+            reason: `The base and candidate pages loaded the same build byte for byte (${BUNDLE_FILE} sha256 ${sameBuild.slice(
+                0,
+                12
+            )}), so the candidate can't behave differently, and this run tests no fix. ${
+                candidateFailures.length
+                    ? `The candidate's run fails ${named(candidateFailures)}.`
+                    : "The candidate's run passes every check."
+            } To check one build, use run; to require that both builds pass, make the checks a control with "expectedBaseFailures": [].`,
         };
     } else if (rejecting.length) {
         return {
@@ -665,6 +787,29 @@ function compareBase(caseDef, base, expected, isControl) {
     return { outcome: 'verified', note: `The base fails as expected (${failingIds.join(', ')})` };
 }
 
+/**
+ * The bundle's sha256 when the base and candidate pages loaded the same files byte for byte
+ * (index.html and every script), or null. It reads what each page loaded, not the build manifests,
+ * so it's the code that actually ran.
+ */
+function sameLoadedBuild(base, candidate) {
+    const loaded = result =>
+        ((result.observedBuild && result.observedBuild.files) || []).filter(
+            file => file.status == 200 && file.sha256
+        );
+    const baseFiles = loaded(base);
+    const candidateFiles = loaded(candidate);
+    const bundle = baseFiles.find(file => file.path == BUNDLE_FILE);
+    const same =
+        !!bundle &&
+        baseFiles.length == candidateFiles.length &&
+        baseFiles.every(file =>
+            candidateFiles.some(other => other.path == file.path && other.sha256 == file.sha256)
+        );
+
+    return same ? bundle.sha256 : null;
+}
+
 function sentence(text) {
     return String(text || '').replace(/[.\s]+$/, '');
 }
@@ -723,7 +868,8 @@ function summarize(result, input, file) {
 }
 
 /**
- * Build (or check the cached build of) one commit, so later commands start right away.
+ * Build (or check the cached build of) one commit, so later commands start right away, and save
+ * everything its demo page can load from the internet, so they need none of it.
  */
 async function buildOne(options) {
     const log = createLogger(null);
@@ -740,13 +886,48 @@ async function buildOne(options) {
         log,
     });
 
-    log(
-        build.ok
-            ? `Ready: ${describeBuild(build)} in ${build.dir}`
-            : `Couldn't build ${options.sha}: ${build.error}`
-    );
+    if (!build.ok) {
+        log(`Couldn't build ${options.sha}: ${build.error}`);
+        return 2;
+    }
+
+    log(`Ready: ${describeBuild(build)} in ${build.dir}`);
+
+    // Copilot's setup steps run this outside its firewall, which blocks the hosts the demo loads
+    // React, Fluent UI, and its fonts from, so these copies serve every later run there.
+    let code = 0;
+
+    try {
+        const copies = await saveWhatTheDemoLoads({ build, channel: options.browser });
+        const files = summarizeCopies(copies);
+        const notSaved = [...files.missing, ...files.unsaveable];
+
+        log(
+            `Saved what its page loads from the internet: ${copies.saved.length} new, ${
+                copies.total
+            } in all, in ${cdnRoot()}. Every run serves these instead of fetching them.`
+        );
+        if (notSaved.length) {
+            log(
+                `Couldn't save ${
+                    notSaved.length == 1 ? 'a file' : `${notSaved.length} files`
+                } its page loads, so a run that can't reach the internet can't load ${
+                    notSaved.length == 1 ? 'it' : 'them'
+                }: ${describeFiles(notSaved)}`
+            );
+            code = 2;
+        }
+    } catch (error) {
+        log(
+            `Couldn't save what its page loads from the internet: ${
+                error instanceof common.Blocked ? error.message : common.firstLine(error)
+            }`
+        );
+        code = 2;
+    }
+
     await waitForCleanups();
-    return build.ok ? 0 : 2;
+    return code;
 }
 
 function listOrClearBuilds(options) {

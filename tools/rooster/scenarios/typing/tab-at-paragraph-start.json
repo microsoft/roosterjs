@@ -1,0 +1,9 @@
+{
+    "about": "Type Hello, press Home, then Tab. Tab at the start of a paragraph inserts four en spaces at the caret instead of indenting the paragraph.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        { "key": "Home" },
+        { "key": "Tab" }
+    ]
+}

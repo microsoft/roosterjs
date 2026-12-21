@@ -1,0 +1,14 @@
+{
+    "about": "Align table, Align right, gives the table an automatic left margin and no right margin (alignTableAndDividerTest.ts 'Align table to right'), so it sits against the editor's right edge.",
+    "checks": [
+        {
+            "id": "table-at-right-edge",
+            "kind": "layout",
+            "basis": "map",
+            "selector": "table",
+            "expect": { "rightGap": 0, "leftGap": { "min": 100 } }
+        },
+        { "id": "one-undo-takes-back-the-alignment", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

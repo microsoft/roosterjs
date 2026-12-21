@@ -1,0 +1,12 @@
+{
+    "about": "Click in the empty editor, type --- and press Enter, then start a numbered list with 1. and a space, type --- in its item, press Enter, and type a word. --- and Enter on a line of its own make a horizontal line, but not inside a list item, where Enter just starts the next item. The last step types on the new item, so the house rule's one Ctrl+Z takes back that word.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "---" },
+        { "key": "Enter" },
+        { "type": "1. " },
+        { "type": "---" },
+        { "key": "Enter" },
+        { "type": "Next" }
+    ]
+}

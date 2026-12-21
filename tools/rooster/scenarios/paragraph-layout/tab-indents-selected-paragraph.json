@@ -1,0 +1,8 @@
+{
+    "about": "Type a paragraph, select its text with Shift+Home, and press Tab. With the paragraph's whole text selected, Tab indents the paragraph 40px instead of replacing the selection.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Tabbed" },
+        { "key": ["Shift+Home", "Tab"] }
+    ]
+}

@@ -1,0 +1,23 @@
+{
+    "about": "Enter at the end of a line, with a pending bold at the caret, carries the bold to the new line, so text typed there is bold. The caret's model takes the pending format (buildSelectionMarkerTest.ts 'no exiting para, has pending format, has default format, has segment format'), and Enter keeps the caret's format as the new line's pending format (keyboardEnterTest.ts 'Single paragraph, only have selection marker'). That's an assumption: that test has the caret alone on an empty line, not at the end of one with text.",
+    "checks": [
+        {
+            "id": "new-line-bold",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "Gloves",
+            "piece": "Gloves",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "first-line-regular",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "warm",
+            "piece": "Bring a warm hat",
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-takes-back-the-new-line-text", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,23 @@
+{
+    "about": "#3380: a copy keeps an undeletable link that isn't selected. pruneUnselectedModelTest.ts 'retains unselected segment with undeletable link' prunes a paragraph with nothing selected in it and keeps its undeletable segment, text included, which is the anchor's line here, so this check's basis is the map. Pasting the copy adds the anchor and its sentence, on a line of its own. That the copied line pastes back is an assumption, as on the copy-cut page: no test copies and pastes back.",
+    "checks": [
+        {
+            "id": "copy-holds-the-anchor",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a[name='DemoUndeletable']",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "copied-line-is-pasted",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": ":scope > div",
+            "text": "Normal text 4.",
+            "expect": { "count": 2 }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["copy-holds-the-anchor"]
+}

@@ -1,0 +1,20 @@
+{
+    "about": "Typing a letter over a selection that spans paragraphs deletes the selection through the Content Model before the letter goes in (keyboardInputTest.ts 'Letter input, expanded selection, no modifier key, deleteSelection returns range, do real deleting'), so the letter takes its place and what's left of the last paragraph joins the first (packages/roosterjs-content-model-dom/test/modelApi/editing/deleteSelectionTest.ts 'Multiple paragraphs, undeletable segment is in the last paragraph').",
+    "checks": [
+        {
+            "id": "one-paragraph",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "div",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "x-replaces-the-selection",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "FirXrd" }
+        },
+        { "id": "one-undo-restores-the-three-lines", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

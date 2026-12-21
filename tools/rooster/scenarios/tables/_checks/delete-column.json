@@ -1,0 +1,21 @@
+{
+    "about": "Delete column with the caret in B1 removes column B (deleteTableColumnTest.ts 'table with selection in middle').",
+    "checks": [
+        {
+            "id": "column-b-gone",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 3,
+                "columns": 2,
+                "cells": [
+                    ["A1", "C1"],
+                    ["", ""],
+                    ["", ""]
+                ]
+            }
+        },
+        { "id": "one-undo-restores-the-column", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

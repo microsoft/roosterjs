@@ -1,0 +1,23 @@
+{
+    "about": "Ctrl+I and Ctrl+U on a selected word make it italic and underlined (toggleItalicTest.ts and toggleUnderlineTest.ts 'With selection') and leave the rest of the line plain ('With separate selection' in both). ShortcutPluginTest.ts 'italic' and 'underline' assert that the shortcuts call toggleItalic and toggleUnderline.",
+    "checks": [
+        {
+            "id": "word-italic-and-underlined",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "warm",
+            "expect": { "fontStyle": "italic", "textDecorationLine": "underline" }
+        },
+        {
+            "id": "rest-plain",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "Bring a",
+            "expect": { "fontStyle": "normal", "textDecorationLine": "none" }
+        },
+        { "id": "one-undo-removes-the-underline", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

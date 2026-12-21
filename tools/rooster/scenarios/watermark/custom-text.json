@@ -1,0 +1,15 @@
+{
+    "about": "In Editor Options, Plugins, change Watermark text to Say hi and click in the editor, which recreates it; then type a and delete it with Backspace, so the scenario ends with an edit. The empty editor shows Say hi.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Editor Options" } },
+        { "click": { "selector": "summary:has-text('Plugins')" } },
+        { "click": { "selector": "div:text-is('Watermark text:') > input" } },
+        { "key": "ControlOrMeta+a" },
+        { "type": "Say hi" },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "a" },
+        { "key": "Backspace" }
+    ]
+}

@@ -1,0 +1,13 @@
+{
+    "about": "After two Ctrl+Z leave One, Ctrl+Shift+Z brings back two, and the ! lands after it. Ctrl+Shift+Z calls redo on Windows and Linux, and Cmd+Shift+Z on a Mac (packages/roosterjs-content-model-plugins/test/shortcut/ShortcutPluginTest.ts, 'Windows', 'redo 3', and 'Mac', 'redo 2'); redo goes forward one snapshot with its selection (packages/roosterjs-content-model-core/test/command/redo/redoTest.ts 'Has snapshot to undo').",
+    "checks": [
+        {
+            "id": "redo-brought-back-two",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "One two!" }
+        },
+        { "id": "one-undo-takes-back-the-bang", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

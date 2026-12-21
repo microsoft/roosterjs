@@ -1,0 +1,12 @@
+{
+    "about": "Type Heading, make it Heading 1 from the Paragraph tab, put the caret after Head, then press Enter. On master, Head stays a heading and ing becomes a normal paragraph: splitting a paragraph doesn't copy its heading tag. Whether both halves should stay headings needs maintainer confirmation.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Heading" },
+        { "click": { "label": "Heading" } },
+        { "click": { "text": "Heading 1" } },
+        { "key": ["End", "ArrowLeft", "ArrowLeft", "ArrowLeft"] },
+        { "key": "Enter" }
+    ]
+}

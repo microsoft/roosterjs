@@ -1,0 +1,40 @@
+{
+    "about": "#3257: a row inserted below a cell takes that cell's font, so text typed in it matches the row above. #3257's own PR description says so (it copies \"the font styles of the table cells\"); copyPreviousCellSegmentFormatTest.ts 'should copy format when first segment is Text' asserts what the helper puts in a new cell, but no test inserts a row next to text or types in one. insertTableRowTest.ts 'table with single selection' asserts the new row, and A1 keeping its 20pt is an assumption that guards the setup.",
+    "checks": [
+        {
+            "id": "new-row-text-matches",
+            "kind": "css",
+            "basis": "report",
+            "selector": "td",
+            "text": "New",
+            "effective": true,
+            "expect": { "fontSize": "26.6667px" }
+        },
+        {
+            "id": "first-row-stays-20pt",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "Big",
+            "effective": true,
+            "expect": { "fontSize": "26.6667px" }
+        },
+        {
+            "id": "row-inserted",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 3,
+                "columns": 2,
+                "cells": [
+                    ["Big", ""],
+                    ["New", ""],
+                    ["", ""]
+                ]
+            }
+        },
+        { "id": "one-undo-removes-the-typed-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["new-row-text-matches"]
+}

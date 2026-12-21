@@ -1,0 +1,12 @@
+{
+    "about": "Click the image, then Image, Rotate Image, Right. The image turns 90 degrees clockwise. Last, Image Border Style, dashed, so one Ctrl+Z undoes the last change exactly. #3415 made the demo's ribbon use the editor's own image editor; before it, Rotate Image did nothing.",
+    "paste": "../images/_image.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Rotate Image" } },
+        { "click": { "text": "Right", "nth": 1 } },
+        { "click": { "label": "Image Border Style" } },
+        { "click": { "text": "dashed" } }
+    ]
+}

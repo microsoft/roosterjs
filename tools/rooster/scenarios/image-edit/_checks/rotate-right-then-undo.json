@@ -1,0 +1,18 @@
+{
+    "about": "One Ctrl+Z after Rotate Image, Right turns the image back: 200 x 100, with no edit info (the map's house rule). Whether the image should also leave the span the editor wraps it in while editing is in rotate-right-then-undo-no-wrapper.json. No undo check: the scenario ends with Ctrl+Z.",
+    "checks": [
+        {
+            "id": "turned-back",
+            "kind": "image",
+            "basis": "map",
+            "selector": "img",
+            "expect": {
+                "count": 1,
+                "width": "200px",
+                "height": "100px",
+                "attributes": { "data-editing-info": null }
+            }
+        },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

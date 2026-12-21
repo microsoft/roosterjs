@@ -1,0 +1,13 @@
+{
+    "about": "Center the paragraph and turn on Bold from the ribbon, type Bold, press Enter, then type Next. The new paragraph keeps the paragraph's alignment, and the caret keeps the text's format, so Next is centered and bold too.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Align center" } },
+        { "click": { "label": "Text" } },
+        { "click": { "label": "Bold" } },
+        { "type": "Bold" },
+        { "key": "Enter" },
+        { "type": "Next" }
+    ]
+}

@@ -6,9 +6,12 @@ const path = require('path');
 const { chromium } = require('playwright-core');
 const scripts = require('./pageScripts');
 const { BUNDLE_FILE, describeBuild } = require('./builds');
+const { serveCopies, countCopies, describeMissing } = require('./cdn');
 const { inferPasteSource, describePasteSource, WAC_IDENTIFY_SELECTOR } = require('./pasteSource');
+const { sampleDigests } = require('./samples');
 const { startServer } = require('./server');
-const { Blocked, firstLine, sha256, short, sleep } = require('./common');
+const { describeStep, describeTarget } = require('./steps');
+const { Blocked, firstLine, sha256, short, sleep, writeJson } = require('./common');
 
 const EDITOR_SELECTOR = '#RoosterJsContentDiv';
 const REQUIRED_FILES = ['index.html', BUNDLE_FILE];
@@ -34,6 +37,7 @@ const STYLE_PROPS = [
     'white-space',
     'direction',
     'list-style-type',
+    'list-style-position',
     'margin-top',
     'margin-right',
     'margin-bottom',
@@ -111,6 +115,8 @@ class Demo {
             }
 
             demo.context = demo.context || (await demo.browser.newContext(contextOptions));
+            // What the page loads from other hosts comes from rooster's copies (see cdn.js).
+            demo.copies = await serveCopies(demo.context, url => url.origin == demo.origin);
             await demo.context.grantPermissions(['clipboard-read', 'clipboard-write'], {
                 origin: demo.origin,
             });
@@ -163,7 +169,9 @@ class Demo {
         this.consoleErrors.length = 0;
         this.prePaste = null;
         this.lastPaste = null;
+        this.lastChange = null;
         this.stateNote = null;
+        const failedBefore = this.copies.failed.length;
 
         try {
             await page.goto(this.origin + '/', { waitUntil: 'load', timeout: 60000 });
@@ -171,11 +179,16 @@ class Demo {
                 timeout: 30000,
             });
         } catch (error) {
+            const missing = this.copies.failed.slice(failedBefore);
+
             throw new Blocked(
                 'demo-not-ready',
-                `The demo editor didn't load (it needs React and Fluent UI from cdnjs): ${firstLine(
-                    error
-                )}`
+                missing.length
+                    ? `The demo editor didn't load. ${describeMissing(
+                          missing,
+                          this.build.sha
+                      )} (${firstLine(error)})`
+                    : `The demo editor didn't load: ${firstLine(error)}`
             );
         }
 
@@ -224,6 +237,8 @@ class Demo {
             record.contentChanged.length = 0;
         });
         this.prePaste = await this.readState({ styles: false });
+        // One Ctrl+Z should undo the last change, and this paste is it until a step changes more.
+        this.lastChange = { before: this.prePaste, label: 'the paste' };
 
         const input = {
             selector: EDITOR_SELECTOR,
@@ -299,7 +314,8 @@ class Demo {
                 name: sample.name,
                 file: sample.file,
                 format: sample.format,
-                sha256: sample.sha256,
+                ...sampleDigests(sample),
+                warnings: sample.warnings,
             },
             pasteEvent: {
                 isTrusted: pasteEvent.isTrusted,
@@ -371,6 +387,38 @@ class Demo {
     }
 
     /**
+     * Whether two editor HTML strings make the same DOM. Attribute order doesn't count: the editor
+     * can write a table's id before or after its style, depending on how it last rendered it. With
+     * ignoreSelectionIds, neither do tables' and images' ids: selecting table cells or an image
+     * gives it an id (ensureUniqueId in roosterjs-content-model-core) without an undo snapshot.
+     */
+    async sameHtml(first, second, { ignoreSelectionIds = false } = {}) {
+        if (first == second) {
+            return true;
+        }
+
+        const scratch = await this.scratchPage();
+
+        return scratch.evaluate(
+            ([a, b, ignoreIds]) => {
+                const parse = html => {
+                    const template = document.createElement('template');
+                    template.innerHTML = html;
+                    if (ignoreIds) {
+                        template.content
+                            .querySelectorAll('table[id], img[id]')
+                            .forEach(element => element.removeAttribute('id'));
+                    }
+                    return template.content;
+                };
+
+                return parse(a).isEqualNode(parse(b));
+            },
+            [first || '', second || '', ignoreSelectionIds]
+        );
+    }
+
+    /**
      * For a list check with markersInside: each list item's marker ink, from pixels, against the
      * inner edge of the nearest ancestor matching markersInside. Scroll positions are put back.
      */
@@ -411,14 +459,108 @@ class Demo {
     }
 
     /**
+     * Each of the editor's li elements' bullet or number as the browser renders it, trimmed, such
+     * as "1.", "2.1", "a)", or "•", in document order: "" for an item that shows none, and null
+     * for an li the browser doesn't take for a list item, such as one with role="none". A
+     * ::marker's text isn't in the DOM, so this reads Chromium's accessibility tree, which
+     * resolves the list's counters and list-style-type the way the page shows them.
+     */
+    async readMarkerTexts() {
+        const client = await this.page.context().newCDPSession(this.page);
+
+        try {
+            const { root } = await client.send('DOM.getDocument', { depth: 0 });
+            const { nodeId: editorId } = await client.send('DOM.querySelector', {
+                nodeId: root.nodeId,
+                selector: EDITOR_SELECTOR,
+            });
+            const { nodeIds: itemIds } = await client.send('DOM.querySelectorAll', {
+                nodeId: editorId,
+                selector: 'li',
+            });
+            const query = role =>
+                client.send('Accessibility.queryAXTree', { nodeId: editorId, role });
+            const { nodes: items } = await query('listitem');
+            const { nodes: markers } = await query('ListMarker');
+            const { nodeIds: itemNodeIds } = await client.send(
+                'DOM.pushNodesByBackendIdsToFrontend',
+                {
+                    backendNodeIds: items.map(item => item.backendDOMNodeId),
+                }
+            );
+            const texts = itemIds.map(() => null);
+
+            items.forEach((item, index) => {
+                const marker = markers.find(node => node.parentId == item.nodeId);
+                const at = itemIds.indexOf(itemNodeIds[index]);
+
+                if (at >= 0) {
+                    texts[at] = marker
+                        ? String((marker.name && marker.name.value) || '').trim()
+                        : '';
+                }
+            });
+            return texts;
+        } finally {
+            await client.detach().catch(() => {});
+        }
+    }
+
+    /**
      * Press keys like a user, in order. Each is a Playwright key name or chord, such as Control,
      * t, Enter, or Control+Z. Keys go to whatever has focus; with nothing focused, the editor.
-     * Returns the paste types of any pastes the editor made meanwhile, such as a "(Ctrl)" option.
+     * Returns the paste types of any pastes the editor made meanwhile, such as a "(Ctrl)" option,
+     * and the "(Ctrl)" paste options before and after (see pasteOptionsState).
      */
     async pressKeys(keys) {
         const page = this.page;
         const before = await this.pasteCount();
-        const focusedEditor = await page.evaluate(selector => {
+        const optionsBefore = await page.evaluate(scripts.pasteOptionsState);
+        const focusedEditor = await this.focusEditorIfNothingIs();
+
+        for (const key of keys) {
+            await page.keyboard.press(key);
+        }
+        await this.waitForSettle();
+
+        return {
+            keys,
+            focusedEditor,
+            pastes: await this.pastesSince(before),
+            pasteOptions: {
+                before: optionsBefore,
+                after: await page.evaluate(scripts.pasteOptionsState),
+            },
+        };
+    }
+
+    /**
+     * Type text like a user, one key at a time, into whatever has focus; with nothing focused, the
+     * editor.
+     */
+    async typeText(text) {
+        await this.focusEditorIfNothingIs();
+        await this.page.keyboard.type(text);
+        await this.waitForSettle();
+    }
+
+    /**
+     * Whether keys and typing go to the editor: it has focus, or nothing does (see
+     * focusEditorIfNothingIs).
+     */
+    focusIsInEditor() {
+        return this.page.evaluate(selector => {
+            const active = document.activeElement;
+            return (
+                !active ||
+                active == document.body ||
+                document.querySelector(selector).contains(active)
+            );
+        }, EDITOR_SELECTOR);
+    }
+
+    focusEditorIfNothingIs() {
+        return this.page.evaluate(selector => {
             const active = document.activeElement;
             if (!active || active == document.body) {
                 document.querySelector(selector).focus();
@@ -426,56 +568,270 @@ class Demo {
             }
             return false;
         }, EDITOR_SELECTOR);
-
-        for (const key of keys) {
-            await page.keyboard.press(key);
-        }
-        await this.waitForSettle();
-
-        return { keys, focusedEditor, pastes: await this.pastesSince(before) };
     }
 
     /**
      * Click one element on the page like a user: the element whose visible text contains text, the
-     * one with exactly that title, or a CSS selector. More than one match is blocked unless nth
-     * picks one (0 is the first).
+     * one with exactly that title or accessible label (aria-label), a CSS selector, or a table cell
+     * in the editor (see findTarget). Returns the pastes the editor made meanwhile, like pressKeys,
+     * and the "(Ctrl)" paste options before and after.
      */
     async clickTarget(target) {
-        const page = this.page;
-        const label =
-            target.text !== undefined
-                ? `the text "${target.text}"`
-                : target.title !== undefined
-                ? `the title "${target.title}"`
-                : target.selector;
-        // Visible text often shares its element with an icon's glyph, so text isn't exact.
-        const locator =
-            target.text !== undefined
-                ? page.getByText(target.text)
-                : target.title !== undefined
-                ? page.getByTitle(target.title, { exact: true })
-                : page.locator(target.selector);
-        const count = await locator.count();
-
-        if (!count) {
-            throw new Blocked('target-missing', `Nothing on the page matches ${label}.`);
-        } else if (count > 1 && target.nth === undefined) {
-            throw new Blocked(
-                'target-ambiguous',
-                `${count} elements match ${label}. Add --nth <n> to pick one (0 is the first).`
-            );
-        } else if (target.nth !== undefined && target.nth >= count) {
-            throw new Blocked(
-                'target-missing',
-                `${count} elements match ${label}, so there's no --nth ${target.nth}.`
-            );
-        }
-
         const before = await this.pasteCount();
-        await locator.nth(target.nth || 0).click({ timeout: 5000 });
+        const found = await this.findTarget(target);
+        const optionsBefore = await this.page.evaluate(scripts.pasteOptionsState);
+
+        await found.element.click({ timeout: 5000 });
         await this.waitForSettle();
 
-        return { target: label, matched: count, pastes: await this.pastesSince(before) };
+        return {
+            target: found.label,
+            matched: found.matched,
+            pastes: await this.pastesSince(before),
+            pasteOptions: {
+                before: optionsBefore,
+                after: await this.page.evaluate(scripts.pasteOptionsState),
+            },
+        };
+    }
+
+    /**
+     * Drag the mouse like a user, from the middle of one target to the middle of another, such as
+     * across table cells to select them.
+     */
+    async drag(from, to) {
+        const page = this.page;
+        const start = await this.findTarget(from);
+        const end = await this.findTarget(to);
+
+        await start.element.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});
+
+        const points = [];
+
+        for (const found of [start, end]) {
+            const box = await found.element.boundingBox();
+
+            if (!box) {
+                throw new Blocked('target-hidden', `${found.label} isn't on screen.`);
+            }
+            points.push({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
+        }
+
+        await page.mouse.move(points[0].x, points[0].y);
+        await page.mouse.down();
+        await page.mouse.move(points[1].x, points[1].y, { steps: 10 });
+        await page.mouse.up();
+        await this.waitForSettle();
+    }
+
+    /**
+     * The one element a target names: { element, label, matched }. A cell is [<row>, <cell>] in
+     * the editor's table number target.table (the first one, 0, by default): the row's index in
+     * the table and the cell's index in that row, as the DOM has them. Text, title, label, and
+     * selector search the whole page, and more than one match is blocked unless nth picks one (0
+     * is the first). A disabled element is blocked too: a user can't click it.
+     */
+    async findTarget(target) {
+        const page = this.page;
+        const label = describeTarget(target);
+        let element = null;
+        let matched = 1;
+
+        if (target.cell) {
+            const handle = await page.evaluateHandle(
+                ({ selector, table, row, cell }) => {
+                    const element = document.querySelectorAll(`${selector} table`)[table];
+                    const tr = element && element.rows[row];
+                    return (tr && tr.cells[cell]) || null;
+                },
+                {
+                    selector: EDITOR_SELECTOR,
+                    table: target.table || 0,
+                    row: target.cell[0],
+                    cell: target.cell[1],
+                }
+            );
+
+            element = handle.asElement();
+
+            if (!element) {
+                await handle.dispose();
+                throw new Blocked(
+                    'target-missing',
+                    `The editor has no ${label}.${this.stateNote ? ' ' + this.stateNote : ''}`
+                );
+            }
+        } else {
+            // Visible text often shares its element with an icon's glyph, so text isn't exact.
+            const locator =
+                target.text !== undefined
+                    ? page.getByText(target.text)
+                    : target.title !== undefined
+                    ? page.getByTitle(target.title, { exact: true })
+                    : target.label !== undefined
+                    ? page.getByLabel(target.label, { exact: true })
+                    : page.locator(target.selector);
+
+            matched = await locator.count();
+
+            if (!matched) {
+                throw new Blocked('target-missing', `Nothing on the page matches ${label}.`);
+            } else if (matched > 1 && target.nth === undefined) {
+                throw new Blocked(
+                    'target-ambiguous',
+                    `${matched} elements match ${label}. Pick one with nth (--nth <n>), 0 for the first.`
+                );
+            } else if (target.nth !== undefined && target.nth >= matched) {
+                throw new Blocked(
+                    'target-missing',
+                    `${matched} elements match ${label}, so there's no nth ${target.nth}.`
+                );
+            }
+
+            element = locator.nth(target.nth || 0);
+        }
+
+        if (await element.isDisabled()) {
+            throw new Blocked('target-disabled', `${label} is disabled, so a user can't click it.`);
+        }
+
+        return { element, label, matched };
+    }
+
+    /**
+     * Play a sample like a user: paste a clipboard sample, or for a scenario, paste its clipboard
+     * if it names one and then take its steps in order. Returns { paste, steps }: paste is null
+     * when nothing was pasted, and steps is null for a clipboard sample.
+     */
+    async play(sample, { mode = 'browser' } = {}) {
+        if (sample.format != 'scenario') {
+            return { paste: await this.paste(sample, { mode }), steps: null };
+        }
+
+        const paste = sample.paste ? await this.paste(sample.paste, { mode }) : null;
+        const steps = [];
+
+        for (const step of sample.steps) {
+            steps.push(await this.takeStep(step, steps.length + 1));
+        }
+
+        return { paste, steps };
+    }
+
+    /**
+     * Take one step of a scenario and say what it did: whether the editor's HTML changed, the
+     * sources of the content changes the editor reported (null without the DevTools hook), and
+     * the paste types of any pastes.
+     */
+    async takeStep(step, number) {
+        const changes = await this.contentChangedCount();
+        const label = `step ${number} (${describeStep(step)})`;
+        const action = step.click
+            ? await this.act(label, () => this.clickTarget(step.click))
+            : step.key !== undefined
+            ? await this.pressEach(label, [].concat(step.key))
+            : step.type !== undefined
+            ? await this.typeEach(label, step.type)
+            : await this.act(label, () => this.drag(step.drag.from, step.drag.to));
+
+        return {
+            step: describeStep(step),
+            changed: action.changed,
+            contentChanged: this.hasHook ? await this.contentChangedSince(changes) : null,
+            pastes: action.pastes || [],
+        };
+    }
+
+    /**
+     * Press keys in parts, each its own action (see act), where the editor's undo would split them,
+     * so the last part is the change one Ctrl+Z undoes (see splitKeys): the editor makes an undo
+     * step of a key like Enter. Outside the editor, such as in a size box, each key is a part.
+     * Returns { keys, focusedEditor, changed, pastes, pasteOptions }, with the "(Ctrl)" paste
+     * options before the first key and after the last (see pressKeys).
+     */
+    async pressEach(label, keys) {
+        const result = { keys, focusedEditor: false, changed: false, pastes: [] };
+        const parts = (await this.focusIsInEditor()) ? splitKeys(keys) : keys.map(key => [key]);
+
+        for (const [index, part] of parts.entries()) {
+            const partLabel =
+                parts.length > 1 ? `${part.join(', ')}, part ${index + 1} of ${label}` : label;
+            const one = await this.act(partLabel, () => this.pressKeys(part), {
+                undoesOrRedoes: part.some(isUndoOrRedoKey),
+            });
+
+            result.focusedEditor = result.focusedEditor || one.focusedEditor;
+            result.changed = result.changed || one.changed;
+            result.pastes.push(...one.pastes);
+            result.pasteOptions = {
+                before: result.pasteOptions ? result.pasteOptions.before : one.pasteOptions.before,
+                after: one.pasteOptions.after,
+            };
+        }
+
+        return result;
+    }
+
+    /**
+     * Type text in parts, each its own action (see act), where the editor's undo would split it,
+     * so the last part is the change one Ctrl+Z undoes (see splitTyping).
+     */
+    async typeEach(label, text) {
+        const parts = splitTyping(text, await this.focusIsInEditor());
+        let changed = false;
+
+        for (const [index, part] of parts.entries()) {
+            const partLabel =
+                parts.length > 1 ? `${JSON.stringify(part)}, part ${index + 1} of ${label}` : label;
+            changed = (await this.act(partLabel, () => this.typeText(part))).changed || changed;
+        }
+
+        return { changed };
+    }
+
+    /**
+     * Run one user action and say whether it changed the editor's HTML. An action that changes it
+     * becomes the last change, the one a Ctrl+Z should undo, unless all it changed is a table's
+     * or an image's id, which selecting it adds without an undo snapshot (see sameHtml). An
+     * action that pastes again, such as a "(Ctrl)" paste option, counts too: the editor makes
+     * each paste its own undo step. After an undo or redo key, rooster can't tell what one more
+     * Ctrl+Z undoes, so the last change is unknown.
+     */
+    async act(label, action, { undoesOrRedoes = false } = {}) {
+        const before = await this.readState({ styles: false });
+        const result = (await action()) || {};
+        const after = await this.readState({ styles: false });
+        const changed = after.html != before.html;
+
+        if (undoesOrRedoes) {
+            this.lastChange = {
+                label,
+                unknown: `${label} pressed undo or redo, so rooster can't tell what one more Ctrl+Z undoes.`,
+            };
+        } else if (
+            changed &&
+            !(await this.sameHtml(before.html, after.html, { ignoreSelectionIds: true }))
+        ) {
+            this.lastChange = { before, label, isStep: true };
+        }
+
+        return { ...result, changed };
+    }
+
+    contentChangedCount() {
+        return this.page.evaluate(() =>
+            window.__rooster ? window.__rooster.contentChanged.length : 0
+        );
+    }
+
+    contentChangedSince(count) {
+        return this.page.evaluate(
+            from =>
+                window.__rooster
+                    ? window.__rooster.contentChanged.slice(from).map(event => event.source)
+                    : [],
+            count
+        );
     }
 
     pasteCount() {
@@ -530,12 +886,14 @@ class Demo {
 
     /**
      * What the editor shows now: HTML, text, the Content Model (null without the DevTools hook),
-     * and optionally the computed styles of every element.
+     * and optionally the computed styles of every element and the editor's own cached model (see
+     * readEditorState).
      */
-    readState({ styles = true } = {}) {
+    readState({ styles = true, liveModel = false } = {}) {
         return this.page.evaluate(scripts.readEditorState, {
             selector: EDITOR_SELECTOR,
             styleProps: styles ? STYLE_PROPS : null,
+            liveModel,
         });
     }
 
@@ -544,7 +902,8 @@ class Demo {
     }
 
     /**
-     * Press Ctrl+Z like a user and compare the editor with how it was right before the paste.
+     * Press Ctrl+Z like a user and compare the editor with how it was right before the last
+     * change: the paste, or a later action that changed the editor (see act).
      */
     async undo() {
         const page = this.page;
@@ -554,17 +913,35 @@ class Demo {
         await this.waitForSettle();
 
         const after = await this.readState({ styles: false });
-        const before = this.prePaste;
+        const change = this.lastChange;
 
-        if (!before) {
-            return { compared: false, restored: null, after, reason: 'Nothing was pasted yet.' };
+        if (!change || !change.before) {
+            return {
+                compared: false,
+                restored: null,
+                after,
+                change: change ? change.label : null,
+                reason: change ? change.unknown : 'Nothing was pasted or changed yet.',
+            };
         }
 
-        const htmlRestored = after.html == before.html;
+        const before = change.before;
+        // After a step, Ctrl+Z puts the selection back as the editor's last undo snapshot had it,
+        // and selecting alone doesn't take a snapshot, so a step compares content only:
+        // the HTML without the ids selecting adds (see sameHtml), and the model without its
+        // selection.
+        const htmlRestored = await this.sameHtml(before.html, after.html, {
+            ignoreSelectionIds: !!change.isStep,
+        });
+        const hasModels = !!(before.model && after.model);
+        const sameModel = hasModels
+            ? JSON.stringify(before.model) == JSON.stringify(after.model)
+            : null;
         const modelRestored =
-            before.model && after.model
-                ? JSON.stringify(before.model) == JSON.stringify(after.model)
-                : null;
+            hasModels && change.isStep
+                ? JSON.stringify(withoutSelection(before.model)) ==
+                  JSON.stringify(withoutSelection(after.model))
+                : sameModel;
         const restored = htmlRestored && modelRestored !== false;
 
         return {
@@ -574,9 +951,14 @@ class Demo {
             modelRestored,
             after,
             before,
+            change: change.label,
             reason: restored
-                ? 'One Ctrl+Z put the editor back to how it was before the paste.'
-                : `After one Ctrl+Z the editor still differs from before the paste (${
+                ? `One Ctrl+Z put the editor back to how it was before ${change.label}.${
+                      sameModel === false
+                          ? " The selection came back as the editor's last undo snapshot had it."
+                          : ''
+                  }`
+                : `After one Ctrl+Z the editor still differs from before ${change.label} (${
                       htmlRestored ? 'same HTML' : 'different HTML'
                   }${modelRestored === false ? ', different Content Model' : ''}). It shows: "${(
                       after.text || ''
@@ -601,9 +983,11 @@ class Demo {
     /**
      * After an undo check in a session: press redo like a user (Ctrl+Shift+Z, then Ctrl+Y for
      * builds that only have that) and say whether the editor shows expectedHtml again. If it
-     * doesn't, later commands say why the editor is empty.
+     * doesn't, later commands say why the editor looks as it did before the last change.
      */
     async redo(expectedHtml) {
+        const change =
+            this.lastChange && this.lastChange.before ? this.lastChange.label : 'the last change';
         let after = null;
 
         for (const keys of ['ControlOrMeta+Shift+Z', 'Control+Y']) {
@@ -612,14 +996,14 @@ class Demo {
             await this.waitForSettle();
             after = await this.readState({ styles: false });
 
-            if (after.html == expectedHtml) {
+            // The snapshot redo restores can predate a selection's table or image id (see act).
+            if (await this.sameHtml(after.html, expectedHtml, { ignoreSelectionIds: true })) {
                 this.stateNote = null;
-                return { restored: true, keys, reason: `${keys} put the paste back.` };
+                return { restored: true, keys, reason: `${keys} redid ${change}.` };
             }
         }
 
-        this.stateNote =
-            "The undo check pressed Ctrl+Z and redo didn't bring the paste back, so the editor still shows how it was before the paste. Paste again to keep going.";
+        this.stateNote = `The undo check pressed Ctrl+Z and redo didn't redo ${change}, so the editor still shows how it was before it. Paste or play again to keep going.`;
         return { restored: false, reason: this.stateNote };
     }
 
@@ -740,6 +1124,40 @@ class Demo {
 }
 
 /**
+ * Load the build's demo once, and every font its page can use, so rooster has a copy of all the
+ * page can load from the internet (see cdn.js): a font loads only when text first uses it, so a
+ * later page can use one this load didn't, such as a Segoe UI weight on a machine without Segoe
+ * UI (a machine that has it uses its own). Returns what happened to the files (see serveCopies),
+ * plus how many usable copies there are now.
+ */
+async function saveWhatTheDemoLoads({ build, channel }) {
+    const demo = await Demo.launch({ build, channel });
+
+    try {
+        await demo.open();
+        await demo.page.evaluate(() => {
+            // Fluent UI declares an icon font only when it first draws an icon from it, so ask it
+            // for every icon it knows, and every icon font is declared too.
+            const fluent = window.FluentUIReact;
+            const icons =
+                fluent && fluent.getIcon && fluent.GlobalSettings
+                    ? fluent.GlobalSettings.getValue('icons') || {}
+                    : {};
+
+            Object.keys(icons)
+                .filter(name => !name.startsWith('__'))
+                .forEach(name => fluent.getIcon(name));
+
+            return Promise.allSettled(Array.from(document.fonts).map(face => face.load()));
+        });
+
+        return { ...demo.copies, total: countCopies() };
+    } finally {
+        await demo.close();
+    }
+}
+
+/**
  * Compare what the browser actually loaded with the build of the requested commit.
  */
 function checkBuild(responses, expectedBuild, knownBuilds, nonce, origin) {
@@ -825,4 +1243,163 @@ function normalizeNewlines(text) {
     return (text || '').replace(/\r\n/g, '\n');
 }
 
-module.exports = { Demo, EDITOR_SELECTOR, STYLE_PROPS, NO_HOOK_NOTE };
+/**
+ * Save the editor's Content Models from readState({ liveModel: true }) into outDir, name them in
+ * artifacts, and return what they are, for result.json and observation.json; null without the
+ * DevTools hook. They can differ: the live model can hold a format the page doesn't show, and the
+ * editor's next command acts on it.
+ */
+function saveContentModels(outDir, state, artifacts) {
+    if (!state.model) {
+        return null;
+    }
+
+    writeJson(path.join(outDir, 'content-model.json'), state.model);
+    artifacts.contentModel = 'content-model.json';
+
+    const reparsed =
+        "content-model.json is the page re-parsed into a Content Model (getContentModelCopy('disconnected'), which skips the editor's cache), which model checks and diff read.";
+
+    if (state.liveModelError) {
+        return `${reparsed} rooster couldn't read the editor's cached model (${state.liveModelError}), so there's no content-model-live.json.`;
+    } else if (!state.liveModel) {
+        return `${reparsed} The editor had no cached model, so its next command re-parses the page too.`;
+    }
+
+    writeJson(path.join(outDir, 'content-model-live.json'), state.liveModel);
+    artifacts.liveContentModel = 'content-model-live.json';
+
+    return `${reparsed} content-model-live.json is the editor's own cached model, which its next command, such as Ctrl+I, starts from; it can hold formats the page doesn't show.`;
+}
+
+/**
+ * Text to type in parts that each end where the editor's undo would start a new step. In the
+ * editor, that's before a space that follows another character (UndoPlugin in
+ * roosterjs-content-model-core) and on both sides of a new line, since Enter is its own step
+ * (keyboardEnter), so one Ctrl+Z after typing "Hello world" leaves "Hello". Anywhere else, such
+ * as a size box that applies at every keystroke, it's every character.
+ */
+function splitTyping(text, inEditor) {
+    if (!inEditor) {
+        return Array.from(text);
+    }
+
+    const parts = [];
+    let start = 0;
+
+    for (let index = 1; index < text.length; index++) {
+        const char = text[index];
+        const previous = text[index - 1];
+
+        if (char == '\n' || previous == '\n' || (char == ' ' && previous != ' ')) {
+            parts.push(text.slice(start, index));
+            start = index;
+        }
+    }
+
+    return parts.concat(text.slice(start));
+}
+
+/**
+ * A key step's keys in parts that each end where the editor's undo would start a new step
+ * (UndoPlugin in roosterjs-content-model-core): a run of the same Backspace or Delete is one
+ * part, and so are characters, which split like typed text (see splitTyping). Any other key,
+ * such as Enter, Tab, an arrow, or a shortcut, is its own part.
+ */
+function splitKeys(keys) {
+    const charOf = key =>
+        key == 'Space'
+            ? ' '
+            : key.length == 1
+            ? key
+            : /^Shift\+.$/.test(key)
+            ? key.slice(-1)
+            : null;
+    const parts = [];
+
+    keys.forEach((key, index) => {
+        const previous = keys[index - 1];
+        const char = charOf(key);
+        const previousChar = index > 0 ? charOf(previous) : null;
+        const continues =
+            index > 0 &&
+            ((key == previous && (key == 'Backspace' || key == 'Delete')) ||
+                (char !== null && previousChar !== null && !(char == ' ' && previousChar != ' ')));
+
+        if (continues) {
+            parts[parts.length - 1].push(key);
+        } else {
+            parts.push([key]);
+        }
+    });
+
+    return parts;
+}
+
+/**
+ * Whether a key chord moves through the undo history, such as Control+Z or Meta+Shift+Z, rather
+ * than changing the content itself.
+ */
+function isUndoOrRedoKey(key) {
+    const parts = key.toLowerCase().split('+');
+    const last = parts.pop();
+
+    return (
+        (last == 'z' || last == 'y') &&
+        parts.some(part => part == 'control' || part == 'meta' || part == 'controlormeta')
+    );
+}
+
+/**
+ * A copy of a Content Model without its selection: no isSelected flags and no selection markers,
+ * the text a marker split joined back up, and no id on a table or an image, which selecting it
+ * can add (see Demo.sameHtml).
+ */
+function withoutSelection(value) {
+    if (Array.isArray(value)) {
+        return value
+            .filter(item => !(item && item.segmentType == 'SelectionMarker'))
+            .map(withoutSelection)
+            .reduce((joined, item) => {
+                const last = joined[joined.length - 1];
+                const sameButText = (a, b) =>
+                    JSON.stringify({ ...a, text: '' }) == JSON.stringify({ ...b, text: '' });
+
+                if (
+                    last &&
+                    item &&
+                    last.segmentType == 'Text' &&
+                    item.segmentType == 'Text' &&
+                    sameButText(last, item)
+                ) {
+                    last.text += item.text;
+                } else {
+                    joined.push(item);
+                }
+                return joined;
+            }, []);
+    } else if (value && typeof value == 'object') {
+        const copy = {};
+        const dropsId = value.blockType == 'Table' || value.segmentType == 'Image';
+
+        Object.keys(value)
+            .filter(key => key != 'isSelected' && key != 'hasRevertedRangeSelection')
+            .forEach(key => (copy[key] = withoutSelection(value[key])));
+
+        if (dropsId && copy.format) {
+            delete copy.format.id;
+        }
+        return copy;
+    }
+
+    return value;
+}
+
+module.exports = {
+    Demo,
+    EDITOR_SELECTOR,
+    STYLE_PROPS,
+    NO_HOOK_NOTE,
+    saveContentModels,
+    saveWhatTheDemoLoads,
+};

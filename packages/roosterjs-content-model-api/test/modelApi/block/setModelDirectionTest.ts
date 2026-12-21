@@ -1,5 +1,13 @@
 import * as splitSelectedParagraphByBrModule from '../../../lib/modelApi/block/splitSelectedParagraphByBr';
-import { ContentModelDocument } from 'roosterjs-content-model-types';
+import { ContentModelDocument, ContentModelListItem } from 'roosterjs-content-model-types';
+import {
+    createFormatContainer,
+    createListItem,
+    createListLevel,
+    createParagraph,
+    createSelectionMarker,
+    createText,
+} from 'roosterjs-content-model-dom';
 import { setModelDirection } from '../../../lib/modelApi/block/setModelDirection';
 
 describe('setModelDirection', () => {
@@ -141,6 +149,116 @@ describe('setModelDirection', () => {
             expect(listItem.levels[0].format.direction).toBe('rtl');
             expect(listItem.blocks[0].format.direction).toBe('rtl');
         }
+    });
+
+    describe('automatic list direction', () => {
+        function createItem(
+            text: string,
+            listType: 'OL' | 'UL',
+            direction: 'ltr' | 'rtl',
+            selected: boolean
+        ): ContentModelListItem {
+            const paragraph = createParagraph(false, { direction });
+            paragraph.segments.push(createText(text));
+
+            if (selected) {
+                paragraph.segments.push(createSelectionMarker());
+            }
+
+            const item = createListItem([createListLevel(listType, { direction })]);
+            item.blocks.push(paragraph);
+            return item;
+        }
+
+        function expectDirection(items: ContentModelListItem[], direction: 'ltr' | 'rtl') {
+            items.forEach(item => {
+                expect(item.levels[0].format.direction).toBe(direction);
+                expect(item.blocks[0].format.direction).toBe(direction);
+            });
+        }
+
+        it('keeps adjacent bullet styles in separate automatic direction threads', () => {
+            const first = createItem('English', 'UL', 'ltr', false);
+            const second = createItem('עברית', 'UL', 'ltr', true);
+            const third = createItem('English', 'UL', 'ltr', false);
+            const fourth = createItem('English', 'UL', 'ltr', false);
+            first.levels[0].format.listStyleType = 'disc';
+            second.levels[0].format.listStyleType = 'square';
+            third.levels[0].format.listStyleType = 'square';
+            fourth.levels[0].format.listStyleType = 'disc';
+            const model: ContentModelDocument = {
+                blockGroupType: 'Document',
+                blocks: [first, second, third, fourth],
+            };
+
+            setModelDirection(model, 'auto');
+
+            expectDirection([first, fourth], 'ltr');
+            expectDirection([second, third], 'rtl');
+        });
+
+        it('reads the first item text inside format containers', () => {
+            const first = createItem('עברית', 'UL', 'rtl', false);
+            const second = createItem('English', 'UL', 'rtl', true);
+            const quote = createFormatContainer('blockquote');
+            quote.blocks.push(...first.blocks);
+            first.blocks = [quote];
+            const model: ContentModelDocument = {
+                blockGroupType: 'Document',
+                blocks: [first, second],
+            };
+
+            setModelDirection(model, 'auto');
+
+            expectDirection([first, second], 'rtl');
+        });
+
+        it('uses the outer first item when a nested item is selected', () => {
+            const first = createItem('English', 'UL', 'ltr', false);
+            const second = createItem('English', 'UL', 'ltr', false);
+            const nested = createItem('עברית', 'UL', 'ltr', true);
+            nested.levels.push(createListLevel('UL', { direction: 'ltr' }));
+            const model: ContentModelDocument = {
+                blockGroupType: 'Document',
+                blocks: [first, second, nested],
+            };
+
+            setModelDirection(model, 'auto');
+
+            expectDirection([first, second, nested], 'ltr');
+            expect(nested.levels[1].format.direction).toBe('ltr');
+        });
+
+        ['OL', 'UL'].forEach((listType: 'OL' | 'UL') => {
+            [
+                {
+                    firstText: 'English',
+                    laterText: '\u05e2\u05d1\u05e8\u05d9\u05ea',
+                    direction: 'ltr' as const,
+                },
+                {
+                    firstText: '\u05e2\u05d1\u05e8\u05d9\u05ea',
+                    laterText: 'English',
+                    direction: 'rtl' as const,
+                },
+            ].forEach(({ firstText, laterText, direction }) => {
+                it(`preserves ${direction} direction in ${listType} lists with opposite-direction later items`, () => {
+                    const items = [
+                        createItem(firstText, listType, direction, false),
+                        createItem(laterText, listType, direction, true),
+                        createItem(laterText, listType, direction, true),
+                    ];
+                    const model: ContentModelDocument = {
+                        blockGroupType: 'Document',
+                        blocks: items,
+                    };
+
+                    setModelDirection(model, 'auto');
+
+                    expectDirection(items, direction);
+                });
+            });
+        });
     });
 
     it('set direction for paragraph', () => {

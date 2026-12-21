@@ -1,0 +1,32 @@
+{
+    "about": "Enter at the end of a centered, bold paragraph's text gives the new paragraph the paragraph's alignment: splitParagraphTest.ts 'should preserve specified formats when splitting paragraph' splits with the caret after text and keeps the alignment, which it names to preserve, and 'should work with empty formatsToPreserveOnMerge array' shows alignment is copied even when it isn't named, as the demo doesn't name it. That the first line keeps its own alignment is an assumption: the closest test, 'Paragraph with more segments with format', splits in the middle of the text and checks other formats (id and borderLeft). The tests carry the caret's text format to the new line only for a caret alone in an empty paragraph (keyboardEnterTest.ts 'Single paragraph, only have selection marker') or after a deleted selection ('Single paragraph, all text are selected'), so that Next is bold after text, as here, is an assumption too.",
+    "checks": [
+        {
+            "id": "first-line-centered",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "div",
+            "text": "Bold",
+            "expect": { "textAlign": "center" }
+        },
+        {
+            "id": "next-line-centered",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "text": "Next",
+            "expect": { "textAlign": "center" }
+        },
+        {
+            "id": "next-line-bold",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "div",
+            "text": "Next",
+            "effective": true,
+            "expect": { "fontWeight": "700" }
+        },
+        { "id": "one-undo-removes-next", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

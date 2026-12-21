@@ -1,0 +1,17 @@
+{
+    "about": "Load the Logical Root preset, click the first box, then insert a 2 x 2 table from the Table tab. The table goes in the box. Type in its first row, then click the line between the boxes and type.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Logical Root')" } },
+        { "click": { "selector": "._EType_LogicalRoot", "nth": 0 } },
+        { "click": { "label": "Table" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "Outside text" }
+    ]
+}

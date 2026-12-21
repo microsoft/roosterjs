@@ -1,0 +1,21 @@
+{
+    "about": "Backspace on the empty line right after a table of one empty cell deletes the whole table, and the empty line stays (deleteCollapsedSelectionTest.ts, 'deleteSelection - backward', 'Single selection marker after table').",
+    "checks": [
+        {
+            "id": "table-gone",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "table",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "empty-line-stays",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "div",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-restores-the-table", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

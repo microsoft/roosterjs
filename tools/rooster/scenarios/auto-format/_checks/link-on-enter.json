@@ -1,0 +1,24 @@
+{
+    "about": "#2837 fixed #2832, which asked that a web address followed by Enter become a link. On #2837's commits, the Edit plugin's handleAutoLink makes the link; since #3026, AutoFormat makes it first, and AutoFormatPluginTest.ts '[Enter] should call promoteLink ' asserts it, with http:// in front of www. No test asserts that Enter still starts a new line after the auto link, so word-on-its-own-line is an assumption.",
+    "checks": [
+        {
+            "id": "link-on-the-first-line",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "text": "www.bing.com",
+            "expect": { "count": 1, "attributes": { "href": "http://www.bing.com" } }
+        },
+        {
+            "id": "word-on-its-own-line",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "div",
+            "text": "next",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-removes-the-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["link-on-the-first-line"]
+}

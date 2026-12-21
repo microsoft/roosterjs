@@ -1,0 +1,38 @@
+{
+    "about": "In a numbered list inside a table cell, the menu offers the list's items and the table's (ContextMenuPluginTest.ts 'Trigger contextmenu event using keyboard' joins every provider's items, with a divider between them). Restart at 1 with the caret in Two gives Two's level a start number of 1 (setListStartNumberTest.ts 'single selected list item'), so Two starts a new list (handleListTest.ts 'Context has UL and OL, 2 level OL list item, reuse level 1 and restart number') in the same cell. The table keeps its two rows and two columns.",
+    "checks": [
+        {
+            "id": "two-restarts-at-1",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "One", "markerText": "1." },
+                    { "level": 1, "listType": "OL", "text": "Two", "markerText": "1." }
+                ]
+            }
+        },
+        {
+            "id": "both-lists-stay-in-a1",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "td > ol + ol",
+            "expect": { "count": 1, "attributes": { "start": "1" } }
+        },
+        {
+            "id": "table-unchanged",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 2,
+                "columns": 2,
+                "cells": [
+                    ["One Two", ""],
+                    ["", ""]
+                ]
+            }
+        },
+        { "id": "one-undo-takes-back-the-restart", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

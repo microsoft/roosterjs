@@ -1,0 +1,20 @@
+{
+    "about": "With just a caret inside a word of a list item, Clear format takes the item out of its list and keeps its text. That's an assumption: clearModelFormatTest.ts 'Model with collapsed selection under list' asserts it for a caret alone in an item, with no word around it, and 'Model with collapsed selection inside word' covers a caret inside a word of a plain paragraph, but no test has both.",
+    "checks": [
+        {
+            "id": "no-list-left",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "li",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "text-kept",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Bring a warm hat" }
+        },
+        { "id": "one-undo-restores-the-list", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,16 @@
+{
+    "about": "Insert a 3x3 table from the ribbon, select its first row, pick the dashed border style, apply outside borders, then merge the row's cells. #3462 keeps the borders around the merged area, so the merged cell's right border stays dashed like the rest of its outline.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [0, 2] } } },
+        { "click": { "label": "Table Border Style" } },
+        { "click": { "text": "dashed" } },
+        { "click": { "label": "Table Border" } },
+        { "click": { "text": "Outside Borders" } },
+        { "click": { "label": "Merge" } },
+        { "click": { "text": "Merge selected cells" } }
+    ]
+}

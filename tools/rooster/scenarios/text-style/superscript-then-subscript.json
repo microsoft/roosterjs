@@ -1,0 +1,11 @@
+{
+    "about": "Type \"Water is H2O\", select the 2, click Superscript, then click Subscript. Subscript replaces the superscript, so the 2 ends up below the line.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Water is H2O" },
+        { "key": ["ArrowLeft", "Shift+ArrowLeft"] },
+        { "click": { "label": "Superscript" } },
+        { "click": { "label": "Subscript" } }
+    ]
+}

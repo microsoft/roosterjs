@@ -1,0 +1,26 @@
+{
+    "about": "Ctrl+B on all of a pasted bold item's text turns the text regular weight (toggleBoldTest.ts 'With selection, turn off bold'). What its number does is in ctrl-b-on-bold-item-number.json.",
+    "checks": [
+        {
+            "id": "text-regular-weight",
+            "kind": "css",
+            "basis": "map",
+            "selector": "li",
+            "text": "Bring a warm hat",
+            "effective": true,
+            "expect": { "fontWeight": "400" }
+        },
+        {
+            "id": "one-numbered-item",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "Bring a warm hat", "markerText": "1." }
+                ]
+            }
+        },
+        { "id": "one-undo-brings-back-the-bold", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,16 @@
+{
+    "about": "The same as export-in-dark-mode, with as HTML, which renders the Content Model, whose colors are light ones, instead of copying the editor. The editor stays dark.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Red text" },
+        { "key": "Shift+Home" },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Red" } },
+        { "key": "End" },
+        { "click": { "label": "Dark Mode" } },
+        { "type": " stays dark" },
+        { "click": { "label": "Export" } },
+        { "click": { "text": "as HTML", "nth": 0 } }
+    ]
+}

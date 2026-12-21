@@ -1,0 +1,29 @@
+{
+    "about": "Typing *bold* drops both asterisks and makes the word bold (setFormatTest.ts 'should set bold'; markdownPluginTest.ts 'should trigger setFormat for bold'). That the next word isn't bold is an assumption: setFormat sets a pending format without bold, and no test asserts it.",
+    "checks": [
+        {
+            "id": "asterisks-gone",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Make it bold now" }
+        },
+        {
+            "id": "word-bold",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "piece": "bold",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "next-word-not-bold",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "div",
+            "piece": "now",
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

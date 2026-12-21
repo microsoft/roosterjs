@@ -1,0 +1,14 @@
+{
+    "about": "Spacing sets the paragraph's line height (setSpacingTest.ts 'Collapsed selection'). The demo's Spacing menu passes its choice times 1.2 (spacingButton.ts), so 2.0 gives line-height 2.4: 35.2px for 11pt text.",
+    "checks": [
+        {
+            "id": "line-height-2.4",
+            "kind": "css",
+            "basis": "map",
+            "text": "Double spaced",
+            "expect": { "lineHeight": "35.2px" }
+        },
+        { "id": "one-undo-unspaces", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

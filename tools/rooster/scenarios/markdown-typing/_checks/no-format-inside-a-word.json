@@ -1,0 +1,34 @@
+{
+    "about": "#2765: a marker opens only after a space or at the start of the text, so underscores inside a name stay as typed (setFormatTest.ts 'should not set italic - one_two_', which #2765 added). The same check in setFormat covers asterisks inside a product, but no test asserts that case, so it's an assumption.",
+    "checks": [
+        {
+            "id": "underscores-stay",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "contains": ["snake_case_names"] }
+        },
+        {
+            "id": "not-italic",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "i",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "asterisks-stay",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "contains": ["2*3*4"] }
+        },
+        {
+            "id": "not-bold",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "b",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["underscores-stay", "not-italic", "asterisks-stay", "not-bold"]
+}

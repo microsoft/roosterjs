@@ -1,0 +1,11 @@
+{
+    "about": "Type Hello, press Home and then Right, select el with two Shift+Rights, then press Tab. With a selection in the middle of a paragraph, Tab replaces it with one en space, puts the caret after it, and doesn't indent the paragraph. It's the control for tab-over-selection-at-paragraph-start, which selects from the start instead.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        { "key": "Home" },
+        { "key": "ArrowRight" },
+        { "key": ["Shift+ArrowRight", "Shift+ArrowRight"] },
+        { "key": "Tab" }
+    ]
+}

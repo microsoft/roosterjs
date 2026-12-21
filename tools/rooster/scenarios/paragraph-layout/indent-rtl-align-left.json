@@ -1,0 +1,11 @@
+{
+    "about": "Type a paragraph, then click Paragraph, Increase indent, Right to left, and Align left. Right to left moves the indent from the left side to the right, and in a right-to-left paragraph Align left puts the text on the left.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Indented" },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Increase indent" } },
+        { "click": { "label": "Right to left" } },
+        { "click": { "label": "Align left" } }
+    ]
+}

@@ -7,14 +7,15 @@ const { NO_HOOK_NOTE } = require('./demo');
  * Typed checks, used by cases and by ad hoc --checks files. Each check is an object with a kind
  * and an optional basis (report, map, or assumption: where its expectation comes from):
  *
- * css          { selector, text?, textContains?, nth?, pseudo?, effective?, piece?,
+ * css          { selector?, text?, textContains?, nth?, pseudo?, effective?, piece?,
  *              expect: { paddingTop: '0px' } } computed styles; pseudo reads a pseudo-element
  *              such as '::marker', effective reads what the text inside shows, and piece reads
- *              only part of that text
+ *              only part of that text. Without a selector, it's '*' with text or textContains,
+ *              or else the editor itself; pseudo needs a selector
  * text         { selector?, text?, expect: { equals | contains | notContains } }
  *              the element's (default: the editor's) text, whitespace collapsed
  * dom          { selector, text?, expect: { count | min | max | tagName | attributes } }
- * list         { selector?, expect: { items: [{ level, text, listType, marginLeft }],
+ * list         { selector?, expect: { items: [{ level, text, listType, markerText, marginLeft }],
  *              markersMatchText?, markersInside?, textOnMarkerLine? } }
  *              every li in document order; level counts the ol/ul around it in the editor
  * table        { nth?, expect: { rows | columns | cells } }
@@ -27,8 +28,8 @@ const { NO_HOOK_NOTE } = require('./demo');
  * image        { selector?, nth?, expect: { count | loaded | src | alt | width | height |
  *              naturalWidth | naturalHeight | attributes } }
  * undo         { expect?: { empty: true } } one Ctrl+Z puts the editor back to how it was before
- *              the paste, or with empty: true, leaves it with no text. All undo checks share one
- *              Ctrl+Z.
+ *              the last change (the paste, or a later action that changed the editor), or with
+ *              empty: true, leaves it with no text. All undo checks share one Ctrl+Z.
  * noPageErrors { consoleErrors? } no uncaught errors (and, if asked, no console errors) since
  *              the page loaded
  * pasteSource  { from?, expect: 'wordDesktop' } the paste path the editor took (inferred), or
@@ -44,7 +45,8 @@ const { NO_HOOK_NOTE } = require('./demo');
 const FIELDS = `Every check is { "kind": ..., "id": optional name used in results, "basis": where
 its expectation comes from }, plus:
 
-css           selector, text | textContains, nth, pseudo ("::marker") | effective (true),
+css           selector (default: "*" with text or textContains, else the editor itself), text |
+              textContains, nth, pseudo ("::marker"; needs a selector) | effective (true),
               piece ("<part of the element's text>"; reads only that part, effective implied)
               expect: { <camelCase CSS property>: "<computed value>" }
 text          selector (default: the editor), text | textContains, nth
@@ -52,7 +54,8 @@ text          selector (default: the editor), text | textContains, nth
 dom           selector, text | textContains, nth
               expect: { count | min | max | tagName | attributes: { <name>: "<value>" | null } }
 list          selector (default: the editor)
-              expect: { items: [{ level, listType: "OL" | "UL", text, marginLeft, textOnMarkerLine }],
+              expect: { items: [{ level, listType: "OL" | "UL", text, markerText, marginLeft,
+                                  textOnMarkerLine }],
                         markersMatchText: ["fontSize", "fontFamily", "fontWeight", "fontStyle", "color"],
                         markersInside: "<ancestor, such as td>",
                         textOnMarkerLine: true }
@@ -65,7 +68,8 @@ model         path ("blocks[0].format") | where ({ "blockType": "Table" })
 image         selector (default "img"), nth
               expect: { count | loaded | src | alt | width | height | naturalWidth | naturalHeight |
                         attributes }
-undo          expect: { empty: true } (optional; default: back to how it was before the paste)
+undo          expect: { empty: true } (optional; default: back to how it was before the last change,
+              the paste or a later action that changed the editor)
 noPageErrors  consoleErrors: true (optional)
 pasteSource   from: "path" (default) | "editor" | "clipboard"
               expect: "wordDesktop" | "wacComponents" | "excel" | "powerPointDesktop" |
@@ -84,7 +88,17 @@ Values: any expected number or px value can be a range, { "min": 1 } or { "min":
 css reads the element's own style. RoosterJS writes bold, italic, and underline as <b>, <i>, and
 <u> inside a span, so the span alone can read fontWeight "400" while its text is bold. effective:
 true reads what the text inside shows instead, including lines, highlights, and <sup>/<sub> from
-around it; if pieces of the text differ, it reads "mixed: ...". piece reads just one part.
+around it; if pieces of the text differ, it reads "mixed: ...". piece reads just one part. With
+no selector, css reads the first element whose text matches text or textContains, as "*" would:
+the outermost one, so with textContains it can be a whole list, and piece reads just the part you
+mean. With neither, it reads the editor itself. pseudo needs a selector, such as "li" for a list
+item's "::marker": the outermost element with an item's text can be its whole list.
+
+list markerText is each item's bullet or number as it shows, trimmed, such as "1.", "2.1", or "•"
+("" when the item shows none), read from the browser's accessibility tree; it's null when the
+browser doesn't take the li for a list item, such as with role="none". markersMatchText compares
+each marker with the element holding its item's first text. When that's the li itself, the li
+styles the text and its marker alike, so that item can't fail; the result names those items.
 
 layout within measures from the nearest matching ancestor's inner border edge (inside its border,
 padding included). list markersInside measures each marker's ink from a screenshot against that
@@ -128,7 +142,7 @@ const TEXT_EXPECTATIONS = ['equals', 'contains', 'notContains'];
 const PASTE_SOURCE_BASES = ['path', 'editor', 'clipboard'];
 
 // The fields a checks file can have when it isn't a plain list.
-const CHECKS_FILE_FIELDS = ['about', 'checks', 'expectedBaseFailures'];
+const CHECKS_FILE_FIELDS = ['about', 'checks', 'expectedBaseFailures', 'failsOnPurpose'];
 
 // Where a check's expectation comes from: the bug report, the feature map (house rules included),
 // or the reproducer's own assumption. An assumption can guard a fix, but it can't reject one by
@@ -141,9 +155,12 @@ const HOUSE_RULE_KINDS = ['undo', 'noPageErrors'];
 
 /**
  * Read a --checks file: a list of checks, or { "about": "<what they're for>", "checks": [...],
- * "expectedBaseFailures": ["<id>", ...] }. expectedBaseFailures is null when the file doesn't name
- * any; an empty list means every check must pass on both builds. Any other field is an error, so
- * a misspelled one can't quietly change what verify means.
+ * "expectedBaseFailures": ["<id>", ...], "failsOnPurpose": { "<id>": "<link>" } }.
+ * expectedBaseFailures is null when the file doesn't name any; an empty list means every check
+ * must pass on both builds. failsOnPurpose names the checks that fail on master on purpose, for an
+ * open question or a known bug, each with the page section or issue that tracks it; mapcheck reads
+ * it, and it's {} when the file names none. Any other field is an error, so a misspelled one can't
+ * quietly change what verify or mapcheck means.
  */
 function readChecksFile(file) {
     let data;
@@ -155,7 +172,12 @@ function readChecksFile(file) {
     }
 
     if (Array.isArray(data)) {
-        return { about: null, checks: normalizeChecks(data, file), expectedBaseFailures: null };
+        return {
+            about: null,
+            checks: normalizeChecks(data, file),
+            expectedBaseFailures: null,
+            failsOnPurpose: {},
+        };
     } else if (!data || typeof data != 'object') {
         throw new UsageError(`${file} must hold a list of checks, or { "checks": [...] }.`);
     }
@@ -178,20 +200,39 @@ function readChecksFile(file) {
         )
     ) {
         throw new UsageError(`${file}: expectedBaseFailures must be a list of check ids.`);
+    } else if (
+        data.failsOnPurpose !== undefined &&
+        !(
+            data.failsOnPurpose &&
+            typeof data.failsOnPurpose == 'object' &&
+            !Array.isArray(data.failsOnPurpose) &&
+            Object.values(data.failsOnPurpose).every(
+                link => typeof link == 'string' && link.trim().length > 0
+            )
+        )
+    ) {
+        throw new UsageError(
+            `${file}: failsOnPurpose maps each check that fails on purpose to the page section or issue that tracks it, such as { "<id>": ".claude/skills/verify-roosterjs/features/<area>.md#gotchas" }.`
+        );
     }
 
     const checks = normalizeChecks(data.checks, file);
 
-    (data.expectedBaseFailures || []).forEach(id => {
-        if (!checks.some(check => check.id == id)) {
-            throw new UsageError(`${file}: expectedBaseFailures names ${id}, which isn't a check.`);
-        }
+    ['expectedBaseFailures', 'failsOnPurpose'].forEach(field => {
+        const ids = Array.isArray(data[field]) ? data[field] : Object.keys(data[field] || {});
+
+        ids.forEach(id => {
+            if (!checks.some(check => check.id == id)) {
+                throw new UsageError(`${file}: ${field} names ${id}, which isn't a check.`);
+            }
+        });
     });
 
     return {
         about: data.about || null,
         checks,
         expectedBaseFailures: data.expectedBaseFailures || null,
+        failsOnPurpose: data.failsOnPurpose || {},
     };
 }
 
@@ -225,8 +266,32 @@ function normalizeChecks(checks, origin) {
                     ', '
                 )}.`
             );
-        } else if (['css', 'dom', 'layout'].includes(check.kind) && !check.selector) {
+        } else if (['dom', 'layout'].includes(check.kind) && !check.selector) {
             throw new UsageError(`${where}: a ${check.kind} check needs a selector.`);
+        } else if (
+            check.kind == 'css' &&
+            check.selector !== undefined &&
+            !isSelector(check.selector)
+        ) {
+            throw new UsageError(
+                `${where}: selector is a CSS selector. Leave it out to read the element with text or textContains, or the editor itself.`
+            );
+        } else if (
+            check.kind == 'css' &&
+            check.selector === undefined &&
+            !hasTextLocator(check) &&
+            check.nth !== undefined &&
+            check.nth !== 0
+        ) {
+            throw new UsageError(
+                `${where}: with no selector, text, or textContains, a css check reads the editor itself, so nth can only be 0.`
+            );
+        } else if (check.kind == 'css' && check.selector === undefined && check.pseudo) {
+            // Without a selector, the element would be the outermost one with the text, such as
+            // the whole list, whose ::marker only inherits the list's font.
+            throw new UsageError(
+                `${where}: pseudo reads a pseudo-element of the elements selector names, so it needs a selector, such as "li" for "::marker".`
+            );
         } else if (check.kind == 'css' && check.effective && check.pseudo) {
             throw new UsageError(
                 `${where}: effective reads the element's text, so it can't be used with pseudo.`
@@ -288,22 +353,47 @@ function normalizeChecks(checks, origin) {
             check.expect.textOnMarkerLine !== true
         ) {
             throw new UsageError(`${where}: textOnMarkerLine takes true.`);
+        } else if (
+            check.kind == 'list' &&
+            expectedListItems(check).some(item => item && item.marker !== undefined)
+        ) {
+            // Each item's marker field holds how the marker looks, an object no expected value
+            // can match, so say where its text is.
+            throw new UsageError(
+                `${where}: a list item's bullet or number is markerText, as it shows, such as "1." or "•". For how the marker looks, use markersMatchText, or css with "pseudo": "::marker".`
+            );
         }
 
         validateExpectValues(check, where);
         ids.add(id);
 
         const basis = check.basis || (HOUSE_RULE_KINDS.includes(check.kind) ? 'map' : null);
+        // A css check with text finds the element by its text anywhere in the editor; with no
+        // text either, it reads the editor itself (selector stays unset).
+        const selector =
+            check.kind == 'css' && check.selector === undefined && hasTextLocator(check)
+                ? { selector: '*' }
+                : {};
 
         // piece only makes sense for what the text shows.
         return check.piece !== undefined
-            ? { ...check, id, basis, effective: true }
-            : { ...check, id, basis };
+            ? { ...check, ...selector, id, basis, effective: true }
+            : { ...check, ...selector, id, basis };
     });
 }
 
 function isSelector(value) {
     return typeof value == 'string' && value.trim().length > 0;
+}
+
+function hasTextLocator(check) {
+    return check.text !== undefined || check.textContains !== undefined;
+}
+
+// A list check's expected items, from { items: [...] } or the older plain list.
+function expectedListItems(check) {
+    const items = Array.isArray(check.expect) ? check.expect : check.expect && check.expect.items;
+    return Array.isArray(items) ? items : [];
 }
 
 function isTextExpectation(expect) {
@@ -341,6 +431,29 @@ async function startChecks(demo, checks) {
         if (check.kind == 'list' && check.expect.markersInside && probes[index].found) {
             probes[index].ink = await demo.measureMarkerInk(check, probes[index].items);
         }
+    }
+
+    // Nor is a marker's text in the DOM, so it's read once, from the accessibility tree.
+    const listProbes = probes.filter(
+        (probe, index) => domChecks[index].kind == 'list' && probe.found
+    );
+
+    if (listProbes.length) {
+        let texts = null;
+        let error = null;
+
+        try {
+            texts = await demo.readMarkerTexts();
+        } catch (problem) {
+            error = firstLine(problem);
+        }
+        listProbes.forEach(probe => {
+            probe.markerTextError = error;
+            probe.items.forEach(item => {
+                const text = texts ? texts[item.liIndex] : undefined;
+                item.markerText = text === undefined ? null : text;
+            });
+        });
     }
 
     return checks.map(check => {
@@ -393,14 +506,14 @@ async function finishChecks(demo, checks, results) {
                     : `After one Ctrl+Z the editor still shows "${afterText.slice(0, 80)}"`
                 : undo.reason;
 
+            const restoredState = `the editor as it was before ${undo.change || 'the last change'}`;
+
             results[index] = {
                 ...results[index],
                 pending: false,
                 passed,
                 blocked: !undo.compared,
-                expected: wantsEmpty
-                    ? 'an empty editor after one Ctrl+Z'
-                    : 'the editor as it was before the paste',
+                expected: wantsEmpty ? 'an empty editor after one Ctrl+Z' : restoredState,
                 actual: passed
                     ? wantsEmpty
                         ? 'an empty editor'
@@ -408,6 +521,7 @@ async function finishChecks(demo, checks, results) {
                     : summary,
                 summary,
                 undo: {
+                    change: undo.change || null,
                     htmlRestored: undo.htmlRestored,
                     modelRestored: undo.modelRestored,
                     textAfter: afterText.slice(0, 200),
@@ -416,7 +530,7 @@ async function finishChecks(demo, checks, results) {
             results[index].actual = passed
                 ? wantsEmpty
                     ? 'an empty editor'
-                    : 'the editor as it was before the paste'
+                    : restoredState
                 : summary;
         });
     }
@@ -569,6 +683,18 @@ const EVALUATORS = {
         const items = probe.items;
         const problems = [];
 
+        if (
+            probe.markerTextError &&
+            (expectedItems || []).some(wanted => wanted.markerText !== undefined)
+        ) {
+            return {
+                passed: null,
+                blocked: true,
+                expected: expect,
+                actual: null,
+                summary: `Couldn't read the list markers' text: ${probe.markerTextError}`,
+            };
+        }
         if (expectedItems && items.length != expectedItems.length) {
             problems.push(`${items.length} list items, expected ${expectedItems.length}`);
         }
@@ -586,15 +712,21 @@ const EVALUATORS = {
 
                 if (!matches) {
                     problems.push(
-                        `item ${index + 1} ${key} is ${item[key]}, expected ${describeWanted(
-                            wanted[key]
-                        )}`
+                        `item ${index + 1} ${key} is ${
+                            key == 'markerText' ? JSON.stringify(item[key]) : item[key]
+                        }, expected ${
+                            key == 'markerText'
+                                ? JSON.stringify(wanted[key])
+                                : describeWanted(wanted[key])
+                        }`
                     );
                 }
             });
         });
 
         // A relational check: each bullet or number looks like its own item's text.
+        let uncompared = [];
+
         if (expect.markersMatchText) {
             if (!items.length) {
                 problems.push('there are no list items');
@@ -614,6 +746,11 @@ const EVALUATORS = {
                     }
                 });
             });
+            // Text that sits right in its li shows the li's own style, as its marker does (nothing
+            // in the editor styles ::marker), so those items can't fail.
+            uncompared = items
+                .map((item, index) => (item.textHolder == 'li' ? index + 1 : null))
+                .filter(index => index !== null);
         }
 
         if (expect.textOnMarkerLine) {
@@ -670,11 +807,13 @@ const EVALUATORS = {
             passed: problems.length == 0,
             expected: expect,
             actual: expect.markersInside ? { items, markers: probe.ink || [] } : items,
+            // Why every item's markerText is null, when rooster couldn't read the markers' text.
+            ...(probe.markerTextError ? { markerTextError: probe.markerTextError } : {}),
             summary: `List items (${items
                 .map(item => `${item.level}:${clip(item.text, 20)}`)
                 .join(', ')})${markerGapNote(expect, probe)}${
                 problems.length ? `: ${problems.join('; ')}` : ', as expected'
-            }`,
+            }${uncomparedNote(uncompared, items.length)}`,
         };
     },
 
@@ -1036,7 +1175,7 @@ function describeTarget(check) {
 
     switch (check.kind) {
         case 'css':
-            return `${check.selector}${textPart}${check.pseudo || ''}${
+            return `${check.selector || 'Editor'}${textPart}${check.pseudo || ''}${
                 check.piece !== undefined
                     ? `'s text "${check.piece}"`
                     : check.effective
@@ -1311,6 +1450,30 @@ function markerGapNote(expect, probe) {
               expect.markersInside
           }`
         : '';
+}
+
+/**
+ * For markersMatchText: the items that can't fail it, because their text sits right in the li
+ * (uncompared holds their 1-based numbers out of total items).
+ */
+function uncomparedNote(uncompared, total) {
+    if (!uncompared.length) {
+        return '';
+    } else if (uncompared.length == total) {
+        return `. No item can fail markersMatchText: ${
+            total == 1 ? "the item's" : "each one's"
+        } text sits right in its li, which styles the text and its marker alike`;
+    }
+
+    const last = uncompared[uncompared.length - 1];
+    const which =
+        uncompared.length == 1
+            ? `Item ${last}`
+            : `Items ${uncompared.slice(0, -1).join(', ')} and ${last}`;
+
+    return `. ${which} can't fail markersMatchText: ${
+        uncompared.length == 1 ? 'its' : 'their'
+    } text sits right in the li, which styles the text and its marker alike`;
 }
 
 module.exports = {

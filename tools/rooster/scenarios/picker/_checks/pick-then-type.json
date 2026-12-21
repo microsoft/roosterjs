@@ -1,0 +1,27 @@
+{
+    "about": "Text typed right after an entity goes after it as its own plain text segment, without the delimiter's zero-width space, and the caret goes after that text (entityDelimiterUtilsTest.ts 'preventTypeInDelimiter' > 'handle delimiter after entity'). Enter picks (PickerPluginTest.ts 'Suggesting: ENTER'); that the sample's pick is an entity is demo code, checked in pick-with-enter.json.",
+    "checks": [
+        {
+            "id": "typed-text-after-the-mention",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments[2]",
+            "expect": { "matches": { "segmentType": "Text", "text": ", thanks" } }
+        },
+        {
+            "id": "caret-after-the-typed-text",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments[3].segmentType",
+            "expect": { "equals": "SelectionMarker" }
+        },
+        {
+            "id": "typed-text-shows",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "contains": [", thanks"] }
+        },
+        { "id": "one-undo-removes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

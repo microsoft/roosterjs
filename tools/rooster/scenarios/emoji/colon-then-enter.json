@@ -1,0 +1,8 @@
+{
+    "about": "Type Hi :, then press Enter. Enter picks the first emoji in the quick picker. On master that's Grinning face with smiling eyes, the first emoji of the People family: since #3420, opening the picker runs the search for : alone, which matches every emoji that has keywords, so the five common emoji (CommonEmojis in react/emoji/utils/emojiList.ts) that led the row before #3420 don't show. Whether they should is the open question in _checks/colon-then-enter-common-emoji.json.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi :" },
+        { "key": "Enter" }
+    ]
+}

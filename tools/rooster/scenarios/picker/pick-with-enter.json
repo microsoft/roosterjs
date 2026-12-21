@@ -1,0 +1,8 @@
+{
+    "about": "Click in the editor, type Hi @ab, then press Enter. The demo's sample picker opens on @ and lists five items for the query; Enter picks the first, which replaces @ab with a read-only entity, @ab item 1, and leaves the caret after it.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi @ab" },
+        { "key": "Enter" }
+    ]
+}

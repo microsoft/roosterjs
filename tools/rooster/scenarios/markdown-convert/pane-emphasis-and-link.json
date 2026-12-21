@@ -1,0 +1,14 @@
+{
+    "about": "Open the Markdown Editor, type bold, italic, and strikethrough text and a link, then click Convert.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Markdown Editor" } },
+        { "click": { "title": "Plain Text Editor" } },
+        { "type": "**bold** *italic* ~~gone~~ [docs](https://example.com/docs)" },
+        {
+            "click": {
+                "selector": "textarea[title='Plain Text Editor'] + div > button:text-is('Convert')"
+            }
+        }
+    ]
+}

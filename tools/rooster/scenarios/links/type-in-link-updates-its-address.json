@@ -1,0 +1,12 @@
+{
+    "about": "With nothing selected, Insert, Insert link, type www.example.com, and click OK: the link goes to http://www.example.com. Then press ArrowLeft four times to put the caret before .com, inside the link, and type s. The link's text still looks like an address, so HyperlinkPlugin gives the link the address its new text makes: http://www.examples.com.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert" } },
+        { "click": { "label": "Insert link" } },
+        { "type": "www.example.com" },
+        { "click": { "text": "OK" } },
+        { "key": ["ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft"] },
+        { "type": "s" }
+    ]
+}

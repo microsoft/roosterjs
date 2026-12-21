@@ -1,0 +1,31 @@
+{
+    "about": "A press inside selected cells, then a drag, moves their content: #3422 asks that 'the highlighted content stays draggable' and that 'dropping moves the content'. The cells land as a table where they're dropped (handleDroppedInternalContentTest.ts 'should merge dragged table cells into model'), and A1 and B1 leave the first table ('should delete the original selection when ctrl key is not pressed'). That the second row stays is an assumption.",
+    "checks": [
+        {
+            "id": "row-moves-below-as-a-table",
+            "kind": "table",
+            "basis": "report",
+            "nth": 1,
+            "expect": { "cells": [["A1", "B1"]] }
+        },
+        {
+            "id": "row-text-leaves-the-first-table",
+            "kind": "text",
+            "basis": "map",
+            "selector": "table",
+            "nth": 0,
+            "expect": { "notContains": ["A1", "B1"] }
+        },
+        {
+            "id": "second-row-stays",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "table",
+            "nth": 0,
+            "expect": { "contains": ["A2", "B2"] }
+        },
+        { "id": "one-undo-puts-the-row-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["row-moves-below-as-a-table", "row-text-leaves-the-first-table"]
+}

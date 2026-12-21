@@ -1,0 +1,15 @@
+{
+    "about": "Type a line, select its last word with Shift+Left, make it bold with Ctrl+B and red from Text color, copy it with Ctrl+C, then paste it with Ctrl+V on a new line. The copy keeps the word's bold and red, and the editor's font.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Plain bold" },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "key": "ControlOrMeta+b" },
+        { "click": { "label": "Text" } },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Red" } },
+        { "key": "ControlOrMeta+c" },
+        { "key": ["End", "Enter"] },
+        { "key": "ControlOrMeta+v" }
+    ]
+}

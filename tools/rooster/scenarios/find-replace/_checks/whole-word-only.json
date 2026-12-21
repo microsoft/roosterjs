@@ -1,0 +1,13 @@
+{
+    "about": "Whole Word alone matches whole words in any case and skips a word inside another. No test checks which matches Whole Word finds without Match Case, so this is an assumption that needs maintainer confirmation. The cat before the semicolon is left to _checks/whole-word-only-semicolon.json.",
+    "checks": [
+        {
+            "id": "whole-words-replaced-in-any-case",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "contains": ["A dog, a dog, a category,"] }
+        },
+        { "id": "one-undo-unreplaces", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

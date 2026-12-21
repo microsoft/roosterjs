@@ -1,0 +1,13 @@
+{
+    "about": "Assumption: a replacement is its own undo step, so one Ctrl+Z right after it brings back what was typed and keeps the typing. formatContentModel takes an undo snapshot before the replacement, but no test presses Ctrl+Z after one.",
+    "checks": [
+        {
+            "id": "wink-comes-back",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": ";) there" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,22 @@
+{
+    "about": "Type one two three; two three., with two in bold by turning Bold on and off with Ctrl+B as you type; open Find and Replace, find two three, and replace all with 2 3. The editor writes the space after the bold two as a non-breaking space, so only the plain two three is a match (a finding: see _checks/space-after-bold-word-nbsp.json).",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "one " },
+        { "key": "ControlOrMeta+b" },
+        { "type": "two" },
+        { "key": "ControlOrMeta+b" },
+        { "type": " three; two three." },
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "API Playground" } },
+        { "click": { "selector": "h3:text-is('Select an API to try') + select" } },
+        { "key": "Escape" },
+        { "key": "F" },
+        { "click": { "selector": "div:text-is('Find:') > input" } },
+        { "type": "two three" },
+        { "click": { "label": "Replace" } },
+        { "click": { "selector": "div:text-is('Replace with:') > input" } },
+        { "type": "2 3" },
+        { "click": { "selector": "button:text-is('Replace All')" } }
+    ]
+}

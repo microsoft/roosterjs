@@ -1,0 +1,22 @@
+{
+    "about": "Insert a 3x3 table from the ribbon, split A1 horizontally, split B1 vertically, so the halves of A1 span two rows, type X and Y in them, select both by dragging, copy with Ctrl+C, click B3, then paste with Ctrl+V. #3399 pastes X and Y as cells one row tall; before it, they merged with the cells below them.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "click": { "label": "Split" } },
+        { "click": { "text": "Split horizontally" } },
+        { "click": { "cell": [0, 2] } },
+        { "click": { "label": "Split" } },
+        { "click": { "text": "Split vertically" } },
+        { "click": { "cell": [0, 0] } },
+        { "type": "X" },
+        { "click": { "cell": [0, 1] } },
+        { "type": "Y" },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [0, 1] } } },
+        { "key": "ControlOrMeta+c" },
+        { "click": { "cell": [3, 1] } },
+        { "key": "ControlOrMeta+v" }
+    ]
+}

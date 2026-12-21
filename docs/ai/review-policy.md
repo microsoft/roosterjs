@@ -46,6 +46,7 @@ Treat these as investigation prompts, not automatic findings. Explain the concre
 -   Check empty content, collapsed and expanded selections, nested structures, and readonly versus mutable models where relevant.
 -   Verify that public interfaces, format handling, selection behavior, undo/redo, and existing UX remain consistent when affected.
 -   Check that tests exercise the changed behavior and meaningful failure cases rather than only implementation details.
+-   Check that a change to what a user sees or does in an area with a [feature map](../../.claude/skills/verify-roosterjs/features/README.md) page updates that page and its rooster scenarios or samples in the same PR.
 -   Check whether tests rely on DOM manipulation, browser layout, focus, selection, or timing in ways that can make them unstable in CI. Prefer deterministic Content Model tests when DOM behavior is not the subject of the test; when DOM interaction is necessary, verify isolation and cleanup.
 -   Verify that tests invoke the intended function and assert its actual output and the expected Content Model changes, including relevant structure, formatting, and selection state. Assertions should fail if the function returns an incorrect result or leaves the model unchanged when a change is expected; spy calls alone do not prove correctness.
 -   Check creator signatures and Content Model types before judging test fixtures. Runtime tests use transpilation without type-checking, so passing tests alone do not establish type safety.

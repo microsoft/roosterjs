@@ -1,0 +1,13 @@
+{
+    "about": "Shift+Delete with the whole first row selected deletes the row, leaving the second row, with Earlier (#3270; keyboardDeleteTest.ts 'Delete with Shift on table selection with whole row selected should delete row'). What Ctrl+V pastes afterward is the finding in shift-delete-row-then-paste-as-cut.json.",
+    "checks": [
+        {
+            "id": "row-deleted",
+            "kind": "table",
+            "basis": "map",
+            "expect": { "rows": 1, "columns": 2, "cells": [["Earlier", ""]] }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

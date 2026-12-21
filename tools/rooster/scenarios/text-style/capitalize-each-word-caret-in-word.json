@@ -1,0 +1,11 @@
+{
+    "about": "Type a line in lowercase, put the caret inside \"warm\" with no selection, then pick Change capitalization, Capitalize Each Word. The caret's word is capitalized once, as \"Warm\". #3372 fixed it giving \"WaRm\", since the caret splits the word in two.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "bring a warm hat" },
+        { "key": ["ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft"] },
+        { "click": { "label": "Change capitalization" } },
+        { "click": { "text": "Capitalize Each Word" } }
+    ]
+}

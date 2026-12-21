@@ -1,0 +1,12 @@
+{
+    "about": "Paste the typing area's _image-between-words.html, a line with a small image between Before and After, press Escape to close the paste options, and type Typed on the empty line the paste leaves below it. Then click the image, which starts image editing, press Ctrl+Z, click back in the editor, and type !. Starting to edit an image, and ending the edit when the image didn't change, take no undo snapshot (#3127), so Ctrl+Z takes back Typed. Before #3127, they did, so Ctrl+Z only ended the image editing, and Typed stayed. The ! lands where the click put the caret.",
+    "paste": "../typing/_image-between-words.html",
+    "steps": [
+        { "key": "Escape" },
+        { "type": "Typed" },
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "key": "ControlOrMeta+z" },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "!" }
+    ]
+}

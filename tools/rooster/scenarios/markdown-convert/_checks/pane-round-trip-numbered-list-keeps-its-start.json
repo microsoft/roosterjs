@@ -1,0 +1,21 @@
+{
+    "about": "Assumption, needs maintainer confirmation: a numbered list that starts at 5 still starts at 5 after Create Markdown from editor content and Convert. Convert starts it at 5 (createListFromMarkdownTest.ts 'should use the marker number as startNumberOverride for OL'), but the Markdown created from it starts at 1, and no test covers a start number in that direction.",
+    "checks": [
+        {
+            "id": "keeps-its-start",
+            "kind": "list",
+            "basis": "assumption",
+            "expect": {
+                "items": [
+                    { "listType": "OL", "text": "Five", "markerText": "5." },
+                    { "listType": "OL", "text": "Six", "markerText": "6." }
+                ]
+            }
+        },
+        { "id": "one-undo-unconverts", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "keeps-its-start": "https://github.com/microsoft/roosterjs/issues/3621"
+    }
+}

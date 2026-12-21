@@ -1,0 +1,18 @@
+{
+    "about": "Switch to dark mode first, then type and format: plain text, red text from Text color, then select the last word and give it a yellow highlight from Background color. Each shows its dark version, and the Content Model gets the light color the picker names.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Dark Mode" } },
+        { "type": "Plain " },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Red" } },
+        { "type": "red" },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Black" } },
+        { "type": " and yellow" },
+        { "key": "Shift+Control+ArrowLeft" },
+        { "click": { "label": "Background color" } },
+        { "click": { "title": "Yellow" } }
+    ]
+}

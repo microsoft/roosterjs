@@ -1,0 +1,182 @@
+name: Nightly Map Check
+
+# Every night, replay every feature map in .claude/skills/verify-roosterjs/features/ on master with
+# yarn rooster mapcheck, and keep one issue open while the map and the editor disagree. Pull
+# requests that change rooster or the map run it too, without the issue, so they find out before
+# they merge. It isn't a required check.
+on:
+    schedule:
+        - cron: '17 3 * * *'
+          timezone: America/Los_Angeles
+    workflow_dispatch:
+    pull_request:
+        paths:
+            - tools/rooster/**
+            - .claude/skills/verify-roosterjs/**
+            - .github/workflows/nightly-map-check.yml
+
+# A new push to a pull request cancels its older run. Runs on master wait for each other.
+concurrency:
+    group: nightly-map-check-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    map-check:
+        # The maps were proven in Edge on Windows, and Linux has no Calibri, the demo's default
+        # font, so a run there could disagree with the map for reasons that have nothing to do
+        # with the editor.
+        runs-on: windows-latest
+        timeout-minutes: 240
+        # actions: read finds the last healthy run; issues: write keeps the issue.
+        permissions:
+            actions: read
+            contents: read
+            issues: write
+        defaults:
+            run:
+                shell: bash
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            # rooster keeps each build's install in the workspace and moves it into the next build's
+            # copy in the temp folder. A move can't cross drives, and the temp folder is on another
+            # drive here, so use the runner's own temp folder, which is next to the workspace.
+            - name: Put the temp folder next to the workspace
+              run: |
+                  echo "TEMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
+                  echo "TMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
+
+            # yarn rooster needs Node 20 or later.
+            - name: Set Node Version
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: '24'
+                  cache: yarn
+
+            # rooster keeps each build's install, so a later commit with the same dependencies
+            # skips its install. The key follows what decides an install (installKey in
+            # tools/rooster/lib/builds.js).
+            - name: Restore yarn rooster's build cache
+              id: cache
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: |
+                      .personal/rooster/builds
+                      .personal/rooster/installs
+                  key: rooster-${{ runner.os }}-node24-${{ hashFiles('yarn.lock', 'package.json', 'packages/*/package.json') }}
+
+            - name: Install dependencies
+              run: yarn install --frozen-lockfile --ignore-scripts
+
+            # Every run records a clip, and Playwright can't open a page that records one without
+            # ffmpeg, so without it every run would be blocked.
+            - name: Install ffmpeg for yarn rooster's clips
+              run: node node_modules/playwright-core/cli.js install ffmpeg
+
+            # A result counts only if the tool works on this runner.
+            - name: Check yarn rooster
+              run: yarn rooster selftest --quick --sha "$(git rev-parse HEAD)" --out .personal/rooster/selftest
+
+            # The last commit on master where every map was healthy, for the report: a run here
+            # succeeds only when mapcheck says healthy. If the lookup fails, the report leaves it
+            # out rather than say there's none.
+            - name: Find the last healthy commit
+              id: healthy
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+              run: |
+                  if sha=$(gh run list --workflow nightly-map-check.yml --branch master --status success --limit 50 --json headSha,event --jq '[.[] | select(.event != "pull_request")][0].headSha // empty'); then
+                      echo "sha=${sha:-none}" >> "$GITHUB_OUTPUT"
+                  fi
+
+            - name: Replay the maps
+              id: mapcheck
+              env:
+                  LAST_HEALTHY: ${{ steps.healthy.outputs.sha }}
+              run: yarn rooster mapcheck --sha "$(git rev-parse HEAD)" ${LAST_HEALTHY:+--last-healthy "$LAST_HEALTHY"} --out .personal/rooster/mapcheck
+
+            # Saved even when the job fails, which it does whenever the map and the editor disagree.
+            - name: Save yarn rooster's build cache
+              if: ${{ !cancelled() && steps.cache.outputs.cache-hit != 'true' }}
+              uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: |
+                      .personal/rooster/builds
+                      .personal/rooster/installs
+                  key: ${{ steps.cache.outputs.cache-primary-key }}
+
+            # Every run's results, screenshots, and HTML. The clips stay out: they're four fifths of
+            # it, and `yarn rooster run` makes a finding's clip again.
+            - name: Upload the report
+              if: ${{ !cancelled() }}
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: map-check
+                  path: |
+                      .personal/rooster/mapcheck
+                      .personal/rooster/selftest
+                      !.personal/rooster/**/*.webm
+                  include-hidden-files: true
+                  if-no-files-found: ignore
+                  retention-days: 30
+
+            - name: Show the report
+              if: ${{ !cancelled() }}
+              run: |
+                  if [ -f .personal/rooster/mapcheck/mapcheck.md ]; then
+                      cat .personal/rooster/mapcheck/mapcheck.md >> "$GITHUB_STEP_SUMMARY"
+                  else
+                      echo "mapcheck wrote no report; see the Replay the maps step." >> "$GITHUB_STEP_SUMMARY"
+                  fi
+
+            # One issue tracks the map while it disagrees with master. A night with changes opens
+            # it, or updates it with the new report and comments when what it found changed. A
+            # healthy night closes it. A night that found no changes but couldn't run everything
+            # leaves it as it is.
+            - name: Open, update, or close the issue
+              if: ${{ !cancelled() && steps.mapcheck.outcome != 'skipped' && github.event_name != 'pull_request' && github.ref == 'refs/heads/master' }}
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+                  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+              run: |
+                  report=.personal/rooster/mapcheck/mapcheck.json
+                  if [ ! -f "$report" ]; then
+                      echo "mapcheck wrote no report, so the issue stays as it is."
+                      exit 1
+                  fi
+
+                  read -r outcome changes digest < <(node -p "const r = require('./$report'); [r.outcome, r.counts.changes, r.findingsDigest].join(' ')")
+                  sha=$(git rev-parse --short HEAD)
+                  number=$(gh issue list --state open --app github-actions --search 'in:title "Nightly map check:"' --json number,title --jq '.[] | select(.title | startswith("Nightly map check:")) | .number' | head -n 1)
+
+                  if [ "$changes" -gt 0 ]; then
+                      title="Nightly map check: $changes change$([ "$changes" -eq 1 ] || echo s)"
+                      # An issue holds 65,536 characters; the run's map-check artifact has the whole report.
+                      # The first line marks what the report found, to tell the next night whether that changed.
+                      node -e '
+                          const fs = require("fs");
+                          const [report, sha, run, digest] = process.argv.slice(1);
+                          const head = `<!-- mapcheck findings: ${digest} -->\nThe [nightly map check](${run}) on master at \`${sha}\` found that the map and the editor disagree. Each night with changes updates this report, and the first healthy night closes it.\n\n`;
+                          const body = head + fs.readFileSync(report, "utf8");
+                          const cut = "\n\nThe rest of the report is in the map-check artifact of the run.";
+                          fs.writeFileSync("issue.md", body.length > 60000 ? body.slice(0, 60000) + cut : body);
+                      ' .personal/rooster/mapcheck/mapcheck.md "$sha" "$RUN_URL" "$digest"
+
+                      if [ -z "$number" ]; then
+                          gh issue create --title "$title" --body-file issue.md
+                      else
+                          body=$(gh issue view "$number" --json body --jq .body)
+                          before=$(printf '%s' "$body" | grep -o 'mapcheck findings: [0-9a-f]*' || true)
+                          gh issue edit "$number" --title "$title" --body-file issue.md
+                          if [ "$before" != "mapcheck findings: $digest" ]; then
+                              gh issue comment "$number" --body "The findings changed: now $changes change$([ "$changes" -eq 1 ] || echo s), on master at \`$sha\` ([run]($RUN_URL)). The report above is up to date."
+                          fi
+                      fi
+                  elif [ "$outcome" = healthy ] && [ -n "$number" ]; then
+                      gh issue close "$number" --comment "Healthy again: on master at \`$sha\`, every map matches the editor ([run]($RUN_URL))."
+                  fi

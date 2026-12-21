@@ -1,0 +1,8 @@
+{
+    "about": "Type Hi @ab, then press Tab. PickerPlugin.ts handles Tab like Enter, so Tab picks the highlighted item, but only Enter's pick is tested.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi @ab" },
+        { "key": "Tab" }
+    ]
+}

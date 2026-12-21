@@ -1,0 +1,24 @@
+{
+    "about": "#3246: Align cell, Align left, in a right-to-left cell puts the text on the left (alignTableCellTest.ts 'align to left - RTL': in an RTL cell, alignCellLeft sets textAlign 'end', and end is left in right-to-left text). The other cell keeps its alignment. Before #3246, Align left set 'start', which is right in a right-to-left cell.",
+    "checks": [
+        {
+            "id": "rtl-cell-text-on-the-left",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "First",
+            "expect": { "direction": "rtl", "textAlign": "left" }
+        },
+        {
+            "id": "other-cell-unchanged",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "Second",
+            "expect": { "direction": "rtl", "textAlign": "start" }
+        },
+        { "id": "one-undo-unaligns", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["rtl-cell-text-on-the-left"]
+}

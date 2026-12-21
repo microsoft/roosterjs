@@ -1,0 +1,7 @@
+{
+    "about": "The house rules for typing Hi, a heart as text, and :heart right after it, then pressing Enter. Whether a : right after an emoji should open the picker needs maintainer confirmation; colon-after-an-emoji-then-enter-picks.json checks the assumption that it should.",
+    "checks": [
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
