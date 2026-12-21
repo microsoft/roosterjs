@@ -70,7 +70,8 @@ describe('editTable', () => {
 
                 editTable(editor, operation);
 
-                expect(table.format.tableAutoFit).toBe(['contents', 'window', 'fixed'][index]);
+                expect(table.format.width).toBe(['auto', '100%', '200px'][index]);
+                expect(table.format.tableLayout).toBe(index == 0 ? 'auto' : 'fixed');
                 expect(table.widths).toEqual([50, 150]);
             });
         }

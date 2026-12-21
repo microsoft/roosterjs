@@ -78,12 +78,12 @@ describe('tableProcessor', () => {
         });
     });
 
-    it('preserves responsive column proportions without layout and reserves the mode attribute', () => {
+    it('preserves responsive fixed-layout column proportions without layout', () => {
         context.recalculateTableSize = false;
         const doc = createContentModelDocument();
         const div = document.createElement('div');
         div.innerHTML =
-            '<table data-rooster-table-autofit="window" style="width:100%;table-layout:fixed">' +
+            '<table style="width:100%;table-layout:fixed">' +
             '<colgroup><col style="width:25%"><col style="width:75%"></colgroup>' +
             '<tr><td></td><td></td></tr></table>';
 
@@ -94,8 +94,6 @@ describe('tableProcessor', () => {
 
         if (table.blockType == 'Table') {
             expect(table.widths).toEqual([25, 75]);
-            expect(table.format.tableAutoFit).toBe('window');
-            expect(table.dataset).toEqual({});
         }
     });
 
@@ -104,7 +102,7 @@ describe('tableProcessor', () => {
         const doc = createContentModelDocument();
         const div = document.createElement('div');
         div.innerHTML =
-            '<table data-rooster-table-autofit="window" style="width:100%">' +
+            '<table style="width:100%;table-layout:fixed">' +
             '<colgroup><col style="width:25%"><col style="width:75%"></colgroup>' +
             '<tr><td></td><td></td></tr></table>';
 

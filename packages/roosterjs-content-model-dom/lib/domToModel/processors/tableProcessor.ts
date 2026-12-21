@@ -66,10 +66,6 @@ export const tableProcessor: ElementProcessor<HTMLTableElement> = (
             );
             parseFormat(tableElement, context.formatParsers.dataset, table.dataset, context);
 
-            if (table.format.tableAutoFit) {
-                delete table.dataset.roosterTableAutofit;
-            }
-
             addBlock(group, table);
 
             const columnPositions: (number | undefined)[] = [0];
@@ -77,7 +73,7 @@ export const tableProcessor: ElementProcessor<HTMLTableElement> = (
                 tableElement,
                 context,
                 columnPositions,
-                !!table.format.tableAutoFit,
+                table.format.tableLayout == 'fixed',
                 recalculateTableSize
             );
             const rowPositions: number[] = [0];
@@ -372,7 +368,7 @@ function processColGroup(
     table: HTMLElement,
     context: DomToModelContext,
     result: (number | undefined)[],
-    hasAutoFit: boolean,
+    hasFixedLayout: boolean,
     recalculateTableSize: boolean
 ): boolean {
     let lastPos = 0;
@@ -393,13 +389,13 @@ function processColGroup(
                             result.push(undefined);
                         } else {
                             const measuredWidth =
-                                hasAutoFit && recalculateTableSize
+                                hasFixedLayout && recalculateTableSize
                                     ? getBoundingClientRect(col).width / (context.zoomScale || 1)
                                     : 0;
                             // Detached responsive tables keep percentages as relative weights.
                             const width =
                                 measuredWidth ||
-                                (hasAutoFit && colFormat.width?.endsWith('%')
+                                (hasFixedLayout && colFormat.width?.endsWith('%')
                                     ? parseFloat(colFormat.width)
                                     : parseValueWithUnit(
                                           colFormat.width ?? '',

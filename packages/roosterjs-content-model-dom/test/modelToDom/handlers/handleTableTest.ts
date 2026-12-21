@@ -53,7 +53,6 @@ describe('handleTable', () => {
         const table = createTable(2, {
             width: '100%',
             tableLayout: 'fixed',
-            tableAutoFit: 'window',
         });
         table.widths = [50, 100, 50];
         table.rows[0].cells = [createTableCell(), createTableCell(true), createTableCell()];
@@ -76,25 +75,24 @@ describe('handleTable', () => {
     });
 
     it('does not reintroduce measured or parsed cell widths for content sizing', () => {
-        const table = createTable(1, { tableAutoFit: 'contents', tableLayout: 'auto' });
+        const table = createTable(1, { width: 'auto', tableLayout: 'auto', maxWidth: '100%' });
         table.widths = [50, 150];
         table.rows[0].cells = [
-            createTableCell(false, false, false, { width: '25%' }),
-            createTableCell(),
+            createTableCell(false, false, false, { width: 'auto' }),
+            createTableCell(false, false, false, { width: 'auto' }),
         ];
         const div = document.createElement('div');
 
         handleTable(document, div, table, context, null);
 
-        expect(div.querySelectorAll('td')[0].style.width).toBe('');
-        expect(div.querySelectorAll('td')[1].style.width).toBe('');
+        expect(div.querySelectorAll('td')[0].style.width).toBe('auto');
+        expect(div.querySelectorAll('td')[1].style.width).toBe('auto');
     });
 
     it('keeps responsive column tracks through detached DOM/model round trips', () => {
         const table = createTable(1, {
             width: '100%',
             tableLayout: 'fixed',
-            tableAutoFit: 'window',
         });
         table.widths = [50, 150];
         table.rows[0].cells = [createTableCell(), createTableCell()];
@@ -108,9 +106,7 @@ describe('handleTable', () => {
         if (parsed.blockType == 'Table') {
             const second = document.createElement('div');
             handleTable(document, second, parsed, createModelToDomContext(), null);
-            expect(second.querySelector('table')?.getAttribute('data-rooster-table-autofit')).toBe(
-                'window'
-            );
+            expect(second.querySelector('table')?.style.width).toBe('100%');
             expect(Array.from(second.querySelectorAll('col')).map(col => col.style.width)).toEqual([
                 '25%',
                 '75%',

@@ -10,25 +10,16 @@ export function autoFitTable(
     table: ShallowMutableContentModelTable,
     operation: 'autoFitContents' | 'autoFitWindow' | 'fixedColumnWidth'
 ) {
-    const mode =
-        operation == 'autoFitContents'
-            ? 'contents'
-            : operation == 'autoFitWindow'
-            ? 'window'
-            : 'fixed';
+    const totalWidth = table.widths.reduce((sum, width) => sum + width, 0);
+    const fitContents = operation == 'autoFitContents';
+    const fitWindow = operation == 'autoFitWindow';
 
-    table.format.tableAutoFit = mode;
-    table.format.tableLayout = mode == 'contents' ? 'auto' : 'fixed';
-    table.format.width =
-        mode == 'contents'
-            ? 'auto'
-            : mode == 'window'
-            ? '100%'
-            : table.widths.reduce((sum, width) => sum + width, 0) + 'px';
+    table.format.tableLayout = fitContents ? 'auto' : 'fixed';
+    table.format.width = fitContents ? 'auto' : fitWindow ? '100%' : totalWidth + 'px';
     delete table.format.minWidth;
     delete table.format.maxWidth;
 
-    if (mode == 'contents') {
+    if (fitContents) {
         table.format.maxWidth = '100%';
     }
 
@@ -38,6 +29,9 @@ export function autoFitTable(
         for (const cell of row.cells) {
             const format = mutateBlock(cell).format;
 
+            if (fitContents) {
+                format.width = 'auto';
+            }
             delete format.minWidth;
             delete format.maxWidth;
             format.wordBreak = 'normal';
