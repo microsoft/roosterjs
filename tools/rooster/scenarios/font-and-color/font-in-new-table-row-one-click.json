@@ -1,0 +1,20 @@
+{
+    "about": "Like font-in-new-table-row, but with one click straight into the new row's first cell, while Insert below still has the new row selected, then type \"New\" and press Enter. On master the click selects the cell's contents, so \"New\" replaces the paragraph that carries the 20pt font and comes out 11pt; _checks/font-in-new-table-row-one-click-keeps-font.json assumes it gets the row's 20pt instead, and fails on master on purpose. Typing over a selection takes an undo step of its own before the typed text, which rooster doesn't follow, so the scenario ends with Enter.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "Big" },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "click": { "label": "Text" } },
+        { "click": { "label": "Font size" } },
+        { "click": { "text": "20" } },
+        { "click": { "label": "Table" } },
+        { "click": { "label": "Insert", "nth": 1 } },
+        { "click": { "text": "Insert below" } },
+        { "click": { "cell": [1, 0] } },
+        { "type": "New" },
+        { "key": "Enter" }
+    ]
+}

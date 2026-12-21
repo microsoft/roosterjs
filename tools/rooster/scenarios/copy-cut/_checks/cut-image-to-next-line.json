@@ -1,0 +1,27 @@
+{
+    "about": "Cutting a selected image and pasting it at the end of the next line moves it there: one image, after Below, and none left on the first line. This is an assumption: CopyPastePluginTest.ts 'Cut | withCustomCopyCutEnabled | Selection not Collapsed and image selection' asserts that a cut writes the image as HTML and deletes the selection, but it mocks that HTML, and no test pastes it back.",
+    "checks": [
+        {
+            "id": "one-image",
+            "kind": "image",
+            "basis": "assumption",
+            "expect": { "count": 1, "loaded": true }
+        },
+        {
+            "id": "image-moved-after-below",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(2) img",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "first-line-has-no-image",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": ":scope > div:first-child img",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

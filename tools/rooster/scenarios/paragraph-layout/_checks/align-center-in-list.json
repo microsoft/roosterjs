@@ -1,0 +1,22 @@
+{
+    "about": "Align center on a list item sets the item's alignment and its paragraph's to center (setAlignmentTest.ts 'List - apply center'), and the paragraph's text shows centered (textAlignFormatHandlerTest.ts 'Center'). The editor writes an item's alignment as align-self on its li (listItemAlignFormatHandler.ts), so this reads the item's alignment from the Content Model.",
+    "checks": [
+        {
+            "id": "second-item-centered",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[1].format",
+            "expect": { "matches": { "textAlign": "center" } }
+        },
+        {
+            "id": "second-item-text-centered",
+            "kind": "css",
+            "basis": "map",
+            "selector": "li > div",
+            "text": "Two",
+            "expect": { "textAlign": "center" }
+        },
+        { "id": "one-undo-uncenters", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

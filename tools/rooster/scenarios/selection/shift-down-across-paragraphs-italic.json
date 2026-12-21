@@ -1,0 +1,13 @@
+{
+    "about": "Type three lines, go to the start with Ctrl+Home, select the first two lines with Shift+Down and Shift+End, then click Italic. The selection spans two paragraphs: both turn italic and stay selected, and the third line is left alone.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "Enter" },
+        { "type": "Three" },
+        { "key": ["Control+Home", "Shift+ArrowDown", "Shift+End"] },
+        { "click": { "label": "Italic" } }
+    ]
+}

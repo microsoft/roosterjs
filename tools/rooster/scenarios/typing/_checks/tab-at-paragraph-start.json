@@ -1,0 +1,21 @@
+{
+    "about": "Tab at the start of a paragraph inserts four en spaces (U+2002, tabSpaces in handleTabOnParagraph.ts) at the caret and doesn't indent the paragraph (keyboardTabTest.ts, 'keyboardTab - handleTabOnParagraph -', 'collapsed range | tab on the start of paragraph').",
+    "checks": [
+        {
+            "id": "four-en-spaces-before-hello",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments[0].text",
+            "expect": { "equals": "\u2002\u2002\u2002\u2002" }
+        },
+        {
+            "id": "not-indented",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "expect": { "marginLeft": "0px" }
+        },
+        { "id": "one-undo-removes-the-spaces", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

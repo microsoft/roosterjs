@@ -1,0 +1,11 @@
+{
+    "about": "Click Numbered List, type Ask @ab, press Enter to pick the mention, press Enter again, then type Next. #2996 makes that Enter start list item 2, so Next lands there; before it, Enter right after an inline entity in a list item did nothing, and Next landed after the mention in item 1.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Numbered List" } },
+        { "type": "Ask @ab" },
+        { "key": "Enter" },
+        { "key": "Enter" },
+        { "type": "Next" }
+    ]
+}

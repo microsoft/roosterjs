@@ -1,0 +1,24 @@
+{
+    "about": "Assumption: a : right after an emoji opens the picker, as it did before #3420 (EMOJI_BEFORE_COLON_REGEX in the old createEmojiPlugin.ts, 'to allow contextual search immediately following an emoji'), so Enter after Hi ❤:heart picks Red heart, the first heart. Since #3420, PickerPlugin opens only when the character before : is nothing, whitespace, or in isPunctuation's list, and the heart isn't, so no picker opens and Enter starts a new line. Fails on master on purpose. Needs maintainer confirmation.",
+    "checks": [
+        {
+            "id": "red-heart-picked-after-the-heart",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Hi ❤❤" }
+        },
+        {
+            "id": "no-new-line",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "blockType": "Paragraph" },
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "red-heart-picked-after-the-heart": "https://github.com/microsoft/roosterjs/issues/3629",
+        "no-new-line": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
+}

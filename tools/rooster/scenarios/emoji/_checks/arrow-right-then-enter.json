@@ -1,0 +1,20 @@
+{
+    "about": "Right reaches the handler as next in a two-way picker (PickerPluginTest.ts 'Suggesting: both, LTR'), and Enter reaches its onSelect (PickerPluginTest.ts 'Suggesting: ENTER'). That Enter picks instead of starting a new line rests on PickerPlugin taking Enter ahead of the Edit plugin, which no test asserts, and that the emoji pane steps from Red heart to Yellow heart is its own navigation and search order, which no test covers: both are assumptions.",
+    "checks": [
+        {
+            "id": "enter-picks-instead-of-a-new-line",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "blockType": "Paragraph" },
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "yellow-heart-picked",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Hi 💛" }
+        },
+        { "id": "one-undo-unpicks", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

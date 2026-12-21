@@ -1,0 +1,25 @@
+{
+    "about": "Set unordered list style, Square, with the caret in one item, gives every item in the list a square bullet (setListStyleTest.ts 'Multiple list items'; listMetadataApplierTest.ts, listLevelMetadataApplier > UnorderedListStyleValue > 'Valid input', where Square is 'square').",
+    "checks": [
+        {
+            "id": "square-bullets",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "UL", "text": "One", "markerText": "■" },
+                    { "level": 1, "listType": "UL", "text": "Two", "markerText": "■" }
+                ]
+            }
+        },
+        {
+            "id": "list-style-square",
+            "kind": "css",
+            "basis": "map",
+            "selector": "ul",
+            "expect": { "listStyleType": "square" }
+        },
+        { "id": "one-undo-restores-the-discs", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

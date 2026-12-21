@@ -1,0 +1,53 @@
+{
+    "about": "quote-two-paragraphs.json's checks, plus the assumption that quoted text shows in the quote's own gray, rgb(102, 102, 102), which toggleBlockQuote gives the quote by default. In the demo, the default format gives each typed paragraph its own black, which wins over the quote's gray, so this file fails on master on purpose, on quoted-text-is-gray. A host without a default text color shows the gray. If black is intended, drop that check, and with it this file.",
+    "checks": [
+        {
+            "id": "one-quote",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "blockquote",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "both-lines-quoted",
+            "kind": "text",
+            "basis": "map",
+            "selector": "blockquote",
+            "expect": { "equals": "One Two" }
+        },
+        {
+            "id": "quote-margins-and-padding",
+            "kind": "css",
+            "basis": "map",
+            "selector": "blockquote",
+            "expect": {
+                "marginTop": "14px",
+                "marginBottom": "14px",
+                "marginLeft": "40px",
+                "marginRight": "40px",
+                "paddingLeft": "10px"
+            }
+        },
+        {
+            "id": "gray-bar-on-the-left",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "blockquote",
+            "expect": {
+                "borderLeftWidth": "3px",
+                "borderLeftStyle": "solid",
+                "borderLeftColor": "rgb(200, 200, 200)"
+            }
+        },
+        {
+            "id": "quoted-text-is-gray",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "blockquote",
+            "effective": true,
+            "expect": { "color": "rgb(102, 102, 102)" }
+        },
+        { "id": "one-undo-takes-the-quote-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,13 @@
+diff --git a/demo/scripts/controlsV2/sidePane/editorOptions/EditorOptionsPlugin.ts b/demo/scripts/controlsV2/sidePane/editorOptions/EditorOptionsPlugin.ts
+index e0149de6e89..fc8fd1ff319 100644
+--- a/demo/scripts/controlsV2/sidePane/editorOptions/EditorOptionsPlugin.ts
++++ b/demo/scripts/controlsV2/sidePane/editorOptions/EditorOptionsPlugin.ts
+@@ -62,7 +62,7 @@ const initialState: OptionState = {
+         codeFormat: {},
+     },
+     markdownPasteOptions: {
+-        autoConversion: false,
++        autoConversion: true,
+         undoConversion: false,
+     },
+     editPluginOptions: {

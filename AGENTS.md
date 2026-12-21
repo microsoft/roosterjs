@@ -44,6 +44,15 @@ Read these references explicitly; links do not imply automatic loading:
     questioning tool (or chat if none is available). Wait for confirmation;
     acknowledgment of the problem is not approval. Do not ask again when the user
     has already approved that exact plan.
+-   When no person can answer during the run, such as the Copilot cloud agent
+    working from an assigned issue, do not stop for approval: the issue and any
+    `@copilot` comments are the confirmed request. State the scope, assumptions,
+    and acceptance criteria at the top of the pull request, and raise anything
+    outside them there. If an additional change is necessary to proceed, make
+    the smallest one and explain the dependency there too, where review
+    approves it. If the scope is unclear, finish what you can check, such as a
+    reproduction, and keep the pull request a draft with questions instead of a
+    fix.
 -   Do not implement unsolicited fixes, refactors, cleanups, optimizations, or
     behavior changes. Suggest separate follow-ups. If an additional change is
     necessary to proceed, explain the dependency and obtain approval first.
@@ -107,6 +116,28 @@ Assert actual results and relevant model structure, formatting, and selection;
 spy calls alone do not establish correctness. Prefer deterministic model tests
 unless DOM behavior is the subject; isolate and clean up necessary DOM fixtures.
 
+## Editor behavior and the feature map
+
+For any bug, fix, or feature that changes what a user sees or does in the
+editor, start from the
+[`verify-roosterjs` skill](.claude/skills/verify-roosterjs/SKILL.md): its
+[feature map](.claude/skills/verify-roosterjs/features/README.md) says what
+correct looks like, and `yarn rooster` drives the demo in a real browser on
+exact commits.
+
+-   Bugs: reproduce first, then show it. Reproduce the bug the way a user would
+    before you change code, even where the map has no page yet. Work from the
+    report's words and screenshots; a sample file from the reporter helps, but
+    do not require one. Attach screenshots or a short video of the bug and of
+    the fix to the PR, never commit them, and include the rest of
+    [The PR for a bug](.claude/skills/verify-roosterjs/SKILL.md#the-pr-for-a-bug).
+    If you cannot reproduce the bug, or `yarn rooster` reports blocked, say so
+    in the PR, with what you tried.
+-   Behavior changes, new features included: update the area's map page and its
+    `yarn rooster` scenarios or samples in the same PR.
+    [Where a new behavior goes](.claude/skills/verify-roosterjs/features/README.md#where-a-new-behavior-goes)
+    says which page.
+
 ## Validation commands
 
 -   Runtime tests: `yarn test:fast`. Narrow with
@@ -114,6 +145,8 @@ unless DOM behavior is the subject; isolate and clean up necessary DOM fixtures.
 -   Use `yarn test:safari` only when real Safari coverage is required. It requires
     macOS, Safari's **Allow Remote Automation**, and `safaridriver --enable`.
     Both runners use `karma.fast.conf.js` and accept the filters above.
+-   On a GitHub Actions runner, which has no display, run `yarn test:fast` under
+    `xvfb-run -a`: Karma opens a real Chrome.
 -   Never use `yarn test`, direct `karma start`, or other runtime test variants
     locally.
 -   Before finishing a code change, run `yarn eslint`, the relevant

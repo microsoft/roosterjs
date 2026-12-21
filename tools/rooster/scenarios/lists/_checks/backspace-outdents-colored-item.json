@@ -1,0 +1,46 @@
+{
+    "about": "#3248: Backspace at the start of a nested item brings it out a level, and it keeps its own format, so its number keeps the blue that Text color gave the item before it, and that Enter carried on (deleteListTest.ts 'Delete at beginning of list item with list item format'; handleEnterOnListTest.ts 'Selection Marker has styles from previous list item'). Text color on all of an item's text colors its number too: setTextColor asks for the item's own format (includingFormatHolder), which comes along only when every segment is selected (iterateSelectionsTest.ts 'includeListFormatHolder=allSegment 2' and 'includeListFormatHolder=allSegment').",
+    "checks": [
+        {
+            "id": "two-back-at-the-first-level",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "One", "markerText": "1." },
+                    { "level": 1, "listType": "OL", "text": "Two", "markerText": "2." }
+                ]
+            }
+        },
+        {
+            "id": "one-number-blue",
+            "kind": "css",
+            "basis": "map",
+            "selector": "li",
+            "text": "One",
+            "pseudo": "::marker",
+            "expect": { "color": "rgb(12, 100, 192)" }
+        },
+        {
+            "id": "two-number-stays-blue",
+            "kind": "css",
+            "basis": "map",
+            "selector": "li",
+            "text": "Two",
+            "pseudo": "::marker",
+            "expect": { "color": "rgb(12, 100, 192)" }
+        },
+        {
+            "id": "two-text-blue",
+            "kind": "css",
+            "basis": "map",
+            "selector": "li",
+            "text": "Two",
+            "effective": true,
+            "expect": { "color": "rgb(12, 100, 192)" }
+        },
+        { "id": "one-undo-nests-two-again", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["two-number-stays-blue"]
+}

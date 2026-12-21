@@ -1,0 +1,16 @@
+{
+    "about": "Type Read the docs, select it with Ctrl+A, and link it to https://www.example.com/docs with Insert, Insert link. Then press ArrowRight to put the caret at the end, ArrowLeft five times to put it after the, select the with Shift+ArrowLeft, and press Ctrl+B. #3297 keeps it one link, with the bold inside it; before, the bold split the link in three (#3292).",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Read the docs" },
+        { "key": "ControlOrMeta+a" },
+        { "click": { "label": "Insert" } },
+        { "click": { "label": "Insert link" } },
+        { "type": "https://www.example.com/docs" },
+        { "click": { "text": "OK" } },
+        { "key": "ArrowRight" },
+        { "key": ["ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft"] },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "key": "ControlOrMeta+b" }
+    ]
+}

@@ -1,0 +1,21 @@
+{
+    "about": "On Windows, Alt+Backspace calls undo too (ShortcutPluginTest.ts 'undo 2'), which goes back to the last undo snapshot (undoTest.ts 'Has snapshot to undo'), from before the bold.",
+    "checks": [
+        {
+            "id": "hat-regular-again",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "hat",
+            "piece": "Bring a warm hat",
+            "expect": { "fontWeight": "400" }
+        },
+        {
+            "id": "text-kept",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Bring a warm hat" }
+        },
+        { "id": "one-undo-takes-back-the-enter", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

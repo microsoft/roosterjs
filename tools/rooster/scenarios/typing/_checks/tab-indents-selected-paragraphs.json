@@ -1,0 +1,23 @@
+{
+    "about": "Tab with more than one paragraph selected indents each of them by 40px (keyboardTabTest.ts, 'keyboardTab - handleTabOnParagraph -', 'expanded range | multiple paragraphs').",
+    "checks": [
+        {
+            "id": "first-indented",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "text": "First",
+            "expect": { "marginLeft": "40px" }
+        },
+        {
+            "id": "second-indented",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "text": "Second",
+            "expect": { "marginLeft": "40px" }
+        },
+        { "id": "one-undo-unindents", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

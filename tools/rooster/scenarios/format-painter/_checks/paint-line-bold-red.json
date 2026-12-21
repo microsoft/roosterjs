@@ -1,0 +1,31 @@
+{
+    "about": "Format painter reads the source's format with getFormatState, which reports each field of the format at a caret (retrieveModelFormatStateTest.ts 'Single selection') and what all of the selected text shares ('With multiple text selection in same format'), and paints it with applySegmentFormat, which gives the selected text each field of that format and leaves text outside the selection alone (applySegmentFormatTest.ts 'With selection' and 'With separate selection'). So \"Pack a scarf\" turns bold and red, and \"Packing list\" and the rest of the last line don't change.",
+    "checks": [
+        {
+            "id": "second-line-bold-and-red",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Pack a scarf",
+            "piece": "Pack a scarf",
+            "expect": { "fontWeight": "700", "color": "rgb(200, 38, 19)" }
+        },
+        {
+            "id": "first-line-as-it-was",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Packing list",
+            "piece": "Packing list",
+            "expect": { "fontWeight": "400", "color": "rgb(0, 0, 0)" }
+        },
+        {
+            "id": "rest-of-last-line-as-it-was",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "Bring a",
+            "piece": "Bring a",
+            "expect": { "fontWeight": "400", "color": "rgb(0, 0, 0)" }
+        },
+        { "id": "one-undo-takes-the-paint-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

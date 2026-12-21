@@ -7,6 +7,7 @@ const common = require('./common');
 
 const { repoRoot, sha256, writeJson } = common;
 const roosterScript = path.join(__dirname, '..', 'rooster.js');
+const firewallScript = path.join(__dirname, 'firewall.js');
 const SAMPLE = 'tools/rooster/samples/paste/word-desktop-nested-bullets.json';
 // Text and HTML, so the editor shows its "(Ctrl)" paste-options button after the paste (SAMPLE has
 // no text), with markers that read "1.", "2.", and "•". "Two" sits in a <b>, and the others' text
@@ -20,17 +21,24 @@ const wordCopy = settings =>
 const SCRIPTED_WORD_SAMPLE = wordCopy('<o:DoNotRelyOnCSS/><o:PixelsPerInch>0</o:PixelsPerInch>');
 const MASKED_SCRIPTED_WORD_SAMPLE = wordCopy('<o:PixelsPerInch>■</o:PixelsPerInch>');
 const NO_CSS_WORD_SAMPLE = wordCopy('<o:DoNotRelyOnCSS/><o:PixelsPerInch>120</o:PixelsPerInch>');
+const SCENARIO = 'tools/rooster/scenarios/tables/merge-row-with-outside-borders.json';
 
 /**
  * The documented first drive, run the way an agent runs it: every step is its own
  * `node tools/rooster/rooster.js ...` process, so argument parsing is covered as well as the
  * session. Every step must exit as expected (0 unless it says otherwise), and some also check what
  * they saved or said. It covers a checks file in the object form with an undo check (after which
- * the session must redo the paste), one-shot run and verify --sample, and what agents ran into in
+ * the session must redo the paste), a scenario played with an undo check (after which the session
+ * must redo its last change), one-shot run and verify --sample, and what agents ran into in
  * real use: the sample's two digests, the editor's live Content Model, list marker text, css
  * checks without a selector, the items that can't fail markersMatchText, the "(Ctrl)" paste
- * options after a key, verify with one build on both sides, and the warning and note for Word
- * copies that look script-made or have "Rely on CSS" off. Only a failed up stops the steps after it.
+ * options after a key, an undo check after one pastes again, verify with one build on both
+ * sides, and the warning and note for Word copies that look script-made or have "Rely on CSS"
+ * off. It starts with build, which saves what the demo loads from the internet, and runs every
+ * other step behind a firewall that blocks every host but this machine (firewall.js), the way
+ * Copilot's cloud agent runs after its setup steps: the page must get every file from another host
+ * from a saved copy, a tab a title-bar link opens mustn't count as a file it couldn't get, and a
+ * canary proves the firewall is on. Only a failed build or up stops the steps after it.
  */
 async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const started = Date.now();
@@ -45,6 +53,8 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
     const markerChecksFile = path.join(out, 'marker-checks.json');
     const cssChecksFile = path.join(out, 'css-checks.json');
     const pseudoChecksFile = path.join(out, 'css-pseudo-checks.json');
+    const scenarioChecksFile = path.join(out, 'scenario-checks.json');
+    const undoChecksFile = path.join(out, 'undo-checks.json');
     const checks = [
         { id: 'has-list', kind: 'dom', selector: 'li', expect: { min: 1 } },
         { id: 'no-errors', kind: 'noPageErrors' },
@@ -106,12 +116,57 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
             },
         ],
     });
+    writeJson(scenarioChecksFile, {
+        about: 'rooster smoke test scenario',
+        checks: [
+            { id: 'merged-row', kind: 'dom', selector: 'td[colspan="3"]', expect: { count: 1 } },
+            { id: 'undo', kind: 'undo' },
+        ],
+    });
+
+    writeJson(undoChecksFile, {
+        about: 'rooster smoke test: undo only',
+        checks: [{ id: 'undo', kind: 'undo' }],
+    });
 
     const at = name => path.join(out, name);
     const sampleSha256 = sha256(fs.readFileSync(path.join(repoRoot, SAMPLE)));
     const steps = [
+        // Outside the firewall, like Copilot's setup steps: build the demo and save what its page
+        // loads from the internet. It exits 2 if it couldn't save all of it.
+        {
+            args: ['build', '--sha', sha, '--browser', browser],
+            online: true,
+            check: result =>
+                printedProblem(
+                    result,
+                    /Saved what its page loads from the internet: \d+ new, \d+ in all/
+                ),
+        },
         { args: ['up', '--sha', sha, '--session', session, '--browser', browser, '--detach'] },
-        { args: ['doctor', '--session', session] },
+        // Behind the firewall, the page got every file from another host from a saved copy.
+        {
+            args: ['doctor', '--session', session],
+            check: result => [
+                printedProblem(result, /^✓ Files the demo loads from the internet: \d+ saved in /m),
+                printedProblem(
+                    result,
+                    /^✓ Session \S+: Files from other hosts: [1-9]\d* from saved copies, none fetched/m
+                ),
+            ],
+        },
+        // The canary: with no saved files, the firewall keeps doctor from reaching cdnjs. Without
+        // it, every step behind the firewall would pass whether the firewall works or not.
+        {
+            args: ['doctor', '--session', session],
+            env: { ROOSTER_BUILD_CACHE: at('no-saved-files') },
+            code: 2,
+            check: result =>
+                printedProblem(
+                    result,
+                    /^✗ Files the demo loads from the internet: none saved yet, and cdnjs can't be reached \(getaddrinfo ENOTFOUND cdnjs\.cloudflare\.com\)/m
+                ),
+        },
         {
             args: ['paste', SAMPLE, '--session', session, '--out', at('paste')],
             check: () => [
@@ -159,6 +214,30 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
             ],
         },
         { args: ['undo', '--session', session, '--out', at('undo')] },
+        // A scenario with an undo check: the session must redo its last change afterward.
+        {
+            args: [
+                'play',
+                SCENARIO,
+                '--session',
+                session,
+                '--checks',
+                scenarioChecksFile,
+                '--out',
+                at('play-checks'),
+            ],
+        },
+        // After the undo check, the merge must be back for this to find the merged cell.
+        {
+            args: [
+                'screenshot',
+                at('after-scenario-undo-check.png'),
+                '--session',
+                session,
+                '--selector',
+                'td[colspan="3"]',
+            ],
+        },
         {
             args: [
                 'paste',
@@ -203,6 +282,23 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
             args: ['key', 'Escape', '--session', session, '--out', at('key-close')],
             check: () => pasteOptionsProblem(at('key-close'), 'options', 'none', /closed them/),
         },
+        // Paste text from the "(Ctrl)" options pastes again, and the editor undoes each paste on
+        // its own, so one Ctrl+Z leaves the first paste.
+        { args: ['paste', listSample, '--session', session, '--out', at('paste-again')] },
+        {
+            args: [
+                'key',
+                'Control',
+                't',
+                '--session',
+                session,
+                '--checks',
+                undoChecksFile,
+                '--out',
+                at('key-paste-text'),
+            ],
+            check: () => pastedAgainProblem(at('key-paste-text')),
+        },
         // A Word copy with a script-started Word's settings warns, masked or not; Rely on CSS off,
         // at 120 pixels per inch, only notes.
         {
@@ -228,6 +324,18 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
                 sampleWarningsProblem(at('paste-no-css'), 'observation.json', ['note']),
                 printedProblem(result, /^Note: The sample was copied with Word's "Rely on CSS/m),
             ],
+        },
+        // A tab a title-bar link opens is on another host, so it goes to the network as it is:
+        // behind the firewall it doesn't load, and it isn't a file the page couldn't get.
+        { args: ['click', '--text', 'Wiki', '--session', session, '--out', at('click-link')] },
+        // Every page load of the demo since up got every file from another host from a saved copy.
+        {
+            args: ['doctor', '--session', session],
+            check: result =>
+                printedProblem(
+                    result,
+                    /^✓ Session \S+: Files from other hosts: [1-9]\d* from saved copies, none fetched/m
+                ),
         },
         { args: ['down', '--session', session] },
         { args: ['checks'] },
@@ -298,7 +406,10 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
         for (const step of steps) {
             const args = step.args;
             const expectedCode = step.code === undefined ? 0 : step.code;
-            const result = await runStep(args, at(`${pad(results.length + 1)}-${args[0]}.log`));
+            const result = await runStep(args, at(`${pad(results.length + 1)}-${args[0]}.log`), {
+                firewall: !step.online,
+                env: step.env,
+            });
             const problems = [];
 
             if (result.code !== expectedCode) {
@@ -323,7 +434,8 @@ async function runSmoke({ sha, out, log, browser = 'msedge' }) {
             );
             isUp = (isUp || args[0] == 'up') && args[0] != 'down';
 
-            if (args[0] == 'up' && problems.length) {
+            // Every later step needs the build and the session, so don't blame them for it.
+            if (['build', 'up'].includes(args[0]) && problems.length) {
                 break;
             }
         }
@@ -428,6 +540,21 @@ function pasteOptionsProblem(dir, before, after, saying) {
         : `the "(Ctrl)" paste options went ${options.before} → ${options.after}, expected ${before} → ${after}, and it said: ${record.reason}`;
 }
 
+// The keys pasted again, one Ctrl+Z left the paste before them, and redo brought them back.
+function pastedAgainProblem(dir) {
+    const record = common.readJson(path.join(dir, 'observation.json'));
+    const undo = (record.checks || []).find(check => check.kind == 'undo') || {};
+
+    if (!((record.step && record.step.pastes) || []).length) {
+        return `the keys didn't paste again: ${record.reason}`;
+    } else if (undo.passed !== true) {
+        return `one Ctrl+Z didn't leave the paste before them: ${undo.summary}`;
+    } else if (!(record.redo && record.redo.restored)) {
+        return `redo didn't paste them again: ${record.redo && record.redo.reason}`;
+    }
+    return null;
+}
+
 function verifyProblem(dir, outcome, saying) {
     const summary = common.readJson(path.join(dir, 'verify.json'));
 
@@ -467,12 +594,29 @@ function verifyWarningProblem(dir, pattern) {
         : `verify.json's warnings don't include ${pattern}`;
 }
 
-function runStep(args, logFile) {
+/**
+ * Run one rooster command as its own process, with env added to its environment. With firewall,
+ * it and any session it starts can reach no host but this machine (see firewall.js).
+ */
+function runStep(args, logFile, { firewall = false, env = {} } = {}) {
     const command = `rooster ${args.join(' ')}`.split(repoRoot + path.sep).join('');
+    const stepEnv = { ...process.env, ...env };
+
+    // NODE_OPTIONS reaches a session's background process too. Inside its quotes, a backslash
+    // escapes the next character, as in JSON.
+    if (firewall) {
+        stepEnv.NODE_OPTIONS = [
+            process.env.NODE_OPTIONS,
+            `--require ${JSON.stringify(firewallScript)}`,
+        ]
+            .filter(Boolean)
+            .join(' ');
+    }
 
     return new Promise(resolve => {
         const child = spawn(process.execPath, [roosterScript, ...args], {
             cwd: repoRoot,
+            env: stepEnv,
             windowsHide: true,
         });
         let output = '';
@@ -490,7 +634,8 @@ function runStep(args, logFile) {
                 });
             }
         };
-        const timer = setTimeout(() => child.kill(), args[0] == 'up' ? 900000 : 300000);
+        // A build that isn't cached yet takes several minutes.
+        const timer = setTimeout(() => child.kill(), args[0] == 'build' ? 900000 : 300000);
 
         child.stdout.on('data', chunk => (output += chunk));
         child.stderr.on('data', chunk => (output += chunk));

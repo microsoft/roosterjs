@@ -1,0 +1,4 @@
+{
+    "about": "Click in the editor and type a word between underscores, then more words. The closing underscore drops both and makes the word italic, and the words after it aren't italic.",
+    "steps": [{ "click": { "selector": "#RoosterJsContentDiv" } }, { "type": "_Draft_ for review" }]
+}

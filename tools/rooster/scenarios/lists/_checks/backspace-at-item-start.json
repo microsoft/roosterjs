@@ -1,0 +1,29 @@
+{
+    "about": "Backspace at the start of an item, after an item with the same number of levels, moves the item's text into the item before it as a second paragraph: it loses its own bullet but stays on its own line, indented with the list (deleteListTest.ts 'Delete at beginning of list item with previous list item').",
+    "checks": [
+        {
+            "id": "one-item-left",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [{ "level": 1, "listType": "UL", "text": "One Two", "markerText": "•" }]
+            }
+        },
+        {
+            "id": "two-paragraphs-in-the-item",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "li > div",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "caret-at-the-start-of-two",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].blocks[1].segments[0].segmentType",
+            "expect": { "equals": "SelectionMarker" }
+        },
+        { "id": "one-undo-brings-back-the-bullet", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

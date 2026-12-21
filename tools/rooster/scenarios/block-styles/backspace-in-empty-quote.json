@@ -1,0 +1,9 @@
+{
+    "about": "Click in the empty editor, click Quote on the Paragraph tab, then press Backspace. Backspace in a quote whose only line is empty takes the quote away.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Quote" } },
+        { "key": "Backspace" }
+    ]
+}

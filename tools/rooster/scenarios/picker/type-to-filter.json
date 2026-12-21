@@ -1,0 +1,9 @@
+{
+    "about": "Type Hi @abcd, press Backspace, then Enter. The picker follows the query as it grows and as it shrinks, so the sample's items are for @abc when Enter picks the first, @abc item 1.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi @abcd" },
+        { "key": "Backspace" },
+        { "key": "Enter" }
+    ]
+}

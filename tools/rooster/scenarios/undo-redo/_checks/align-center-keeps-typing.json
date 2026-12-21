@@ -1,0 +1,21 @@
+{
+    "about": "A formatting command saves the typing after the last snapshot before it changes anything, so Ctrl+Z after Align center takes back only the centering: world, typed after the snapshot the space took, stays, and the ! lands after it. Align center goes through formatContentModel (packages/roosterjs-content-model-api/lib/publicApi/block/setAlignment.ts), which takes a snapshot before and after a change, saving new content first (packages/roosterjs-content-model-core/test/coreApi/formatContentModel/formatContentModelTest.ts 'trigger addUndoSnapshot when hasNewContent').",
+    "checks": [
+        {
+            "id": "typing-kept",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Hello world!" }
+        },
+        {
+            "id": "not-centered",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "textContains": "Hello world",
+            "expect": { "textAlign": "start" }
+        },
+        { "id": "one-undo-takes-back-the-bang", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

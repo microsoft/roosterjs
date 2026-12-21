@@ -1,0 +1,4 @@
+{
+    "about": "Click in the editor and type a word between tildes, then more words. The closing tilde drops both and strikes the word through, and the words after it aren't struck through.",
+    "steps": [{ "click": { "selector": "#RoosterJsContentDiv" } }, { "type": "~Old~ new price" }]
+}

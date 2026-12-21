@@ -1,0 +1,14 @@
+{
+    "about": "Down and Up reach the handler as next and previous in a vertical picker (PickerPluginTest.ts 'Suggesting: vertical'), and Enter reaches its onSelect (PickerPluginTest.ts 'Suggesting: ENTER'). What the demo's sample does with them, moving its highlight and inserting the highlighted item, is demo code (controlsV2/plugins/SamplePickerPlugin.tsx) that no test covers, so Down, Down, Up, Enter inserting @ab item 2 is an assumption.",
+    "checks": [
+        {
+            "id": "second-item-picked",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "._Entity",
+            "expect": { "equals": "@ab item 2" }
+        },
+        { "id": "one-undo-unpicks", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -19,8 +19,22 @@ Use the repository skills in `.claude/skills/` when the task matches:
     implementation to confirm understanding and challenge assumptions. Use its
     questioning process to establish scope and acceptance criteria; alternatives
     are suggestions, not approval to implement them. Also use it for explicit
-    requests to grill or pressure-test a design.
+    requests to grill or pressure-test a design. When nobody can answer, follow
+    [When nobody can answer](#when-nobody-can-answer) instead.
 -   For reviews, use `pr-review`.
 -   For creating a PR, use `draft-pr`.
 -   For scoped hotfix releases, use `hotfix`; for general release preparation,
     use `version-bump`.
+
+## When nobody can answer
+
+When nobody can answer during the run, as when the Copilot cloud agent works
+from an assigned issue, work alone and follow the AGENTS.md rule for runs
+without a person:
+
+-   Do not call `ask_user` or another question tool, and do not stop to wait
+    for an answer.
+-   Instead of the `roosterjs-grill-me` interview, ask its questions of
+    yourself, and write the answers as assumptions at the top of the PR.
+-   When Copilot works from an assigned issue, it opens the PR itself, so use
+    `draft-pr` only for how to write the description.

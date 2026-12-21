@@ -1,0 +1,7 @@
+{
+    "about": "The house rules for typing two home-folder paths. What the paths should look like needs maintainer confirmation; the assumption is in two-home-paths-stay-as-typed.json, which fails on master on purpose.",
+    "checks": [
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

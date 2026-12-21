@@ -1,0 +1,32 @@
+{
+    "about": "A click to the right of a line's text puts the caret at the end of that line; where the caret lands is the browser's. The editor reads the caret into the Content Model as a SelectionMarker (childProcessorTest.ts 'Process a DIV with SPAN and collapsed text selection'), and typing goes in at the caret.",
+    "checks": [
+        {
+            "id": "mark-at-the-end-of-the-second-line",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "One Two! Three" }
+        },
+        {
+            "id": "caret-after-the-mark",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[1].segments",
+            "expect": {
+                "matches": [
+                    { "segmentType": "Text", "text": "Two!" },
+                    { "segmentType": "SelectionMarker" }
+                ]
+            }
+        },
+        {
+            "id": "nothing-else-selected",
+            "kind": "model",
+            "basis": "map",
+            "where": { "isSelected": true },
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-removes-the-mark", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

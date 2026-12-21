@@ -1,0 +1,9 @@
+{
+    "about": "Type four spaces and then a line, and press Ctrl+Period (Cmd+Period on a Mac). The line turns into a bullet, and the four spaces turn into a 40px indent on the list instead of staying in the text (#3099).",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "    Bring a warm hat" },
+        { "key": "ControlOrMeta+Period" }
+    ]
+}

@@ -37,7 +37,7 @@ function loadCase(caseDir) {
 /**
  * A case made on the spot from a sample and a checks file, for a one-off check (see
  * readChecksFile). Without expectedBaseFailures, verify accepts any failing check on the base; an
- * empty list makes it a control that must pass on both builds.
+ * empty list makes it a control that must pass on both builds. failsOnPurpose is for mapcheck.
  */
 function adHocCase(sampleFile, checksFile) {
     const file = readChecksFile(checksFile);
@@ -52,6 +52,7 @@ function adHocCase(sampleFile, checksFile) {
         sample: path.basename(sampleFile),
         checks: file.checks,
         expectedBaseFailures: file.expectedBaseFailures,
+        failsOnPurpose: file.failsOnPurpose,
     };
 }
 
@@ -157,20 +158,32 @@ async function runCase(options) {
 }
 
 async function drive(demo, result, { caseDef, sample, mode, outDir }) {
-    const paste = await demo.paste(sample, { mode });
+    const played = await demo.play(sample, { mode });
+    const paste = played.paste;
 
-    fs.writeFileSync(path.join(outDir, 'received-clipboard.html'), paste.receivedHtml || '');
-    result.artifacts.receivedClipboard = 'received-clipboard.html';
-    result.observed.paste = {
-        pasteEvent: paste.pasteEvent,
-        beforePaste: paste.beforePaste,
-        pasteSource: paste.pasteSource,
-        handled: paste.handled,
-        editorChanged: paste.editorChanged,
-        settled: paste.settled,
-    };
+    if (played.steps) {
+        result.observed.steps = played.steps;
+    }
 
-    if (caseDef.pasteSource && paste.pasteSource.source !== caseDef.pasteSource) {
+    if (paste) {
+        fs.writeFileSync(path.join(outDir, 'received-clipboard.html'), paste.receivedHtml || '');
+        result.artifacts.receivedClipboard = 'received-clipboard.html';
+        result.observed.paste = {
+            pasteEvent: paste.pasteEvent,
+            beforePaste: paste.beforePaste,
+            pasteSource: paste.pasteSource,
+            handled: paste.handled,
+            editorChanged: paste.editorChanged,
+            settled: paste.settled,
+        };
+    }
+
+    if (caseDef.pasteSource && !paste) {
+        throw new Blocked(
+            'wrong-paste-source',
+            `This case needs the ${caseDef.pasteSource} paste path, but its sample pastes nothing.`
+        );
+    } else if (caseDef.pasteSource && paste.pasteSource.source !== caseDef.pasteSource) {
         throw paste.hasHook
             ? new Blocked(
                   'wrong-paste-source',
@@ -203,9 +216,9 @@ async function drive(demo, result, { caseDef, sample, mode, outDir }) {
         passed: sofar == 'pass',
         lines: [
             `rooster · ${caseDef.id} · ${result.role} ${describeBuild(result.requestedBuild)}`,
-            `${mode == 'browser' ? 'Browser paste (Ctrl+V)' : `Paste mode: ${mode}`} · ${
-                demo.browserInfo.name
-            } ${demo.browserInfo.version}${demo.headed ? '' : ' (headless)'}`,
+            `${describePlay(played, mode)} · ${demo.browserInfo.name} ${demo.browserInfo.version}${
+                demo.headed ? '' : ' (headless)'
+            }`,
             ...measured.map(item => `${item.passed ? '✓' : '✗'} ${item.summary}`),
             ...(pending.length ? [`Next: ${pending.map(item => item.kind).join(' and ')}`] : []),
             `${sofar.toUpperCase()}${
@@ -234,46 +247,65 @@ async function drive(demo, result, { caseDef, sample, mode, outDir }) {
     result.observed.pageErrors = demo.pageErrors.slice();
     result.observed.consoleErrors = demo.consoleErrors.slice();
     result.observed.loadErrors = demo.loadErrors;
-    result.houseRules = await readHouseRules(demo, results);
+    result.houseRules = await readHouseRules(demo, results, !!paste);
 
     const verdict = verdictOf(results);
     setVerdict(result, verdict.verdict, verdict.reasonCode, verdict.reason);
 }
 
 /**
- * The house rules every paste keeps, whatever the checks ask: the paste was handled (or the run
- * is blocked), no page errors, and one Ctrl+Z puts the editor back. They're reported, not part of
- * the verdict; a check of kind undo or noPageErrors makes one count. Without an undo check, this
- * presses Ctrl+Z once more, after everything else is measured and saved.
+ * How the sample was played, for the annotated screenshot: a paste, steps, or both.
  */
-async function readHouseRules(demo, results) {
-    const rules = {
-        pasteHandled: {
+function describePlay({ paste, steps }, mode) {
+    return [
+        paste ? (mode == 'browser' ? 'Browser paste (Ctrl+V)' : `Paste mode: ${mode}`) : null,
+        steps ? `${steps.length} step${steps.length == 1 ? '' : 's'} like a user` : null,
+    ]
+        .filter(Boolean)
+        .join(', then ');
+}
+
+/**
+ * The house rules every run keeps, whatever the checks ask: a paste was handled (or the run is
+ * blocked; only when the sample pastes), no page errors, and one Ctrl+Z undoes the last change.
+ * They're reported, not part of the verdict; a check of kind undo or noPageErrors makes one count.
+ * Without an undo check, this presses Ctrl+Z once more, after everything else is measured and
+ * saved.
+ */
+async function readHouseRules(demo, results, pasted) {
+    const rules = {};
+
+    if (pasted) {
+        rules.pasteHandled = {
             ok: true,
             detail: demo.hasHook
                 ? 'The editor ran beforePaste and finished with a Paste change.'
                 : "The editor's content changed.",
-        },
-        noPageErrors: {
-            ok: demo.pageErrors.length == 0,
-            detail: demo.pageErrors.length
-                ? demo.pageErrors.map(error => error.message).join(' | ')
-                : 'No uncaught errors.',
-        },
+        };
+    }
+
+    rules.noPageErrors = {
+        ok: demo.pageErrors.length == 0,
+        detail: demo.pageErrors.length
+            ? demo.pageErrors.map(error => error.message).join(' | ')
+            : 'No uncaught errors.',
     };
+
     const undoCheck = results.find(item => item.kind == 'undo' && item.undo);
 
-    if (undoCheck) {
+    if (undoCheck && undoCheck.blocked) {
+        // The undo check couldn't compare, such as after an undo or redo key.
+        rules.undoRestores = { ok: null, detail: undoCheck.summary };
+    } else if (undoCheck) {
         const restored = undoCheck.undo.htmlRestored && undoCheck.undo.modelRestored !== false;
 
         rules.undoRestores = {
             ok: restored,
             detail: restored
-                ? 'One Ctrl+Z put the editor back to how it was before the paste.'
-                : `After one Ctrl+Z the editor still differs from before the paste. It shows: "${undoCheck.undo.textAfter.slice(
-                      0,
-                      80
-                  )}"`,
+                ? `One Ctrl+Z put the editor back to how it was before ${undoCheck.undo.change}.`
+                : `After one Ctrl+Z the editor still differs from before ${
+                      undoCheck.undo.change
+                  }. It shows: "${undoCheck.undo.textAfter.slice(0, 80)}"`,
         };
     } else {
         try {

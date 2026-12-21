@@ -1,0 +1,27 @@
+{
+    "about": "Copy a bold red word and paste it on a new line: the copy keeps the word's bold and red, and the editor's Calibri 11pt. No test asserts this round trip, since CopyPastePluginTest.ts mocks the HTML a copy writes, so these checks are assumptions until a maintainer confirms them. A normal paste keeping the pasted text's own format is asserted on its own (mergePasteContentTest.ts 'Merge paste content | Paste Type = normal | Paste content inline').",
+    "checks": [
+        {
+            "id": "word-pasted-on-a-new-line",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Plain bold bold" }
+        },
+        {
+            "id": "copy-keeps-bold-red-and-font",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "div",
+            "text": "bold",
+            "effective": true,
+            "expect": {
+                "fontWeight": "700",
+                "color": "rgb(200, 38, 19)",
+                "fontFamily": "Calibri",
+                "fontSize": "14.6667px"
+            }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

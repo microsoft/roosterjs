@@ -1,0 +1,20 @@
+{
+    "about": "Quote again with the caret in one line of a three-line quote. modelApi/block/toggleModelBlockQuoteTest.ts 'Unwrap quote with multiple paragraphs' asserts that the whole quote comes off, the lines without the caret too.",
+    "checks": [
+        {
+            "id": "no-quote-left",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "blockquote",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "all-three-lines-stay",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "One Two Three" }
+        },
+        { "id": "one-undo-brings-the-quote-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

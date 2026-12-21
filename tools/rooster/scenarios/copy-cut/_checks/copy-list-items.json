@@ -1,0 +1,28 @@
+{
+    "about": "Copying two items of a bulleted list and pasting them after a line of text gives a bulleted list of those two items, separate from the first list. This is an assumption: no test copies list items and pastes them back. The paste on its own is asserted: a pasted list stays a list (mergeModelTest.ts 'list to text').",
+    "checks": [
+        {
+            "id": "copy-pastes-as-a-list",
+            "kind": "list",
+            "basis": "assumption",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "UL", "text": "Apple" },
+                    { "level": 1, "listType": "UL", "text": "Banana" },
+                    { "level": 1, "listType": "UL", "text": "Cherry" },
+                    { "level": 1, "listType": "UL", "text": "Banana", "markerText": "•" },
+                    { "level": 1, "listType": "UL", "text": "Cherry", "markerText": "•" }
+                ]
+            }
+        },
+        {
+            "id": "two-lists",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "ul",
+            "expect": { "count": 2 }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

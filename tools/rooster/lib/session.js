@@ -6,10 +6,12 @@ const path = require('path');
 const crypto = require('crypto');
 const { spawn, spawnSync } = require('child_process');
 const common = require('./common');
-const { ensureBuild, isProcessAlive, describeBuild, describeCache } = require('./builds');
+const { ensureBuild, isProcessAlive, describeBuild, describeCache, cdnRoot } = require('./builds');
+const { countCopies, summarizeCopies, describeFiles, describeMissing } = require('./cdn');
 const { Demo, saveContentModels } = require('./demo');
-const { loadSample, indexEntryFor } = require('./samples');
+const { loadSample, indexEntryFor, sampleDigests } = require('./samples');
 const { INFERRED_SOURCE, UNREACHABLE_SOURCES } = require('./pasteSource');
+const { describeTarget } = require('./steps');
 const {
     normalizeChecks,
     readChecksFile,
@@ -199,12 +201,17 @@ async function up(options) {
 function announceReady(session, log) {
     log(`Session ${session.name} is ready: ${session.demoUrl}`);
     log(session.buildCheck);
+    if (session.filesWarning) {
+        log(`Warning: ${session.filesWarning}`);
+    }
     log(
         `${session.browser.name} ${session.browser.version}${
             session.headed ? '' : ' (headless)'
         }, pid ${session.pid}. It closes after ${session.idleMinutes} idle minutes.`
     );
-    log('Next: yarn rooster paste <sample>   (then: undo, observe, screenshot, down)');
+    log(
+        'Next: yarn rooster paste <sample> or play <scenario>   (then: undo, observe, screenshot, down)'
+    );
 }
 
 /**
@@ -337,6 +344,7 @@ async function runDaemon(file, onReady, preparedBuild) {
         });
 
         await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        const missing = summarizeCopies(demo.copies).missing;
         update({
             status: 'ready',
             controlPort: server.address().port,
@@ -345,6 +353,11 @@ async function runDaemon(file, onReady, preparedBuild) {
             bundleSha256: demo.buildCheck.bundleSha256,
             hasHook: demo.hasHook,
             browser: demo.browserInfo,
+            filesWarning: missing.length
+                ? `${describeMissing(missing, build.sha)} Until then, what ${
+                      missing.length == 1 ? 'that file draws' : 'those files draw'
+                  }, such as icons, fonts, or badges, doesn't show.`
+                : null,
             readyAt: new Date().toISOString(),
         });
         resetIdle();
@@ -384,6 +397,7 @@ async function handle(demo, session, request, count) {
             return { verdict: 'pass', exitCode: 0, reason: `Saved ${file}`, file };
         }
         case 'paste':
+        case 'play':
         case 'observe':
         case 'undo':
         case 'key':
@@ -424,40 +438,67 @@ async function observe(demo, session, request, count) {
 
     fs.mkdirSync(outDir, { recursive: true });
 
-    if (request.command == 'paste') {
+    if (request.command == 'paste' || request.command == 'play') {
         await demo.open();
         record.build.servedBuildCheck = demo.buildCheck.reason;
-        const paste = await demo.paste(sample, { mode: request.mode || 'browser' });
+        const played = await demo.play(sample, { mode: request.mode || 'browser' });
+        const paste = played.paste;
 
-        record.sample = paste.sample;
-        record.mode = paste.mode;
-        record.paste = {
-            pasteEvent: paste.pasteEvent,
-            beforePaste: paste.beforePaste,
-            pasteSource: paste.pasteSource,
-            handled: paste.handled,
-            settled: paste.settled,
+        record.sample = {
+            name: sample.name,
+            file: sample.file,
+            format: sample.format,
+            ...sampleDigests(sample),
+            warnings: sample.warnings,
         };
-        fs.writeFileSync(path.join(outDir, 'received-clipboard.html'), paste.receivedHtml || '');
-        record.artifacts.receivedClipboard = 'received-clipboard.html';
 
-        // The library's index.json says which path each sample should take; some can't on the demo.
-        const entry = indexEntryFor(sample.file);
-        if (entry && entry.pasteSource && paste.pasteSource.source) {
-            const wanted = INFERRED_SOURCE[entry.pasteSource] || entry.pasteSource;
-            record.expectedPasteSource = {
-                expected: entry.pasteSource,
-                actual: paste.pasteSource.source,
-                matches: paste.pasteSource.source == wanted,
-                onTheDemo: UNREACHABLE_SOURCES[entry.pasteSource] || null,
+        if (played.steps) {
+            record.steps = played.steps;
+        }
+
+        if (paste) {
+            record.mode = paste.mode;
+            record.paste = {
+                sample: paste.sample.name,
+                pasteEvent: paste.pasteEvent,
+                beforePaste: paste.beforePaste,
+                pasteSource: paste.pasteSource,
+                handled: paste.handled,
+                settled: paste.settled,
             };
+            fs.writeFileSync(
+                path.join(outDir, 'received-clipboard.html'),
+                paste.receivedHtml || ''
+            );
+            record.artifacts.receivedClipboard = 'received-clipboard.html';
+
+            // The library's index.json says which path each sample should take; some can't on
+            // the demo.
+            const entry = indexEntryFor(paste.sample.file);
+            if (entry && entry.pasteSource && paste.pasteSource.source) {
+                const wanted = INFERRED_SOURCE[entry.pasteSource] || entry.pasteSource;
+                record.expectedPasteSource = {
+                    expected: entry.pasteSource,
+                    actual: paste.pasteSource.source,
+                    matches: paste.pasteSource.source == wanted,
+                    onTheDemo: UNREACHABLE_SOURCES[entry.pasteSource] || null,
+                };
+            }
         }
     } else if (request.command == 'key') {
-        record.step = await demo.pressKeys(request.keys);
+        record.step = await demo.pressEach(`the keys ${request.keys.join(', ')}`, request.keys);
     } else if (request.command == 'click') {
-        record.step = await demo.clickTarget(request.target);
+        record.step = await demo.act(`the click on ${describeTarget(request.target)}`, () =>
+            demo.clickTarget(request.target)
+        );
     } else if (request.command == 'undo') {
         const undo = await demo.undo();
+        // Like an undo key: after this Ctrl+Z, rooster can't tell what one more Ctrl+Z undoes.
+        demo.lastChange = {
+            label: 'the undo command',
+            unknown:
+                "The undo command pressed Ctrl+Z, so rooster can't tell what one more Ctrl+Z undoes.",
+        };
         record.undo = {
             compared: undo.compared,
             restored: undo.restored,
@@ -486,7 +527,7 @@ async function observe(demo, session, request, count) {
         await finishChecks(demo, checks, results);
 
         if (checks.some(check => check.kind == 'undo')) {
-            // The undo check pressed Ctrl+Z; put the paste back so the session can keep going.
+            // The undo check pressed Ctrl+Z; redo the last change so the session can keep going.
             const redo = await demo.redo(state.html || '');
             record.redo = { restored: redo.restored, keys: redo.keys || null, reason: redo.reason };
         }
@@ -507,7 +548,9 @@ async function observe(demo, session, request, count) {
                     ? record.undo.reason
                     : request.command == 'key' || request.command == 'click'
                     ? `${describeStep(record.step)} Saved what the editor shows now.`
-                    : `Saved what the editor shows${record.paste ? ' after the paste' : ''}.`,
+                    : `Saved what the editor shows${
+                          record.steps ? ' after the steps' : record.paste ? ' after the paste' : ''
+                      }.`,
         });
     }
 
@@ -525,7 +568,7 @@ async function observe(demo, session, request, count) {
 
 async function doctorChecks(demo, session) {
     const items = [];
-    const add = (ok, label, detail) => items.push({ ok, label, detail });
+    const add = (ok, label, detail, optional) => items.push({ ok, label, detail, optional });
     const page = demo.page;
 
     add(
@@ -577,7 +620,23 @@ async function doctorChecks(demo, session) {
         demo.pageErrors.map(error => error.message).join(' | ') || 'none'
     );
 
-    const ok = items.every(item => item.ok);
+    const files = summarizeCopies(demo.copies);
+    // What a missing font, icon, or badge draws doesn't show, but the editor works, so it warns.
+    add(
+        !files.missing.length && !files.unsaveable.length,
+        'Files from other hosts',
+        [
+            `${files.served} from saved copies`,
+            `${files.fetched || 'none'} fetched`,
+            files.unsaveable.length ? `couldn't save ${describeFiles(files.unsaveable)}` : null,
+            files.missing.length ? `couldn't get ${describeFiles(files.missing)}` : null,
+        ]
+            .filter(Boolean)
+            .join(', '),
+        true
+    );
+
+    const ok = items.every(item => item.ok || item.optional);
     return {
         verdict: ok ? 'pass' : 'blocked',
         exitCode: ok ? 0 : 2,
@@ -593,19 +652,22 @@ async function drive(options) {
     const session = pickSession(options.session);
     const request = { command: options.command };
 
-    if (options.command == 'paste') {
+    if (options.command == 'paste' || options.command == 'play') {
         request.sample = path.resolve(options.sample);
         request.mode = options.mode;
-        loadSample(request.sample, repoRoot);
+
+        if (
+            loadSample(request.sample, repoRoot).format == 'scenario' &&
+            options.command == 'paste'
+        ) {
+            throw new UsageError(
+                `${options.sample} is a scenario, not a clipboard. Play it with: yarn rooster play ${options.sample}`
+            );
+        }
     } else if (options.command == 'key') {
         request.keys = options.keys;
     } else if (options.command == 'click') {
-        request.target = {
-            text: options.text,
-            title: options.title,
-            selector: options.selector,
-            nth: options.nth,
-        };
+        request.target = options.target;
     } else if (options.command == 'screenshot' && options.file) {
         request.file = path.resolve(options.file);
     }
@@ -642,7 +704,7 @@ function printReply(reply) {
     if (reply.paste) {
         const source = reply.paste.pasteSource;
         console.log(
-            `Pasted ${reply.sample.name} (${
+            `Pasted ${reply.paste.sample} (${
                 reply.mode == 'browser' ? 'browser paste, Ctrl+V' : reply.mode
             }) into ${describeBuild(reply.build)} in ${reply.browser.name} ${
                 reply.browser.version
@@ -690,6 +752,17 @@ function printReply(reply) {
     if (reply.step) {
         console.log(describeStep(reply.step));
     }
+    (reply.steps || []).forEach((step, index) =>
+        console.log(
+            `Step ${index + 1}, ${step.step}: ${
+                step.changed ? 'changed the editor' : "didn't change the editor"
+            }${
+                step.contentChanged && step.contentChanged.length
+                    ? ` (content changed: ${step.contentChanged.join(', ')})`
+                    : ''
+            }${step.pastes.length ? `; the editor pasted: ${step.pastes.join(', ')}` : ''}.`
+        )
+    );
     if (reply.undo) {
         console.log(`Undo: ${reply.undo.reason}`);
     }
@@ -768,7 +841,8 @@ function send(session, request, timeoutMs = 300000) {
 }
 
 /**
- * Check the setup (Node, playwright-core, git, the browser, cdnjs) and every running session.
+ * Check the setup (Node, playwright-core, git, the browser, and the files the demo loads from the
+ * internet) and every running session.
  */
 async function doctor(options) {
     const items = [];
@@ -789,17 +863,45 @@ async function doctor(options) {
         }
     }
 
+    // Pages load React, Fluent UI, and fonts from rooster's copies (see cdn.js), so only with no
+    // copies yet does the next page load need the internet, and only then does doctor ask cdnjs.
+    const copiesLabel = 'Files the demo loads from the internet';
+    let copies = null;
+
     try {
-        const response = await httpGet(
-            'https://cdnjs.cloudflare.com/ajax/libs/react/16.14.0/umd/react.production.min.js'
-        );
-        add(
-            response.status >= 200 && response.status < 300,
-            'cdnjs (the demo loads React and Fluent UI from it)',
-            `HTTP ${response.status}`
-        );
+        copies = countCopies();
     } catch (error) {
-        add(false, 'cdnjs (the demo loads React and Fluent UI from it)', firstLine(error));
+        add(false, copiesLabel, `can't read ${cdnRoot()}: ${firstLine(error)}`);
+    }
+
+    if (copies) {
+        add(
+            true,
+            copiesLabel,
+            `${copies} saved in ${cdnRoot()}, which every run serves instead of fetching them`
+        );
+    } else if (copies === 0) {
+        try {
+            const response = await httpGet(
+                'https://cdnjs.cloudflare.com/ajax/libs/react/16.14.0/umd/react.production.min.js'
+            );
+            const ok = response.status >= 200 && response.status < 300;
+            add(
+                ok,
+                copiesLabel,
+                ok
+                    ? 'none saved yet, and cdnjs answers, so the first page load saves them'
+                    : `none saved yet, and cdnjs answers HTTP ${response.status}`
+            );
+        } catch (error) {
+            add(
+                false,
+                copiesLabel,
+                `none saved yet, and cdnjs can't be reached (${firstLine(
+                    error
+                )}): run yarn rooster build --sha <sha> where it can`
+            );
+        }
     }
 
     add(true, 'Build cache', describeCache());
@@ -834,7 +936,12 @@ async function doctor(options) {
             try {
                 const reply = await send(session, { command: 'doctor' }, 60000);
                 reply.items.forEach(item =>
-                    add(item.ok, `Session ${session.name}: ${item.label}`, item.detail)
+                    add(
+                        item.ok,
+                        `Session ${session.name}: ${item.label}`,
+                        item.detail,
+                        item.optional
+                    )
                 );
             } catch (error) {
                 add(false, `Session ${session.name}: answers`, firstLine(error));
@@ -937,7 +1044,7 @@ function describeStep(step) {
     return `${action} ${
         pastes.length
             ? `The editor pasted again: ${pastes.join(', ')}.`
-            : 'The editor made no new paste.'
+            : `The editor made no new paste${step.changed ? ', and its HTML changed' : ''}.`
     }${describePasteOptions(step)}`;
 }
 

@@ -1,0 +1,20 @@
+{
+    "about": "A space right after an opening asterisk cancels it, so a product with spaces around its asterisks stays as typed (markdownPluginTest.ts 'Space - should not trigger setFormat for bold').",
+    "checks": [
+        {
+            "id": "asterisks-stay",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "So 5 * 3 * 2 is 30" }
+        },
+        {
+            "id": "not-bold",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "b",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

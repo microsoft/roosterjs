@@ -1,0 +1,22 @@
+{
+    "about": "Type Run npm test now, press Left four times to put the caret after test, select npm test with Shift+Left eight times, and click Code on the Paragraph tab. Only the selected words become code, in a monospace font.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Run npm test now" },
+        { "key": ["ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft"] },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Code" } }
+    ]
+}

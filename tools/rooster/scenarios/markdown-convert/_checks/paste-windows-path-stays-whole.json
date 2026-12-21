@@ -1,0 +1,25 @@
+{
+    "about": "Assumption, needs maintainer confirmation: a Windows path in pasted Markdown stays on one line, whole. On master the converter's default line split also matches a backslash followed by n (markdownProcessor.ts, /\\r\\n|\\r|\\\\n|\\n/, the default that convertMarkdownToContentModel documents), so C:\\new\\tools splits into 'C:' and 'ew\\tools'. No test covers a backslash followed by n.",
+    "checks": [
+        {
+            "id": "path-whole",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "div",
+            "expect": { "equals": "Copy the files to C:\\new\\tools" }
+        },
+        {
+            "id": "one-line-after-the-heading",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "div",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "path-whole": "https://github.com/microsoft/roosterjs/issues/3629",
+        "one-line-after-the-heading": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
+}

@@ -1,0 +1,8 @@
+{
+    "about": "Type Hi :), then press Enter. :) is one of Smiling face with smiling eyes' shortcuts, so the search puts it first, and Enter picks it. The demo's custom replacements, which turn ;) into a wink and <3 into a heart as you type, have no :), so nothing else changes it.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi :)" },
+        { "key": "Enter" }
+    ]
+}

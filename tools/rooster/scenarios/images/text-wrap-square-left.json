@@ -1,0 +1,9 @@
+{
+    "about": "Click the image, then Image, Text wrap: Square left. The image floats left, and the text wraps beside it.",
+    "paste": "_image.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Text wrap: Square left" } }
+    ]
+}

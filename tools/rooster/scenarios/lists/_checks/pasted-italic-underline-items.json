@@ -1,0 +1,50 @@
+{
+    "about": "#3521: a list item's own italic and underline show after a paste. Italic item and its number are italic, and Underlined item's text is underlined (endToEndTest.ts 'list with italic and underline on list items'; handleListItemTest.ts 'UL with italic and underline on list and segment').",
+    "checks": [
+        {
+            "id": "italic-item-italic",
+            "kind": "css",
+            "basis": "map",
+            "selector": "li",
+            "text": "Italic item",
+            "effective": true,
+            "expect": { "fontStyle": "italic" }
+        },
+        {
+            "id": "italic-item-number-italic",
+            "kind": "css",
+            "basis": "map",
+            "selector": "li",
+            "text": "Italic item",
+            "pseudo": "::marker",
+            "expect": { "fontStyle": "italic" }
+        },
+        {
+            "id": "underlined-item-underlined",
+            "kind": "css",
+            "basis": "map",
+            "selector": "li",
+            "text": "Underlined item",
+            "effective": true,
+            "expect": { "textDecorationLine": "underline" }
+        },
+        {
+            "id": "two-numbered-items",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "Italic item", "markerText": "1." },
+                    { "level": 1, "listType": "OL", "text": "Underlined item", "markerText": "2." }
+                ]
+            }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": [
+        "italic-item-italic",
+        "italic-item-number-italic",
+        "underlined-item-underlined"
+    ]
+}

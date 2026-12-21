@@ -1,0 +1,9 @@
+{
+    "about": "Paste _lines.html, 70 short lines, which ends with an empty line that holds the caret (since #2777, a paste with block content ends with a new paragraph), then zoom to 50%, where they all fit, and press Enter 6 times, past the bottom of the editor. Each new line comes into view, and the last one ends at the editor's bottom edge. The editor asks to scroll the caret into view after Enter and divides the distance by the zoom, but the line ends in the same place without that division, most likely because Edge keeps the caret in view itself, so this scenario shows what a person sees, not which of them scrolled; paste-in-the-middle-at-200 shows the editor's own scroll.",
+    "paste": "_lines.html",
+    "steps": [
+        { "click": { "label": "Zoom" } },
+        { "click": { "text": "50%", "nth": 0 } },
+        { "key": ["Enter", "Enter", "Enter", "Enter", "Enter", "Enter"] }
+    ]
+}

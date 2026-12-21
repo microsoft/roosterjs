@@ -1,0 +1,22 @@
+{
+    "about": "Typing in a link whose text is an address that leads to its href gives the link the address its new text makes (packages/roosterjs-content-model-plugins/test/hyperlink/HyperlinkPluginTest.ts 'keyDown and keyUp').",
+    "checks": [
+        {
+            "id": "address-follows-the-text",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "text": "www.examples.com",
+            "expect": { "count": 1, "attributes": { "href": "http://www.examples.com" } }
+        },
+        {
+            "id": "only-that-link",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-removes-the-letter", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

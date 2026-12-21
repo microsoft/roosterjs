@@ -1,0 +1,7 @@
+{
+    "about": "The house rules for typing Hi :sm there and pressing Enter. Whether a space should close the emoji picker needs maintainer confirmation; type-past-a-space-then-enter-new-line.json checks the assumption that it should.",
+    "checks": [
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

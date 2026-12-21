@@ -1,0 +1,9 @@
+{
+    "about": "Type Hi @ab, press Down twice and Up once, then Enter. The sample picker lists its items vertically, so Down and Up move the highlight, and Enter picks the second item, @ab item 2.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi @ab" },
+        { "key": ["ArrowDown", "ArrowDown", "ArrowUp"] },
+        { "key": "Enter" }
+    ]
+}

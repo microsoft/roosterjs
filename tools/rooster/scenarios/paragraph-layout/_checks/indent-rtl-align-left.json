@@ -1,0 +1,28 @@
+{
+    "about": "Right to left sets the paragraph's direction and swaps its left and right margins, so an indent moves to the right side (setDirectionTest.ts 'Swap margin and padding when direction changes'). In a right-to-left paragraph, Align left aligns to the end, which is the left (setModelAlignmentTest.ts '[RTL] align table, list, paragraph left').",
+    "checks": [
+        {
+            "id": "right-to-left",
+            "kind": "css",
+            "basis": "map",
+            "text": "Indented",
+            "expect": { "direction": "rtl" }
+        },
+        {
+            "id": "indent-on-the-right",
+            "kind": "css",
+            "basis": "map",
+            "text": "Indented",
+            "expect": { "marginRight": "40px", "marginLeft": "0px" }
+        },
+        {
+            "id": "text-on-the-left",
+            "kind": "css",
+            "basis": "map",
+            "text": "Indented",
+            "expect": { "textAlign": "left" }
+        },
+        { "id": "one-undo-unaligns", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

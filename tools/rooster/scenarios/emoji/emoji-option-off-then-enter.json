@@ -1,0 +1,12 @@
+{
+    "about": "Click Show side pane, Editor Options, and Plugins, and clear Emoji; then type Hi : and press Enter. The demo builds the emoji plugin only while that option is on (pluginList.emoji in controlsV2/mainPane/MainPane.tsx), and changing an option recreates the editor, so the option steps come first. With it off, : opens nothing, and Enter starts a new line.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Editor Options" } },
+        { "click": { "text": "Plugins", "nth": 0 } },
+        { "click": { "selector": "#emoji" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi :" },
+        { "key": "Enter" }
+    ]
+}

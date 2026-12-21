@@ -1,0 +1,13 @@
+{
+    "about": "Type Quoted and click Quote, then press Enter, type Second, and press Enter twice. Enter at the end of a quoted line starts a new line in the quote; Enter on that empty last line moves it out of the quote, so the caret ends on a normal line below the quote.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Quoted" },
+        { "click": { "label": "Quote" } },
+        { "key": "Enter" },
+        { "type": "Second" },
+        { "key": "Enter" },
+        { "key": "Enter" }
+    ]
+}

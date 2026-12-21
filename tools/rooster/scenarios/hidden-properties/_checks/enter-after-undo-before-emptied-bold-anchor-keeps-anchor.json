@@ -1,0 +1,27 @@
+{
+    "about": "Deleting the bold anchor's text leaves the anchor holding an empty bold element. After Ctrl+Z puts the page back from HTML, the editor reads it again, and an anchor with a child but no text gives no segment: linkProcessor adds its empty text holder only for an anchor with no child (linkProcessorTest.ts 'undeletable anchor'). So the Content Model doesn't hold the anchor, and Enter, which rewrites the line from the model, drops it. Enter itself splits the line before the caret. That the anchor should stay is what #2973 set out to do, so that, as its description says, all editing 'will not delete it'; this check's basis is that report. It fails on master on purpose.",
+    "checks": [
+        {
+            "id": "anchor-stays",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "a[name='DemoUndeletable']",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "selected-text-is-gone",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Normal text 1. Normal text 2. Normal text 4. x" }
+        },
+        {
+            "id": "enter-adds-a-line",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "div",
+            "expect": { "count": 4 }
+        },
+        { "id": "one-undo-removes-the-new-line", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

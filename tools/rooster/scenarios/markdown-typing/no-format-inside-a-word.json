@@ -1,0 +1,7 @@
+{
+    "about": "Type a name with underscores inside it and a product with asterisks inside it. A marker only opens after a space or at the start of the text, so neither one changes.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Use snake_case_names and 2*3*4 here" }
+    ]
+}

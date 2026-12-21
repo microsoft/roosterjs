@@ -1,0 +1,23 @@
+{
+    "about": "Cutting every item of a list leaves a plain line, not an empty bullet: deleteEmptyListTest.ts 'Delete all list' asserts it for a list with nothing before it, and #2248's description says 'When cut the whole list from the editor, remove all elements'. Whether that should hold for a list after a line is an assumption, and it fails on 3dafc3a: deleteEmptyList turns the first cut item into a plain line only when nothing comes before it or what comes before it was cut too, so here, after Intro, an empty bullet stays.",
+    "checks": [
+        {
+            "id": "items-text-cut",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "notContains": ["Apple", "Banana"] }
+        },
+        {
+            "id": "no-empty-bullet-left",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "li",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-restores-the-items", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "no-empty-bullet-left": "https://github.com/microsoft/roosterjs/issues/3620"
+    }
+}

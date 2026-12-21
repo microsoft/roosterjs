@@ -2,18 +2,25 @@
 
 const fs = require('fs');
 const path = require('path');
+const { normalizeSteps } = require('./steps');
 const { sha256, UsageError } = require('./common');
 
 const SAMPLE_EXTENSIONS = ['.html', '.htm', '.json'];
 
+// The fields a scenario can have. Anything else is an error, so a typo can't quietly change what
+// it does.
+const SCENARIO_FIELDS = ['about', 'paste', 'steps'];
+
 /**
- * Load a paste sample. Two formats:
+ * Load a sample. Three formats:
  * - .html: pasted as text/html. text/plain comes from a .txt file with the same name if there is
  *   one, or else from the HTML's text.
  * - .json: what the demo's Paste pane exports (Export Clipboard Data), a ClipboardData object.
  *   rawHtml is pasted as text/html, text as text/plain, and imageDataUri as an image.
+ * - .json with a steps list: a scenario, steps a user takes (see loadScenario). With clipboardOnly,
+ *   as for a scenario's own paste, a scenario is an error.
  */
-function loadSample(file, root) {
+function loadSample(file, root, { clipboardOnly = false } = {}) {
     const fullPath = path.resolve(file);
 
     if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
@@ -41,9 +48,20 @@ function loadSample(file, root) {
             throw new UsageError(`${file} isn't valid JSON: ${error.message}`);
         }
 
-        if (!data || typeof data != 'object' || !Array.isArray(data.types)) {
+        if (data && typeof data == 'object' && data.steps !== undefined) {
+            if (clipboardOnly) {
+                throw new UsageError(
+                    `${file} is a scenario, but a scenario can only paste a clipboard.`
+                );
+            }
+            return loadScenario(
+                data,
+                { ...sample, bytes: Buffer.byteLength(raw), fileSha256: sha256(fileBytes) },
+                root
+            );
+        } else if (!data || typeof data != 'object' || !Array.isArray(data.types)) {
             throw new UsageError(
-                `${file} doesn't look like Export Clipboard Data from the demo's Paste pane (it has no types list).`
+                `${file} doesn't look like Export Clipboard Data from the demo's Paste pane (it has no types list), or a scenario (it has no steps list).`
             );
         }
 
@@ -129,6 +147,45 @@ function wordCopyWarnings(html) {
     }
 
     return [];
+}
+
+/**
+ * A scenario: { "about": "<what it does, for people reading it>", "paste": "<clipboard sample>",
+ * "steps": [...] }. It pastes the clipboard sample first, if it names one (a path relative to the
+ * scenario), then takes the steps like a user: click, key, type, and drag (see steps.js). Results
+ * name it by its file (fileSha256) and by the clipboard it pastes (clipboardSha256, null when it
+ * pastes nothing), and its warnings are the pasted sample's.
+ */
+function loadScenario(data, sample, root) {
+    const unknown = Object.keys(data).filter(key => !SCENARIO_FIELDS.includes(key));
+
+    if (unknown.length) {
+        throw new UsageError(
+            `${sample.file} has ${unknown.join(
+                ', '
+            )}, which a scenario doesn't take. It takes ${SCENARIO_FIELDS.join(', ')}.`
+        );
+    } else if (data.about !== undefined && typeof data.about != 'string') {
+        throw new UsageError(`${sample.file}: about must be a string.`);
+    } else if (data.paste !== undefined && (typeof data.paste != 'string' || !data.paste)) {
+        throw new UsageError(`${sample.file}: paste is the path of a clipboard sample.`);
+    }
+
+    const steps = normalizeSteps(data.steps, sample.file);
+    const paste = data.paste
+        ? loadSample(path.resolve(path.dirname(sample.file), data.paste), root, {
+              clipboardOnly: true,
+          })
+        : null;
+
+    return {
+        ...sample,
+        format: 'scenario',
+        steps,
+        paste,
+        clipboardSha256: paste ? paste.clipboardSha256 : null,
+        warnings: paste ? paste.warnings : [],
+    };
 }
 
 /**
@@ -245,4 +302,11 @@ function sampleDigests(sample) {
     };
 }
 
-module.exports = { loadSample, findSamples, indexEntryFor, htmlToText, sampleDigests };
+module.exports = {
+    SAMPLE_EXTENSIONS,
+    loadSample,
+    findSamples,
+    indexEntryFor,
+    htmlToText,
+    sampleDigests,
+};

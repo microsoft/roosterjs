@@ -1,0 +1,14 @@
+{
+    "about": "Markdown with a Windows path is converted on paste, and its heading keeps its tag (MarkdownPastePluginTest.ts 'preserves the h2 tag and font size while inheriting other target formatting'). What happens to the path needs maintainer confirmation; that assumption is in paste-windows-path-stays-whole.json, which fails on master on purpose.",
+    "checks": [
+        {
+            "id": "heading",
+            "kind": "text",
+            "basis": "map",
+            "selector": "h2",
+            "expect": { "equals": "Setup" }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

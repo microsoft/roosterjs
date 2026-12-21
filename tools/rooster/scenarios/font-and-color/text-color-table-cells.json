@@ -1,0 +1,17 @@
+{
+    "about": "Insert a 2x2 table from the Table tab, type in A1 and B1, drag across them, then pick Text color, Blue on the Text tab, and click B2 so the selection's gray doesn't hide anything.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [0, 1] } } },
+        { "click": { "label": "Text" } },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Blue" } },
+        { "click": { "cell": [1, 1] } }
+    ]
+}

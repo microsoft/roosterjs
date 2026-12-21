@@ -1,0 +1,41 @@
+{
+    "about": "Right to left with the caret in one item turns the whole list right to left, every item's paragraph included (setModelDirectionTest.ts 'set direction for list item').",
+    "checks": [
+        {
+            "id": "list-rtl",
+            "kind": "css",
+            "basis": "map",
+            "selector": "ul",
+            "expect": { "direction": "rtl" }
+        },
+        {
+            "id": "first-item-rtl",
+            "kind": "css",
+            "basis": "map",
+            "selector": "li",
+            "text": "One",
+            "expect": { "direction": "rtl" }
+        },
+        {
+            "id": "second-item-rtl",
+            "kind": "css",
+            "basis": "map",
+            "selector": "li",
+            "text": "Two",
+            "expect": { "direction": "rtl" }
+        },
+        {
+            "id": "still-bullets",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "UL", "text": "One", "markerText": "•" },
+                    { "level": 1, "listType": "UL", "text": "Two", "markerText": "•" }
+                ]
+            }
+        },
+        { "id": "one-undo-restores-left-to-right", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

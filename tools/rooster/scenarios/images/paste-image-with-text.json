@@ -1,0 +1,5 @@
+{
+    "about": "Paste _image.html, HTML with an image followed by text, as a copy from a web page or another editor gives it: a 200 x 100 PNG embedded as a data: URI, with alt text and an inline size. Then press Escape to close the \"(Ctrl)\" paste-options button. The image keeps its source, alt text, and size.",
+    "paste": "_image.html",
+    "steps": [{ "key": "Escape" }]
+}

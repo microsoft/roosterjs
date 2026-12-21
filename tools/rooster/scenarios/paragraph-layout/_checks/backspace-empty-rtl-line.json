@@ -1,0 +1,14 @@
+{
+    "about": "Backspace on an empty first line keeps the line: deleteCollapsedSelectionTest.ts 'Outdent from empty paragraph' outdents it in place, and deleteParagraphStyleTest.ts 'should delete paragraph style when paragraph is empty' clears its format in place. How much indent a right-to-left line keeps needs maintainer confirmation: backspace-empty-rtl-line-outdents.json checks it.",
+    "checks": [
+        {
+            "id": "line-kept",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "div",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-restores-the-indent", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

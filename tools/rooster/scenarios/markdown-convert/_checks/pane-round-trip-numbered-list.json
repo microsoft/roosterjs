@@ -1,0 +1,18 @@
+{
+    "about": "Through Convert, Create Markdown from editor content, Clear editor, and Convert, a numbered list keeps its items (createListFromMarkdownTest.ts 'should return list item for OL'; createMarkdownBlockgroupTest.ts 'should return ordered list'). What number it starts at needs maintainer confirmation; that assumption is in pane-round-trip-numbered-list-keeps-its-start.json.",
+    "checks": [
+        {
+            "id": "same-items",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "Five" },
+                    { "level": 1, "listType": "OL", "text": "Six" }
+                ]
+            }
+        },
+        { "id": "one-undo-unconverts", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

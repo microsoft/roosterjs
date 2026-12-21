@@ -1,0 +1,27 @@
+{
+    "about": "With just a caret, insertLink puts the address in as a link whose text is the address (insertLinkTest.ts 'Valid url'). Insert link, roosterjs-react's ribbon button (insertLinkButton.ts), also gives the link its own title, the address as typed, and a browser shows a link's own title when you hover it. No test covers the button, so that check is an assumption.",
+    "checks": [
+        {
+            "id": "one-link-to-the-address",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "expect": { "count": 1, "attributes": { "href": "https://www.example.com/" } }
+        },
+        {
+            "id": "address-is-the-text",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "https://www.example.com/" }
+        },
+        {
+            "id": "title-is-the-address",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "a",
+            "expect": { "attributes": { "title": "https://www.example.com/" } }
+        },
+        { "id": "one-undo-removes-the-link", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

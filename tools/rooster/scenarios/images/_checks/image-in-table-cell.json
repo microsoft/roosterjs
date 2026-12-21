@@ -1,0 +1,20 @@
+{
+    "about": "Delete with an image selected in a table cell removes the image, and the cell and the table stay. Both are assumptions: deleteSelectionTest.ts 'Delete image with border' deletes an image in a paragraph outside a table, and no test deletes one in a table cell.",
+    "checks": [
+        {
+            "id": "image-deleted",
+            "kind": "image",
+            "basis": "assumption",
+            "selector": "img",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "table-keeps-its-cells",
+            "kind": "table",
+            "basis": "assumption",
+            "expect": { "rows": 1, "columns": 2, "cells": [["", "Beside the image"]] }
+        },
+        { "id": "one-undo-brings-the-image-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

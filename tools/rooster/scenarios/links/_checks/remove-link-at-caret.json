@@ -1,0 +1,20 @@
+{
+    "about": "Remove link with just the caret in a link. removeLink's tests start from selected text (removeLinkTest.ts 'One link is selected', 'Expand selection with multiple links'), and none starts from a caret, so these checks are assumptions.",
+    "checks": [
+        {
+            "id": "no-link-left",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "a",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "text-stays",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Example" }
+        },
+        { "id": "one-undo-brings-back-the-link", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

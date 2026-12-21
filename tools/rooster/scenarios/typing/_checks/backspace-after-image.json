@@ -1,0 +1,14 @@
+{
+    "about": "Backspace right after an image deletes the image (deleteCollapsedSelectionTest.ts, 'deleteSelection - backward', 'Single selection marker after image'). The test's line has only the image, so that the text around it stays is an assumption.",
+    "checks": [
+        { "id": "image-gone", "kind": "image", "basis": "map", "expect": { "count": 0 } },
+        {
+            "id": "text-stays",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "BeforeAfter" }
+        },
+        { "id": "one-undo-restores-the-image", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

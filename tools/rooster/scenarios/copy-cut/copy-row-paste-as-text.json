@@ -1,0 +1,19 @@
+{
+    "about": "Insert a 3x3 table from the ribbon, type A1, B1, and C1 with Tab between them, select the first row by dragging across it, copy with Ctrl+C, click below the table, paste with Ctrl+V, then press Ctrl and T to pick Paste text from the (Ctrl) paste options. That pastes the plain text the copy put on the clipboard instead: each cell on a line of its own, below the table.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Tab" },
+        { "type": "C1" },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [0, 2] } } },
+        { "key": "ControlOrMeta+c" },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "key": "ControlOrMeta+v" },
+        { "key": ["Control", "t"] }
+    ]
+}

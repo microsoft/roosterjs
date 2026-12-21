@@ -1,0 +1,35 @@
+{
+    "about": "When a resize starts, the plugin reads every column's width from the screen and divides it by the zoom (tableEdit/editors/utils/getTableFromContentModel.ts, tableProcessorTest.ts 'calculate table size with zoom scale'), so C1, which the drag doesn't touch, is written back at its own 120 px, not the 180 px it takes on screen at 150%. That one is map. The drag is about 90 screen px, half of B1 on screen, and the drag helper divides it by the zoom, so A1 grows and B1 shrinks by about 60 px each and the table keeps its 361 px. No test drags at a zoom other than 1 (cellResizerTest.ts uses zoomScale 1 and asserts only which way a width moves), so those are assumptions. The undo check undoes the drag.",
+    "checks": [
+        {
+            "id": "a1-about-180",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "tr:nth-child(1) > td:nth-child(1)",
+            "expect": { "width": { "min": "176px", "max": "185px" } }
+        },
+        {
+            "id": "b1-about-60",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "tr:nth-child(1) > td:nth-child(2)",
+            "expect": { "width": { "min": "55px", "max": "64px" } }
+        },
+        {
+            "id": "c1-keeps-120",
+            "kind": "css",
+            "basis": "map",
+            "selector": "tr:nth-child(1) > td:nth-child(3)",
+            "expect": { "width": "120px" }
+        },
+        {
+            "id": "table-keeps-its-width",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "table",
+            "expect": { "width": { "min": "359px", "max": "363px" } }
+        },
+        { "id": "one-undo-undoes-the-drag", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

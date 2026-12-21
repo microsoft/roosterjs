@@ -1,0 +1,22 @@
+{
+    "about": "Rotate Image, Right turns the image 90 degrees clockwise (controlsV2/demoButtons/createImageEditButtons.ts), so its edit info records a quarter turn and the 200 x 100 image becomes 100 x 200 (applyChangeTest.ts 'Write back with rotate only', Chrome only). #3415: before it, the demo's button called an image editor the editor didn't use, so nothing turned. The undo check undoes the dashed border.",
+    "checks": [
+        {
+            "id": "turned-a-quarter",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "img[data-editing-info*='\"angleRad\":1.5707963267948966']",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "now-100-by-200",
+            "kind": "image",
+            "basis": "map",
+            "selector": "img",
+            "expect": { "count": 1, "width": "100px", "height": "200px" }
+        },
+        { "id": "one-undo-removes-the-border", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["turned-a-quarter", "now-100-by-200"]
+}

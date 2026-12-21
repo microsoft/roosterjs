@@ -1,0 +1,22 @@
+{
+    "about": "Shade A1 black: the cell turns black and its own text color turns white (setTableCellShadeTest.ts 'Table with table content selection'; setTableCellBackgroundColorTest.ts 'Set to a dark color'). Other cells stay unshaded.",
+    "checks": [
+        {
+            "id": "cell-black-with-white-cell-color",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "Dark",
+            "expect": { "backgroundColor": "rgb(0, 0, 0)", "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "other-cells-unshaded",
+            "kind": "css",
+            "basis": "map",
+            "selector": "tr:nth-child(2) > td",
+            "expect": { "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        { "id": "one-undo-removes-the-shade", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

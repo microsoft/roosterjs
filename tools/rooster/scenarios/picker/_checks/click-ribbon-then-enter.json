@@ -1,0 +1,7 @@
+{
+    "about": "The house rules for typing Hi @ab, clicking the Text tab and Bold, then pressing Enter. Whether a click outside the editor should close the picker needs maintainer confirmation; click-ribbon-then-enter-closes.json checks the assumption that it should.",
+    "checks": [
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

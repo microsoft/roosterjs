@@ -1,0 +1,35 @@
+{
+    "about": "Enter picks the highlighted item (PickerPluginTest.ts 'Suggesting: ENTER'), and the pick replaces the text from @ to the caret and leaves the caret after what it inserted (PickerHelperImplTest.ts 'Has trigger character'; mergeModelTest.ts 'para to para with text selection, with format'). What the sample lists and inserts, a read-only TEST_ENTITY reading @ plus the item, is demo code (controlsV2/plugins/SamplePickerPlugin.tsx) that no test covers.",
+    "checks": [
+        {
+            "id": "query-replaced",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments[0].text",
+            "expect": { "equals": "Hi " }
+        },
+        {
+            "id": "caret-after-the-pick",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments[2].segmentType",
+            "expect": { "equals": "SelectionMarker" }
+        },
+        {
+            "id": "sample-inserts-a-read-only-entity",
+            "kind": "model",
+            "basis": "assumption",
+            "path": "blocks[0].segments[1].entityFormat",
+            "expect": { "matches": { "entityType": "TEST_ENTITY", "isReadonly": true } }
+        },
+        {
+            "id": "sample-mention-text",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "._Entity",
+            "expect": { "equals": "@ab item 1" }
+        },
+        { "id": "one-undo-unpicks", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

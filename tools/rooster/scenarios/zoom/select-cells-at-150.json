@@ -1,0 +1,15 @@
+{
+    "about": "Zoom to 150%, insert a 3x3 table, drag from A1 to B2 to select four cells, and shade them yellow with Set table shade color. Then click C3, so the selection's gray doesn't hide the shade. The drag selects the cells under the pointer, as at 100%, and only those four turn yellow.",
+    "steps": [
+        { "click": { "label": "Zoom" } },
+        { "click": { "text": "150%" } },
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [1, 1] } } },
+        { "click": { "label": "Set table shade color" } },
+        { "click": { "title": "Yellow" } },
+        { "click": { "cell": [2, 2] } }
+    ]
+}

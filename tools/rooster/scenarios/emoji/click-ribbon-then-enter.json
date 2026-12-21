@@ -1,0 +1,10 @@
+{
+    "about": "Type Hi :heart, click the Text tab, click Bold, then press Enter. A click outside the emoji picker dismisses its popup, which closes the picker, so after Bold puts the focus back in the editor, Enter starts a new line. The demo's @ picker doesn't close this way; see the picker area's click-ribbon-then-enter.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi :heart" },
+        { "click": { "label": "Text" } },
+        { "click": { "label": "Bold" } },
+        { "key": "Enter" }
+    ]
+}

@@ -1,0 +1,38 @@
+{
+    "about": "#3297: Bold on part of a link puts the bold inside the link, so it stays one link with its whole address. That's what the bug report #3292, which #3297 fixed, expects; packages/roosterjs-content-model-dom/test/endToEndTest.ts 'Link with partial bold' asserts that a link with a bold part renders as one <a> with the <b> inside.",
+    "checks": [
+        {
+            "id": "one-link",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "a",
+            "expect": { "count": 1, "attributes": { "href": "http://www.bing.com" } }
+        },
+        {
+            "id": "link-keeps-its-text",
+            "kind": "text",
+            "basis": "report",
+            "selector": "a",
+            "expect": { "equals": "http://www.bing.com" }
+        },
+        {
+            "id": "bing-bold",
+            "kind": "css",
+            "basis": "report",
+            "textContains": "bing",
+            "piece": "bing",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "rest-of-link-regular",
+            "kind": "css",
+            "basis": "report",
+            "textContains": "bing",
+            "piece": "http://www.",
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-unbolds", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["one-link", "link-keeps-its-text"]
+}

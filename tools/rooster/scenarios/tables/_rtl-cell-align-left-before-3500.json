@@ -1,0 +1,10 @@
+{
+    "about": "rtl-cell-align-left for builds from before #3500, when Align table cell sat on the Table tab instead of under More commands. #3246's proof uses it, since its commits predate #3500.",
+    "paste": "_rtl-cells.html",
+    "steps": [
+        { "click": { "cell": [0, 0] } },
+        { "click": { "label": "Table" } },
+        { "click": { "label": "Align table cell" } },
+        { "click": { "text": "Align left" } }
+    ]
+}

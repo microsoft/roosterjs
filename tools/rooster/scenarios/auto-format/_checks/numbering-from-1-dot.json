@@ -1,0 +1,28 @@
+{
+    "about": "1. means a decimal list (getListTypeStyleTest.ts 'should identify Decimal'), so the numbers are decimal. No test types 1. and checks the list it makes: AutoFormatPluginTest.ts 'should trigger keyboardListTrigger with auto numbering only' asserts that the list forms, and that what you typed goes away, for 1). For 1., that comes from the code, since keyboardListTrigger does the same for every style getListTypeStyle finds, so those two checks are assumptions until a maintainer confirms them.",
+    "checks": [
+        {
+            "id": "one-numbered-item",
+            "kind": "list",
+            "basis": "assumption",
+            "expect": {
+                "items": [{ "level": 1, "listType": "OL", "text": "First", "markerText": "1." }]
+            }
+        },
+        {
+            "id": "decimal-numbers",
+            "kind": "css",
+            "basis": "map",
+            "selector": "ol",
+            "expect": { "listStyleType": "decimal" }
+        },
+        {
+            "id": "number-gone",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "First" }
+        },
+        { "id": "one-undo-removes-the-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
