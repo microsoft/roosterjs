@@ -1,8 +1,7 @@
 import { getSelectedTableRowsAndColumns } from './getSelectedTableRowsAndColumns';
 import { resetTableCellSizes } from './resetTableCellSizes';
-import { mutateBlock } from 'roosterjs-content-model-dom';
 import type {
-    ReadonlyContentModelTable,
+    ShallowMutableContentModelTable,
     TableDistributeOperation,
 } from 'roosterjs-content-model-types';
 
@@ -17,19 +16,18 @@ import type {
  * Merged cells include all the columns or rows they cover.
  * @param table The table to update
  * @param operation Whether to distribute columns or rows
- * @returns Whether table sizes were updated
  */
 export function distributeTableSize(
-    table: ReadonlyContentModelTable,
+    table: ShallowMutableContentModelTable,
     operation: TableDistributeOperation
-): boolean {
+) {
     const isWidth = operation == 'distributeColumns';
     const count = isWidth ? table.widths.length : table.rows.length;
     const selection = getSelectedTableRowsAndColumns(table);
     let indexes = isWidth ? selection.columns : selection.rows;
 
     if (indexes.length == 0) {
-        return false;
+        return;
     }
 
     if (indexes.length == 1) {
@@ -37,28 +35,25 @@ export function distributeTableSize(
     }
 
     if (indexes.length < 2) {
-        return false;
+        return;
     }
 
     const sizes = indexes.map(index => (isWidth ? table.widths[index] : table.rows[index].height));
     const total = sizes.reduce((sum, size) => sum + (size > 0 ? size : 0), 0);
 
     if (total <= 0) {
-        return false;
+        return;
     }
 
     const newSize = total / indexes.length;
-    const mutableTable = mutateBlock(table);
 
     for (const index of indexes) {
         if (isWidth) {
-            mutableTable.widths[index] = newSize;
+            table.widths[index] = newSize;
         } else {
-            mutableTable.rows[index].height = newSize;
+            table.rows[index].height = newSize;
         }
     }
 
-    resetTableCellSizes(mutableTable, isWidth, !isWidth);
-
-    return true;
+    resetTableCellSizes(table, isWidth, !isWidth);
 }

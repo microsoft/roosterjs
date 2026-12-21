@@ -61,28 +61,6 @@ describe('formatTableWithContentModel', () => {
         expect(focusSpy).toHaveBeenCalled();
     });
 
-    it('does not invalidate caches or normalize when the callback returns false', () => {
-        model = createContentModelDocument();
-        const table = originalCreateTable(1);
-        const cell = createTableCell();
-        const tableElement = document.createElement('table');
-        const rowElement = document.createElement('tr');
-
-        table.cachedElement = tableElement;
-        table.rows[0].cachedElement = rowElement;
-        cell.isSelected = true;
-        table.rows[0].cells.push(cell);
-        model.blocks.push(table);
-
-        formatTableWithContentModel(editor, 'editTable', () => false, undefined, true);
-
-        expect(formatResult).toBeFalse();
-        expect(table.cachedElement).toBe(tableElement);
-        expect(table.rows[0].cachedElement).toBe(rowElement);
-        expect(cell.blocks).toEqual([]);
-        expect(cell.isSelected).toBeTrue();
-    });
-
     it('Model with table but not selected', () => {
         model = createContentModelDocument();
         const table = createTable(1);
