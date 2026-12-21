@@ -43,10 +43,6 @@ export function editTable(editor: IEditor, operation: TableOperation) {
         'editTable',
         tableModel => {
             switch (operation) {
-                case 'distributeColumns':
-                case 'distributeRows':
-                    return distributeTableSize(tableModel, operation);
-
                 case 'alignCellLeft':
                 case 'alignCellCenter':
                 case 'alignCellRight':
@@ -74,6 +70,10 @@ export function editTable(editor: IEditor, operation: TableOperation) {
                 case 'deleteTable':
                     deleteTable(mutateBlock(tableModel));
                     break;
+
+                case 'distributeColumns':
+                case 'distributeRows':
+                    return distributeTableSize(tableModel, operation);
 
                 case 'insertAbove':
                 case 'insertBelow':
