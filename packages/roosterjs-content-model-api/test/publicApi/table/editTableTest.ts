@@ -30,7 +30,9 @@ describe('editTable', () => {
         expect(formatTableWithContentModelSpy).toHaveBeenCalledWith(
             editor,
             'editTable',
-            jasmine.anything()
+            jasmine.anything(),
+            undefined,
+            false
         );
         expect(expectedSpy).toHaveBeenCalledWith(mockedTable, ...parameters);
         expect(getDOMSelectionSpy).not.toHaveBeenCalled();
@@ -290,7 +292,9 @@ describe('editTable', () => {
         expect(formatTableWithContentModelSpy).toHaveBeenCalledWith(
             editor,
             'editTable',
-            jasmine.anything()
+            jasmine.anything(),
+            undefined,
+            false
         );
         expect(spy).toHaveBeenCalledWith(mockedTable, 'alignCellLeft');
         expect(getDOMSelectionSpy).toHaveBeenCalled();

@@ -202,10 +202,10 @@ describe('editTable distribution', () => {
             expect(table.format.width).toBe('500px');
             expect(table.rows[0].cells[0].isSelected).toBeTrue();
             expect(result).toBeTrue();
-            expect(editor.focus).toHaveBeenCalledTimes(1);
+            expect(editor.focus).toHaveBeenCalledTimes(2);
             expect(editor.formatContentModel).toHaveBeenCalledWith(
                 jasmine.any(Function),
-                { apiName: 'editTable' },
+                { apiName: 'editTable', selectionOverride: undefined },
                 { recalculateTableSize: 'selected' }
             );
         });
@@ -393,10 +393,10 @@ describe('editTable distribution', () => {
             expect(table.format.height).toBe('220px');
             expect(table.rows[0].cells[1].isSelected).toBeTrue();
             expect(result).toBeTrue();
-            expect(editor.focus).toHaveBeenCalledTimes(1);
+            expect(editor.focus).toHaveBeenCalledTimes(2);
             expect(editor.formatContentModel).toHaveBeenCalledWith(
                 jasmine.any(Function),
-                { apiName: 'editTable' },
+                { apiName: 'editTable', selectionOverride: undefined },
                 { recalculateTableSize: 'selected' }
             );
         });

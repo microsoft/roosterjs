@@ -12,7 +12,7 @@ import { mergeTableRow } from '../../modelApi/table/mergeTableRow';
 import { shiftCells } from '../../modelApi/table/shiftCells';
 import { splitTableCellHorizontally } from '../../modelApi/table/splitTableCellHorizontally';
 import { splitTableCellVertically } from '../../modelApi/table/splitTableCellVertically';
-import { getFirstSelectedTable } from 'roosterjs-content-model-dom';
+import { mutateBlock } from 'roosterjs-content-model-dom';
 import type { TableOperation, IEditor } from 'roosterjs-content-model-types';
 import {
     alignTableCellHorizontally,
@@ -32,90 +32,90 @@ import {
 export function editTable(editor: IEditor, operation: TableOperation) {
     editor.focus();
 
-    if (operation == 'distributeColumns' || operation == 'distributeRows') {
-        // Distribution preserves cell formatting and must not normalize or restyle the table.
-        editor.formatContentModel(
-            model => {
-                const [table] = getFirstSelectedTable(model);
+    const isDistribution = operation == 'distributeColumns' || operation == 'distributeRows';
 
-                return table ? distributeTableSize(table, operation) : false;
-            },
-            { apiName: 'editTable' },
-            { recalculateTableSize: 'selected' }
-        );
-        return;
+    if (!isDistribution) {
+        fixUpSafariSelection(editor);
     }
 
-    fixUpSafariSelection(editor);
+    formatTableWithContentModel(
+        editor,
+        'editTable',
+        tableModel => {
+            switch (operation) {
+                case 'distributeColumns':
+                case 'distributeRows':
+                    return distributeTableSize(tableModel, operation);
 
-    formatTableWithContentModel(editor, 'editTable', tableModel => {
-        switch (operation) {
-            case 'alignCellLeft':
-            case 'alignCellCenter':
-            case 'alignCellRight':
-                alignTableCellHorizontally(tableModel, operation);
-                break;
-            case 'alignCellTop':
-            case 'alignCellMiddle':
-            case 'alignCellBottom':
-                alignTableCellVertically(tableModel, operation);
-                break;
-            case 'alignCenter':
-            case 'alignLeft':
-            case 'alignRight':
-                alignTableAndDivider(tableModel, operation);
-                break;
+                case 'alignCellLeft':
+                case 'alignCellCenter':
+                case 'alignCellRight':
+                    alignTableCellHorizontally(mutateBlock(tableModel), operation);
+                    break;
+                case 'alignCellTop':
+                case 'alignCellMiddle':
+                case 'alignCellBottom':
+                    alignTableCellVertically(mutateBlock(tableModel), operation);
+                    break;
+                case 'alignCenter':
+                case 'alignLeft':
+                case 'alignRight':
+                    alignTableAndDivider(mutateBlock(tableModel), operation);
+                    break;
 
-            case 'deleteColumn':
-                deleteTableColumn(tableModel);
-                break;
+                case 'deleteColumn':
+                    deleteTableColumn(mutateBlock(tableModel));
+                    break;
 
-            case 'deleteRow':
-                deleteTableRow(tableModel);
-                break;
+                case 'deleteRow':
+                    deleteTableRow(mutateBlock(tableModel));
+                    break;
 
-            case 'deleteTable':
-                deleteTable(tableModel);
-                break;
+                case 'deleteTable':
+                    deleteTable(mutateBlock(tableModel));
+                    break;
 
-            case 'insertAbove':
-            case 'insertBelow':
-                insertTableRow(tableModel, operation);
-                break;
+                case 'insertAbove':
+                case 'insertBelow':
+                    insertTableRow(mutateBlock(tableModel), operation);
+                    break;
 
-            case 'insertLeft':
-            case 'insertRight':
-                insertTableColumn(tableModel, operation);
-                break;
+                case 'insertLeft':
+                case 'insertRight':
+                    insertTableColumn(mutateBlock(tableModel), operation);
+                    break;
 
-            case 'mergeAbove':
-            case 'mergeBelow':
-                mergeTableRow(tableModel, operation);
-                break;
+                case 'mergeAbove':
+                case 'mergeBelow':
+                    mergeTableRow(mutateBlock(tableModel), operation);
+                    break;
 
-            case 'mergeCells':
-                mergeTableCells(tableModel);
-                break;
+                case 'mergeCells':
+                    mergeTableCells(mutateBlock(tableModel));
+                    break;
 
-            case 'mergeLeft':
-            case 'mergeRight':
-                mergeTableColumn(tableModel, operation);
-                break;
+                case 'mergeLeft':
+                case 'mergeRight':
+                    mergeTableColumn(mutateBlock(tableModel), operation);
+                    break;
 
-            case 'splitHorizontally':
-                splitTableCellHorizontally(tableModel);
-                break;
+                case 'splitHorizontally':
+                    splitTableCellHorizontally(mutateBlock(tableModel));
+                    break;
 
-            case 'splitVertically':
-                splitTableCellVertically(tableModel);
-                break;
+                case 'splitVertically':
+                    splitTableCellVertically(mutateBlock(tableModel));
+                    break;
 
-            case 'shiftCellsUp':
-            case 'shiftCellsLeft':
-                shiftCells(tableModel, operation);
-                break;
-        }
-    });
+                case 'shiftCellsUp':
+                case 'shiftCellsLeft':
+                    shiftCells(mutateBlock(tableModel), operation);
+                    break;
+            }
+        },
+        undefined /*selectionOverride*/,
+        isDistribution
+    );
 }
 
 // In safari, when open context menu under a table, it may expand the range selection to the beginning of next table cell.
