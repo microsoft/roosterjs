@@ -152,6 +152,33 @@ describe('findListItemsInSameThread', () => {
         expect(result).toEqual([item1, item2, item3]);
     });
 
+    it('keeps bulleted items in the same thread despite retained start numbers', () => {
+        const group = createContentModelDocument();
+        const items = [
+            createListItem([createListLevel('UL', { startNumberOverride: 1 })]),
+            createListItem([createListLevel('UL', { startNumberOverride: 2 })]),
+            createListItem([createListLevel('UL')]),
+        ];
+        group.blocks.push(...items);
+
+        items.forEach(item => {
+            expect(findListItemsInSameThread(group, item)).toEqual(items);
+        });
+    });
+
+    it('stops at a following ordered parent restart when finding nested bullets', () => {
+        const group = createContentModelDocument();
+        const first = createListItem([createListLevel('OL'), createListLevel('UL')]);
+        const restarted = createListItem([
+            createListLevel('OL', { startNumberOverride: 1 }),
+            createListLevel('UL'),
+        ]);
+        const last = createListItem([createListLevel('OL'), createListLevel('UL')]);
+        group.blocks.push(first, restarted, last);
+
+        expect(findListItemsInSameThread(group, first)).toEqual([first]);
+    });
+
     it('Multiple UL interrupted by Para', () => {
         const group = createContentModelDocument();
         const item1 = createListItem([createListLevel('UL')]);

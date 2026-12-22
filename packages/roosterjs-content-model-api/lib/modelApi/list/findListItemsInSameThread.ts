@@ -170,7 +170,8 @@ function areListTypesCompatible(
 }
 
 function hasStartNumberOverride(item: ReadonlyContentModelListItem, levelLength: number): boolean {
+    // Bulleted levels can retain start numbers after converting from a numbered list.
     return item.levels
         .slice(0, levelLength)
-        .some(level => level.format.startNumberOverride !== undefined);
+        .some(level => level.listType == 'OL' && level.format.startNumberOverride !== undefined);
 }

@@ -5,6 +5,7 @@ export { setTableCellSize } from './publicApi/table/setTableCellSize';
 export { editTable } from './publicApi/table/editTable';
 export { applyTableBorderFormat } from './publicApi/table/applyTableBorderFormat';
 export { toggleBullet } from './publicApi/list/toggleBullet';
+export { toggleListWithStyles } from './publicApi/list/toggleListWithStyles';
 export { toggleNumbering } from './publicApi/list/toggleNumbering';
 export { toggleBold } from './publicApi/segment/toggleBold';
 export { toggleItalic } from './publicApi/segment/toggleItalic';
