@@ -1,4 +1,4 @@
-import { distributeTableSize } from 'roosterjs-content-model-api';
+import { editTable } from 'roosterjs-content-model-api';
 import type { RibbonButton } from 'roosterjs-react';
 
 /**
@@ -11,7 +11,7 @@ export const tableDistributeColumnsButton: RibbonButton<'buttonNameTableDistribu
     iconName: 'TripleColumn',
     isDisabled: formatState => !formatState.isInTable,
     onClick: editor => {
-        distributeTableSize(editor, 'columns');
+        editTable(editor, 'distributeColumns');
     },
 };
 
@@ -25,6 +25,6 @@ export const tableDistributeRowsButton: RibbonButton<'buttonNameTableDistributeR
     iconName: 'DistributeDown',
     isDisabled: formatState => !formatState.isInTable,
     onClick: editor => {
-        distributeTableSize(editor, 'rows');
+        editTable(editor, 'distributeRows');
     },
 };
