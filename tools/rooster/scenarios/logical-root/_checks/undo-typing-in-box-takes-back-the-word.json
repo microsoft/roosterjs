@@ -37,5 +37,8 @@
         },
         { "id": "one-undo-takes-back-the-last-word-typed-between-the-boxes", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "undo-takes-back-the-second-word": ".claude/skills/verify-roosterjs/features/logical-root.md#driving-it-with-rooster"
+    }
 }

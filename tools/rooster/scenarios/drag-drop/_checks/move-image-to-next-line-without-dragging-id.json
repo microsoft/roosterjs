@@ -17,5 +17,8 @@
         },
         { "id": "one-undo-removes-done", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "no-dragging-left-in-the-id": ".claude/skills/verify-roosterjs/features/drag-drop.md#driving-it-with-rooster"
+    }
 }

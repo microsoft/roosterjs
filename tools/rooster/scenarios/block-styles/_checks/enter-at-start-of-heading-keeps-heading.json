@@ -32,5 +32,8 @@
         },
         { "id": "one-undo-takes-the-enter-back", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "title-stays-heading": ".claude/skills/verify-roosterjs/features/block-styles.md#driving-it-with-rooster"
+    }
 }

@@ -30,5 +30,8 @@
         { "id": "one-undo-puts-ban-back", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
     ],
-    "expectedBaseFailures": ["ana-stays-in-the-list"]
+    "expectedBaseFailures": ["ana-stays-in-the-list"],
+    "failsOnPurpose": {
+        "ana-stays-in-the-list": ".claude/skills/verify-roosterjs/features/drag-drop.md#driving-it-with-rooster"
+    }
 }
