@@ -91,7 +91,7 @@ rooster can't do these yet, so they need a person, on the public demo:
 -   **A screen reader.** Turn on Narrator on Windows or VoiceOver on a Mac, and make a word bold. Then press Tab from the title bar's links until a tab has the focus, Tab twice more to the tab's first button, Format painter, and ArrowRight to Bold: listen for whether it says Bold is on (see Needs maintainer confirmation). rooster reads the button's attributes, not what a screen reader says.
 -   **The Mac.** Press Cmd+B instead of Ctrl+B. macOS isn't checked.
 
-Fixes proven with `verify --sample <scenario> --checks <file>`, on 2026-12-18 with Microsoft Edge 159.0.4402.55 (headless) on Windows 11, and harness tree `cf10140` (what `git rev-parse <commit>:tools/rooster` gives). Each scenario's checks are in [`_checks/`](../../../../tools/rooster/scenarios/ribbon-ui/_checks/), with the same name and the `expectedBaseFailures` the fix names; for example:
+Fixes proven with `verify --sample <scenario> --checks <file>`, on 2026-12-22 with Microsoft Edge 159.0.4402.55 (headless) on Windows 11, and harness tree `c1bb4f0` (what `git rev-parse <commit>:tools/rooster` gives). Each scenario's checks are in [`_checks/`](../../../../tools/rooster/scenarios/ribbon-ui/_checks/), with the same name and the `expectedBaseFailures` the fix names; for example:
 
 ```
 yarn rooster verify --sample tools/rooster/scenarios/ribbon-ui/bullets-unpressed-after-turning-the-list-off.json --checks tools/rooster/scenarios/ribbon-ui/_checks/bullets-unpressed-after-turning-the-list-off.json --base bbe7d52 --candidate ce1afbe
