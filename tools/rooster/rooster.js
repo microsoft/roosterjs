@@ -29,7 +29,16 @@ const { loadSample } = require('./lib/samples');
 const { basisLabel } = require('./lib/checks');
 const { normalizeTarget } = require('./lib/steps');
 
-const { repoRoot, UsageError, createLogger, seconds, short, writeJson } = common;
+const {
+    repoRoot,
+    UsageError,
+    createLogger,
+    seconds,
+    short,
+    writeJson,
+    showTextChange,
+    undoneChanges,
+} = common;
 const casesRoot = path.join(__dirname, 'cases');
 const OUTCOME_CODES = { verified: 0, 'not fixed': 1, 'needs judgment': 2, inconclusive: 2 };
 
@@ -49,7 +58,7 @@ Explore in a session (one build, one browser, driven step by step):
   undo [--out <dir>]                                  Press Ctrl+Z and compare with before the last
                                                       change (the paste, or a later step, click, or
                                                       key press that changed the editor without
-                                                      pasting)
+                                                      pasting); it fails if the editor isn't back
   key <key> [<key> ...] [--checks <file>]             Press keys in order (Control, t, Enter, Control+Z),
                                                       then save what the editor shows
   click --text <text> | --title <title> | --label <label> | --selector <css> [--nth <n>]
@@ -58,8 +67,9 @@ Explore in a session (one build, one browser, driven step by step):
                                                       aria-label, like a ribbon button; --cell: a cell
                                                       of a table in the editor), then save what the
                                                       editor shows
-  screenshot [<file>] [--selector <css> [--padding <px>]] [--scale <n>]
+  screenshot [<file>] [--selector <css> [--padding <px>] [--page]] [--scale <n>]
                                                       Save a screenshot, or one element in the editor
+                                                      (--page: anywhere on the page, like a dialog)
                                                       cropped to its box (plus padding), n times
                                                       sharper
   down [--session <name> | --all]                     Close the session
@@ -80,10 +90,11 @@ Check and compare (one command, fresh browser):
                                                       Replay every feature map's scenarios and kept
                                                       checks on one build (default: origin/master), and
                                                       say where the map and the editor disagree
-  selftest [--sha <sha>] [--quick]                    Re-prove every case, the wrong-build check, and a
-                                                      zero-difference diff, after a smoke test of the
-                                                      documented first drive (--quick: only that, about
-                                                      3 minutes with a cached build)
+  selftest [--sha <sha>] [--quick]                    Re-prove every case, the wrong-build check, a
+                                                      zero-difference diff, and a diff of planted undo
+                                                      steps, after a smoke test of the documented first
+                                                      drive (--quick: only that, about 3 minutes with a
+                                                      cached build)
   build --sha <sha> [--patch <file>]                  Build (or check the cached build of) a commit, and
                                                       save what its page loads from the internet, so
                                                       later runs don't need it
@@ -112,10 +123,11 @@ Options:
   --keep-copies                 Keep the disposable copies of the commits
   --inject-wrong-build          Self-test for verify: serve the candidate's build for the base run
 
-Exit codes: run, paste, play, and observe 0 pass, 1 fail, 2 blocked. verify 0 verified, 1 not
-fixed, 2 needs judgment (the candidate fails only checks whose basis is assumption) or inconclusive.
-diff 0 no differences, 1 differences or broken house rules, 2 blocked. mapcheck 0 healthy, 1 drift,
-newly passing, or a problem in the map, 2 blocked. Session commands and doctor 0 ok, 2 not.`;
+Exit codes: run, paste, play, observe, undo, key, and click 0 pass, 1 fail, 2 blocked. verify 0
+verified, 1 not fixed, 2 needs judgment (the candidate fails only checks whose basis is assumption)
+or inconclusive. diff 0 no differences, 1 differences or broken house rules, 2 blocked. mapcheck 0
+healthy, 1 drift, newly passing, or a problem in the map, 2 blocked. up, screenshot, down, and
+doctor 0 ok, 2 not.`;
 
 const COMMANDS = {
     up: {
@@ -146,6 +158,7 @@ const COMMANDS = {
         positional: 'file',
         optionalPositional: true,
         values: ['session', 'selector', 'scale', 'padding'],
+        switches: ['page'],
     },
     down: { values: ['session'], switches: ['all'] },
     checks: {},
@@ -528,6 +541,21 @@ async function runOrVerify(options) {
             .join(
                 ', '
             )}. It doesn't change the outcome; add an undo or noPageErrors check to make it count.`;
+        warnings.push(text);
+        log(`Warning: ${text}`);
+    }
+
+    // On one build, an undo step the editor makes on its own while text is typed passes the undo
+    // check, so only the other build shows one coming or going.
+    const undone = undoneChanges(results.base.houseRules, results.candidate.houseRules);
+
+    if (undone) {
+        const left =
+            undone.base.change == undone.candidate.change &&
+            showTextChange(undone.base.textAfter, undone.candidate.textAfter);
+        const text = left
+            ? `One Ctrl+Z took back ${undone.base.change} on both builds, but it left "${left.base}" on the base and "${left.candidate}" on the candidate, so one Ctrl+Z went back to different text on each build. It doesn't change the outcome.`
+            : `One Ctrl+Z took back ${undone.base.change} on the base, but ${undone.candidate.change} on the candidate, so the builds take undo steps differently. It doesn't change the outcome.`;
         warnings.push(text);
         log(`Warning: ${text}`);
     }

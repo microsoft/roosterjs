@@ -1,0 +1,28 @@
+{
+    "about": "With the caret on the delimiter right before a block entity, Right moves it past the entity (adjustSelectionAroundEntityTest.ts 'Model has block entity, selection is on delimiter 1, Right'). A character typed with the caret on the delimiter right after a block entity goes on a new line right below it (entityDelimiterUtilsTest.ts 'Handle, range selection & delimiter after wrapped in block entity' and 'handleKeyDownInBlockDelimiter' > 'handle after block entity').",
+    "checks": [
+        {
+            "id": "typing-on-a-new-line-below",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[2].segments[0]",
+            "expect": { "matches": { "segmentType": "Text", "text": "After it" } }
+        },
+        {
+            "id": "entity-unchanged",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[1].entityFormat.entityType",
+            "expect": { "equals": "SampleEntity" }
+        },
+        {
+            "id": "line-above-stays-empty",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments[0].segmentType",
+            "expect": { "equals": "Br" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

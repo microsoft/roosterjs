@@ -1,0 +1,23 @@
+{
+    "about": "#3046: after an undo, Enter right after a block entity starts a line below it, so After lands below the entity. Its description says the undo reused the entity's delimiters with an outdated cached index, and that the fix makes Enter next to an entity work, so these checks are report; its test, restoreSnapshotHTMLTest.ts 'HTML with block entity at root level, need to clear index of entity delimiter', asserts only that the index is cleared. DOM checks only, since #3046's commits predate rooster's DevTools hook.",
+    "checks": [
+        {
+            "id": "after-below-the-entity",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "._E_EBlockEntityContainer ~ div",
+            "text": "After",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "entity-still-there",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "._EType_SampleEntity",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-removes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["after-below-the-entity"]
+}
