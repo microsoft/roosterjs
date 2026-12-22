@@ -65,17 +65,10 @@ export const tableProcessor: ElementProcessor<HTMLTableElement> = (
                 context
             );
             parseFormat(tableElement, context.formatParsers.dataset, table.dataset, context);
-
             addBlock(group, table);
 
             const columnPositions: (number | undefined)[] = [0];
-            const hasColGroup = processColGroup(
-                tableElement,
-                context,
-                columnPositions,
-                table.format.tableLayout == 'fixed',
-                recalculateTableSize
-            );
+            const hasColGroup = processColGroup(tableElement, context, columnPositions);
             const rowPositions: number[] = [0];
             const zoomScale = context.zoomScale || 1;
             let maxColumns = 0;
@@ -367,9 +360,7 @@ function calcSizes(positions: (number | undefined)[]): number[] {
 function processColGroup(
     table: HTMLElement,
     context: DomToModelContext,
-    result: (number | undefined)[],
-    hasFixedLayout: boolean,
-    recalculateTableSize: boolean
+    result: (number | undefined)[]
 ): boolean {
     let lastPos = 0;
     let hasColGroup = false;
@@ -388,20 +379,11 @@ function processColGroup(
                         if (colFormat.width === undefined) {
                             result.push(undefined);
                         } else {
-                            const measuredWidth =
-                                hasFixedLayout && recalculateTableSize
-                                    ? getBoundingClientRect(col).width / (context.zoomScale || 1)
-                                    : 0;
-                            // Detached responsive tables keep percentages as relative weights.
-                            const width =
-                                measuredWidth ||
-                                (hasFixedLayout && colFormat.width?.endsWith('%')
-                                    ? parseFloat(colFormat.width)
-                                    : parseValueWithUnit(
-                                          colFormat.width ?? '',
-                                          undefined /*element*/,
-                                          'px'
-                                      ));
+                            const width = parseValueWithUnit(
+                                colFormat.width ?? '',
+                                undefined /*element*/,
+                                'px'
+                            );
 
                             result.push(width + lastPos);
                             lastPos += width;

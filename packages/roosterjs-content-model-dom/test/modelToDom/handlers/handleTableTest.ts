@@ -3,9 +3,6 @@ import * as reuseCachedElement from '../../../lib/domUtils/reuseCachedElement';
 import { createModelToDomContext } from '../../../lib/modelToDom/context/createModelToDomContext';
 import { createTable } from '../../../lib/modelApi/creators/createTable';
 import { createTableCell } from '../../../lib/modelApi/creators/createTableCell';
-import { createContentModelDocument } from '../../../lib/modelApi/creators/createContentModelDocument';
-import { createDomToModelContext } from '../../../lib/domToModel/context/createDomToModelContext';
-import { tableProcessor } from '../../../lib/domToModel/processors/tableProcessor';
 import { handleTable } from '../../../lib/modelToDom/handlers/handleTable';
 import {
     DomIndexer,
@@ -47,84 +44,6 @@ describe('handleTable', () => {
             },
             ''
         );
-    });
-
-    it('renders window columns proportionally, including a merged cell', () => {
-        const table = createTable(2, {
-            width: '100%',
-            tableLayout: 'fixed',
-        });
-        table.widths = [50, 100, 50];
-        table.rows[0].cells = [createTableCell(), createTableCell(true), createTableCell()];
-        table.rows[1].cells = [createTableCell(), createTableCell(), createTableCell()];
-        const div = document.createElement('div');
-
-        handleTable(document, div, table, context, null);
-
-        const cells = div.querySelectorAll('td');
-        expect(cells[0].colSpan).toBe(2);
-        expect(cells[0].style.width).toBe('75%');
-        expect(cells[1].style.width).toBe('25%');
-        expect(cells[2].style.width).toBe('25%');
-        expect(cells[3].style.width).toBe('50%');
-        expect(Array.from(div.querySelectorAll('col')).map(col => col.style.width)).toEqual([
-            '25%',
-            '50%',
-            '25%',
-        ]);
-    });
-
-    it('does not add column tracks without a positive table width', () => {
-        [undefined, 'auto', '0px'].forEach(width => {
-            const table = createTable(1, { width, tableLayout: 'fixed' });
-            table.widths = [50, 150];
-            table.rows[0].cells = [createTableCell(), createTableCell()];
-            const div = document.createElement('div');
-
-            handleTable(document, div, table, context, null);
-
-            expect(div.querySelector('colgroup')).toBeNull();
-        });
-    });
-
-    it('does not reintroduce measured or parsed cell widths for content sizing', () => {
-        const table = createTable(1, { width: 'auto', tableLayout: 'auto', maxWidth: '100%' });
-        table.widths = [50, 150];
-        table.rows[0].cells = [
-            createTableCell(false, false, false, { width: 'auto' }),
-            createTableCell(false, false, false, { width: 'auto' }),
-        ];
-        const div = document.createElement('div');
-
-        handleTable(document, div, table, context, null);
-
-        expect(div.querySelectorAll('td')[0].style.width).toBe('auto');
-        expect(div.querySelectorAll('td')[1].style.width).toBe('auto');
-    });
-
-    it('keeps responsive column tracks through detached DOM/model round trips', () => {
-        const table = createTable(1, {
-            width: '100%',
-            tableLayout: 'fixed',
-        });
-        table.widths = [50, 150];
-        table.rows[0].cells = [createTableCell(), createTableCell()];
-        const first = document.createElement('div');
-        handleTable(document, first, table, context, null);
-        const doc = createContentModelDocument();
-        tableProcessor(doc, first.firstChild as HTMLTableElement, createDomToModelContext());
-        const parsed = doc.blocks[0];
-        expect(parsed.blockType).toBe('Table');
-
-        if (parsed.blockType == 'Table') {
-            const second = document.createElement('div');
-            handleTable(document, second, parsed, createModelToDomContext(), null);
-            expect(second.querySelector('table')?.style.width).toBe('100%');
-            expect(Array.from(second.querySelectorAll('col')).map(col => col.style.width)).toEqual([
-                '25%',
-                '75%',
-            ]);
-        }
     });
 
     it('Table with all empty rows', () => {

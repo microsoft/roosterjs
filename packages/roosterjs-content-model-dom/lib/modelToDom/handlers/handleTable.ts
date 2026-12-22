@@ -26,12 +26,6 @@ export const handleTable: ContentModelBlockHandler<ContentModelTable> = (
         return refNode;
     }
 
-    const totalWidth = table.widths.reduce((sum, width) => sum + width, 0);
-    const hasColumnTracks =
-        table.format.tableLayout == 'fixed' &&
-        totalWidth > 0 &&
-        parseFloat(table.format.width || '') > 0;
-    const usePercentWidth = hasColumnTracks && table.format.width?.endsWith('%');
     let tableNode = context.allowCacheElement ? table.cachedElement : undefined;
 
     if (tableNode) {
@@ -55,24 +49,6 @@ export const handleTable: ContentModelBlockHandler<ContentModelTable> = (
     }
 
     context.onNodeCreated?.(table, tableNode);
-
-    if (hasColumnTracks) {
-        const colGroup = doc.createElement('colgroup');
-        tableNode.appendChild(colGroup);
-
-        for (const width of table.widths) {
-            const col = doc.createElement('col');
-            colGroup.appendChild(col);
-            applyFormat(
-                col,
-                context.formatAppliers.tableColumn,
-                {
-                    width: usePercentWidth ? (width / totalWidth) * 100 + '%' : width + 'px',
-                },
-                context
-            );
-        }
-    }
 
     const tbody = doc.createElement('tbody');
     tableNode.appendChild(tbody);
@@ -149,9 +125,7 @@ export const handleTable: ContentModelBlockHandler<ContentModelTable> = (
 
                 if (!cell.cachedElement || (cell.format.useBorderBox && hasMetadata(table))) {
                     if (width > 0 && !td.style.width) {
-                        td.style.width = usePercentWidth
-                            ? (width / totalWidth) * 100 + '%'
-                            : width + 'px';
+                        td.style.width = width + 'px';
                     }
 
                     if (height > 0 && !td.style.height) {

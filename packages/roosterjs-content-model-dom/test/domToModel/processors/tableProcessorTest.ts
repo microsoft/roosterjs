@@ -78,42 +78,6 @@ describe('tableProcessor', () => {
         });
     });
 
-    it('preserves responsive fixed-layout column proportions without layout', () => {
-        context.recalculateTableSize = false;
-        const doc = createContentModelDocument();
-        const div = document.createElement('div');
-        div.innerHTML =
-            '<table style="width:100%;table-layout:fixed">' +
-            '<colgroup><col style="width:25%"><col style="width:75%"></colgroup>' +
-            '<tr><td></td><td></td></tr></table>';
-
-        tableProcessor(doc, div.firstChild as HTMLTableElement, context);
-
-        const table = doc.blocks[0];
-        expect(table.blockType).toBe('Table');
-
-        if (table.blockType == 'Table') {
-            expect(table.widths).toEqual([25, 75]);
-        }
-    });
-
-    it('measures responsive columns at their current rendered size, accounting for zoom', () => {
-        context.zoomScale = 2;
-        const doc = createContentModelDocument();
-        const div = document.createElement('div');
-        div.innerHTML =
-            '<table style="width:100%;table-layout:fixed">' +
-            '<colgroup><col style="width:25%"><col style="width:75%"></colgroup>' +
-            '<tr><td></td><td></td></tr></table>';
-
-        tableProcessor(doc, div.firstChild as HTMLTableElement, context);
-
-        const table = doc.blocks[0];
-        if (table.blockType == 'Table') {
-            expect(table.widths).toEqual([50, 50]);
-        }
-    });
-
     it('Process a regular 2*2 table', () => {
         const tableHTML =
             '<table class="tb1"><tr id="tr1"><td id="td1"></td><td id="td2"></td></tr><tr id="tr2"><td id="td3"></td><td id="td4"></td></tr></table>';
