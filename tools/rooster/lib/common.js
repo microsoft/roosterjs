@@ -8,6 +8,9 @@ const { spawnSync } = require('child_process');
 const HARNESS_VERSION = '0.2.0';
 const repoRoot = path.resolve(__dirname, '..', '..', '..');
 const personalRoot = path.join(repoRoot, '.personal', 'rooster');
+// run and verify record a clip, and Playwright records with its own ffmpeg.
+const INSTALL_FFMPEG =
+    "Install Playwright's ffmpeg with node node_modules/playwright-core/cli.js install ffmpeg.";
 
 /**
  * A run that couldn't validly happen. It's reported as blocked, never as a pass or a fail.
@@ -199,6 +202,88 @@ function harnessTree() {
     return treeId(root);
 }
 
+/**
+ * Text on one line: whitespace collapsed, ends trimmed. An undo comparison reads text this way.
+ */
+function oneLine(text) {
+    return (text || '').replace(/\s+/g, ' ').trim();
+}
+
+function clip(text, length = 60) {
+    const value = String(text);
+    return value.length > length ? value.slice(0, length - 1) + '…' : value;
+}
+
+/**
+ * The part of the text that changed, with a little context, on one line; null when the two read
+ * the same on one line (only line breaks or spaces changed).
+ */
+function showTextChange(baseText, candidateText) {
+    const a = oneLine(baseText);
+    const b = oneLine(candidateText);
+
+    if (a == b) {
+        return null;
+    }
+
+    let start = 0;
+    let endA = a.length;
+    let endB = b.length;
+
+    while (start < a.length && start < b.length && a[start] == b[start]) {
+        start++;
+    }
+    while (endA > start && endB > start && a[endA - 1] == b[endB - 1]) {
+        endA--;
+        endB--;
+    }
+
+    const from = Math.max(0, start - 20);
+    const piece = (text, end) => {
+        const to = Math.min(text.length, Math.max(end, start) + 20);
+        return clip(`${from ? '…' : ''}${text.slice(from, to)}${to < text.length ? '…' : ''}`, 80);
+    };
+
+    return { base: piece(a, endA), candidate: piece(b, endB) };
+}
+
+/**
+ * Why a page that records a clip didn't open, from its error's first line, with how to install
+ * Playwright's ffmpeg when that's what's missing.
+ */
+function describeRecordingProblem(problem) {
+    return /ffmpeg/i.test(problem) ? `${problem}. ${INSTALL_FFMPEG}` : `${problem}.`;
+}
+
+/**
+ * What one Ctrl+Z took back on a base and a candidate, from each one's undoRestores house rule,
+ * when it differs: a different change, such as a step on one build and an undo step the editor took
+ * on its own on the other (see Demo.ownUndoStep), or, from the same text, the same kind of change
+ * that left different text, such as one more of the editor's own steps in the same part. Returns
+ * { base, candidate }, each { change, textAfter }, or null when they're the same, or when either
+ * side's rule didn't pass or didn't check: then what that Ctrl+Z took back isn't known.
+ */
+function undoneChanges(baseRules, candidateRules) {
+    const undone = rules =>
+        rules && rules.undoRestores && rules.undoRestores.ok === true && rules.undoRestores.change
+            ? rules.undoRestores
+            : null;
+    const base = undone(baseRules);
+    const candidate = undone(candidateRules);
+    const differs =
+        !!base &&
+        !!candidate &&
+        (base.change != candidate.change ||
+            (base.textBefore === candidate.textBefore && base.textAfter !== candidate.textAfter));
+
+    return differs
+        ? {
+              base: { change: base.change, textAfter: base.textAfter },
+              candidate: { change: candidate.change, textAfter: candidate.textAfter },
+          }
+        : null;
+}
+
 module.exports = {
     HARNESS_VERSION,
     repoRoot,
@@ -219,4 +304,9 @@ module.exports = {
     assertFreshDir,
     createLogger,
     getHarnessInfo,
+    oneLine,
+    clip,
+    showTextChange,
+    describeRecordingProblem,
+    undoneChanges,
 };

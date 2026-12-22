@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { normalizeSteps } = require('./steps');
+const { normalizeSteps, macKeyWarnings } = require('./steps');
 const { sha256, UsageError } = require('./common');
 
 const SAMPLE_EXTENSIONS = ['.html', '.htm', '.json'];
@@ -154,7 +154,8 @@ function wordCopyWarnings(html) {
  * "steps": [...] }. It pastes the clipboard sample first, if it names one (a path relative to the
  * scenario), then takes the steps like a user: click, key, type, and drag (see steps.js). Results
  * name it by its file (fileSha256) and by the clipboard it pastes (clipboardSha256, null when it
- * pastes nothing), and its warnings are the pasted sample's.
+ * pastes nothing), and its warnings are the pasted sample's, plus one for each key that acts
+ * differently on a Mac (see macKeyWarnings).
  */
 function loadScenario(data, sample, root) {
     const unknown = Object.keys(data).filter(key => !SCENARIO_FIELDS.includes(key));
@@ -184,7 +185,7 @@ function loadScenario(data, sample, root) {
         steps,
         paste,
         clipboardSha256: paste ? paste.clipboardSha256 : null,
-        warnings: paste ? paste.warnings : [],
+        warnings: [...(paste ? paste.warnings : []), ...macKeyWarnings(steps)],
     };
 }
 
