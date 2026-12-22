@@ -1,0 +1,10 @@
+{
+    "about": "Type Hi @ab and press Enter to pick a mention. Press Shift+Left once, which selects the whole mention, then type Bob Smith over it. Typing over a selection is two undo steps, so the scenario types two words, and the house rule's Ctrl+Z undoes the second.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi @ab" },
+        { "key": "Enter" },
+        { "key": "Shift+ArrowLeft" },
+        { "type": "Bob Smith" }
+    ]
+}

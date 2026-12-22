@@ -1,0 +1,35 @@
+{
+    "about": "Shift+Left selects the whole inline entity (adjustSelectionAroundEntityTest.ts 'Model has inline entity, selection is on delimiter 2, Shift+Left, reverted'), and cut deletes the selection (CopyPastePluginTest.ts 'Cut |' > 'Selection not Collapsed'). A copy drops contenteditable from a read-only element (CopyPastePluginTest.ts 'onNodeCreated with readonly element'), and a new read-only entity gets it back (EntityPluginTest.ts 'Has changedEntities parameter'). No test cuts an entity and pastes it back, so that one mention comes back with the same text is an assumption, and so is its new id: the cut one stays in EntityPlugin's map, marked deleted, and no test covers whether its id still counts as taken.",
+    "checks": [
+        {
+            "id": "one-mention-back",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "segmentType": "Entity" },
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "pasted-mention-read-only",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "._EType_TEST_ENTITY",
+            "expect": { "count": 1, "attributes": { "contenteditable": "false" } }
+        },
+        {
+            "id": "pasted-mention-gets-a-new-id",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "._EId_TEST_ENTITY_1",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "same-text-as-before",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "._EType_TEST_ENTITY",
+            "expect": { "equals": "@ab item 1" }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,28 @@
+{
+    "about": "Backspace at the start of an empty line right after a block entity deletes the whole entity and leaves the caret on its line (deleteCollapsedSelectionTest.ts 'Single selection marker after entity, no callback'), so Next is typed on that line.",
+    "checks": [
+        {
+            "id": "entity-gone",
+            "kind": "model",
+            "basis": "map",
+            "where": { "blockType": "Entity" },
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "typing-on-the-same-line",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[1].segments[0]",
+            "expect": { "matches": { "segmentType": "Text", "text": "Next" } }
+        },
+        {
+            "id": "two-lines-left",
+            "kind": "model",
+            "basis": "map",
+            "where": { "blockType": "Paragraph" },
+            "expect": { "count": 2 }
+        },
+        { "id": "one-undo-removes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
