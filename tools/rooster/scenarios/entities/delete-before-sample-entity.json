@@ -1,0 +1,9 @@
+{
+    "about": "Press Ctrl+M, which leaves the caret on the line above the entity, and press Delete. One Delete deletes the whole entity, and the caret stays on its line. Then type Next there. The demo's sample adds an empty span each time it fills in an entity, so after Ctrl+Z brings the entity back, its HTML differs; the scenario ends by typing so the house rule's Ctrl+Z has a change it can check.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "key": "Control+m" },
+        { "key": "Delete" },
+        { "type": "Next" }
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "about": "Type Hi @ab and press Enter to pick a mention. Press Shift+Left once to select the whole mention, cut it with Ctrl+X, and paste it right back with Ctrl+V. The cut takes the mention out, and the paste brings it back as one read-only mention with an id of its own, TEST_ENTITY_1.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi @ab" },
+        { "key": "Enter" },
+        { "key": "Shift+ArrowLeft" },
+        { "key": "ControlOrMeta+x" },
+        { "key": "ControlOrMeta+v" }
+    ]
+}

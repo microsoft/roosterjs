@@ -1,0 +1,25 @@
+{
+    "about": "#2896: when a format change selects an entity, its plugin can offer parts of it for formatting, and only those parts change (formatSegmentWithContentModelTest.ts 'doc with entity selection, plugin returns formattable root'). That the demo's sample offers its Count text and not its button comes from #2896's own change to the sample, so these checks are report. Before #2896, neither the editor nor the sample did this, so Count: 0 stayed as it was. The scenario ends by typing Done, since one Ctrl+Z doesn't take the bold off the entity's text (undo-bold-inside-sample-entity). DOM checks only, since #2896's commits predate rooster's DevTools hook.",
+    "checks": [
+        {
+            "id": "count-text-bold",
+            "kind": "css",
+            "basis": "report",
+            "selector": "._EType_SampleEntity span",
+            "text": "Count: 0",
+            "effective": true,
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "button-not-bold",
+            "kind": "css",
+            "basis": "report",
+            "selector": "._EType_SampleEntity button",
+            "effective": true,
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-removes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["count-text-bold"]
+}

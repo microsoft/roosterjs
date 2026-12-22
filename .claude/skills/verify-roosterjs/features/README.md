@@ -80,7 +80,7 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 -   🟢 [tables](tables.md), 12 scenarios and four past fixes caught: Insert and format tables, including a total row and last column; shade, border, merge, split, insert and delete rows and columns, set cell size, distribute rows and columns, and align. `api/table/`.
 -   🟢 [table-edit](table-edit.md), 18 scenarios and four past fixes caught: Use hover handles to insert rows and columns, resize, move, and select rows or columns. `plugins/tableEdit/`. Platform: touch.
 -   ⬜ horizontal-lines: Insert a horizontal line (Insert tab), then click it and resize it with its handles or the arrow keys. `api/block/insertHorizontalLine.ts`, `plugins/horizontalLineEdit/`.
--   ⬜ entities: Embedded content the editor treats as one unit (demo SampleEntity plugin; API Playground Insert Entity). `api/entity/`, `core/corePlugin/entity/`.
+-   🟢 [entities](entities.md), 14 scenarios, two past fixes and one past change caught: Embedded content the editor treats as one unit: the demo's SampleEntity block (Ctrl+M) and the `@` picker's mention; type and press Enter next to one, delete it whole, select, cut, copy, paste, and undo. `api/entity/`, `core/corePlugin/entity/`.
 
 ### Automatic formatting and pickers
 

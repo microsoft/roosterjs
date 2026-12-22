@@ -1,0 +1,20 @@
+{
+    "about": "With the caret right after an inline entity, Shift+Left selects the whole entity (adjustSelectionAroundEntityTest.ts 'Model has inline entity, selection is on delimiter 2, Shift+Left, reverted'), and deleting a selected entity removes it as an overwrite (deleteSegmentTest.ts 'paragraph has segments, deleting entity, has context, backward, has selection'), so the typed text replaces the mention.",
+    "checks": [
+        {
+            "id": "mention-replaced",
+            "kind": "model",
+            "basis": "map",
+            "where": { "segmentType": "Entity" },
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "typed-text-in-its-place",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Hi Bob Smith" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
