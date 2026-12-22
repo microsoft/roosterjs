@@ -34,8 +34,6 @@ export function autoFitTable(
             }
             delete format.minWidth;
             delete format.maxWidth;
-            format.wordBreak = 'normal';
-            format.overflowWrap = 'normal';
         }
     }
 }

@@ -40,8 +40,7 @@ describe('autoFitTable', () => {
         expect(table.rows[0].cells[0].format).toEqual({
             useBorderBox: true,
             width: 'auto',
-            wordBreak: 'normal',
-            overflowWrap: 'normal',
+            wordBreak: 'break-all',
         });
         expect(table.rows[0].cells[0].cachedElement).toBeUndefined();
     });
@@ -65,6 +64,20 @@ describe('autoFitTable', () => {
             tableLayout: 'fixed',
         });
         expect(table.widths).toEqual([50, 150]);
+    });
+
+    (['autoFitContents', 'autoFitWindow', 'fixedColumnWidth'] as const).forEach(operation => {
+        it('preserves explicit and inherited wrapping when applying ' + operation, () => {
+            const explicitFormat = table.rows[0].cells[0].format;
+            explicitFormat.overflowWrap = 'anywhere';
+
+            autoFitTable(table, operation);
+
+            expect(table.rows[0].cells[0].format.wordBreak).toBe('break-all');
+            expect(table.rows[0].cells[0].format.overflowWrap).toBe('anywhere');
+            expect(table.rows[0].cells[1].format.wordBreak).toBeUndefined();
+            expect(table.rows[0].cells[1].format.overflowWrap).toBeUndefined();
+        });
     });
 
     describe('rendered sizing', () => {
@@ -138,6 +151,19 @@ describe('autoFitTable', () => {
             expect(roundTripped.offsetWidth).toBeLessThanOrEqual(600);
         });
 
+        it('inherits wrapping for long unbroken content in window sizing', () => {
+            appendText(2, 'x'.repeat(200));
+            autoFitTable(table, 'autoFitWindow');
+
+            const rendered = render();
+            const cell = rendered.rows[0].cells[2];
+
+            expect(cell.style.wordBreak).toBe('');
+            expect(cell.style.overflowWrap).toBe('');
+            expect(cell.scrollWidth).toBeLessThanOrEqual(cell.clientWidth);
+            expect(cell.offsetHeight).toBeGreaterThan(50);
+        });
+
         it('keeps merged first-row column proportions responsive through conversion', () => {
             table.rows[0].cells[1].spanLeft = true;
             autoFitTable(table, 'autoFitWindow');
@@ -179,12 +205,14 @@ describe('autoFitTable', () => {
                 widths
             );
             expect(expanded.offsetHeight).toBeGreaterThan(height);
+            const expandedHeight = expanded.offsetHeight;
 
             reparse();
             appendText(2, 'x'.repeat(200));
-            const overflowing = render().rows[0].cells[2];
-            expect(overflowing.offsetWidth).toBe(widths[2]);
-            expect(overflowing.scrollWidth).toBeGreaterThan(overflowing.clientWidth);
+            const wrapped = render().rows[0].cells[2];
+            expect(wrapped.offsetWidth).toBe(widths[2]);
+            expect(wrapped.scrollWidth).toBeLessThanOrEqual(wrapped.clientWidth);
+            expect(wrapped.offsetHeight).toBeGreaterThan(expandedHeight);
         });
     });
 });
