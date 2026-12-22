@@ -9,5 +9,8 @@
         },
         { "id": "one-undo-removes-the-x", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "x-replaces-the-selection": ".claude/skills/verify-roosterjs/features/context-menus.md#driving-it-with-rooster"
+    }
 }

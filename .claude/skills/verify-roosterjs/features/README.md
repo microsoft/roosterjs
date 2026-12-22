@@ -24,7 +24,7 @@ Inside a page, ✅ marks evidence, not a status: next to an expected result, a r
 
 -   Act like a user: real clicks, keys, and clipboard, through the ribbon, menus, and shortcuts a person would use.
 -   Read editor state only after the user action: the DOM and its computed styles, the Content Model pane, or Format State.
--   Never create the symptom by calling editor APIs. API Playground panes replay fixtures; they don't prove the user path.
+-   Never create the symptom by calling editor APIs. API Playground panes replay fixtures; they don't prove the user path. Find and Replace is the exception: it's the demo's find bar, which a person types into and clicks, and it calls `find`, `moveHighlight`, and `replace` as a host's find bar would ([find-replace](find-replace.md)).
 -   Keep fixtures public-safe: no customer content, credentials, or internal links.
 -   Put temporary files, captured clipboard data, and screenshots in the repo-root `.personal/` folder, which is gitignored (`.github/copilot-instructions.md`).
 
@@ -43,10 +43,10 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 ### Typing and editing
 
 -   🟢 [typing](typing.md), 21 scenarios and four past fixes caught: Type text and press Enter, Backspace, Delete, or Tab in paragraphs, lists, and tables. `plugins/edit/`. Platform: Android, Mac.
--   ⬜ shortcuts: Ctrl+B, I, and U, clear format, undo and redo, bullets and numbering, font size, list indent. `plugins/shortcut/`. Platform: Mac (Cmd).
--   ⬜ undo-redo: Undo and redo edits (the demo's Undo Snapshots pane shows the stack). `core/corePlugin/undo/`, `core/command/undo/`, `core/command/redo/`. Platform: Mac.
+-   🟢 [shortcuts](shortcuts.md), 11 scenarios and two past fixes caught: Which keys fire which command: Ctrl+B, I, and U, clear format, undo and redo, bullets and numbering, font size, list indent. What each command does belongs to its own area, such as [undo-redo](undo-redo.md). `plugins/shortcut/`. Platform: Mac (Cmd).
+-   🟢 [undo-redo](undo-redo.md), 14 scenarios and two past fixes caught: Undo and redo edits with Ctrl+Z and Ctrl+Y or Ctrl+Shift+Z (Cmd+Z and Cmd+Shift+Z on Mac), or Undo and Redo at the right end of the row of tabs; the demo's Undo Snapshots pane shows the stack. `core/corePlugin/undo/`, `core/command/undo/`, `core/command/redo/`. Platform: Mac.
 -   🟢 [selection](selection.md), 12 scenarios and four past fixes caught: Select text, table cells, and images with the mouse and keyboard. `core/corePlugin/selection/`. Platform: Safari.
--   ⬜ pending-format: Turn on bold or pick a font with nothing selected, then type; new text uses the default format. `core/corePlugin/format/`. Platform: Android IME.
+-   🟢 [pending-format](pending-format.md), 13 scenarios and one past fix caught: Turn on bold or pick a font with nothing selected, then type; new text uses the default format. `core/corePlugin/format/`. Platform: Android IME.
 -   ⬜ ime: Compose text with an IME, such as CJK input or a mobile keyboard. `core/corePlugin/domEvent/DOMEventPlugin.ts`. Platform: Android; partly manual.
 -   ⬜ touch: Tap to place the caret; double-tap to select a word. `plugins/touch/`. Platform: touch devices; partly manual.
 
@@ -54,27 +54,27 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 
 -   🟢 [paste](paste.md), eight cases: Paste with Ctrl+V, the ribbon, or the paste-options button; content from Word, Excel, PowerPoint, OneNote, Google Sheets, and Word Online is cleaned up for its source. `core/command/paste/`, `plugins/paste/`, `react/pasteOptions/`. Platform: Android, Safari.
 -   🟢 [copy-cut](copy-cut.md), 16 scenarios and three past fixes caught: Copy and cut selected content. `core/corePlugin/copyPaste/`, `core/command/cutCopy/`. Platform: Safari.
--   ⬜ drag-drop: Drag content into or within the editor; dropped HTML is sanitized. `plugins/dragAndDrop/`. Partly manual for files dragged from the OS.
+-   🟢 [drag-drop](drag-drop.md), 10 scenarios and four past fixes caught: Drag content into, within, and out of the editor; dropped HTML is sanitized. `plugins/dragAndDrop/`. Partly manual for files dragged from the OS.
 -   🟢 [markdown-typing](markdown-typing.md), 12 scenarios and one past fix caught: Type `*bold*`, `_italic_`, `~strike~`, or `` `code` `` and get the formatting. `plugins/markdown/`.
 -   🟢 [markdown-convert](markdown-convert.md), 12 samples and four past fixes caught: Turn Markdown into editor content and back (the demo's Markdown Editor pane). `markdown/`.
--   ⬜ export: Export content as HTML or plain text (title bar Export). `core/command/exportContent/`.
+-   🟢 [export](export.md), 7 scenarios: Export content as HTML or plain text (title bar Export); the editor stays as it was, and the export window is checked by hand. `controlsV2/demoButtons/exportContentButton.ts`, `core/command/exportContent/`, `dom/modelToText/`.
 
 ### Text formatting (Text tab)
 
 -   🟢 [text-style](text-style.md), 13 scenarios and one past fix caught: Bold, italic, underline, strikethrough, superscript, subscript, and change case. `api/segment/`.
 -   🟢 [font-and-color](font-and-color.md), 10 scenarios and one past fix caught: Font, font size (set, grow, shrink), text color, and highlight color. `api/segment/`.
 -   🟢 [clear-format](clear-format.md), 8 scenarios and one past fix caught: Remove formatting from the selection. `api/format/clearFormat.ts`.
--   ⬜ format-painter: Copy formatting onto other text (demo sample). `controlsV2/plugins/FormatPainterPlugin.ts`.
+-   🟢 [format-painter](format-painter.md), 12 scenarios and three past fixes caught: Copy formatting onto other text (demo sample). `controlsV2/plugins/FormatPainterPlugin.ts`, `api/segment/applySegmentFormat.ts`.
 
 ### Paragraphs and lists (Paragraph tab)
 
 -   🟢 [paragraph-layout](paragraph-layout.md), 13 scenarios and two past fixes caught: Alignment, LTR or RTL direction, indent and outdent, line spacing, and space before and after. `api/block/`.
--   ⬜ block-styles: Headings, block quote, and code. `api/block/`, `api/segment/toggleCode.ts`.
+-   🟢 [block-styles](block-styles.md), 14 scenarios and two past fixes caught: Headings, block quote, and code, and what Enter and Backspace do at a heading's or a quote's edges. `api/block/`, `api/segment/toggleCode.ts`, `plugins/edit/deleteSteps/deleteEmptyQuote.ts`.
 -   🟢 [lists](lists.md), 15 scenarios and four past fixes caught: Bulleted and numbered lists, list styles, list level, and start number. `api/list/`.
 
 ### Links, images, tables, and other inserted content
 
--   ⬜ links: Insert and remove links; hover shows a tooltip; Ctrl+click (Cmd+click on Mac) opens the link. `api/link/`, `plugins/hyperlink/`. Platform: Mac.
+-   🟢 [links](links.md), 14 scenarios and four past fixes caught: Insert, edit, and remove links; hover shows a tooltip; Ctrl+click (Cmd+click on Mac) opens the link. `api/link/`, `plugins/hyperlink/`. Platform: Mac.
 -   🟢 [images](images.md), 13 scenarios and two past fixes caught: Insert and change images; set size, text wrap, border, shadow, and alt text. `api/image/`.
 -   🟢 [image-edit](image-edit.md), 10 scenarios and three past fixes caught: Resize, rotate, crop, and flip an image. `plugins/imageEdit/`. Platform: touch, Safari.
 -   🟢 [tables](tables.md), 12 scenarios and four past fixes caught: Insert and format tables, including a total row and last column; shade, border, merge, split, insert and delete rows and columns, set cell size, distribute rows and columns, and align. `api/table/`.
@@ -85,24 +85,24 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 ### Automatic formatting and pickers
 
 -   🟢 [auto-format](auto-format.md), 14 scenarios and four past fixes caught: As you type, get bullets, numbering, links, phone and email links, hyphens, fractions, ordinals, horizontal lines, and text direction. `plugins/autoFormat/`.
--   ⬜ custom-replace: Replace typed strings, such as `;)` with an emoji. `plugins/customReplace/`.
+-   🟢 [custom-replace](custom-replace.md), 10 scenarios: Replace typed strings, such as `;)` with an emoji. `plugins/customReplace/`.
 -   🟢 [picker](picker.md), 13 scenarios and one past fix caught: A trigger character opens a picker (demo sample: `@`). `plugins/picker/`, `controlsV2/plugins/SamplePickerPlugin.tsx`.
 -   🟢 [emoji](emoji.md), 12 scenarios: Typing `:` opens an emoji picker, built on the picker plugin. `react/emoji/`.
 
 ### Find, menus, and editor UI
 
--   ⬜ find-replace: Find and replace text (API Playground Find and Replace). `plugins/findReplace/`.
--   ⬜ context-menus: Right-click menus for lists, tables, and images. `react/contextMenu/`, `plugins/contextMenuBase/`, `core/corePlugin/contextMenu/`.
+-   🟢 [find-replace](find-replace.md), 12 scenarios: Find text as you type, step through the matches, and replace one or all (API Playground Find and Replace). `plugins/findReplace/`.
+-   🟢 [context-menus](context-menus.md), 16 scenarios, two past fixes and one past change caught: Right-click menus for lists, tables, and images; Shift+F10 or the Menu key opens them from the keyboard. `react/contextMenu/`, `plugins/contextMenuBase/`, `core/corePlugin/contextMenu/`. Platform: Safari, touch.
 -   🟢 [ribbon-ui](ribbon-ui.md), 13 scenarios and two past fixes caught: Ribbon buttons, color picker, and input dialogs. `react/ribbon/`, `react/colorPicker/`, `react/inputDialog/`.
--   ⬜ watermark: Placeholder text in an empty editor. `plugins/watermark/`.
+-   🟢 [watermark](watermark.md), 9 scenarios: Placeholder text in an empty editor that hides when there's content and comes back when it's empty again. `plugins/watermark/`.
 
 ### Editor-wide behavior
 
 -   🟢 [dark-mode](dark-mode.md), 10 scenarios and two past changes caught: Switch to dark mode and back (title bar Dark Mode). `core/editor/Editor.ts` (`setDarkModeState`), `packages/roosterjs-color-utils/`.
--   ⬜ zoom: Zoom the editor (title bar Zoom scales it and fires `zoomChanged`). `controlsV2/demoButtons/zoomButton.ts`.
+-   🟢 [zoom](zoom.md), 14 scenarios and one past fix caught: Zoom the editor (title bar Zoom scales it and fires `zoomChanged`); image, table, and horizontal line handles and scrolling the caret into view keep working at 50% to 200%. `controlsV2/demoButtons/zoomButton.ts`, `plugins/pluginUtils/DragAndDrop/`, `dom/domUtils/scrollRectIntoView.ts`.
 -   🟢 [announcements](announcements.md), 14 scenarios and three past fixes caught: Screen reader announcements, such as table selection and list auto-correct. `plugins/announce/`, `core/coreApi/announce/`.
--   ⬜ hidden-properties: Hidden properties, such as undeletable links, survive a reset from HTML (demo Undeleteable Text preset). `plugins/hiddenProperty/`.
--   ⬜ logical-root: Edit inside a logical root or a shadow root (demo Logical Root preset). `core/coreApi/setLogicalRoot/`, experimental `ShadowDom`.
+-   🟢 [hidden-properties](hidden-properties.md), 10 scenarios and two past changes caught: Hidden properties, such as undeletable links, survive a reset from HTML (demo Undeleteable Text preset). `plugins/hiddenProperty/`.
+-   🟢 [logical-root](logical-root.md), 11 scenarios: Edit inside a logical root, the one part of the editor a host makes editable (demo Logical Root preset). `core/coreApi/setLogicalRoot/`.
 -   ⬜ popout: Keep editing in a separate window (title bar Open in a separate window; demo). `controlsV2/demoButtons/popoutButton.ts`.
 -   ⬜ legacy-adapter: Run legacy plugins through `EditorAdapter`. `packages/roosterjs-editor-adapter/`.
 

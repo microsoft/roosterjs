@@ -19,5 +19,9 @@
         },
         { "id": "one-undo-takes-back-the-last-change", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "a1-and-b1-merged": ".claude/skills/verify-roosterjs/features/context-menus.md#driving-it-with-rooster",
+        "merged-cell-has-both-texts": ".claude/skills/verify-roosterjs/features/context-menus.md#driving-it-with-rooster"
+    }
 }
