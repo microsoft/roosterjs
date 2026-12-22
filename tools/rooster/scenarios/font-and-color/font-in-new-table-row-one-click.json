@@ -1,5 +1,5 @@
 {
-    "about": "Like font-in-new-table-row, but with one click straight into the new row's first cell, while Insert below still has the new row selected, then type \"New\" and press Enter. On master the click selects the cell's contents, so \"New\" replaces the paragraph that carries the 20pt font and comes out 11pt; _checks/font-in-new-table-row-one-click-keeps-font.json assumes it gets the row's 20pt instead, and fails on master on purpose. Typing over a selection takes an undo step of its own before the typed text, which rooster doesn't follow, so the scenario ends with Enter.",
+    "about": "Like font-in-new-table-row, but with one click straight into the new row's first cell, while Insert below still has the new row selected, then type \"New\" and press Enter. On master the click selects the cell's contents, so \"New\" replaces the paragraph that carries the 20pt font and comes out 11pt; _checks/font-in-new-table-row-one-click-keeps-font.json assumes it gets the row's 20pt instead, and fails on master on purpose. After typing over a selection, one Ctrl+Z leaves the selection deleted (see the typing map's Gotchas), so the scenario ends with Enter.",
     "steps": [
         { "click": { "label": "Table" } },
         { "click": { "selector": "#RoosterJsContentDiv" } },
