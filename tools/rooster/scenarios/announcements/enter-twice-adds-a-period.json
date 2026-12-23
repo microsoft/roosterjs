@@ -1,0 +1,9 @@
+{
+    "about": "Type Hello and press Enter twice. Each Enter announces New line, and since the second announcement is the same text again, the editor adds a period to it: New line.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        { "key": "Enter" },
+        { "key": "Enter" }
+    ]
+}

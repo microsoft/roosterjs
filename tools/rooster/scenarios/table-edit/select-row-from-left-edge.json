@@ -1,0 +1,16 @@
+{
+    "about": "Insert a 3x3 table from the ribbon, type A1, Tab past B1 and C1, and type A2. Point at A2's left edge, 1px in, which shows a thin bar outside the table's left edge for each row. Click the bar for the second row: the whole row is selected.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "key": "Tab" },
+        { "key": "Tab" },
+        { "type": "A2" },
+        { "hover": { "cell": [1, 0], "at": [1, 10] } },
+        { "click": { "selector": "div[style*='pointer-events: auto']", "nth": 1 } }
+    ]
+}

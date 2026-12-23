@@ -1,0 +1,22 @@
+{
+    "about": "#3231 (fixed by #3234): dragging the right border of a cell that spans two columns resizes that cell and the next one. The report: 'Resize this table column, depends on where to drag, it may not moving, or move some other cell', because the cell's index in the row isn't its column. #3234's description: set this cell's width to its two columns' widths added, and take the change from the next cell. So the wide cell grows by the drag, 124px to 154px, and the next cell narrows by the same, 108px to 78px. The undo check undoes the drag.",
+    "checks": [
+        {
+            "id": "wide-cell-grows-by-the-drag",
+            "kind": "css",
+            "basis": "report",
+            "selector": "td[colspan]",
+            "expect": { "width": { "min": "153px", "max": "155px" } }
+        },
+        {
+            "id": "next-cell-narrows-by-the-drag",
+            "kind": "css",
+            "basis": "report",
+            "selector": "td:not([colspan])",
+            "expect": { "width": { "min": "77px", "max": "79px" } }
+        },
+        { "id": "one-undo-undoes-the-drag", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["wide-cell-grows-by-the-drag", "next-cell-narrows-by-the-drag"]
+}

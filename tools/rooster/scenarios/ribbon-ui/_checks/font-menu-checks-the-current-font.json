@@ -1,0 +1,32 @@
+{
+    "about": "Courier New from Font sets the selected text's font (setFontNameTest.ts, the first 'With selection', on text with no font of its own). The reopened Font menu checks the item whose name is the first font in the selection's family list ('Courier New',monospace), through fontButton.ts's getSelectedItemKey. Nothing tests the menu's check mark, so those checks are assumptions.",
+    "checks": [
+        {
+            "id": "hello-in-courier-new",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "text": "Hello",
+            "effective": true,
+            "expect": { "fontFamily": "\"Courier New\", monospace" }
+        },
+        {
+            "id": "one-item-checked",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": ".ms-ContextualMenu [role='menuitemcheckbox'][aria-checked='true']",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "courier-new-checked",
+            "kind": "text",
+            "basis": "assumption",
+            "page": true,
+            "selector": ".ms-ContextualMenu [role='menuitemcheckbox'][aria-checked='true']",
+            "expect": { "equals": "Courier New" }
+        },
+        { "id": "one-undo-takes-the-font-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

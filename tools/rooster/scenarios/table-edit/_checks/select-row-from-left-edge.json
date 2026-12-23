@@ -1,0 +1,28 @@
+{
+    "about": "A click on a row's bar selects that whole row: the press selects the row under the pointer (tableRowColumnSelectorTest.ts 'should calculate correct start index for row selection' and 'should create correct initial selection for row'), and letting go keeps that row selected ('should restore initial selection when current selection is not table'). Selecting takes no undo snapshot, so the undo check undoes typing A2.",
+    "checks": [
+        {
+            "id": "three-cells-selected",
+            "kind": "model",
+            "basis": "map",
+            "where": { "blockGroupType": "TableCell", "isSelected": true },
+            "expect": { "count": 3 }
+        },
+        {
+            "id": "a2-selected",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].rows[1].cells[0].isSelected",
+            "expect": { "equals": true }
+        },
+        {
+            "id": "c2-selected",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].rows[1].cells[2].isSelected",
+            "expect": { "equals": true }
+        },
+        { "id": "one-undo-removes-a2", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

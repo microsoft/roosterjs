@@ -1,0 +1,15 @@
+{
+    "about": "#2940: 'If table has style width, resize may not work since its whole width is not changed. Fix it by setting the table width if it exists.' So dragging the last column's right border 30px right widens the table by 30px, 360px to 390px. Before #2940, the table keeps its 360px, so the browser squeezes A1 and B1 to make room for the last column, and the border lands short of the pointer. The undo check undoes the drag.",
+    "checks": [
+        {
+            "id": "table-grows-by-the-drag",
+            "kind": "css",
+            "basis": "report",
+            "selector": "table",
+            "expect": { "width": "390px" }
+        },
+        { "id": "one-undo-undoes-the-drag", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["table-grows-by-the-drag"]
+}

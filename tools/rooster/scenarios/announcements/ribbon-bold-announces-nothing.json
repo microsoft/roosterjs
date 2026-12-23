@@ -1,0 +1,17 @@
+{
+    "about": "Type Hello, select it with Shift+ArrowLeft, and click the ribbon's Bold. Hello turns bold, and nothing is announced: only the shortcut asks for an announcement.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Bold" } }
+    ]
+}

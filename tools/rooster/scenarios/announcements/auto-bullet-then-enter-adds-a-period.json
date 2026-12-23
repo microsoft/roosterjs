@@ -1,0 +1,8 @@
+{
+    "about": "Type * and a space, which makes a bulleted list and announces Auto corrected Bullet, then Item, and press Enter. The new item announces Auto corrected Bullet again, so the editor adds a period to it (#2745).",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "* Item" },
+        { "key": "Enter" }
+    ]
+}

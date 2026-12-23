@@ -1,0 +1,18 @@
+{
+    "about": "Select Hello with Shift+ArrowLeft, open Text color, and press Escape. The picker closes without a color, and the focus goes back to the Text color button.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Text color" } },
+        { "key": "Escape" }
+    ]
+}

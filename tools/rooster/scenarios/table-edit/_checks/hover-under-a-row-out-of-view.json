@@ -1,0 +1,24 @@
+{
+    "about": "#3259: the insert-row button doesn't show for a cell whose top is outside the editor's visible area (tableInserterTest.ts 'should return null when table cell is outside the top of viewport'). Before #3259, it showed on the tall row's bottom border. The corner square shows that the hover reached the table: TableResizer.ts shows it whenever the table's bottom is in view, but no test covers a table whose top is out of view, so that check is an assumption. The undo check undoes the paste.",
+    "checks": [
+        {
+            "id": "no-insert-row-button",
+            "kind": "dom",
+            "basis": "map",
+            "page": true,
+            "selector": "#horizontalInserter",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "corner-square-shows",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": "#_Table_Resizer",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-undoes-the-paste", "kind": "undo", "expect": { "empty": true } },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["no-insert-row-button"]
+}

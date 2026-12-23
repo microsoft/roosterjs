@@ -1,0 +1,24 @@
+{
+    "about": "Ctrl+B makes the selected Hello bold (toggleBoldTest.ts 'With selection'), and the format state the ribbon reads then has isBold (retrieveModelFormatStateTest.ts 'Single selection'). The Bold button draws that as Fluent UI's pressed look, the is-checked class. Nothing tests the ribbon's own drawing (roosterjs-react has no tests), so that check is an assumption.",
+    "checks": [
+        {
+            "id": "hello-bold",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "text": "Hello",
+            "effective": true,
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "bold-button-pressed",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": "button[aria-label='Bold'].is-checked",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-takes-the-bold-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

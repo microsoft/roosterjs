@@ -1,0 +1,8 @@
+{
+    "about": "Paste #3231's table: one row with a cell that spans two columns, 124px wide, and a 108px cell. Point inside the wide cell, 10px from its right edge, which shows a resize bar on its right border, and drag the bar 30px right. Since #3234, the wide cell grows to 154px and the next cell narrows to 78px.",
+    "paste": "_colspan-row.html",
+    "steps": [
+        { "hover": { "cell": [0, 0], "at": [-10, 10] } },
+        { "drag": { "from": { "selector": "#verticalResizer" }, "by": [30, 0] } }
+    ]
+}

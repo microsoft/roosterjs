@@ -1,0 +1,15 @@
+{
+    "about": "ArrowDown from B1 into B2, the last cell of a 2x2 table, announces announceOnFocusLastCell (SelectionPluginTest.ts 'From Range, Press Down', this case), which the demo words Warning, pressing tab here adds an extra row.",
+    "checks": [
+        {
+            "id": "warns-about-tab",
+            "kind": "text",
+            "basis": "map",
+            "page": true,
+            "selector": "body > div[aria-live]",
+            "expect": { "equals": "Warning, pressing tab here adds an extra row." }
+        },
+        { "id": "one-undo-takes-b1-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

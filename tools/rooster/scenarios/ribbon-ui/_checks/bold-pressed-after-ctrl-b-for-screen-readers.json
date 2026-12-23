@@ -1,0 +1,35 @@
+{
+    "about": "The same as bold-pressed-after-ctrl-b.json, plus an assumption nobody asked for yet: a screen reader can tell that Bold is on, from aria-pressed or aria-checked on the button. On master the pressed look is only the is-checked class, so this file fails on purpose. Needs maintainer confirmation.",
+    "checks": [
+        {
+            "id": "hello-bold",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "text": "Hello",
+            "effective": true,
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "bold-button-pressed",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": "button[aria-label='Bold'].is-checked",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "bold-button-says-it-is-on",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": "button[aria-label='Bold'][aria-pressed='true'], button[aria-label='Bold'][aria-checked='true']",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-takes-the-bold-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "bold-button-says-it-is-on": ".claude/skills/verify-roosterjs/features/ribbon-ui.md#driving-it-with-rooster"
+    }
+}

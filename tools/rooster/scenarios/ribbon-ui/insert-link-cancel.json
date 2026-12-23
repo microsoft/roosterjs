@@ -1,0 +1,11 @@
+{
+    "about": "Type Hello and press Enter, then click Insert link on the empty line and type an address. Cancel closes the dialog without a link, and the focus goes back to the editor.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        { "key": "Enter" },
+        { "click": { "label": "Insert link" } },
+        { "type": "https://www.example.com" },
+        { "click": { "text": "Cancel" } }
+    ]
+}

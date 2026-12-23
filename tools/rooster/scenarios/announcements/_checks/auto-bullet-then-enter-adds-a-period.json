@@ -1,0 +1,31 @@
+{
+    "about": "#2733, fixed in #2745: * and a space make a bulleted list and announce announceListItemBullet (keyboardListTriggerTest.ts 'should trigger bullet list'), which the demo words Auto corrected Bullet, and Enter's new item announces the same (getListAnnounceDataTest.ts 'path with bullet list'). Since #2745, the editor keeps one live region and adds a period to a repeat (announceTest.ts 'already has div with same text 2'). Before it, a repeat replaced the region with a new one holding the same text, which screen readers don't read, so the second item wasn't announced.",
+    "checks": [
+        {
+            "id": "period-on-the-repeat",
+            "kind": "text",
+            "basis": "map",
+            "page": true,
+            "selector": "body > div[aria-live]",
+            "expect": { "equals": "Auto corrected Bullet." }
+        },
+        {
+            "id": "two-bullets",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "ul > li",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "one-region",
+            "kind": "dom",
+            "basis": "map",
+            "page": true,
+            "selector": "body > div[aria-live]",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-takes-the-new-item-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["period-on-the-repeat"]
+}

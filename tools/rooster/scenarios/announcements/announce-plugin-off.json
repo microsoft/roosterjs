@@ -1,0 +1,17 @@
+{
+    "about": "Turn off the Announce plugin in Editor Options, which recreates the editor. Then insert a 2x2 table from the ribbon, type A1 and B1 with Tab between them, and drag from A1 to B1. Nothing announces the selection.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Editor Options" } },
+        { "click": { "selector": "summary:has-text('Plugins')" } },
+        { "click": { "label": "Announce" } },
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [0, 1] } } }
+    ]
+}

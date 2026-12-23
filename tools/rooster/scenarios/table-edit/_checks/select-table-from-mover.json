@@ -1,0 +1,23 @@
+{
+    "about": "#2727: a click on the table's mover selects the whole table (tableMoverTest.ts 'On click event') and leaves the mover in place ('Do not dismiss the TableMover if only clicking the handler element'). Before #2727, the click selected the table but removed the mover. Selecting takes no undo snapshot, so the undo check undoes typing C1.",
+    "checks": [
+        {
+            "id": "whole-table-selected",
+            "kind": "model",
+            "basis": "map",
+            "where": { "blockGroupType": "TableCell", "isSelected": true },
+            "expect": { "count": 9 }
+        },
+        {
+            "id": "mover-stays",
+            "kind": "dom",
+            "basis": "map",
+            "page": true,
+            "selector": "#_Table_Mover",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-removes-c1", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["mover-stays"]
+}

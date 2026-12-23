@@ -1,0 +1,21 @@
+{
+    "about": "Adds the assumption that the insert-column button on C1's right border puts the new column right of C1, where the button sits, as it does in a table without merged cells (insert-column-from-top-edge). On master the column goes in left of C1: TableInsertHandler passes the cell's index in its row, td.cellIndex, as its column (TableInserter.ts insertTd), and with A1 and B1 merged, C1 is cell 1 of its row but column 2, so insertRight inserts after column 1. #3234 fixed the same kind of mismatch for the cell border bars (#3231). Fails on master on purpose, on new-column-right-of-c1. If the column belongs left of C1, drop this file.",
+    "checks": [
+        {
+            "id": "new-column-right-of-c1",
+            "kind": "table",
+            "basis": "assumption",
+            "expect": {
+                "rows": 3,
+                "cells": [
+                    ["A1 B1", "C1", ""],
+                    ["", "", "", ""],
+                    ["", "", "", ""]
+                ]
+            }
+        }
+    ],
+    "failsOnPurpose": {
+        "new-column-right-of-c1": ".claude/skills/verify-roosterjs/features/table-edit.md#gotchas"
+    }
+}

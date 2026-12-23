@@ -1,0 +1,19 @@
+{
+    "about": "Select Hello with Shift+ArrowLeft and click Insert link. The focus starts in Web address (URL); type an address and press Enter. The dialog closes, Hello becomes a link, and the focus goes back to the editor.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Insert link" } },
+        { "type": "https://www.example.com" },
+        { "key": "Enter" }
+    ]
+}

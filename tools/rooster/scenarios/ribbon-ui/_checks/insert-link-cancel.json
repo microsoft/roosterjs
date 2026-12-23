@@ -1,0 +1,34 @@
+{
+    "about": "Cancel closes the Insert link dialog without a link: showInputDialog resolves with null, so insertLinkButton.ts inserts nothing, and it puts the focus back in the editor either way. Nothing tests the dialog (roosterjs-react has no tests), so these checks are assumptions.",
+    "checks": [
+        {
+            "id": "no-link",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "a",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "text-unchanged",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Hello" }
+        },
+        {
+            "id": "dialog-closed",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": ".ms-Dialog-main",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "focus-back-in-the-editor",
+            "kind": "focus",
+            "basis": "assumption",
+            "expect": { "inEditor": true }
+        },
+        { "id": "one-undo-takes-the-new-line-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

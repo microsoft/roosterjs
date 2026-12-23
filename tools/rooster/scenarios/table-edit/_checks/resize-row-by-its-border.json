@@ -1,0 +1,30 @@
+{
+    "about": "Dragging a row's bottom border down makes that row taller (cellResizerTest.ts 'increases the height of the first row', which asserts only that it grows). That it grows by exactly the drag, and that the next row keeps its height, are assumptions: CellResizer.ts adds the drag to the row's height. The undo check undoes the drag.",
+    "checks": [
+        {
+            "id": "first-row-taller",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "A1",
+            "expect": { "height": { "min": "23px" } }
+        },
+        {
+            "id": "first-row-follows-the-pointer",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "A1",
+            "expect": { "height": { "min": "51px", "max": "53px" } }
+        },
+        {
+            "id": "second-row-keeps-its-height",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "tr:nth-child(2) > td:nth-child(1)",
+            "expect": { "height": "22px" }
+        },
+        { "id": "one-undo-undoes-the-drag", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

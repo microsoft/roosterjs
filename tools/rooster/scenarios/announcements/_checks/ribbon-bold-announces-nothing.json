@@ -1,0 +1,24 @@
+{
+    "about": "The ribbon's Bold calls toggleBold without asking for an announcement (boldButton.ts), and then toggleBold sets none (toggleBoldTest.ts 'no announce when option is not provided'). So Hello turns bold (toggleBoldTest.ts 'With selection'), and the live region stays empty.",
+    "checks": [
+        {
+            "id": "announces-nothing",
+            "kind": "text",
+            "basis": "map",
+            "page": true,
+            "selector": "body > div[aria-live]",
+            "expect": { "equals": "" }
+        },
+        {
+            "id": "hello-bold",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "text": "Hello",
+            "effective": true,
+            "expect": { "fontWeight": "700" }
+        },
+        { "id": "one-undo-takes-the-bold-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

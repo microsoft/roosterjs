@@ -1,0 +1,16 @@
+{
+    "about": "Insert a 3x3 table from the ribbon and type A1, B1, and C1. Point inside A1, 10px from its right edge, which shows a resize bar on A1's right border, and drag the bar 40px right. A1 grows from 120px to 160px, B1 gives up the same 40px, and C1 and the table keep their widths.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Tab" },
+        { "type": "C1" },
+        { "hover": { "cell": [0, 0], "at": [-10, 10] } },
+        { "drag": { "from": { "selector": "#verticalResizer" }, "by": [40, 0] } }
+    ]
+}

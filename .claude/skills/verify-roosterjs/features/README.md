@@ -78,7 +78,7 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 -   🟢 [images](images.md), 13 scenarios and two past fixes caught: Insert and change images; set size, text wrap, border, shadow, and alt text. `api/image/`.
 -   🟢 [image-edit](image-edit.md), 10 scenarios and three past fixes caught: Resize, rotate, crop, and flip an image. `plugins/imageEdit/`. Platform: touch, Safari.
 -   🟢 [tables](tables.md), 12 scenarios and four past fixes caught: Insert and format tables, including a total row and last column; shade, border, merge, split, insert and delete rows and columns, set cell size, distribute rows and columns, and align. `api/table/`.
--   ⬜ table-edit: Use hover handles to insert rows and columns, resize, move, and select rows or columns. `plugins/tableEdit/`. Platform: touch.
+-   🟢 [table-edit](table-edit.md), 18 scenarios and four past fixes caught: Use hover handles to insert rows and columns, resize, move, and select rows or columns. `plugins/tableEdit/`. Platform: touch.
 -   ⬜ horizontal-lines: Insert a horizontal line (Insert tab), then click it and resize it with its handles or the arrow keys. `api/block/insertHorizontalLine.ts`, `plugins/horizontalLineEdit/`.
 -   🟢 [entities](entities.md), 14 scenarios, two past fixes and one past change caught: Embedded content the editor treats as one unit: the demo's SampleEntity block (Ctrl+M) and the `@` picker's mention; type and press Enter next to one, delete it whole, select, cut, copy, paste, and undo. `api/entity/`, `core/corePlugin/entity/`.
 
@@ -93,14 +93,14 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 
 -   🟢 [find-replace](find-replace.md), 12 scenarios: Find text as you type, step through the matches, and replace one or all (API Playground Find and Replace). `plugins/findReplace/`.
 -   🟢 [context-menus](context-menus.md), 16 scenarios, two past fixes and one past change caught: Right-click menus for lists, tables, and images; Shift+F10 or the Menu key opens them from the keyboard. `react/contextMenu/`, `plugins/contextMenuBase/`, `core/corePlugin/contextMenu/`. Platform: Safari, touch.
--   ⬜ ribbon-ui: Ribbon buttons, color picker, and input dialogs. `react/ribbon/`, `react/colorPicker/`, `react/inputDialog/`.
+-   🟢 [ribbon-ui](ribbon-ui.md), 13 scenarios and two past fixes caught: Ribbon buttons, color picker, and input dialogs. `react/ribbon/`, `react/colorPicker/`, `react/inputDialog/`.
 -   🟢 [watermark](watermark.md), 9 scenarios: Placeholder text in an empty editor that hides when there's content and comes back when it's empty again. `plugins/watermark/`.
 
 ### Editor-wide behavior
 
 -   🟢 [dark-mode](dark-mode.md), 10 scenarios and two past changes caught: Switch to dark mode and back (title bar Dark Mode). `core/editor/Editor.ts` (`setDarkModeState`), `packages/roosterjs-color-utils/`.
 -   🟢 [zoom](zoom.md), 14 scenarios and one past fix caught: Zoom the editor (title bar Zoom scales it and fires `zoomChanged`); image, table, and horizontal line handles and scrolling the caret into view keep working at 50% to 200%. `controlsV2/demoButtons/zoomButton.ts`, `plugins/pluginUtils/DragAndDrop/`, `dom/domUtils/scrollRectIntoView.ts`.
--   ⬜ announcements: Screen reader announcements, such as table selection and list auto-correct. `plugins/announce/`, `core/coreApi/announce/`.
+-   🟢 [announcements](announcements.md), 14 scenarios and three past fixes caught: Screen reader announcements, such as table selection and list auto-correct. `plugins/announce/`, `core/coreApi/announce/`.
 -   🟢 [hidden-properties](hidden-properties.md), 10 scenarios and two past changes caught: Hidden properties, such as undeletable links, survive a reset from HTML (demo Undeleteable Text preset). `plugins/hiddenProperty/`.
 -   🟢 [logical-root](logical-root.md), 11 scenarios: Edit inside a logical root, the one part of the editor a host makes editable (demo Logical Root preset). `core/coreApi/setLogicalRoot/`.
 -   ⬜ popout: Keep editing in a separate window (title bar Open in a separate window; demo). `controlsV2/demoButtons/popoutButton.ts`.

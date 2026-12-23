@@ -1,0 +1,17 @@
+{
+    "about": "Type Hello, select it with Shift+ArrowLeft, and press Ctrl+U (Cmd+U on a Mac). The editor announces Underline On.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "key": "ControlOrMeta+u" }
+    ]
+}

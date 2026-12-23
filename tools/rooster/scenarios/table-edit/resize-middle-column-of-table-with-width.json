@@ -1,0 +1,8 @@
+{
+    "about": "Paste a table with its own width, 360px, and three 120px columns. Point inside A1, 10px from its right edge, which shows a resize bar on the A1|B1 border, and drag the bar 30px right. A1 grows and B1 narrows, but the table also grows to 390px, so the border lands past the pointer and C1 widens too.",
+    "paste": "_table-with-width.html",
+    "steps": [
+        { "hover": { "cell": [0, 0], "at": [-10, 10] } },
+        { "drag": { "from": { "selector": "#verticalResizer" }, "by": [30, 0] } }
+    ]
+}

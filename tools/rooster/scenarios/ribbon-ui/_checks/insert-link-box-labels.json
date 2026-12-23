@@ -1,0 +1,39 @@
+{
+    "about": "#3387 named each input dialog box for its label (InputDialogItem.tsx passes the label as the TextField's ariaLabel), so a screen reader reads Web address (URL) and Display as. Before it, the label was a separate div that nothing tied to the box. Its own description asks for the names. The focus starts in one of the dialog's boxes, the address box by its autoFocus, though the check can't tell the two apart on the base, where they have no names (insert-link-with-enter shows the address box has it: what it types becomes the link). Display as starts from the selected text, which adjustLinkSelection returns (adjustLinkSelectionTest.ts 'Doc with selection, but no link'); nothing tests the dialog itself, so those two checks are assumptions.",
+    "checks": [
+        {
+            "id": "address-box-named",
+            "kind": "dom",
+            "basis": "report",
+            "page": true,
+            "selector": ".ms-Dialog-main input[aria-label='Web address (URL)']",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "display-box-named",
+            "kind": "dom",
+            "basis": "report",
+            "page": true,
+            "selector": ".ms-Dialog-main input[aria-label='Display as']",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "focus-in-a-dialog-box",
+            "kind": "focus",
+            "basis": "assumption",
+            "expect": { "inEditor": false, "matches": ".ms-Dialog-main input" }
+        },
+        {
+            "id": "display-as-from-the-selection",
+            "kind": "text",
+            "basis": "assumption",
+            "page": true,
+            "selector": ".ms-Dialog-main input",
+            "nth": 1,
+            "expect": { "equals": "Hello" }
+        },
+        { "id": "one-undo-takes-the-typing-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["address-box-named", "display-box-named"]
+}

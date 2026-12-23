@@ -50,9 +50,7 @@ function loadSample(file, root, { clipboardOnly = false } = {}) {
 
         if (data && typeof data == 'object' && data.steps !== undefined) {
             if (clipboardOnly) {
-                throw new UsageError(
-                    `${file} is a scenario, but a scenario can only paste a clipboard.`
-                );
+                throw new UsageError(`${file} is a scenario, not a clipboard sample.`);
             }
             return loadScenario(
                 data,
@@ -152,10 +150,15 @@ function wordCopyWarnings(html) {
 /**
  * A scenario: { "about": "<what it does, for people reading it>", "paste": "<clipboard sample>",
  * "steps": [...] }. It pastes the clipboard sample first, if it names one (a path relative to the
- * scenario), then takes the steps like a user: click, key, type, and drag (see steps.js). Results
- * name it by its file (fileSha256) and by the clipboard it pastes (clipboardSha256, null when it
- * pastes nothing), and its warnings are the pasted sample's, plus one for each key that acts
- * differently on a Mac (see macKeyWarnings).
+ * scenario), then takes the steps like a user (see steps.js). A file step's file and a clipboard
+ * step's clipboard sample are relative to the scenario too, and stepInputs holds what each step
+ * needs, by its index: the loaded clipboard sample, the picked file (see pickedFile), or null.
+ * Results name it by its file (fileSha256), by the clipboards it puts on (clipboardSha256: its
+ * paste's, or with clipboard steps, the digest of the paste's and theirs in order; null when it
+ * puts none), and by the files its file steps pick (pickedSha256: the digest of their digests in
+ * order; null when it picks none), and a file step's result names the file it picked by its
+ * digest. Its warnings are those clipboards', plus one for each key that acts differently on a
+ * Mac (see macKeyWarnings).
  */
 function loadScenario(data, sample, root) {
     const unknown = Object.keys(data).filter(key => !SCENARIO_FIELDS.includes(key));
@@ -173,20 +176,66 @@ function loadScenario(data, sample, root) {
     }
 
     const steps = normalizeSteps(data.steps, sample.file);
+    const dir = path.dirname(sample.file);
     const paste = data.paste
-        ? loadSample(path.resolve(path.dirname(sample.file), data.paste), root, {
+        ? loadSample(path.resolve(dir, data.paste), root, {
               clipboardOnly: true,
           })
         : null;
+    const stepInputs = steps.map((step, index) => {
+        try {
+            return step.clipboard !== undefined
+                ? loadSample(path.resolve(dir, step.clipboard), root, { clipboardOnly: true })
+                : step.file !== undefined
+                ? pickedFile(path.resolve(dir, step.file), step.file)
+                : null;
+        } catch (error) {
+            if (error instanceof UsageError) {
+                throw new UsageError(`${sample.file}, step ${index + 1}: ${error.message}`);
+            }
+            throw error;
+        }
+    });
+    const clipboards = stepInputs.filter(input => input && input.clipboardSha256);
+    const picked = steps
+        .map((step, index) => (step.file !== undefined ? stepInputs[index].sha256 : null))
+        .filter(Boolean);
 
     return {
         ...sample,
         format: 'scenario',
         steps,
+        stepInputs,
         paste,
-        clipboardSha256: paste ? paste.clipboardSha256 : null,
-        warnings: [...(paste ? paste.warnings : []), ...macKeyWarnings(steps)],
+        clipboardSha256: clipboards.length
+            ? sha256(
+                  JSON.stringify([
+                      paste ? paste.clipboardSha256 : null,
+                      ...clipboards.map(clipboard => clipboard.clipboardSha256),
+                  ])
+              )
+            : paste
+            ? paste.clipboardSha256
+            : null,
+        pickedSha256: picked.length ? sha256(JSON.stringify(picked)) : null,
+        warnings: [
+            ...(paste ? paste.warnings : []),
+            ...clipboards.flatMap(clipboard => clipboard.warnings),
+            ...macKeyWarnings(steps),
+        ],
     };
+}
+
+/**
+ * A file a file step picks: { file, sha256 }, with the digest of its bytes as sha256sum gives it,
+ * which the step's result names it by. name is how an error names the file.
+ */
+function pickedFile(file, name = file) {
+    if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
+        throw new UsageError(`${name} isn't a file.`);
+    }
+
+    return { file, sha256: sha256(fs.readFileSync(file)) };
 }
 
 /**
@@ -293,13 +342,15 @@ function indexEntryFor(file) {
 /**
  * How results name what a sample holds: fileSha256 is the file on disk, as sha256sum gives it, and
  * clipboardSha256 is what goes on the clipboard. sha256 is clipboardSha256 under the name results
- * used before, kept for readers that still use it; it isn't the file's digest.
+ * used before, kept for readers that still use it; it isn't the file's digest. A scenario whose
+ * file steps pick files adds pickedSha256 (see loadScenario).
  */
 function sampleDigests(sample) {
     return {
         fileSha256: sample.fileSha256,
         clipboardSha256: sample.clipboardSha256,
         sha256: sample.clipboardSha256,
+        ...(sample.pickedSha256 ? { pickedSha256: sample.pickedSha256 } : {}),
     };
 }
 
@@ -310,4 +361,5 @@ module.exports = {
     indexEntryFor,
     htmlToText,
     sampleDigests,
+    pickedFile,
 };

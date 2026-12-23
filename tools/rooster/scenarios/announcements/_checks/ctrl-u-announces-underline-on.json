@@ -1,0 +1,24 @@
+{
+    "about": "Ctrl+U asks toggleUnderline for an announcement (shortcutsTest.ts 'should call toggleUnderline with announceFormatChange when onClick is executed'), which says Underline On when it turns underline on (toggleUnderlineTest.ts 'turn on underline with announce'), in the demo's words.",
+    "checks": [
+        {
+            "id": "announces-underline-on",
+            "kind": "text",
+            "basis": "map",
+            "page": true,
+            "selector": "body > div[aria-live]",
+            "expect": { "equals": "Underline On" }
+        },
+        {
+            "id": "hello-underlined",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "text": "Hello",
+            "effective": true,
+            "expect": { "textDecorationLine": "underline" }
+        },
+        { "id": "one-undo-takes-the-underline-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

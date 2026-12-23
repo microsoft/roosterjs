@@ -101,8 +101,8 @@ Useful checks for undo and redo (every kind is in the [README](../../../../tools
 -   `table` with `cells`, for typing in table cells, and `image` with `count`.
 -   `css` with `direction` or `textAlign`, for what an undo took back from a paragraph.
 -   `undo` and `noPageErrors`.
--   No check reads the side pane. Take a screenshot of the Undo Snapshots pane instead (`yarn rooster screenshot`), and click a line first to show it under Selected Snapshot: `click --selector "div:has(> h3:text-is('Undo Snapshots')) pre" --nth <n>`.
--   No check reads the ribbon either, but rooster blocks a click on a disabled button, so a click shows whether one is enabled. On `265593d`, on a fresh editor, `click --label Redo` and `click --label Undo` play, and `click --label "Remove link"` is blocked.
+-   With `"page": true`, a `dom` or `text` check reads the side pane, such as the Undo Snapshots list, which shows each snapshot as a `pre`: `h3:first-child + div > pre` (plain CSS; a check can't use `:text-is` the way the step below does). A screenshot of the pane shows it too (`yarn rooster screenshot`); click a line first to show it under Selected Snapshot: `click --selector "div:has(> h3:text-is('Undo Snapshots')) pre" --nth <n>`.
+-   With `"page": true`, a `dom` check reads the ribbon, such as the [ribbon-ui](ribbon-ui.md) map's `redo-disabled`, which reads Redo's `aria-disabled` ([`ribbon-ui/_checks/redo-after-typing-disabled.json`](../../../../tools/rooster/scenarios/ribbon-ui/_checks/redo-after-typing-disabled.json)). rooster also blocks a click on a disabled button, so a click shows whether one is enabled. On `265593d`, on a fresh editor, `click --label Redo` and `click --label Undo` play, and `click --label "Remove link"` is blocked.
 
 Fixes proven with `verify --sample <scenario> --checks <file>`, on 2026-12-18 with Microsoft Edge 159.0.4402.55 (headless) on Windows 11 and harness tree `6d0994a` (what `git rev-parse <commit>:tools/rooster` gives). Each scenario's checks are in [`_checks/`](../../../../tools/rooster/scenarios/undo-redo/_checks/), with the same name as the scenario and the `expectedBaseFailures` the fix names; for example:
 
@@ -131,7 +131,7 @@ rooster drives desktop Edge with a US keyboard, so these need a person, on the p
 -   On a Mac, Cmd+Z undoes and Cmd+Shift+Z redoes; Cmd+Y isn't redo, and Option+Delete, Alt+Backspace's key there, deletes a word instead of undoing (`packages/roosterjs-content-model-plugins/test/shortcut/ShortcutPluginTest.ts`, "Mac", "undo 1", "redo 2", "redo 1", and "undo 2"; the word delete is the typing area's). Type a few words and press each: Cmd+Z and Cmd+Shift+Z should do what `redo-with-ctrl-shift-z` shows.
 -   With an IME, such as Japanese, compose a word, commit it, and press Ctrl+Z. The commit drops the redo stack and takes a snapshot after the word goes in ("CompositionEnd event"), so Ctrl+Z goes back to the snapshot before it, taking back the composed word along with any typing since that snapshot. Exactly what one Ctrl+Z takes back needs maintainer confirmation. That's the ime area.
 -   The browser's own Undo and Redo, such as from a context menu where the browser shows one, send `historyUndo` and `historyRedo` input, which no RoosterJS code reads. What they do to the editor isn't checked.
--   In the Undo Snapshots pane, double-click a line to move the editor to that snapshot. rooster has no double-click.
+-   In the Undo Snapshots pane, double-click a line to move the editor to that snapshot. No scenario here does yet, though a `doubleClick` step can, so for now it needs a person too.
 
 An undo or redo bug's PR gives its starting content in this map's form, a scenario (see [The PR for a bug](../SKILL.md#the-pr-for-a-bug)). It adds the scenario that shows the bug to `tools/rooster/scenarios/undo-redo/`, with its checks in `_checks/`, lists it under Scenarios above, and links it by a permalink at the PR's head. Its "Try it yourself" writes the scenario's steps out as what a person types, presses, and clicks on the public demo and on the PR's preview, from an empty editor as `play` starts: for example, a click in the editor, Hello world, Shift+Left five times, X, Ctrl+Z, then Ctrl+Y. A scenario that pastes first points its `paste` at a sample in `tools/rooster/samples/paste/`, added with its `provenance` as that section says. `_pasted-word.html` here, and the typing area's `_image-between-words.html`, are hand-written. `yarn rooster play <scenario>` replays the same steps.
 
@@ -156,7 +156,7 @@ Needs maintainer confirmation:
 -   Whether redo should bring back a single letter typed over a selection. On `master` it doesn't (see Gotchas); with two or more letters, it does, in two steps (seen with rooster on `265593d`).
 -   Whether undo should put the caret back where it was right before the change. Since #3079, it goes back where the restored text was first saved (see Gotchas).
 -   Whether a new editor in the demo should keep the typing the old one hadn't saved (see Gotchas).
--   Whether the demo's Undo and Redo should gray out with nothing to undo or redo, as their code asks (see Sub-features). rooster's checks can't read the ribbon yet.
+-   Whether the demo's Undo and Redo should gray out with nothing to undo or redo, as their code asks (see Sub-features). The [ribbon-ui](ribbon-ui.md#driving-it-with-rooster) map checks it: its `redo-disabled` reads Redo's `aria-disabled` with nothing to redo, and fails on `master` on purpose.
 -   Expected results in Safari, Firefox, Android, and iOS, and on a Mac.
 
 ## Gotchas

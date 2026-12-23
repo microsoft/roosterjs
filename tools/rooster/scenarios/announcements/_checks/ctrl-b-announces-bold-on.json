@@ -1,0 +1,48 @@
+{
+    "about": "Ctrl+B asks toggleBold for an announcement (shortcutsTest.ts 'should call toggleBold with announceFormatChange when onClick is executed'), which says Bold On when it turns bold on (toggleBoldTest.ts 'turn on bold with announce'). The editor reads the text from the host's announcerStringGetter (announceTest.ts 'announce a default string'), so the demo's Bold On. It writes it into one assertive live region, a div it adds at startup (LifecyclePluginTest.ts 'init') to the page's body, outside the editor (DOMHelperImplTest.ts 'appends to document.body when no shadow root'; announceTest.ts 'announce a given string'). #3383 pinned that div to the page's top-left corner, so it can't stretch the page and add a scroll bar: announceTest.ts 'announce a given string' expects its style to have top 0 and left 0.",
+    "checks": [
+        {
+            "id": "announces-bold-on",
+            "kind": "text",
+            "basis": "map",
+            "page": true,
+            "selector": "body > div[aria-live]",
+            "expect": { "equals": "Bold On" }
+        },
+        {
+            "id": "hello-bold",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "text": "Hello",
+            "effective": true,
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "one-assertive-region-in-the-body",
+            "kind": "dom",
+            "basis": "map",
+            "page": true,
+            "selector": "body > div[aria-live='assertive']",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "no-region-in-the-editor",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "[aria-live]",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "region-at-the-top-left",
+            "kind": "layout",
+            "basis": "map",
+            "page": true,
+            "selector": "body > div[aria-live]",
+            "expect": { "topGap": 0, "leftGap": 0 }
+        },
+        { "id": "one-undo-takes-the-bold-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["region-at-the-top-left"]
+}

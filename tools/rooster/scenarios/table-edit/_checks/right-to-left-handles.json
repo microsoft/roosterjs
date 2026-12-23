@@ -1,0 +1,41 @@
+{
+    "about": "In a right-to-left table, the hover area for the side handles is the table's right edge (TableEditor.ts onMouseMove), and the insert-row button, the cell's resize bar, and the corner square take the mirrored side (TableInserter.ts, CellResizer.ts, and TableResizer.ts read isRTL). The only right-to-left test, tableEditorTest.ts 'builds RTL editor features for a right-to-left table', checks that a hover doesn't throw, so these are assumptions. Positions are px from the window's left and top edges in rooster's 1280px window on 265593d, where the table spans 898 to 1259 across and 152 to 219 down, and A2 starts at 1138.5. Where the mover and the row bars go is in right-to-left-handles-mover-and-row-bars-mirrored.json, which fails on master on purpose. The undo check undoes typing A2.",
+    "checks": [
+        {
+            "id": "table-right-to-left",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "table",
+            "expect": { "direction": "rtl" }
+        },
+        {
+            "id": "insert-row-button-past-the-right-edge",
+            "kind": "layout",
+            "basis": "assumption",
+            "page": true,
+            "selector": "#horizontalInserter",
+            "tolerance": 2,
+            "expect": { "leftGap": 1259 }
+        },
+        {
+            "id": "a2-bar-on-its-left-border",
+            "kind": "layout",
+            "basis": "assumption",
+            "page": true,
+            "selector": "#verticalResizer",
+            "tolerance": 2,
+            "expect": { "leftGap": 1136 }
+        },
+        {
+            "id": "corner-square-past-the-bottom-left",
+            "kind": "layout",
+            "basis": "assumption",
+            "page": true,
+            "selector": "#_Table_Resizer",
+            "tolerance": 2,
+            "expect": { "leftGap": 884, "topGap": 219 }
+        },
+        { "id": "one-undo-removes-a2", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

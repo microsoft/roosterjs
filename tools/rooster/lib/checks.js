@@ -1,6 +1,6 @@
 'use strict';
 
-const { UsageError, firstLine, readJson } = require('./common');
+const { UsageError, firstLine, readJson, sha256 } = require('./common');
 const { NO_HOOK_NOTE } = require('./demo');
 
 /**
@@ -13,7 +13,8 @@ const { NO_HOOK_NOTE } = require('./demo');
  *              only part of that text. Without a selector, it's '*' with text or textContains,
  *              or else the editor itself; pseudo needs a selector
  * text         { selector?, text?, expect: { equals | contains | notContains } }
- *              the element's (default: the editor's) text, whitespace collapsed
+ *              the element's (default: the editor's) text, whitespace collapsed; a form
+ *              control's value, or a select's chosen option
  * dom          { selector, text?, expect: { count | min | max | tagName | attributes } }
  * list         { selector?, expect: { items: [{ level, text, listType, markerText, marginLeft }],
  *              markersMatchText?, markersInside?, textOnMarkerLine? } }
@@ -27,6 +28,14 @@ const { NO_HOOK_NOTE } = require('./demo');
  *              the Content Model; where finds nodes whose fields match, path reads one value
  * image        { selector?, nth?, expect: { count | loaded | src | alt | width | height |
  *              naturalWidth | naturalHeight | attributes } }
+ * focus        { expect: { inEditor?, matches? } } where the focus is: in the editor or not, and
+ *              whether the focused element matches a CSS selector
+ * received     { nth?, expect: { types?, text?, html? } } what a paste event received: the last
+ *              one, or nth from 0, from the last paste on, or since the demo loaded
+ * opened       { nth?, expect: { count?, url? } } the tabs and windows the page's script opened
+ *              with window.open since it loaded, such as the editor's link on Ctrl+click: how
+ *              many, and the address of the last one, or nth from 0. A link the browser opens by
+ *              itself, such as one with target="_blank", doesn't count
  * undo         { expect?: { empty: true } } one Ctrl+Z puts the editor back to how it was before
  *              the last change (the paste, or a later action that changed the editor), or with
  *              empty: true, leaves it with no text. All undo checks share one Ctrl+Z.
@@ -39,7 +48,8 @@ const { NO_HOOK_NOTE } = require('./demo');
  * list of acceptable values. Text is read as it shows, so a <br> or block boundary counts as a
  * space, with whitespace collapsed. text matches an element's whole text and textContains part of
  * it (the joined-up textContent works too). In model matches, a null value means the field must
- * be absent. A selector is always searched inside the editor.
+ * be absent. A selector is searched inside the editor; css, text, dom, and layout can search the
+ * whole page with page: true, and open shadow roots too with shadow: true.
  */
 // Printed by `yarn rooster checks`, and mirrored in tools/rooster/README.md.
 const FIELDS = `Every check is { "kind": ..., "id": optional name used in results, "basis": where
@@ -47,11 +57,12 @@ its expectation comes from }, plus:
 
 css           selector (default: "*" with text or textContains, else the editor itself), text |
               textContains, nth, pseudo ("::marker"; needs a selector) | effective (true),
-              piece ("<part of the element's text>"; reads only that part, effective implied)
+              piece ("<part of the element's text>"; reads only that part, effective implied),
+              page (true), shadow (true)
               expect: { <camelCase CSS property>: "<computed value>" }
-text          selector (default: the editor), text | textContains, nth
+text          selector (default: the editor), text | textContains, nth, page, shadow
               expect: { equals | contains: [...] | notContains: [...] }
-dom           selector, text | textContains, nth
+dom           selector, text | textContains, nth, page, shadow
               expect: { count | min | max | tagName | attributes: { <name>: "<value>" | null } }
 list          selector (default: the editor)
               expect: { items: [{ level, listType: "OL" | "UL", text, markerText, marginLeft,
@@ -61,13 +72,21 @@ list          selector (default: the editor)
                         textOnMarkerLine: true }
 table         nth
               expect: { rows | columns | cells: [["a", "b"], ...] }
-layout        selector, text | textContains, nth, tolerance (px, default 1), within ("<ancestor>")
+layout        selector, text | textContains, nth, tolerance (px, default 1), within ("<ancestor>"),
+              page, shadow
               expect: { leftGap | rightGap | topGap | width | height (px) | centered: true | false }
 model         path ("blocks[0].format") | where ({ "blockType": "Table" })
               expect: { equals | matches | count | exists }
 image         selector (default "img"), nth
               expect: { count | loaded | src | alt | width | height | naturalWidth | naturalHeight |
                         attributes }
+focus         expect: { inEditor: true | false, matches: "<css>" } (either or both)
+received      nth (which paste event, from 0; default: the last)
+              expect: { types: { equals | contains | notContains: ["text/html", ...] },
+                        text | html: "<equals>" | { equals | contains: [...] | notContains: [...] } }
+opened        nth (which tab or window the page's script opened, from 0; default: the last)
+              expect: { count: <how many since the page loaded>,
+                        url: "<equals>" | { equals | contains: [...] | notContains: [...] } }
 undo          expect: { empty: true } (optional; default: back to how it was before the last change,
               the paste or a later action that changed the editor)
 noPageErrors  consoleErrors: true (optional)
@@ -109,10 +128,25 @@ pasteSource from "editor" applies rooster's copy of RoosterJS's detection rules 
 editor got; from "clipboard", to the clipboard as received, which needs no DevTools hook but only
 says which path a build with those rules would take.
 
+page: true on css, text, dom, or layout searches the whole page instead of the editor, such as a
+popup, the ribbon, or the side pane; it needs a selector, and a layout without within then
+measures from the window's edges. Read on the page, text leaves out the private-use characters
+icon fonts draw with, such as Fluent UI's in the ribbon and menus. shadow: true searches open
+shadow roots too, such as the image editor's handles, and needs a selector too. text reads a
+form control's value, or a select's chosen option. focus reads the focused element, inside shadow
+roots too. received reads what a paste event received, from the last paste on, or since the demo
+loaded when there's none, so a Ctrl+V in a step counts: its types, its text (whitespace
+collapsed), and its HTML as it came. A "(Ctrl)" paste option pastes again what the editor kept
+from its last paste, without a paste event, so received still reads the paste before it. opened
+reads the tabs and windows the page's script asked window.open for since it loaded, such as the
+editor's link on Ctrl+click, with the address it asked for, even when the tab can't load it. A
+link the browser opens by itself, such as one with target="_blank", doesn't count.
+
 Text is read as it shows: a <br> or block boundary counts as a space, and whitespace is collapsed.
 text matches an element's whole text and textContains part of it (the joined-up textContent works
-too). Selectors are searched inside the editor. In model matches, null means the field must be
-absent.`;
+too). Selectors are searched inside the editor, unless page says otherwise, and they're plain CSS:
+a step's target can use Playwright's selectors, such as button:text-is("Convert"), but a check's
+can't. In model matches, null means the field must be absent.`;
 
 const KINDS = {
     css: { reasonCode: 'style-mismatch', needsDom: true },
@@ -122,11 +156,23 @@ const KINDS = {
     table: { reasonCode: 'table-mismatch', needsDom: true },
     layout: { reasonCode: 'layout-mismatch', needsDom: true },
     image: { reasonCode: 'image-mismatch', needsDom: true },
+    focus: { reasonCode: 'focus-mismatch', needsDom: true },
+    received: { reasonCode: 'received-mismatch', needsDom: true },
+    opened: { reasonCode: 'opened-mismatch', needsDom: true },
     model: { reasonCode: 'model-mismatch', needsHook: true },
     undo: { reasonCode: 'undo-mismatch' },
     noPageErrors: { reasonCode: 'page-errors' },
     pasteSource: { reasonCode: 'paste-source-mismatch', needsHook: true },
 };
+
+// The kinds whose selector can search the whole page (page: true) and open shadow roots
+// (shadow: true), not just the editor.
+const SCOPED_KINDS = ['css', 'text', 'dom', 'layout'];
+
+// What a focus check can expect, what a received check can, and what an opened check can.
+const FOCUS_EXPECTATIONS = ['inEditor', 'matches'];
+const RECEIVED_EXPECTATIONS = ['types', 'text', 'html'];
+const OPENED_EXPECTATIONS = ['count', 'url'];
 
 // What the list probe records for each marker and its item's text.
 const MARKER_PROPERTIES = ['fontSize', 'fontFamily', 'fontWeight', 'fontStyle', 'color'];
@@ -362,6 +408,44 @@ function normalizeChecks(checks, origin) {
             throw new UsageError(
                 `${where}: a list item's bullet or number is markerText, as it shows, such as "1." or "•". For how the marker looks, use markersMatchText, or css with "pseudo": "::marker".`
             );
+        } else if (
+            [check.page, check.shadow].some(
+                value => value !== undefined && typeof value != 'boolean'
+            )
+        ) {
+            throw new UsageError(`${where}: page and shadow take true or false.`);
+        } else if ((check.page || check.shadow) && !SCOPED_KINDS.includes(check.kind)) {
+            throw new UsageError(
+                `${where}: page and shadow go with ${SCOPED_KINDS.join(', ')} checks.`
+            );
+        } else if ((check.page || check.shadow) && !isSelector(check.selector)) {
+            throw new UsageError(
+                `${where}: with ${check.page ? 'page' : 'shadow'}, a ${
+                    check.kind
+                } check needs a selector for what to read${check.page ? ' on the page' : ''}.`
+            );
+        } else if (check.kind == 'focus' && !isFocusExpectation(check.expect)) {
+            throw new UsageError(
+                `${where}: a focus check's expect is { "inEditor": true | false }, { "matches": "<css>" }, or both.`
+            );
+        } else if (check.kind == 'received' && !isReceivedExpectation(check.expect)) {
+            throw new UsageError(
+                `${where}: a received check's expect has types ({ "equals" | "contains" | "notContains": ["<type>", ...] }), text, or html (each a string, or { "equals" | "contains" | "notContains" }).`
+            );
+        } else if (check.kind == 'opened' && !isOpenedExpectation(check.expect)) {
+            throw new UsageError(
+                `${where}: an opened check's expect has count (how many tabs and windows the page's script opened), url (a string, or { "equals" | "contains" | "notContains" }), or both.`
+            );
+        } else if (
+            (check.kind == 'received' || check.kind == 'opened') &&
+            check.nth !== undefined &&
+            !(Number.isInteger(check.nth) && check.nth >= 0)
+        ) {
+            throw new UsageError(
+                `${where}: nth is a whole number from 0: which ${
+                    check.kind == 'received' ? 'paste event' : 'tab or window'
+                }.`
+            );
         }
 
         validateExpectValues(check, where);
@@ -403,6 +487,59 @@ function isTextExpectation(expect) {
     return (
         typeof expect == 'string' ||
         (keys.length > 0 && keys.every(key => TEXT_EXPECTATIONS.includes(key)))
+    );
+}
+
+function isFocusExpectation(expect) {
+    const keys =
+        expect && typeof expect == 'object' && !Array.isArray(expect) ? Object.keys(expect) : [];
+
+    return (
+        keys.length > 0 &&
+        keys.every(key => FOCUS_EXPECTATIONS.includes(key)) &&
+        (expect.inEditor === undefined || typeof expect.inEditor == 'boolean') &&
+        (expect.matches === undefined || isSelector(expect.matches))
+    );
+}
+
+// types takes lists of MIME types (or one type for contains and notContains), and text and html
+// take what a text check's expect does.
+function isReceivedExpectation(expect) {
+    const keys =
+        expect && typeof expect == 'object' && !Array.isArray(expect) ? Object.keys(expect) : [];
+    const types = expect && expect.types;
+    const typeKeys =
+        types && typeof types == 'object' && !Array.isArray(types) ? Object.keys(types) : [];
+    const isTypeList = value =>
+        Array.isArray(value) && value.every(type => typeof type == 'string' && type);
+
+    return (
+        keys.length > 0 &&
+        keys.every(key => RECEIVED_EXPECTATIONS.includes(key)) &&
+        (types === undefined ||
+            (typeKeys.length > 0 &&
+                typeKeys.every(key => TEXT_EXPECTATIONS.includes(key)) &&
+                (types.equals === undefined || isTypeList(types.equals)) &&
+                ['contains', 'notContains'].every(
+                    key =>
+                        types[key] === undefined ||
+                        isTypeList(types[key]) ||
+                        (typeof types[key] == 'string' && !!types[key])
+                ))) &&
+        ['text', 'html'].every(key => expect[key] === undefined || isTextExpectation(expect[key]))
+    );
+}
+
+// count takes what a dom check's count does (see VALUE_FIELDS), and url what a text check's
+// expect does.
+function isOpenedExpectation(expect) {
+    const keys =
+        expect && typeof expect == 'object' && !Array.isArray(expect) ? Object.keys(expect) : [];
+
+    return (
+        keys.length > 0 &&
+        keys.every(key => OPENED_EXPECTATIONS.includes(key)) &&
+        (expect.url === undefined || isTextExpectation(expect.url))
     );
 }
 
@@ -606,29 +743,158 @@ const EVALUATORS = {
         }
 
         const text = probe.text;
-        const problems = [];
-        const expect = typeof check.expect == 'string' ? { equals: check.expect } : check.expect;
+        const problems = textProblems(text, check.expect);
 
-        if (expect.equals !== undefined && text !== expect.equals) {
-            problems.push(`is "${clip(text)}", expected "${clip(expect.equals)}"`);
-        }
-        toList(expect.contains).forEach(part => {
-            if (!text.includes(part)) {
-                problems.push(`doesn't contain "${part}"`);
-            }
-        });
-        toList(expect.notContains).forEach(part => {
-            if (text.includes(part)) {
-                problems.push(`contains "${part}"`);
-            }
-        });
         return {
             passed: problems.length == 0,
-            expected: expect,
+            expected: typeof check.expect == 'string' ? { equals: check.expect } : check.expect,
             actual: text,
             summary: `${describeTarget(check)} text ${
                 problems.length ? problems.join(', ') : `is "${clip(text)}"`
             }`,
+        };
+    },
+
+    focus(check, probe) {
+        const expect = check.expect;
+        const problems = [];
+
+        if (expect.inEditor !== undefined && probe.inEditor !== expect.inEditor) {
+            problems.push(expect.inEditor ? "it isn't in the editor" : "it's in the editor");
+        }
+        if (expect.matches !== undefined && !probe.matches) {
+            problems.push(`it doesn't match ${expect.matches}`);
+        }
+
+        return {
+            passed: problems.length == 0,
+            expected: expect,
+            actual: { element: probe.element, inEditor: probe.inEditor },
+            summary: `Focus is on ${probe.element}${
+                problems.length
+                    ? `, but ${problems.join(', and ')}`
+                    : expect.matches !== undefined
+                    ? `, which matches ${expect.matches}`
+                    : probe.inEditor
+                    ? ', in the editor'
+                    : ', outside the editor'
+            }`,
+        };
+    },
+
+    received(check, probe) {
+        const which = describeTarget(check);
+
+        if (!probe.found) {
+            return {
+                passed: false,
+                missing: true,
+                expected: check.expect,
+                actual: null,
+                summary: probe.count
+                    ? `There's no paste event ${check.nth + 1}: ${probe.count} fired`
+                    : 'No paste event fired',
+            };
+        }
+
+        const { types, text, html } = check.expect;
+        const problems = [];
+        const checked = [text !== undefined && 'text', html !== undefined && 'HTML'].filter(
+            Boolean
+        );
+
+        if (types) {
+            toList(types.contains).forEach(type => {
+                if (!probe.types.includes(type)) {
+                    problems.push(`it has no ${type}`);
+                }
+            });
+            toList(types.notContains).forEach(type => {
+                if (probe.types.includes(type)) {
+                    problems.push(`it has ${type}`);
+                }
+            });
+            if (
+                types.equals !== undefined &&
+                [...types.equals].sort().join() != [...probe.types].sort().join()
+            ) {
+                problems.push(
+                    `its types are ${probe.types.join(', ') || 'none'}, expected ${
+                        types.equals.join(', ') || 'none'
+                    }`
+                );
+            }
+        }
+        if (text !== undefined) {
+            problems.push(...textProblems(probe.text, text).map(problem => `its text ${problem}`));
+        }
+        if (html !== undefined) {
+            problems.push(...textProblems(probe.html, html).map(problem => `its HTML ${problem}`));
+        }
+
+        return {
+            passed: problems.length == 0,
+            expected: check.expect,
+            actual: {
+                types: probe.types,
+                text: clip(probe.text, 200),
+                htmlSha256: probe.html ? sha256(probe.html) : null,
+            },
+            summary: problems.length
+                ? `${which}: ${problems.join('; ')}`
+                : `${which} had ${probe.types.join(', ') || 'no types'}${
+                      checked.length
+                          ? `, and its ${checked.join(' and ')} ${
+                                checked.length > 1 ? 'were' : 'was'
+                            } as expected`
+                          : ', as expected'
+                  }`,
+        };
+    },
+
+    opened(check, probe) {
+        const { count, url } = check.expect;
+        const tab = check.nth !== undefined ? `tab ${check.nth + 1}` : 'the last tab';
+        const tabs = number => `${number} ${number == 1 ? 'tab' : 'tabs'}`;
+        const problems = [];
+        const said = [];
+
+        if (count !== undefined) {
+            if (matchesValue(probe.count, count)) {
+                said.push(`the page opened ${tabs(probe.count)}`);
+            } else {
+                problems.push(
+                    `the page opened ${tabs(probe.count)}, expected ${describeWanted(count)}`
+                );
+            }
+        }
+        if (url !== undefined && !probe.tab) {
+            // A wrong count already says how many tabs the page opened.
+            if (problems.length) {
+                problems[problems.length - 1] += ', so there is no address to compare';
+            } else {
+                problems.push(
+                    `${
+                        probe.count ? `there's no ${tab}` : 'the page opened no tab'
+                    }, so there is no address to compare`
+                );
+            }
+        } else if (url !== undefined) {
+            const urlProblems = textProblems(probe.tab.url, url);
+
+            problems.push(...urlProblems.map(problem => `${tab}'s address ${problem}`));
+            if (!urlProblems.length) {
+                said.push(`${tab} was at ${probe.tab.url}`);
+            }
+        }
+
+        const sentence = parts => parts.join(', and ').replace(/^./, first => first.toUpperCase());
+
+        return {
+            passed: problems.length == 0,
+            expected: check.expect,
+            actual: { count: probe.count, url: probe.tab ? probe.tab.url : null },
+            summary: problems.length ? sentence(problems) : `${sentence(said)}, as expected`,
         };
     },
 
@@ -858,7 +1124,9 @@ const EVALUATORS = {
                 missing: true,
                 expected: check.expect,
                 actual: null,
-                summary: `${describeTarget(check)} has no ${check.within} around it in the editor`,
+                summary: `${describeTarget(check)} has no ${check.within} around it${
+                    check.page ? '' : ' in the editor'
+                }`,
             };
         }
 
@@ -1150,6 +1418,31 @@ function missing(check) {
 }
 
 /**
+ * What's wrong with text for a text expectation, a string it equals or { equals, contains,
+ * notContains }, as phrases; none when it matches.
+ */
+function textProblems(text, expected) {
+    const expect = typeof expected == 'string' ? { equals: expected } : expected;
+    const problems = [];
+
+    if (expect.equals !== undefined && text !== expect.equals) {
+        problems.push(`is "${clip(text)}", expected "${clip(expect.equals)}"`);
+    }
+    toList(expect.contains).forEach(part => {
+        if (!text.includes(part)) {
+            problems.push(`doesn't contain "${part}"`);
+        }
+    });
+    toList(expect.notContains).forEach(part => {
+        if (text.includes(part)) {
+            problems.push(`contains "${part}"`);
+        }
+    });
+
+    return problems;
+}
+
+/**
  * Each expected cell matches the cell's text as shown or its joined-up textContent.
  */
 function cellsMatch(probe, cells) {
@@ -1173,6 +1466,8 @@ function describeTarget(check) {
             ? ` containing "${check.textContains}"`
             : '';
 
+    const scope = `${check.page ? ' on the page' : ''}${check.shadow ? ' (shadow roots too)' : ''}`;
+
     switch (check.kind) {
         case 'css':
             return `${check.selector || 'Editor'}${textPart}${check.pseudo || ''}${
@@ -1181,12 +1476,12 @@ function describeTarget(check) {
                     : check.effective
                     ? "'s text"
                     : ''
-            }`;
+            }${scope}`;
         case 'dom':
         case 'layout':
-            return `${check.selector}${textPart}`;
+            return `${check.selector}${textPart}${scope}`;
         case 'text':
-            return check.selector ? `${check.selector}${textPart}` : 'Editor';
+            return check.selector ? `${check.selector}${textPart}${scope}` : 'Editor';
         case 'list':
             return check.selector ? `Lists in ${check.selector}` : 'Lists';
         case 'table':
@@ -1195,6 +1490,16 @@ function describeTarget(check) {
             return `${check.selector || 'img'} ${(check.nth || 0) + 1}`;
         case 'model':
             return check.path || `where ${JSON.stringify(check.where)}`;
+        case 'focus':
+            return 'Focus';
+        case 'received':
+            return check.nth !== undefined
+                ? `Paste event ${check.nth + 1}`
+                : 'The last paste event';
+        case 'opened':
+            return check.nth !== undefined
+                ? `Tab ${check.nth + 1} the page opened`
+                : 'The last tab the page opened';
         default:
             return check.kind;
     }
@@ -1362,6 +1667,7 @@ const VALUE_FIELDS = {
     layout: ['leftGap', 'rightGap', 'topGap', 'width', 'height'],
     table: ['rows', 'columns'],
     dom: ['count'],
+    opened: ['count'],
     image: ['count', 'width', 'height', 'naturalWidth', 'naturalHeight'],
     model: ['count'],
 };
@@ -1398,7 +1704,7 @@ function round1(value) {
 // What a passing layout check measured: only the values it asserts (both side gaps for centered).
 function describeLayout(check, probe) {
     const expect = check.expect || {};
-    const of = check.within ? ` of its ${check.within}` : '';
+    const of = check.within ? ` of its ${check.within}` : check.page ? ' of the window' : '';
     const gaps = [];
     const parts = [];
 

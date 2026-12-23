@@ -1,0 +1,39 @@
+{
+    "about": "The table selection's announcement comes from AnnouncePlugin, which the demo adds only while the Announce plugin is checked in Editor Options (MainPane.tsx). With it off, the drag still selects A1 and B1 (setDOMSelectionTest.ts 'Select Table Cells TBODY'), and the live region, which the editor's core adds anyway (LifecyclePluginTest.ts 'init'), stays empty. No test runs the editor without the plugin, so that check is an assumption.",
+    "checks": [
+        {
+            "id": "announce-unchecked",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": "#announce:not(:checked)",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "a1-selected",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "A1",
+            "expect": { "backgroundColor": "rgb(198, 198, 198)" }
+        },
+        {
+            "id": "one-region",
+            "kind": "dom",
+            "basis": "map",
+            "page": true,
+            "selector": "body > div[aria-live]",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "announces-nothing",
+            "kind": "text",
+            "basis": "assumption",
+            "page": true,
+            "selector": "body > div[aria-live]",
+            "expect": { "equals": "" }
+        },
+        { "id": "one-undo-takes-b1-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

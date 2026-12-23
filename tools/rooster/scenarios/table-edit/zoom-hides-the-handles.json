@@ -1,0 +1,14 @@
+{
+    "about": "Insert a 3x3 table from the ribbon and type A1. Click Zoom, press Escape to close its menu, which leaves the focus on the Zoom button, and point at B2: the mover and the corner square show. Then, with the pointer still on the table, pick 150% from the keyboard: Enter opens the menu, ArrowDown three times moves to 150%, and Enter picks it. The zoom takes the handles away, though the pointer hasn't moved.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "click": { "label": "Zoom" } },
+        { "key": "Escape" },
+        { "hover": { "cell": [1, 1] } },
+        { "key": ["Enter", "ArrowDown", "ArrowDown", "ArrowDown", "Enter"] }
+    ]
+}

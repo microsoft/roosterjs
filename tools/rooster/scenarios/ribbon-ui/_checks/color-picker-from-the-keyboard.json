@@ -1,0 +1,30 @@
+{
+    "about": "In the Text color picker, the arrow keys move between the squares and Enter picks one: Green colors the selected Hello rgb(12, 136, 42), the picker's light-mode Green (textColors.ts), through setTextColor (setTextColorTest.ts, the first 'With selection'). The picker closes and the focus goes back to the editor. Nothing tests the picker's keys (roosterjs-react has no tests), so those checks are assumptions.",
+    "checks": [
+        {
+            "id": "hello-green",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "text": "Hello",
+            "effective": true,
+            "expect": { "color": "rgb(12, 136, 42)" }
+        },
+        {
+            "id": "picker-closed",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": ".ms-ContextualMenu",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "focus-back-in-the-editor",
+            "kind": "focus",
+            "basis": "assumption",
+            "expect": { "inEditor": true }
+        },
+        { "id": "one-undo-takes-the-color-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

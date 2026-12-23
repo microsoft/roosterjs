@@ -1,0 +1,9 @@
+{
+    "about": "Type Item and click Bulleted list, then click Bulleted list again, which turns the list off. The Bulleted list button isn't pressed anymore (#2927).",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Item" },
+        { "click": { "label": "Bulleted list" } },
+        { "click": { "label": "Bulleted list" } }
+    ]
+}

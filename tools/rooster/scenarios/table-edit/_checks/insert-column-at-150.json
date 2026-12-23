@@ -1,0 +1,28 @@
+{
+    "about": "At 150%, the insert-column button works as at 100% (see insert-column-from-top-edge): a click adds a column (tableInserterTest.ts 'adds a new column', which doesn't set a zoom; the click's handler, insertTd in TableInserter.ts, doesn't read the zoom). The editor measures the table and the pointer in the same zoomed screen pixels (TableEditor.ts onMouseMove), so the same hover gives the button to A1; no test hovers at another zoom, so where the column goes is an assumption. One Ctrl+Z takes the column back.",
+    "checks": [
+        {
+            "id": "a-column-is-added",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "tr:nth-child(2) > td",
+            "expect": { "count": 4 }
+        },
+        {
+            "id": "new-column-right-of-a1",
+            "kind": "table",
+            "basis": "assumption",
+            "expect": {
+                "rows": 3,
+                "columns": 4,
+                "cells": [
+                    ["A1", "", "B1", "C1"],
+                    ["", "", "", ""],
+                    ["", "", "", ""]
+                ]
+            }
+        },
+        { "id": "one-undo-removes-the-column", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

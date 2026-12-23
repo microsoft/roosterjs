@@ -1,0 +1,22 @@
+{
+    "about": "Enter at the end of a numbered item makes a new item and sets the announcement for it (handleEnterOnListTest.ts, whose runTest checks the announcement getListAnnounceData gives for the new item), which for the second item of a list is announceListItemNumbering with 2 (getListAnnounceDataTest.ts 'path has multiple list items'). In the demo's words, that's Auto corrected 2, though nothing was corrected.",
+    "checks": [
+        {
+            "id": "announces-auto-corrected-2",
+            "kind": "text",
+            "basis": "map",
+            "page": true,
+            "selector": "body > div[aria-live]",
+            "expect": { "equals": "Auto corrected 2" }
+        },
+        {
+            "id": "two-items",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "ol > li",
+            "expect": { "count": 2 }
+        },
+        { "id": "one-undo-takes-the-new-item-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

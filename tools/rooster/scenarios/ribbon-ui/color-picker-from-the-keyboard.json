@@ -1,0 +1,19 @@
+{
+    "about": "Select Hello with Shift+ArrowLeft and open Text color. Move the mouse off the picker, then press ArrowDown twice, ArrowRight, and Enter: the focus goes to Light blue, then Blue below it, then Green next to it, and Enter colors Hello green and closes the picker.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Text color" } },
+        { "hover": { "selector": "html", "at": [1, 1] } },
+        { "key": ["ArrowDown", "ArrowDown", "ArrowRight", "Enter"] }
+    ]
+}

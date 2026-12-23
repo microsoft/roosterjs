@@ -1,0 +1,30 @@
+{
+    "about": "Set list start number is disabled unless the format state says isNumbering (listStartNumberButton.ts); in a plain paragraph it doesn't (retrieveModelFormatStateTest.ts 'Single selection', which has no isNumbering, against 'Single selection with list'). Fluent UI draws a disabled ribbon button with aria-disabled. Nothing tests the ribbon's own drawing, so that check is an assumption.",
+    "checks": [
+        {
+            "id": "plain-paragraph",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "ol, ul",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "start-number-disabled",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": "button[aria-label='Set list start number']",
+            "expect": { "count": 1, "attributes": { "aria-disabled": "true" } }
+        },
+        {
+            "id": "numbered-list-enabled",
+            "kind": "dom",
+            "basis": "assumption",
+            "page": true,
+            "selector": "button[aria-label='Numbered List']",
+            "expect": { "count": 1, "attributes": { "aria-disabled": null } }
+        },
+        { "id": "one-undo-takes-the-typing-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

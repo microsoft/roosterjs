@@ -9,9 +9,9 @@ const common = require('./common');
 const { ensureBuild, isProcessAlive, describeBuild, describeCache, cdnRoot } = require('./builds');
 const { countCopies, summarizeCopies, describeFiles, describeMissing } = require('./cdn');
 const { Demo, saveContentModels } = require('./demo');
-const { loadSample, indexEntryFor, sampleDigests } = require('./samples');
+const { loadSample, indexEntryFor, sampleDigests, pickedFile } = require('./samples');
 const { INFERRED_SOURCE, UNREACHABLE_SOURCES } = require('./pasteSource');
-const { describeTarget, macKeyWarnings } = require('./steps');
+const { CLICKS, clickName, describeTarget, macKeyWarnings } = require('./steps');
 const {
     normalizeChecks,
     readChecksFile,
@@ -413,6 +413,10 @@ async function handle(demo, session, request, count) {
         case 'undo':
         case 'key':
         case 'click':
+        case 'hover':
+        case 'select':
+        case 'file':
+        case 'clipboard':
             return observe(demo, session, request, count);
         default:
             throw new Error(`Unknown command ${request.command}`);
@@ -448,6 +452,15 @@ async function observe(demo, session, request, count) {
     };
 
     fs.mkdirSync(outDir, { recursive: true });
+
+    // A file picker is modal, so any command that acts but file cancels one that's open, as a
+    // user's next action would (see takeStep): observe acts only through an undo check's keys.
+    if (
+        request.command != 'file' &&
+        (request.command != 'observe' || checks.some(check => check.kind == 'undo'))
+    ) {
+        demo.fileChooser = null;
+    }
 
     if (request.command == 'paste' || request.command == 'play') {
         await demo.open();
@@ -500,8 +513,42 @@ async function observe(demo, session, request, count) {
         record.warnings = macKeyWarnings([{ key: request.keys }], () => 'This key command');
         record.step = await demo.pressEach(`the keys ${request.keys.join(', ')}`, request.keys);
     } else if (request.command == 'click') {
-        record.step = await demo.act(`the click on ${describeTarget(request.target)}`, () =>
-            demo.clickTarget(request.target)
+        const kind = request.click || 'click';
+        const name = clickName(kind, request.target);
+
+        if (name != 'click') {
+            record.click = name;
+        }
+        if (request.target.hold) {
+            record.hold = request.target.hold;
+        }
+        record.warnings = macKeyWarnings([{ [kind]: request.target }], () => 'This click command');
+        record.step = await demo.act(`the ${name} on ${describeTarget(request.target)}`, () =>
+            demo.clickTarget(request.target, CLICKS[kind])
+        );
+    } else if (request.command == 'hover') {
+        record.step = await demo.act(`the hover over ${describeTarget(request.target)}`, () =>
+            demo.hoverTarget(request.target)
+        );
+    } else if (request.command == 'select') {
+        record.step = await demo.act(
+            `the choice of "${request.option}" in ${describeTarget(request.target)}`,
+            () => demo.selectOption({ in: request.target, option: request.option })
+        );
+    } else if (request.command == 'file') {
+        record.step = await demo.act(`picking the file ${path.basename(request.pick)}`, () =>
+            demo.pickFile(pickedFile(request.pick))
+        );
+    } else if (request.command == 'clipboard') {
+        record.sample = {
+            name: sample.name,
+            file: sample.file,
+            format: sample.format,
+            ...sampleDigests(sample),
+            warnings: sample.warnings,
+        };
+        record.step = await demo.act(`putting ${sample.name} on the clipboard`, () =>
+            demo.putOnClipboard(sample)
         );
     } else if (request.command == 'undo') {
         const undo = await demo.undo();
@@ -540,7 +587,9 @@ async function observe(demo, session, request, count) {
 
         if (checks.some(check => check.kind == 'undo')) {
             // The undo check pressed Ctrl+Z; redo the last change so the session can keep going.
-            const redo = await demo.redo(state);
+            // Its Ctrl+Z focuses the editor, which ends a live preview, so the redo can bring back
+            // only the editor from before the preview.
+            const redo = await demo.redo(state.inShadowEdit && demo.preview ? demo.preview : state);
             record.redo = { restored: redo.restored, keys: redo.keys || null, reason: redo.reason };
         }
 
@@ -567,12 +616,11 @@ async function observe(demo, session, request, count) {
         Object.assign(record, {
             verdict: 'pass',
             reasonCode: 'observed',
-            reason:
-                request.command == 'key' || request.command == 'click'
-                    ? `${describeStep(record.step)} Saved what the editor shows now.`
-                    : `Saved what the editor shows${
-                          record.steps ? ' after the steps' : record.paste ? ' after the paste' : ''
-                      }.`,
+            reason: record.step
+                ? `${describeStep(record)} Saved what the editor shows now.`
+                : `Saved what the editor shows${
+                      record.steps ? ' after the steps' : record.paste ? ' after the paste' : ''
+                  }.`,
         });
     }
 
@@ -688,8 +736,20 @@ async function drive(options) {
         }
     } else if (options.command == 'key') {
         request.keys = options.keys;
-    } else if (options.command == 'click') {
+    } else if (['click', 'hover', 'select'].includes(options.command)) {
         request.target = options.target;
+        request.click = options.click;
+        request.option = options.option;
+    } else if (options.command == 'file') {
+        request.pick = path.resolve(options.file);
+    } else if (options.command == 'clipboard') {
+        request.sample = path.resolve(options.sample);
+
+        if (loadSample(request.sample, repoRoot).format == 'scenario') {
+            throw new UsageError(
+                `${options.sample} is a scenario, not a clipboard. Play it with: yarn rooster play ${options.sample}`
+            );
+        }
     } else if (options.command == 'screenshot' && options.file) {
         request.file = path.resolve(options.file);
     }
@@ -784,9 +844,9 @@ function printReply(reply) {
         }
     }
     if (reply.step) {
-        console.log(describeStep(reply.step));
+        console.log(describeStep(reply));
     }
-    (reply.steps || []).forEach((step, index) =>
+    (reply.steps || []).forEach((step, index) => {
         console.log(
             `Step ${index + 1}, ${step.step}: ${
                 step.changed ? 'changed the editor' : "didn't change the editor"
@@ -795,8 +855,10 @@ function printReply(reply) {
                     ? ` (content changed: ${step.contentChanged.join(', ')})`
                     : ''
             }${step.pastes.length ? `; the editor pasted: ${step.pastes.join(', ')}` : ''}.`
-        )
-    );
+        );
+        // What rooster could tell only after the step, such as who took a drag's drop.
+        (step.warnings || []).forEach(warning => console.log(`Warning: ${warning.text}`));
+    });
     if (reply.undo) {
         console.log(`Undo: ${reply.undo.reason}`);
     }
@@ -946,12 +1008,12 @@ async function doctor(options) {
     // Optional: sessions and diff don't record, so they work without it.
     add(
         clipProblem === null,
-        'ffmpeg, which run and verify need to record their clips',
+        'ffmpeg, which run, verify, and mapcheck need to record their clips',
         clipProblem === null
             ? 'a page that records a clip opens'
             : clipProblem === undefined
             ? 'no browser to try it in'
-            : `run and verify are blocked: ${describeRecordingProblem(clipProblem)}`,
+            : `run, verify, and mapcheck are blocked: ${describeRecordingProblem(clipProblem)}`,
         true
     );
 
@@ -1096,11 +1158,27 @@ function pad(count) {
     return String(count).padStart(3, '0');
 }
 
-function describeStep(step) {
-    const action = step.keys ? `Pressed ${step.keys.join(', ')}.` : `Clicked ${step.target}.`;
+// How a session's step command says what it did, by command, from its record.
+const STEP_DONE = {
+    key: record => `Pressed ${record.step.keys.join(', ')}.`,
+    click: record => {
+        const name = record.click || 'click';
+
+        return `${name[0].toUpperCase()}${name.slice(1)}ed ${record.step.target}${
+            record.hold ? `, holding the button ${record.hold} ms` : ''
+        }.`;
+    },
+    hover: record => `Moved the mouse over ${record.step.target}.`,
+    select: record => `Chose "${record.step.option}" in ${record.step.target}.`,
+    file: record => `Picked the file ${record.step.file.name}.`,
+    clipboard: record => `Put ${record.step.clipboard.sample} on the clipboard.`,
+};
+
+function describeStep(record) {
+    const step = record.step;
     const pastes = step.pastes || [];
 
-    return `${action} ${
+    return `${STEP_DONE[record.command](record)} ${
         pastes.length
             ? `The editor pasted again: ${pastes.join(', ')}.`
             : `The editor made no new paste${step.changed ? ', and its HTML changed' : ''}.`

@@ -1,0 +1,12 @@
+{
+    "about": "Double-click Hello to select it, open Font, and rest the mouse on Courier New, which previews it on Hello. Escape closes the menu and takes the preview back. Then Bold, so the scenario ends with a change of its own.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        { "doubleClick": { "selector": "#RoosterJsContentDiv div", "at": [12, 8] } },
+        { "click": { "label": "Font" } },
+        { "hover": { "text": "Courier New" } },
+        { "key": "Escape" },
+        { "click": { "label": "Bold" } }
+    ]
+}

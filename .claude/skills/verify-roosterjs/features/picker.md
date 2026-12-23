@@ -70,7 +70,7 @@ Like the tables scenarios, they aren't in the default `diff`, which plays `tools
 yarn rooster diff --base <merge-base> --candidate <head> --samples tools/rooster/scenarios/picker
 ```
 
-The popup is outside the editor, and checks only read inside it (see Gotchas), so the checks read what a pick or a key leaves in the editor:
+The popup is outside the editor, where checks read only with `"page": true` (see Gotchas), so the checks here read what a pick or a key leaves in the editor:
 
 -   `model` with a `path`, such as `blocks[0].segments[1].segmentType` (`Entity`), and a `where`, such as `{ "segmentType": "Entity" }` with a `count`, for what was inserted and where the caret is. The Content Model skips the delimiters around a mention.
 -   `text` with `"selector": "._Entity"` for the mention's text, and without a selector for the editor's.
@@ -125,7 +125,7 @@ Needs maintainer confirmation:
 ## Gotchas
 
 -   The public demo tracks `master`. Record the commit when you run locally.
--   The popup isn't in the editor: Fluent UI draws it outside, as a `Callout` (on `3dafc3a`, with the list open, a `dom` check finds no `.ms-Callout` in the editor, and a click step finds one on the page). rooster's checks only read inside the editor, so they can't see the list, its highlight, or whether it's open. A step can still click anything on the page, and `yarn rooster screenshot` without `--selector` shows the popup. Check what a key or a pick leaves in the editor instead, such as which item Enter inserted, or whether Enter started a new line.
+-   The popup isn't in the editor: Fluent UI draws it outside, as a `Callout` (on `3dafc3a`, with the list open, a `dom` check finds no `.ms-Callout` in the editor, and a click step finds one on the page). A check with `"page": true` reads it: on `265593d`, after `Hi @ab`, a `text` check on `.ms-Callout` reads "ab item 1 ab item 2 ab item 3 ab item 4 ab item 5". The checks here were written before that, so they don't look at the list, its highlight, or whether it's open. A step can still click anything on the page, and `yarn rooster screenshot` without `--selector` shows the popup. Check what a key or a pick leaves in the editor too, such as which item Enter inserted, or whether Enter started a new line.
 -   The sample is demo code. What it lists, its wrap-around, its four-word limit, and the mention's look are the sample's choices, and another host's picker can differ. Check `PickerPlugin`'s own behavior through it, and give checks of the sample's choices the basis `assumption`.
 -   You can't pick from the sample's list with the mouse: its items are plain `div`s with no click handler.
 -   A click outside the editor doesn't close the sample's picker. `PickerPlugin` closes on a mouse-up in the editor, and the sample's popup has no dismiss handler. So on `3dafc3a`, after `Hi @ab`, a click on the Text tab leaves the list up; Bold puts the focus back in the editor, and Enter then picks "@ab item 1" instead of starting a new line. The emoji picker's popup does close on a click outside it. Needs maintainer confirmation; `_checks/click-ribbon-then-enter-closes.json` assumes it should close, and fails on master on purpose.

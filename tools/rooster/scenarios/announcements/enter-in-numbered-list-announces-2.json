@@ -1,0 +1,8 @@
+{
+    "about": "Type 1) and a space, then One, and press Enter. The new item announces its number: Auto corrected 2.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "1) One" },
+        { "key": "Enter" }
+    ]
+}

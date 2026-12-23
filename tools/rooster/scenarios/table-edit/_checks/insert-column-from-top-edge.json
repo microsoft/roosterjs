@@ -1,0 +1,28 @@
+{
+    "about": "Clicking the insert-column button adds a column (tableInserterTest.ts 'adds a new column') to the right of the cell the button belongs to, empty (insertTableColumn's insertRight, insertTableColumnTest.ts 'table with single selection'). A hover on the left half of B1's top edge gives the button to A1, so it sits on the A1|B1 border and the column goes in there (TableEditor.ts onMouseMove); no test covers which cell a hover picks, so that check is an assumption. One Ctrl+Z takes the column back.",
+    "checks": [
+        {
+            "id": "a-column-is-added",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "tr:nth-child(2) > td",
+            "expect": { "count": 4 }
+        },
+        {
+            "id": "new-column-right-of-a1",
+            "kind": "table",
+            "basis": "assumption",
+            "expect": {
+                "rows": 3,
+                "columns": 4,
+                "cells": [
+                    ["A1", "", "B1", "C1"],
+                    ["", "", "", ""],
+                    ["", "", "", ""]
+                ]
+            }
+        },
+        { "id": "one-undo-removes-the-column", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

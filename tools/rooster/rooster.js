@@ -27,7 +27,7 @@ const { saveWhatTheDemoLoads } = require('./lib/demo');
 const { summarizeCopies, describeFiles } = require('./lib/cdn');
 const { loadSample } = require('./lib/samples');
 const { basisLabel } = require('./lib/checks');
-const { normalizeTarget } = require('./lib/steps');
+const { CLICK_SWITCHES, normalizeTarget } = require('./lib/steps');
 
 const {
     repoRoot,
@@ -62,11 +62,26 @@ Explore in a session (one build, one browser, driven step by step):
   key <key> [<key> ...] [--checks <file>]             Press keys in order (Control, t, Enter, Control+Z),
                                                       then save what the editor shows
   click --text <text> | --title <title> | --label <label> | --selector <css> [--nth <n>]
-        | --cell <row>,<cell> [--table <n>] [--checks <file>]
+        | --cell <row>,<cell> [--table <n>] [--at <x>,<y>] [--double | --triple | --right]
+        [--with <keys>] [--hold <ms>] [--checks <file>]
                                                       Click one element on the page (--label: its
                                                       aria-label, like a ribbon button; --cell: a cell
-                                                      of a table in the editor), then save what the
-                                                      editor shows
+                                                      of a table in the editor; --at: a point in px
+                                                      from its top-left corner, negative from its
+                                                      right or bottom edge; --with: keys to hold, like
+                                                      Shift or ControlOrMeta; --hold: how long to hold
+                                                      the button down), then save what the editor
+                                                      shows
+  hover <target, as for click> [--at <x>,<y>] [--checks <file>]
+                                                      Move the mouse over one element and leave it
+                                                      there, then save what the editor shows
+  select <target, as for click> --option <text> [--checks <file>]
+                                                      Choose the option that shows that text in a
+                                                      <select>, then save what the editor shows
+  file <file> [--checks <file>]                       Pick the file in the file picker the command
+                                                      before opened, then save what the editor shows
+  clipboard <sample> [--checks <file>]                Put a clipboard sample on the clipboard without
+                                                      pasting it, for a later key ControlOrMeta+v
   screenshot [<file>] [--selector <css> [--padding <px>] [--page]] [--scale <n>]
                                                       Save a screenshot, or one element in the editor
                                                       (--page: anywhere on the page, like a dialog)
@@ -123,11 +138,14 @@ Options:
   --keep-copies                 Keep the disposable copies of the commits
   --inject-wrong-build          Self-test for verify: serve the candidate's build for the base run
 
-Exit codes: run, paste, play, observe, undo, key, and click 0 pass, 1 fail, 2 blocked. verify 0
-verified, 1 not fixed, 2 needs judgment (the candidate fails only checks whose basis is assumption)
-or inconclusive. diff 0 no differences, 1 differences or broken house rules, 2 blocked. mapcheck 0
-healthy, 1 drift, newly passing, or a problem in the map, 2 blocked. up, screenshot, down, and
-doctor 0 ok, 2 not.`;
+Exit codes: run, paste, play, observe, undo, key, click, hover, select, file, and clipboard 0 pass,
+1 fail, 2 blocked. verify 0 verified, 1 not fixed, 2 needs judgment (the candidate fails only
+checks whose basis is assumption) or inconclusive. diff 0 no differences, 1 differences or broken
+house rules, 2 blocked. mapcheck 0 healthy, 1 drift, newly passing, or a problem in the map, 2
+blocked. up, screenshot, down, and doctor 0 ok, 2 not.`;
+
+// The ways to name one element, as session command options (see TARGET_KINDS in steps.js).
+const TARGET_OPTIONS = ['text', 'title', 'label', 'selector', 'nth', 'cell', 'table'];
 
 const COMMANDS = {
     up: {
@@ -141,19 +159,13 @@ const COMMANDS = {
     undo: { values: ['session', 'out'] },
     key: { positional: 'keys', variadic: true, values: ['session', 'out', 'checks'] },
     click: {
-        values: [
-            'session',
-            'out',
-            'checks',
-            'text',
-            'title',
-            'label',
-            'selector',
-            'nth',
-            'cell',
-            'table',
-        ],
+        values: ['session', 'out', 'checks', ...TARGET_OPTIONS, 'at', 'with', 'hold'],
+        switches: Object.keys(CLICK_SWITCHES),
     },
+    hover: { values: ['session', 'out', 'checks', ...TARGET_OPTIONS, 'at'] },
+    select: { values: ['session', 'out', 'checks', ...TARGET_OPTIONS, 'option'] },
+    file: { positional: 'file', values: ['session', 'out', 'checks'] },
+    clipboard: { positional: 'sample', values: ['session', 'out', 'checks'] },
     screenshot: {
         positional: 'file',
         optionalPositional: true,
@@ -246,7 +258,7 @@ function parseArgs(argv) {
                 : `${command} needs a ${spec.positional}.`
         );
     }
-    if (command == 'click') {
+    if (['click', 'hover', 'select'].includes(command)) {
         const targets = ['text', 'title', 'label', 'selector', 'cell'].filter(
             key => options[key] !== undefined
         );
@@ -256,10 +268,11 @@ function parseArgs(argv) {
             }
             return Number(options[name]);
         };
+        const clicks = Object.keys(CLICK_SWITCHES).filter(name => options[name]);
 
         if (targets.length != 1) {
             throw new UsageError(
-                'click needs exactly one of --text, --title, --label, --selector, or --cell.'
+                `${command} needs exactly one of --text, --title, --label, --selector, or --cell.`
             );
         } else if (options.cell !== undefined && !/^\d+,\d+$/.test(options.cell)) {
             throw new UsageError(
@@ -271,6 +284,14 @@ function parseArgs(argv) {
             throw new UsageError(
                 '--nth goes with --text, --title, --label, or --selector; --table with --cell.'
             );
+        } else if (options.at !== undefined && !/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(options.at)) {
+            throw new UsageError(
+                "--at is <x>,<y>: a point in px from the element's top-left corner, where a negative number counts from its right or bottom edge."
+            );
+        } else if (clicks.length > 1) {
+            throw new UsageError(`Choose one of ${clicks.map(name => `--${name}`).join(', ')}.`);
+        } else if (command == 'select' && options.option === undefined) {
+            throw new UsageError("select needs --option <text>: the option's text.");
         }
 
         options.target = normalizeTarget(
@@ -281,9 +302,20 @@ function parseArgs(argv) {
                         : options[targets[0]],
                 ...(options.nth !== undefined ? { nth: wholeNumber('nth') } : {}),
                 ...(options.table !== undefined ? { table: wholeNumber('table') } : {}),
+                ...(options.at !== undefined ? { at: options.at.split(',').map(Number) } : {}),
+                ...(options.with !== undefined ? { with: options.with } : {}),
+                ...(options.hold !== undefined ? { hold: Number(options.hold) } : {}),
             },
-            'click'
+            command,
+            {
+                point: command != 'select',
+                click: command == 'click' ? CLICK_SWITCHES[clicks[0]] || 'click' : null,
+            }
         );
+        options.click = CLICK_SWITCHES[clicks[0]];
+    }
+    if (command == 'file' && !(fs.existsSync(options.file) && fs.statSync(options.file).isFile())) {
+        throw new UsageError(`${options.file} isn't a file.`);
     }
     if (!['msedge', 'chrome'].includes(options.browser)) {
         throw new UsageError('--browser must be msedge or chrome.');
@@ -514,6 +546,13 @@ async function runOrVerify(options) {
             results[role] = readResult(path.join(runDir, 'result.json'));
             timings[`${role}RunMs`] = results[role].elapsedMs;
             logRun(log, role, results[role], role == 'base' ? caseDef.expectedBaseFailures : null);
+            // What rooster could tell only after a step, such as who took a drag's drop.
+            ((results[role].observed && results[role].observed.steps) || []).forEach(step =>
+                (step.warnings || []).forEach(warning => {
+                    warnings.push(`${role}: ${warning.text}`);
+                    log(`${role}: Warning: ${warning.text}`);
+                })
+            );
         }
     } finally {
         // A new build reports ready before its disposable copy is gone; finish removing it.
@@ -696,8 +735,9 @@ function compareRuns(caseDef, base, candidate) {
     } else if (
         base.mode != candidate.mode ||
         base.sample.clipboardSha256 != candidate.sample.clipboardSha256 ||
-        // A scenario's steps are in its file, not its clipboard.
-        base.sample.fileSha256 != candidate.sample.fileSha256
+        // A scenario's steps are in its file, not its clipboard, and the files it picks are apart.
+        base.sample.fileSha256 != candidate.sample.fileSha256 ||
+        base.sample.pickedSha256 != candidate.sample.pickedSha256
     ) {
         return {
             outcome: 'inconclusive',

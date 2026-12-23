@@ -1,0 +1,19 @@
+{
+    "about": "Insert a 3x3 table from the ribbon, type A1, B1, and C1, and merge A1 and B1 from the Table tab. Point inside C1, 10px from its right edge and 1px below its top: the insert-column button shows on C1's right border, the table's right edge. Click it, and a column is added, but it goes in left of C1, between the merged cell and C1.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Tab" },
+        { "type": "C1" },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [0, 1] } } },
+        { "click": { "label": "Merge" } },
+        { "click": { "text": "Merge selected cells" } },
+        { "hover": { "cell": [0, 1], "at": [-10, 1] } },
+        { "click": { "selector": "#verticalInserter" } }
+    ]
+}

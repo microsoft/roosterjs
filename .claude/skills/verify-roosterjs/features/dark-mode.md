@@ -90,10 +90,10 @@ Fixes that couldn't be calibrated:
 
 On `3dafc3a`, with the same browser and harness tree, all 10 scenarios passed their checks in `_checks/` (`run --sample <scenario> --checks _checks/<scenario>.json --sha 3dafc3a`), whose basis is the map, except the checks on the colors picked in `format-in-dark-mode` and `shade-cell-in-dark-mode`, and `paste-in-dark-mode`'s color checks, which are assumptions (see Needs maintainer confirmation); the expected results below say which. `_checks/colors-to-dark-link-color.json` adds an assumption and fails on purpose (see Gotchas). `diff` of `3dafc3a` against itself, with `--samples tools/rooster/scenarios/dark-mode`, found no differences, and the house rules held on every scenario.
 
-What rooster can't drive yet, by hand in the demo:
+What rooster can't drive yet, or no scenario here does yet, by hand in the demo:
 
 -   OS dark mode: set the OS to dark, or in the browser's DevTools, Rendering, set "Emulate CSS media feature prefers-color-scheme" to dark. The demo switches to dark mode, and its CSS gives links `#ba7cff` (`controlsV2/mainPane/MainPane.scss`).
--   The watermark: in an empty editor, "Type content here ..." should turn a darker gray in dark mode. rooster's `css` check can't read it: the placeholder is a `::before` on the editor's own element, and checks search inside the editor.
+-   The watermark: in an empty editor, "Type content here ..." should turn a darker gray in dark mode. The placeholder is a `::before` on the editor's own element, which a `css` check with `"page": true`, `"selector": "#RoosterJsContentDiv"`, and `"pseudo": "::before"` reads: in light mode on `265593d`, its `color` is `rgb(170, 170, 170)`. No scenario here checks it in dark mode yet.
 -   Export and Open in a separate window open new windows.
 
 A dark mode bug's PR gives its starting content as a scenario in `tools/rooster/scenarios/dark-mode/`, with its checks in `_checks/`, as [the tables map says](tables.md#driving-it-with-rooster) for a table bug, and its "Try it yourself" writes the steps out as what a person clicks and types, such as: Table, a click in the editor, Insert table, 2 x 2, then **Dark Mode**, the moon among the buttons at the right end of the row of tabs.

@@ -1,0 +1,22 @@
+{
+    "about": "Enter in a paragraph splits it and sets the announcement newLineInserted (handleEnterOnParagraphTest.ts 'Not deleted, split current paragraph', #3427), which the demo words New line. When the text to announce is what the live region already says, the editor adds a period, so a screen reader notices the change and reads it again (announceTest.ts 'already has div with same text 2').",
+    "checks": [
+        {
+            "id": "announces-new-line-with-a-period",
+            "kind": "text",
+            "basis": "map",
+            "page": true,
+            "selector": "body > div[aria-live]",
+            "expect": { "equals": "New line." }
+        },
+        {
+            "id": "three-lines",
+            "kind": "dom",
+            "basis": "map",
+            "selector": ":scope > div",
+            "expect": { "count": 3 }
+        },
+        { "id": "one-undo-takes-the-second-line-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

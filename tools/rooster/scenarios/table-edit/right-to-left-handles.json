@@ -1,0 +1,20 @@
+{
+    "about": "Click Show side pane, Editor Options, and Show controls from right to left, which puts the page, the editor, and a new table right to left. Insert a 3x3 table from the ribbon, type A1, B1, and C1, which run right to left, Tab to A2, the rightmost cell of the second row, and type A2. Point at A2's right edge, 2px in and 4px down. Most handles mirror: the insert-row button sits past the table's right edge, the cell's resize bar on A2's left border, and the corner square past the table's bottom-left corner. Two don't: the mover stays before the top-left corner, and the row bars show inside the table, 5 to 10px left of A2's left border, over the second column.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Editor Options" } },
+        { "click": { "label": "Show controls from right to left" } },
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Tab" },
+        { "type": "C1" },
+        { "key": "Tab" },
+        { "type": "A2" },
+        { "hover": { "cell": [1, 0], "at": [-2, 4] } }
+    ]
+}

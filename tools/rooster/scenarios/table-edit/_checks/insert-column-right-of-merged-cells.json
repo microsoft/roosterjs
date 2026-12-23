@@ -1,0 +1,21 @@
+{
+    "about": "With A1 and B1 merged, the insert-column button on C1's right border still adds a column (tableInserterTest.ts 'adds a new column'), and the merged cell keeps spanning two columns (insertTableColumnTest.ts 'table with complex scenario - insertRight', #3453). Where the column goes is in insert-column-right-of-merged-cells-lands-after-c1.json, which fails on master on purpose. One Ctrl+Z takes the column back.",
+    "checks": [
+        {
+            "id": "a-column-is-added",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "tr:nth-child(2) > td",
+            "expect": { "count": 4 }
+        },
+        {
+            "id": "merge-keeps-two-columns",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "td[colspan]",
+            "expect": { "count": 1, "attributes": { "colspan": "2" } }
+        },
+        { "id": "one-undo-removes-the-column", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

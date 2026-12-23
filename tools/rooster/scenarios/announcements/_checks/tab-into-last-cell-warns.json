@@ -1,0 +1,15 @@
+{
+    "about": "Tab into B2, the last cell, announces the same warning as ArrowDown does: SelectionPlugin.ts announces it whenever a key moves a caret into the last cell, Tab included. No test covers Tab, so this check is an assumption. Typing B2 afterward doesn't announce anything, so the warning stays.",
+    "checks": [
+        {
+            "id": "warns-about-tab",
+            "kind": "text",
+            "basis": "assumption",
+            "page": true,
+            "selector": "body > div[aria-live]",
+            "expect": { "equals": "Warning, pressing tab here adds an extra row." }
+        },
+        { "id": "one-undo-takes-b2-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

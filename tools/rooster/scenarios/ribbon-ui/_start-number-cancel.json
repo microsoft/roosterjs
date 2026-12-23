@@ -1,0 +1,12 @@
+{
+    "about": "Type One and click Numbered List. On the Paragraph tab, open Set list start number, pick Start numbering value, and click Cancel in its dialog. Its leading _ keeps it out of diff, since Cancel throws a page error on master.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "click": { "label": "Numbered List" } },
+        { "click": { "label": "Set list start number" } },
+        { "click": { "text": "Start numbering value" } },
+        { "click": { "text": "Cancel" } }
+    ]
+}

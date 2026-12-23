@@ -1,0 +1,17 @@
+{
+    "about": "Type Hello, select it with Shift+ArrowLeft, and press Ctrl+B (Cmd+B on a Mac). The ribbon's Bold button shows pressed.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "key": "ControlOrMeta+b" }
+    ]
+}
