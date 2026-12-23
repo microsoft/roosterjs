@@ -1,0 +1,26 @@
+{
+    "about": "Set unordered list style, Square, on two selected plain lines makes each one a first-level item with a square bullet, and leaves the line above them alone (createListWithStylesTest.ts 'creates a bulleted list from plain text and leaves unselected text alone'; listMetadataApplierTest.ts, listLevelMetadataApplier > UnorderedListStyleValue > 'Valid input', where Square is 'square'). Picking Square again keeps the list instead of turning it off (createListWithStylesTest.ts 'restyles a matching list with the caret in one item') and changes nothing, so one Ctrl+Z still brings back the plain lines.",
+    "checks": [
+        {
+            "id": "square-bullets-on-the-selected-lines",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "UL", "text": "Two", "markerText": "■" },
+                    { "level": 1, "listType": "UL", "text": "Three", "markerText": "■" }
+                ]
+            }
+        },
+        {
+            "id": "first-line-stays-plain",
+            "kind": "dom",
+            "basis": "map",
+            "selector": ":scope > div",
+            "text": "One",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-brings-back-the-plain-lines", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

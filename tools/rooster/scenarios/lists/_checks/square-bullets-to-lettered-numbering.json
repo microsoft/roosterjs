@@ -1,0 +1,18 @@
+{
+    "about": "Set ordered list style, LowerAlphaParenthesis, on a selected list with square bullets switches both items to numbering, marked a) and b) (setListTypeTest.ts 'Group with single list item selection in a different type', from UL to OL; createListWithStylesTest.ts 'converts a numbered list to bullets', the other way and with a style; listMetadataApplierTest.ts, listItemMetadataApplier > OrderedListStyleValue > 'LowerAlpha and 1', where LowerAlphaParenthesis gives the first item '\"a) \"').",
+    "checks": [
+        {
+            "id": "letter-numbers",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "One", "markerText": "a)" },
+                    { "level": 1, "listType": "OL", "text": "Two", "markerText": "b)" }
+                ]
+            }
+        },
+        { "id": "one-undo-brings-back-the-square-bullets", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

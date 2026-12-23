@@ -1,5 +1,5 @@
 {
-    "about": "Set unordered list style, Square, with the caret in one item, gives every item in the list a square bullet (setListStyleTest.ts 'Multiple list items'; listMetadataApplierTest.ts, listLevelMetadataApplier > UnorderedListStyleValue > 'Valid input', where Square is 'square').",
+    "about": "Set unordered list style, Square, with the caret in one item, gives every item in the list a square bullet (createListWithStylesTest.ts 'restyles a matching list with the caret in one item'; listMetadataApplierTest.ts, listLevelMetadataApplier > UnorderedListStyleValue > 'Valid input', where Square is 'square').",
     "checks": [
         {
             "id": "square-bullets",
