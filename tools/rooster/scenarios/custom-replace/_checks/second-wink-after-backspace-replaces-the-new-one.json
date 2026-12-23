@@ -1,0 +1,16 @@
+{
+    "about": "Assumption, needs maintainer confirmation: a replacement changes the string just typed, before the caret, and leaves an earlier one alone, so the ;) that Backspace kept stays as typed and the new one turns into 😉. On master the demo's handler checks the last word but replaces the first ;) in the run of text (String.replace in replaceEmojis, controlsV2/sidePane/editorOptions/getReplacements.ts), so the text reads \"Hi 😉 and ;) ok\". No test covers a second match.",
+    "checks": [
+        {
+            "id": "new-wink-becomes-emoji",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Hi ;) and 😉 ok" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "new-wink-becomes-emoji": ".claude/skills/verify-roosterjs/features/custom-replace.md#gotchas"
+    }
+}

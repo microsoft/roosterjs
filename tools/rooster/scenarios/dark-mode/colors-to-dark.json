@@ -1,0 +1,32 @@
+{
+    "about": "Insert a 2x2 table, type in A1 and shade it yellow, put a link in B1, then below the table type a line with red text and a yellow highlight. Switch to dark mode, then type in B2. Every color turns to its dark version, and the Content Model keeps the light ones.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "Shaded" },
+        { "click": { "label": "Set table shade color" } },
+        { "click": { "title": "Yellow" } },
+        { "key": "Tab" },
+        { "click": { "label": "Insert", "nth": 0 } },
+        { "click": { "label": "Insert link" } },
+        { "type": "https://example.com" },
+        { "click": { "text": "OK" } },
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv > div:last-child" } },
+        { "type": "Plain " },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Red" } },
+        { "type": "red" },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Black" } },
+        { "type": " and " },
+        { "click": { "label": "Background color" } },
+        { "click": { "title": "Yellow" } },
+        { "type": "yellow" },
+        { "click": { "label": "Dark Mode" } },
+        { "click": { "cell": [1, 1] } },
+        { "type": "B2" }
+    ]
+}

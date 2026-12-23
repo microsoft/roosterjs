@@ -1,0 +1,31 @@
+{
+    "about": "Start a numbered list from the Paragraph tab, type an item, select all of its text, then click Bold on the Text tab. The text turns bold. Today the number stays regular, since Bold leaves out the item's own format, which the number is drawn with; #3596 asks whether it should follow, and diff compares the number's style.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Numbered List" } },
+        { "type": "Bring a warm hat" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Text" } },
+        { "click": { "label": "Bold" } }
+    ]
+}

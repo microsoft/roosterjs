@@ -1,0 +1,17 @@
+{
+    "about": "Paste text and merge format on a pasted item whose number is bold and whose text isn't keeps it one numbered item (mergeModelTest.ts 'Merge model with List Item with default format, keep the source bold, italic and underline'). What it does to the text's weight is in merge-format-paste-on-bold-number-text.json.",
+    "checks": [
+        {
+            "id": "one-numbered-item",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "Bring a warm hat", "markerText": "1." }
+                ]
+            }
+        },
+        { "id": "one-undo-takes-back-the-merge", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

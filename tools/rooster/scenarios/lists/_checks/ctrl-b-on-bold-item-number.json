@@ -1,0 +1,37 @@
+{
+    "about": "#3596, needs maintainer confirmation: Ctrl+B on all of a bold item's text turns the text regular weight (toggleBoldTest.ts 'With selection, turn off bold'). #3596 asks for its number to turn regular weight too, the way the number already follows the text's font, size, and color, so number-follows-the-text has the basis report. No test asserts either way: toggleBold doesn't change the list item's own format.",
+    "checks": [
+        {
+            "id": "text-regular-weight",
+            "kind": "css",
+            "basis": "map",
+            "selector": "li",
+            "text": "Bring a warm hat",
+            "effective": true,
+            "expect": { "fontWeight": "400" }
+        },
+        {
+            "id": "one-numbered-item",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "Bring a warm hat", "markerText": "1." }
+                ]
+            }
+        },
+        {
+            "id": "number-follows-the-text",
+            "kind": "css",
+            "basis": "report",
+            "selector": "li",
+            "pseudo": "::marker",
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-brings-back-the-bold", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "number-follows-the-text": "https://github.com/microsoft/roosterjs/issues/3596"
+    }
+}

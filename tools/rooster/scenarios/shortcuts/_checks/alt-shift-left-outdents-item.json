@@ -1,0 +1,18 @@
+{
+    "about": "Alt+Shift+ArrowLeft calls the same command to outdent on Windows (ShortcutPluginTest.ts 'outdent list'), from the start of an item, and outdenting a two-level item takes its last level off (setModelIndentationTest.ts 'Group with selected multiple level list item'). That the nested second item comes back to the first level is an assumption: setShortcutIndentationCommandTest.ts tests the start-of-item check with indent only, and the outdent test has a lone two-level item with its text selected, not a nested item with the caret at its start.",
+    "checks": [
+        {
+            "id": "second-item-back-at-level-1",
+            "kind": "list",
+            "basis": "assumption",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "One" },
+                    { "level": 1, "listType": "OL", "text": "Two" }
+                ]
+            }
+        },
+        { "id": "one-undo-nests-it-again", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,13 @@
+{
+    "about": "With Match Case and Whole Word both on, Find skips Test, whose case differs, and the test inside testing, and still matches a word followed by a period (getRangesByTextTest.ts 'Find text with matchCase and wholeWord'), so Replace All (replaceTest.ts 'replace all') changes only the first test. Replace All runs right after the find, when no match is marked; replaceTest.ts 'replace all' starts with the first one marked, and Replace All's first pass marks it, as 'initial replace' shows for Replace.",
+    "checks": [
+        {
+            "id": "only-exact-word-replaced",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "One exam. One Test. One testing." }
+        },
+        { "id": "one-undo-unreplaces", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

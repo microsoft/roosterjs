@@ -1,0 +1,13 @@
+{
+    "about": "The setup for the finding in default-format-bold-option-typed-bold.json: the option click keeps the editor working, and the line is typed. These checks leave out whether the line should be bold.",
+    "checks": [
+        {
+            "id": "line-typed",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Bring a warm hat" }
+        },
+        { "id": "one-undo-takes-back-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,23 @@
+{
+    "about": "Select \"warm\", set it to 28 from Font size, then press Ctrl+Shift+Period (Cmd+Shift+Period on a Mac). The word grows to the next size in the list, 36pt.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Font size" } },
+        { "click": { "text": "28" } },
+        { "key": "ControlOrMeta+Shift+Period" }
+    ]
+}

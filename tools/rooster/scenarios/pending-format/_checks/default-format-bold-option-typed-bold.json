@@ -1,0 +1,24 @@
+{
+    "about": "Needs maintainer confirmation: the scenario's checks, plus the line typed after checking Default Format's Bold coming out bold. That's an assumption, and it fails on master on purpose. The demo re-creates the editor from its current Content Model (initialModel in controlsV2/mainPane/MainPane.tsx), whose empty line already carries the old default's font, size, and color, and FormatPlugin applies the default format only where the caret's paragraph is missing one of those (shouldApplyDefaultFormat in core/corePlugin/format/FormatPlugin.ts), so the new bold never reaches the typing.",
+    "checks": [
+        {
+            "id": "line-typed",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Bring a warm hat" }
+        },
+        {
+            "id": "typed-line-bold",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "warm",
+            "piece": "Bring a warm hat",
+            "expect": { "fontWeight": "700" }
+        },
+        { "id": "one-undo-takes-back-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "typed-line-bold": ".claude/skills/verify-roosterjs/features/pending-format.md#driving-it-with-rooster"
+    }
+}

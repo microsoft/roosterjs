@@ -1,0 +1,42 @@
+{
+    "about": "Needs maintainer confirmation: the scenario's checks, plus text typed after one click into a row that Insert below just added getting the row's font (#3257), as it does after clicking another cell first (font-in-new-table-row). That's an assumption: since #3422, a click inside a cell selection selects the clicked cell's contents (SelectionPlugin's setTableDragSelection, for dragging the selection), and a click without a drag leaves them selected, so typing replaces the cell's paragraph.",
+    "checks": [
+        {
+            "id": "row-inserted",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 3,
+                "columns": 2,
+                "cells": [
+                    ["Big", ""],
+                    ["New", ""],
+                    ["", ""]
+                ]
+            }
+        },
+        {
+            "id": "first-row-stays-20pt",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "Big",
+            "effective": true,
+            "expect": { "fontSize": "26.6667px" }
+        },
+        {
+            "id": "typed-text-gets-the-row-font",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "New",
+            "effective": true,
+            "expect": { "fontSize": "26.6667px" }
+        },
+        { "id": "one-undo-removes-the-new-line", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "typed-text-gets-the-row-font": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
+}

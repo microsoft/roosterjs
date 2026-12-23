@@ -1,0 +1,10 @@
+{
+    "about": "Paste a numbered item that's bold on its own li, so its number is bold too. Press Escape to close the paste options, click in the item, select all of its text with Home and Shift+End, and press Ctrl+B. The text turns regular weight, and the number stays bold (#3596).",
+    "paste": "_bold-item.html",
+    "steps": [
+        { "key": "Escape" },
+        { "click": { "selector": "#RoosterJsContentDiv li" } },
+        { "key": ["Home", "Shift+End"] },
+        { "key": "ControlOrMeta+b" }
+    ]
+}

@@ -1,0 +1,12 @@
+{
+    "about": "Type a line, click Bold with just the caret at its end, click Bulleted list on the Paragraph tab, then type \" and gloves\". The line turns into a bullet, and the pending bold survives it, so the words come out bold.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "click": { "label": "Bold" } },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Bulleted list" } },
+        { "type": " and gloves" }
+    ]
+}

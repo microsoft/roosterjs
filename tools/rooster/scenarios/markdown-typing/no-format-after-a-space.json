@@ -1,0 +1,4 @@
+{
+    "about": "Type a product with spaces around its asterisks. A space right after an opening marker cancels it, so nothing turns bold.",
+    "steps": [{ "click": { "selector": "#RoosterJsContentDiv" } }, { "type": "So 5 * 3 * 2 is 30" }]
+}

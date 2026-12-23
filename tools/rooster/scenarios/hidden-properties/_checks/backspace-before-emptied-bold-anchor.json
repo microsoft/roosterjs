@@ -1,0 +1,13 @@
+{
+    "about": "Deleting the bold anchor's text leaves the anchor holding an empty bold element. The editor sends Backspace to the Content Model only for an undeletable anchor with no child at all (keyboardDelete.ts canDeleteBefore; keyboardDeleteTest.ts 'Next sibling is undeletable'), so the browser handles this Backspace and removes the anchor with the space before it.",
+    "checks": [
+        {
+            "id": "selected-text-is-gone",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Normal text 1. Normal text 2. Normal text 4. x" }
+        },
+        { "id": "one-undo-brings-the-space-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

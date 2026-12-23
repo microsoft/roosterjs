@@ -1,0 +1,30 @@
+{
+    "about": "Type \"Bring a warm hat\", underline \"hat\", and make \"warm\" bold and red from the Text tab. Click Format painter, then click inside \"hat\". The click is a drag from \"hat\" to itself: rooster's click presses and releases the mouse at once, before the editor sees the caret move, so the paint would go to \"warm\" again (see Gotchas on the page). A caret inside a word paints the whole word, so \"hat\" turns bold and red, and its underline comes off.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "click": { "label": "Underline" } },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Bold" } },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Red" } },
+        { "click": { "label": "Format painter" } },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv u" },
+                "to": { "selector": "#RoosterJsContentDiv u" }
+            }
+        }
+    ]
+}

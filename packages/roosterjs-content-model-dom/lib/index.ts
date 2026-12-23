@@ -158,7 +158,15 @@ export { mergeModel } from './modelApi/editing/mergeModel';
 export { deleteSelection } from './modelApi/editing/deleteSelection';
 export { deleteSegment } from './modelApi/editing/deleteSegment';
 export { deleteBlock } from './modelApi/editing/deleteBlock';
-export { applyTableFormat, setFirstColumnFormatBorders } from './modelApi/editing/applyTableFormat';
+export {
+    applyTableFormat,
+    setFirstColumnFormatBorders,
+    setLastColumnFormatBorders,
+} from './modelApi/editing/applyTableFormat';
+export {
+    clearTableCellTextFormat,
+    TableCellTextFormatOption,
+} from './modelApi/editing/clearTableCellTextFormat';
 export {
     normalizeTable,
     MIN_ALLOWED_TABLE_CELL_WIDTH,

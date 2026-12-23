@@ -1,0 +1,19 @@
+{
+    "about": "Insert a 2x2 table from the ribbon and fill it with Tab between the cells. With the caret in B2, press Shift+F10 and pick Delete, then Delete row. The second row goes away, and A1 and B1 stay.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Tab" },
+        { "type": "A2" },
+        { "key": "Tab" },
+        { "type": "B2" },
+        { "key": "Shift+F10" },
+        { "click": { "selector": ".ms-ContextualMenu-link[aria-label='Delete']" } },
+        { "click": { "text": "Delete row" } }
+    ]
+}

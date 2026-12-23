@@ -1,0 +1,31 @@
+{
+    "about": "Bold turns a selected word bold (toggleBoldTest.ts 'With selection'). Then, with just the caret after it, a second Bold puts regular weight on the caret for the next text typed. That's an assumption: toggleBoldTest.ts asserts turning bold off on selected text ('With selection, turn off bold') and turning it on at a caret ('Collapsed selection'), but not turning it off at a caret. That \" and\", typed right after the bold word, stays bold is the browser typing into the <b>, also an assumption.",
+    "checks": [
+        {
+            "id": "selected-word-bold",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "gloves",
+            "piece": "hat",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "words-typed-after-it-bold",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "gloves",
+            "piece": "and",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "words-after-second-bold-regular",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "gloves",
+            "piece": "gloves",
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-takes-back-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

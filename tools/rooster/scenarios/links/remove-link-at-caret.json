@@ -1,0 +1,14 @@
+{
+    "about": "Type Example, select it with Ctrl+A, and link it to https://www.example.com/ with Insert, Insert link. Then click the link, so just the caret is in it, and click Remove link: the whole link goes, and its text stays.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Example" },
+        { "key": "ControlOrMeta+a" },
+        { "click": { "label": "Insert" } },
+        { "click": { "label": "Insert link" } },
+        { "type": "https://www.example.com/" },
+        { "click": { "text": "OK" } },
+        { "click": { "selector": "#RoosterJsContentDiv a" } },
+        { "click": { "label": "Remove link" } }
+    ]
+}

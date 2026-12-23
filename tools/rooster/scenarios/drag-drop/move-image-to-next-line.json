@@ -1,0 +1,16 @@
+{
+    "about": "Paste a small image, type Below on the next line, and drag the image, without clicking it first, to the end of that line. The image moves there. Then click the end of the line and type Done: one Ctrl+Z right after the drop puts the image back but keeps the _dragging the drag added to its id, which rooster's undo check counts as a difference (see the map's Gotchas).",
+    "paste": "../../samples/paste/image-png-only.json",
+    "steps": [
+        { "key": "Enter" },
+        { "type": "Below" },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv img" },
+                "to": { "selector": "#RoosterJsContentDiv > div:last-child" }
+            }
+        },
+        { "click": { "selector": "#RoosterJsContentDiv > div:last-child" } },
+        { "type": "Done" }
+    ]
+}

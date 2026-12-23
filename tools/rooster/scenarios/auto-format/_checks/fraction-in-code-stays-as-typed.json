@@ -1,0 +1,25 @@
+{
+    "about": "The fraction-in-code checks, plus an assumption: code keeps what you typed, so 1/2 stays 1/2 in code. No test asserts it, and AutoFormatPlugin doesn't check for code before it changes text. On master this fails on purpose: the space after 1/2 makes it ½ inside the code.",
+    "checks": [
+        {
+            "id": "text-in-code",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "code",
+            "textContains": "x =",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "code-keeps-what-was-typed",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "code",
+            "expect": { "contains": ["x = 1/2"], "notContains": ["½"] }
+        },
+        { "id": "one-undo-removes-the-new-line", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "code-keeps-what-was-typed": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
+}

@@ -1,0 +1,13 @@
+{
+    "about": "Load the Undeleteable Text preset, select the last line, 'Normal text 4.', copy it with Ctrl+C, and paste it with Ctrl+V on a new line at the end. The copy also holds the bold anchor from the second line, which isn't selected, so the paste adds a line with the anchor and its text before the copied line.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Undeleteable Text')" } },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "key": ["Home", "Shift+End"] },
+        { "key": "ControlOrMeta+c" },
+        { "key": ["End", "Enter"] },
+        { "key": "ControlOrMeta+v" }
+    ]
+}

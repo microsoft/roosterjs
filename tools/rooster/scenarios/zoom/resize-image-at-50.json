@@ -1,0 +1,18 @@
+{
+    "about": "The same resize at 50%: the drag covers half as many screen pixels as at 100%, and the plugin divides it by the zoom, so the image still shrinks to about half, 100 x 50. The menu's 150% also contains the text 50%, so the step picks the first match, 50%.",
+    "paste": "../images/_image.html",
+    "steps": [
+        { "click": { "label": "Zoom" } },
+        { "click": { "text": "50%", "nth": 0 } },
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        {
+            "drag": {
+                "from": { "selector": ".r_resizeH[data-x='e'][data-y='s']" },
+                "to": { "selector": ".r_imageB" }
+            }
+        },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Image Border Style" } },
+        { "click": { "text": "dashed" } }
+    ]
+}

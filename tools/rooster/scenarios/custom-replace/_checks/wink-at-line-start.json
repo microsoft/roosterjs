@@ -1,0 +1,13 @@
+{
+    "about": "When the text before the caret is exactly a replacement's string, typing its last character replaces it with the replacement (packages/roosterjs-content-model-plugins/test/customReplace/CustomReplacePluginTest.ts 'callback replaces matching text and sets canUndoByBackspace', whose own handler replaces only then; the demo's handler does too). In the demo, ;) is replaced with 😉 (controlsV2/sidePane/editorOptions/getReplacements.ts).",
+    "checks": [
+        {
+            "id": "wink-becomes-emoji",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "😉 see you" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

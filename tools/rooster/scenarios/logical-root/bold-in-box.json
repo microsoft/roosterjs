@@ -1,0 +1,14 @@
+{
+    "about": "Load the Logical Root preset, click the first box, type, select the line with Shift+Home, and click Bold on the ribbon. The box's text turns bold. Then click the line between the boxes and type, which stays plain.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Logical Root')" } },
+        { "click": { "selector": "._EType_LogicalRoot", "nth": 0 } },
+        { "type": "Bold me" },
+        { "key": "Shift+Home" },
+        { "click": { "label": "Bold", "nth": 0 } },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "Outside text" }
+    ]
+}

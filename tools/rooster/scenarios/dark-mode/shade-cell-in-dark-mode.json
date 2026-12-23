@@ -1,0 +1,15 @@
+{
+    "about": "Switch to dark mode first, then insert a 2x2 table, type in A1, shade it yellow with Set table shade color, and type in B2. The shade shows its dark version, the black borders show white, and the Content Model gets the picker's light yellow and the black borders.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Dark Mode" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "Shaded" },
+        { "click": { "label": "Set table shade color" } },
+        { "click": { "title": "Yellow" } },
+        { "click": { "cell": [1, 1] } },
+        { "type": "B2" }
+    ]
+}

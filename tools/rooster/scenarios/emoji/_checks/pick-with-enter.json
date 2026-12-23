@@ -1,0 +1,39 @@
+{
+    "about": "Enter picks the highlighted emoji: PickerPlugin sends Enter to the handler's onSelect (PickerPluginTest.ts 'Suggesting: ENTER'), and the emoji handler picks through replaceQueryString (insertEmoji in react/emoji/plugin/createEmojiPlugin.ts), which replaces the text from : to the caret and leaves the caret after it (PickerHelperImplTest.ts 'Has trigger character'; mergeModelTest.ts 'para to para with text selection, with format'). That Enter picks instead of starting a new line rests on PickerPlugin taking Enter ahead of the Edit plugin, which no test asserts (its willHandleEventExclusively test tries only ArrowUp and a letter): an assumption. So is the emoji, since the search order (react/emoji/utils/searchEmojis.ts) has no test: Red heart, U+2764 with no variation selector. #3420's proof: on its parent, bce78de, Enter starts a new line and :heart stays.",
+    "checks": [
+        {
+            "id": "enter-picks-instead-of-a-new-line",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "blockType": "Paragraph" },
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "query-replaced",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "notContains": [":heart"] }
+        },
+        {
+            "id": "caret-after-the-emoji",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments[1].segmentType",
+            "expect": { "equals": "SelectionMarker" }
+        },
+        {
+            "id": "red-heart-picked",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Hi ❤" }
+        },
+        { "id": "one-undo-unpicks", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": [
+        "enter-picks-instead-of-a-new-line",
+        "query-replaced",
+        "caret-after-the-emoji",
+        "red-heart-picked"
+    ]
+}

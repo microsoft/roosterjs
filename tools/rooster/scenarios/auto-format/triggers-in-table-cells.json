@@ -1,0 +1,15 @@
+{
+    "about": "Insert a 2x2 table from the ribbon. In A1, type * and a space, then a word; click B1, type --- and press Enter, then a word. In a table cell, the triggers work as they do in a paragraph: A1 gets a bulleted list, and B1 a horizontal line. The last step types after the horizontal line, so the house rule's one Ctrl+Z takes back that word.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "* " },
+        { "type": "Apples" },
+        { "click": { "cell": [0, 1] } },
+        { "type": "---" },
+        { "key": "Enter" },
+        { "type": "Below" }
+    ]
+}

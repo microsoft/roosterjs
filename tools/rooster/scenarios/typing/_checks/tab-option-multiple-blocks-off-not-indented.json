@@ -1,0 +1,33 @@
+{
+    "about": "Tab with two paragraphs selected, after clicking Tab to indent multiple blocks in Editor Options, plus the assumption that the click turns the option off, so neither paragraph indents (keyboardTab.ts indents several blocks only when indentMultipleBlocks is on; no test covers it off). On master, the demo's Plugins.tsx gives all five Tab checkboxes the same ref, so this box's change reads the last box, Tab to indent paragraph, which is still checked: the box stays checked, both paragraphs indent by 40px, and this file fails on purpose, on first-not-indented and second-not-indented. If that's intended, drop this file.",
+    "checks": [
+        {
+            "id": "text-stays",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "First Second" }
+        },
+        {
+            "id": "first-not-indented",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "div",
+            "text": "First",
+            "expect": { "marginLeft": "0px" }
+        },
+        {
+            "id": "second-not-indented",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "div",
+            "text": "Second",
+            "expect": { "marginLeft": "0px" }
+        },
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "first-not-indented": "https://github.com/microsoft/roosterjs/issues/3619",
+        "second-not-indented": "https://github.com/microsoft/roosterjs/issues/3619"
+    }
+}

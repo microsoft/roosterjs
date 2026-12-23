@@ -1,0 +1,20 @@
+{
+    "about": "Type three cats; open Find and Replace, find cat, click Next twice to mark the second cat, then turn on Replace, type dog, and click Replace.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "cat, cat, cat." },
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "API Playground" } },
+        { "click": { "selector": "h3:text-is('Select an API to try') + select" } },
+        { "key": "Escape" },
+        { "key": "F" },
+        { "click": { "selector": "div:text-is('Find:') > input" } },
+        { "type": "cat" },
+        { "click": { "selector": "button:text-is('Next')" } },
+        { "click": { "selector": "button:text-is('Next')" } },
+        { "click": { "label": "Replace" } },
+        { "click": { "selector": "div:text-is('Replace with:') > input" } },
+        { "type": "dog" },
+        { "click": { "selector": "button:text-is('Replace')" } }
+    ]
+}

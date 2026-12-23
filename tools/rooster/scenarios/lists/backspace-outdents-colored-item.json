@@ -1,0 +1,19 @@
+{
+    "about": "Make a numbered list from the Paragraph tab, type One, select it, and pick Text color, Blue, on the Text tab, so its number turns blue. Then press Enter for a new item, Tab to nest it, type Two, and press Home and Backspace. Two comes back out to the first level as 2., and its number stays blue like its text. Before #3248, it lost its blue.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Numbered List" } },
+        { "type": "One" },
+        { "key": "ControlOrMeta+a" },
+        { "click": { "label": "Text" } },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Blue" } },
+        { "key": "Control+End" },
+        { "key": "Enter" },
+        { "key": "Tab" },
+        { "type": "Two" },
+        { "key": "Home" },
+        { "key": "Backspace" }
+    ]
+}

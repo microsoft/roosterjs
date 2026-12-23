@@ -1,0 +1,10 @@
+{
+    "about": "Type Hello, press Home, select Hel with three Shift+Rights, then press Tab. With a selection in the middle of a paragraph, Tab replaces it with one en space (tab-over-selection-in-middle). On master, with only the paragraph's first segment selected, as Hel is here, Tab goes to the browser, which moves focus out of the editor, and the text stays Hello. Whether Tab should replace the selection here too needs maintainer confirmation.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello" },
+        { "key": "Home" },
+        { "key": ["Shift+ArrowRight", "Shift+ArrowRight", "Shift+ArrowRight"] },
+        { "key": "Tab" }
+    ]
+}

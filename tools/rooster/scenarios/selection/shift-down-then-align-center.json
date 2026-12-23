@@ -1,0 +1,14 @@
+{
+    "about": "Type three lines, go to the start with Ctrl+Home, and press Shift+Down twice: the selection covers the first two lines and ends at the start of the third. Then click Align center, on the Paragraph tab. The first two lines are centered; the third, which the selection only touches at its start, isn't.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "Enter" },
+        { "type": "Three" },
+        { "key": ["Control+Home", "Shift+ArrowDown", "Shift+ArrowDown"] },
+        { "click": { "label": "Align center" } }
+    ]
+}

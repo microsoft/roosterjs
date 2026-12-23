@@ -1,0 +1,14 @@
+{
+    "about": "Text wrap: Square left floats the image left (setImageTextWrapTest.ts 'Square left': display inline, float left).",
+    "checks": [
+        {
+            "id": "image-floats-left",
+            "kind": "css",
+            "basis": "map",
+            "selector": "img",
+            "expect": { "float": "left" }
+        },
+        { "id": "one-undo-unfloats", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,38 @@
+{
+    "about": "#3101: in dark mode, the editor's own colors read as their light-mode colors (packages/roosterjs-content-model-core/test/editor/core/DOMHelperImplTest.ts 'getContainerFormat use style color in dark mode', for the text and background colors). #3101's description says the painted text used to get an incorrect color, the dark-mode one read as a light one, and expects the light-mode color; with the light-mode black on white, the painted line shows white on the editor's dark gray, like the first line (basis report). The first line shows the editor's white text in dark mode, as the dark-mode area's map expects. The painted line takes the source's font and size, as #2998's description expects (basis report).",
+    "checks": [
+        {
+            "id": "painted-line-shows-the-editor-colors",
+            "kind": "css",
+            "basis": "report",
+            "selector": "div",
+            "textContains": "- Italic",
+            "piece": "jumps",
+            "expect": { "color": "rgb(255, 255, 255)", "backgroundColor": "rgb(51, 51, 51)" }
+        },
+        {
+            "id": "source-shows-white",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "textContains": "- None",
+            "piece": "jumps",
+            "expect": { "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "takes-the-font-the-source-shows",
+            "kind": "css",
+            "basis": "report",
+            "selector": "div",
+            "textContains": "- Italic",
+            "piece": "jumps",
+            "expect": {
+                "fontFamily": "\"Segoe UI\", \"Segoe UI Web (West European)\", \"Segoe UI\", -apple-system, BlinkMacSystemFont, Roboto, \"Helvetica Neue\", sans-serif",
+                "fontSize": "14px"
+            }
+        },
+        { "id": "one-undo-takes-the-paint-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["painted-line-shows-the-editor-colors"]
+}

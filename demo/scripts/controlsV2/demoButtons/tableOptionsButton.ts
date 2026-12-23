@@ -8,6 +8,8 @@ const TableEditOperationMap: Partial<Record<
 >> = {
     menuNameTableSetHeaderRow: 'hasHeaderRow',
     menuNameTableSetFirstColumn: 'hasFirstColumn',
+    menuNameTableSetTotalRow: 'hasTotalRow',
+    menuNameTableSetLastColumn: 'hasLastColumn',
     menuNameTableSetBandedColumns: 'hasBandedColumns',
     menuNameTableSetBandedRows: 'hasBandedRows',
 };
@@ -18,6 +20,8 @@ const TableEditOperationMap: Partial<Record<
 type TableOptionsMenuItemStringKey =
     | 'menuNameTableSetHeaderRow'
     | 'menuNameTableSetFirstColumn'
+    | 'menuNameTableSetTotalRow'
+    | 'menuNameTableSetLastColumn'
     | 'menuNameTableSetBandedColumns'
     | 'menuNameTableSetBandedRows';
 
@@ -32,6 +36,8 @@ export const tableOptionsButton: RibbonButton<
         items: {
             menuNameTableSetHeaderRow: 'Header Row',
             menuNameTableSetFirstColumn: 'First Column',
+            menuNameTableSetTotalRow: 'Total Row',
+            menuNameTableSetLastColumn: 'Last Column',
             menuNameTableSetBandedColumns: 'Banded Columns',
             menuNameTableSetBandedRows: 'Banded Rows',
         },

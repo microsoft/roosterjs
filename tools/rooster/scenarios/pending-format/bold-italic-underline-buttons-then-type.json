@@ -1,0 +1,12 @@
+{
+    "about": "Type a line, then with just the caret at its end, click Bold, Italic, and Underline, and type \" and gloves\". The buttons change nothing on screen; the words typed next come out bold, italic, and underlined, and the line before them stays plain.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "click": { "label": "Bold" } },
+        { "click": { "label": "Italic" } },
+        { "click": { "label": "Underline" } },
+        { "type": " and gloves" }
+    ]
+}

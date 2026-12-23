@@ -1,0 +1,10 @@
+{
+    "about": "Type Hi @ab, press Enter to pick the mention, press Left once, then type X. Since #2581, one Left moves the caret past the whole mention, so X lands before it; #2575, which #2581 fixed, reported that it took two presses. rooster can't build #2581's commits to show the before.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi @ab" },
+        { "key": "Enter" },
+        { "key": "ArrowLeft" },
+        { "type": "X" }
+    ]
+}

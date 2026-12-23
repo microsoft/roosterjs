@@ -1,0 +1,13 @@
+{
+    "about": "One Ctrl+Z after typing a word over a selection takes back the word. The Edit plugin takes a snapshot before it deletes the selection (packages/roosterjs-content-model-plugins/test/edit/keyboardInputTest.ts 'Letter input, expanded selection, no modifier key, deleteSelection returns range, do real deleting'), so undo can always go back past the typing. Where one Ctrl+Z lands is a finding: on master, the Undo plugin takes a second snapshot when the key is pressed with the delete's placeholder selected (packages/roosterjs-content-model-core/test/corePlugin/undo/UndoPluginTest.ts 'KeyPress event, other key, expanded selection'), so world stays deleted until a second Ctrl+Z. keyboardInput.ts says it skips its own snapshot so as not to add one in the middle of this replace. type-over-selection-then-undo-one-step.json adds the assumption that one Ctrl+Z brings world back, and fails on master.",
+    "checks": [
+        {
+            "id": "earth-undone",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "notContains": ["Earth"] }
+        },
+        { "id": "one-undo-takes-back-the-bang", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

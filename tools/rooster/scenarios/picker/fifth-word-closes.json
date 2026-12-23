@@ -1,0 +1,8 @@
+{
+    "about": "Type Hi @one two three four five, then press Enter. The demo's sample closes its picker once the query has four spaces in it, as the fifth word starts, so Enter starts a new line instead of picking.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi @one two three four five" },
+        { "key": "Enter" }
+    ]
+}

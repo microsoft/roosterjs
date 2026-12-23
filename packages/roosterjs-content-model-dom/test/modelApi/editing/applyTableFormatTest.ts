@@ -1,5 +1,11 @@
 import { applyTableFormat } from '../../../lib/modelApi/editing/applyTableFormat';
+import { clearTableCellTextFormat } from '../../../lib/modelApi/editing/clearTableCellTextFormat';
 import { TableBorderFormat } from '../../../lib/constants/TableBorderFormat';
+import { getTableMetadata } from '../../../lib/modelApi/metadata/updateTableMetadata';
+import { contentModelToDom } from '../../../lib/modelToDom/contentModelToDom';
+import { createDomToModelContext } from '../../../lib/domToModel/context/createDomToModelContext';
+import { createModelToDomContext } from '../../../lib/modelToDom/context/createModelToDomContext';
+import { domToContentModel } from '../../../lib/domToModel/domToContentModel';
 import {
     ContentModelTable,
     ContentModelTableCell,
@@ -76,6 +82,162 @@ describe('applyTableFormat', () => {
         );
     }
 
+    describe('clearTableCellTextFormat', () => {
+        const options: Parameters<typeof clearTableCellTextFormat>[1][] = [
+            'TotalRow',
+            'LastColumn',
+            'HeaderRow',
+            'FirstColumn',
+            'SelectedCells',
+        ];
+
+        options.forEach(option => {
+            it(`clears only matching text styles in ${option}`, () => {
+                const table = createTable(3, 3);
+                addTextToTable(table);
+
+                table.rows.forEach((row, rowIndex) =>
+                    row.cells.forEach((cell, columnIndex) => {
+                        if (option == 'SelectedCells') {
+                            cell.isSelected = rowIndex == 0 && columnIndex == 0;
+                        }
+
+                        cell.format = {
+                            fontWeight: '600',
+                            textAlign: 'center',
+                            backgroundColor: 'red',
+                            borderTop: '1px solid blue',
+                        };
+                        cell.blocks.forEach(block => {
+                            if (block.blockType == 'Paragraph') {
+                                block.format.textAlign = 'center';
+                                block.segments[0].format = {
+                                    fontWeight: '600',
+                                    italic: true,
+                                    textColor: 'green',
+                                };
+                                block.segments[1].format = {
+                                    fontWeight: '900',
+                                    italic: false,
+                                };
+
+                                if (option == 'SelectedCells') {
+                                    block.segments[0].isSelected =
+                                        rowIndex == 1 && columnIndex == 1;
+                                    block.segments[1].isSelected =
+                                        rowIndex == 2 && columnIndex == 2;
+                                }
+                            }
+                        });
+                    })
+                );
+
+                clearTableCellTextFormat(table.rows, option, {
+                    fontWeight: '600',
+                    italic: true,
+                    textAlign: 'center',
+                    backgroundColor: 'red',
+                    borderTopColor: 'blue',
+                });
+
+                table.rows.forEach((row, rowIndex) =>
+                    row.cells.forEach((cell, columnIndex) => {
+                        const targeted =
+                            (option == 'TotalRow' && rowIndex == 2) ||
+                            (option == 'HeaderRow' && rowIndex == 0) ||
+                            (option == 'LastColumn' && columnIndex == 2) ||
+                            (option == 'FirstColumn' && columnIndex == 0) ||
+                            (option == 'SelectedCells' && rowIndex == columnIndex);
+
+                        expect(cell.format).toEqual({
+                            ...(targeted ? {} : { fontWeight: '600', textAlign: 'center' }),
+                            backgroundColor: 'red',
+                            borderTop: '1px solid blue',
+                        });
+                        cell.blocks.forEach(block => {
+                            if (block.blockType == 'Paragraph') {
+                                expect(block.format).toEqual(
+                                    targeted ? {} : { textAlign: 'center' }
+                                );
+                                expect(block.segments[0].format).toEqual({
+                                    ...(targeted ? {} : { fontWeight: '600', italic: true }),
+                                    textColor: 'green',
+                                });
+                                expect(block.segments[1].format).toEqual({
+                                    fontWeight: '900',
+                                    italic: false,
+                                });
+                                if (option == 'SelectedCells') {
+                                    expect(block.segments[0].isSelected).toBe(
+                                        rowIndex == 1 && columnIndex == 1
+                                    );
+                                    expect(block.segments[1].isSelected).toBe(
+                                        rowIndex == 2 && columnIndex == 2
+                                    );
+                                } else {
+                                    expect(block.segments[1].isSelected).toBe(true);
+                                }
+                            }
+                        });
+                        if (option == 'SelectedCells') {
+                            expect(cell.isSelected).toBe(rowIndex == 0 && columnIndex == 0);
+                        }
+                    })
+                );
+            });
+
+            [null, undefined].forEach(customStyles => {
+                it(`clears default bold styles in ${option} with ${customStyles} styles`, () => {
+                    const table = createTable(1, 1);
+                    addTextToTable(table);
+                    const cell = table.rows[0].cells[0];
+                    cell.format = { fontWeight: 'bold', textAlign: 'end' };
+                    const paragraph = cell.blocks[0];
+
+                    if (paragraph.blockType == 'Paragraph') {
+                        paragraph.segments[0].format = { fontWeight: 'bold', italic: true };
+
+                        clearTableCellTextFormat(table.rows, option, customStyles);
+
+                        expect(cell.format).toEqual({ textAlign: 'end' });
+                        expect(paragraph.segments[0].format).toEqual({ italic: true });
+                    }
+                });
+            });
+
+            it(`handles an empty table or empty rows for ${option}`, () => {
+                expect(() => clearTableCellTextFormat([], option, undefined)).not.toThrow();
+                expect(() =>
+                    clearTableCellTextFormat(createRows(2, 0), option, undefined)
+                ).not.toThrow();
+            });
+        });
+
+        it('leaves cells unchanged when SelectedCells has no selection', () => {
+            const table = createTable(2, 2);
+            const expected = createTable(2, 2);
+
+            [table, expected].forEach(model => {
+                addTextToTable(model);
+                model.rows.forEach(row =>
+                    row.cells.forEach(cell => {
+                        cell.format.fontWeight = 'bold';
+                        cell.blocks.forEach(block => {
+                            if (block.blockType == 'Paragraph') {
+                                block.segments[0].format.fontWeight = 'bold';
+                                block.segments[1].isSelected = false;
+                            }
+                        });
+                    })
+                );
+            });
+
+            clearTableCellTextFormat(table.rows, 'SelectedCells', undefined);
+
+            expect(table).toEqual(expected);
+        });
+    });
+
     function runTest(
         format: TableMetadataFormat | undefined,
         exportedBackgroundColors: string[][],
@@ -107,6 +269,376 @@ describe('applyTableFormat', () => {
             }
         }
     }
+
+    it('Apply total row and last column without changing the first row or column', () => {
+        const table = createTable(3, 3);
+        addTextToTable(table);
+
+        applyTableFormat(table, {
+            hasTotalRow: true,
+            hasLastColumn: true,
+            headerRowColor: 'red',
+            totalRowColor: 'red',
+        });
+
+        table.rows.forEach((row, rowIndex) =>
+            row.cells.forEach((cell, colIndex) => {
+                expect(cell.isHeader).toBe(rowIndex == 2);
+                expect(cell.format.fontWeight).toBe(
+                    rowIndex == 2 || colIndex == 2 ? 'bold' : undefined
+                );
+                expect(cell.format.backgroundColor).toBe(rowIndex == 2 ? 'red' : undefined);
+            })
+        );
+        expect(getTableMetadata(table)?.hasTotalRow).toBe(true);
+        expect(getTableMetadata(table)?.hasLastColumn).toBe(true);
+    });
+
+    it('Apply last column styles after row styles at intersections', () => {
+        const table = createTable(3, 3);
+        addTextToTable(table);
+
+        applyTableFormat(table, {
+            hasHeaderRow: true,
+            hasFirstColumn: true,
+            hasTotalRow: true,
+            hasLastColumn: true,
+            headerRowColor: 'red',
+            totalRowColor: 'blue',
+            headerRowCustomStyles: { fontWeight: '600' },
+            firstColumnCustomStyles: { fontWeight: '700' },
+            totalRowCustomStyles: { fontWeight: '800', italic: false, textAlign: 'center' },
+            lastColumnCustomStyles: {
+                fontWeight: '900',
+                italic: true,
+                backgroundColor: 'yellow',
+                borderLeftColor: 'green',
+                textAlign: 'end',
+            },
+        });
+
+        expect(table.rows[0].cells[0].format.fontWeight).toBe('600');
+        expect(table.rows[0].cells[2].format.fontWeight).toBe('900');
+        expect(table.rows[1].cells[0].format.fontWeight).toBe('700');
+        expect(table.rows[1].cells[2].format.fontWeight).toBe('900');
+        expect(table.rows[1].cells[2].format.backgroundColor).toBe('yellow');
+        expect(table.rows[1].cells[2].format.borderLeft).toBe('1px solid green');
+        expect(table.rows[2].cells[2].format.fontWeight).toBe('900');
+        expect(table.rows[2].cells[2].format.backgroundColor).toBe('yellow');
+        expect(table.rows[2].cells[2].format.textAlign).toBe('end');
+        const paragraph = table.rows[2].cells[2].blocks[0];
+        if (paragraph.blockType == 'Paragraph') {
+            expect(paragraph.segments[0].format.italic).toBe(true);
+        } else {
+            fail('Expected paragraph');
+        }
+
+        applyTableFormat(table, { hasTotalRow: false });
+        expect(table.rows[2].cells[2].format.fontWeight).toBe('900');
+        expect(table.rows[2].cells[2].format.backgroundColor).toBe('yellow');
+        expect(table.rows[2].cells[2].format.textAlign).toBe('end');
+
+        applyTableFormat(table, { hasLastColumn: false });
+        expect(table.rows[1].cells[2].format.fontWeight).toBeUndefined();
+        expect(table.rows[1].cells[2].format.textAlign).toBeUndefined();
+        expect(table.rows[1].cells[2].format.backgroundColor).toBeUndefined();
+        expect(table.rows[0].cells[2].format.fontWeight).toBe('600');
+    });
+
+    it('Do not inherit leading edge styles when trailing custom styles are omitted', () => {
+        const table = createTable(3, 3);
+        addTextToTable(table);
+
+        applyTableFormat(table, {
+            hasTotalRow: true,
+            hasLastColumn: true,
+            headerRowColor: 'red',
+            headerRowCustomStyles: { fontWeight: '600', italic: true },
+            firstColumnCustomStyles: { fontWeight: '900', textAlign: 'end' },
+        });
+
+        expect(table.rows[2].cells[1].format.fontWeight).toBe('bold');
+        expect(table.rows[2].cells[1].format.backgroundColor).toBeUndefined();
+        expect(table.rows[1].cells[2].format.fontWeight).toBe('bold');
+        expect(table.rows[1].cells[2].format.textAlign).toBeUndefined();
+
+        applyTableFormat(table, {
+            headerRowCustomStyles: { fontWeight: 'normal', italic: false },
+            firstColumnCustomStyles: { fontWeight: 'normal' },
+        });
+        expect(table.rows[2].cells[1].format.fontWeight).toBe('bold');
+        expect(table.rows[1].cells[2].format.fontWeight).toBe('bold');
+        expect(table.rows[1].cells[2].format.textAlign).toBeUndefined();
+
+        applyTableFormat(table, { hasTotalRow: false, hasLastColumn: false });
+        expect(table.rows[2].cells[1].format.fontWeight).toBeUndefined();
+        expect(table.rows[1].cells[2].format.fontWeight).toBeUndefined();
+    });
+
+    it('Keep explicit trailing custom styles independent when leading styles change', () => {
+        const table = createTable(3, 3);
+        addTextToTable(table);
+
+        applyTableFormat(table, {
+            hasHeaderRow: true,
+            hasFirstColumn: true,
+            hasTotalRow: true,
+            hasLastColumn: true,
+            headerRowColor: 'red',
+            headerRowCustomStyles: { fontWeight: '600', italic: false },
+            firstColumnCustomStyles: { fontWeight: '700', textAlign: 'start' },
+            totalRowCustomStyles: {
+                fontWeight: '800',
+                italic: true,
+                backgroundColor: 'blue',
+                borderTopColor: 'green',
+                textAlign: 'center',
+            },
+            lastColumnCustomStyles: {
+                fontWeight: '900',
+                italic: true,
+                backgroundColor: 'yellow',
+                borderLeftColor: 'orange',
+                textAlign: 'end',
+            },
+        });
+
+        applyTableFormat(table, {
+            headerRowColor: 'pink',
+            headerRowCustomStyles: { fontWeight: 'normal', italic: false },
+            firstColumnCustomStyles: { fontWeight: 'normal', textAlign: 'start' },
+        });
+        expect(table.rows[2].cells[1].format.fontWeight).toBe('800');
+        expect(table.rows[2].cells[1].format.backgroundColor).toBe('blue');
+        expect(table.rows[2].cells[1].format.borderTop).toBe('1px solid green');
+        expect(table.rows[2].cells[1].format.textAlign).toBe('center');
+        expect(table.rows[1].cells[2].format.fontWeight).toBe('900');
+        expect(table.rows[1].cells[2].format.backgroundColor).toBe('yellow');
+        expect(table.rows[1].cells[2].format.borderLeft).toBe('1px solid orange');
+        expect(table.rows[1].cells[2].format.textAlign).toBe('end');
+        expect(table.rows[0].cells[1].format.backgroundColor).toBe('pink');
+        expect(table.rows[0].cells[1].format.fontWeight).toBe('normal');
+        expect(table.rows[1].cells[0].format.fontWeight).toBe('normal');
+
+        applyTableFormat(table, {
+            totalRowCustomStyles: { fontWeight: '500' },
+            lastColumnCustomStyles: { fontWeight: '400' },
+        });
+        expect(table.rows[2].cells[1].format.fontWeight).toBe('500');
+        expect(table.rows[2].cells[1].format.backgroundColor).toBeUndefined();
+        expect(table.rows[2].cells[1].format.textAlign).toBeUndefined();
+        expect(table.rows[1].cells[2].format.fontWeight).toBe('400');
+        expect(table.rows[1].cells[2].format.textAlign).toBeUndefined();
+        expect(table.rows[0].cells[1].format.fontWeight).toBe('normal');
+    });
+
+    it('Preserve manual shading and banding when applying trailing options', () => {
+        const table = createTable(3, 3);
+        const cell = table.rows[2].cells[1];
+        cell.dataset = { editingInfo: '{"bgColorOverride":true}' };
+        cell.format.backgroundColor = 'green';
+
+        applyTableFormat(
+            table,
+            {
+                hasTotalRow: true,
+                hasLastColumn: true,
+                hasBandedRows: true,
+                bgColorEven: 'white',
+                bgColorOdd: 'gray',
+                totalRowColor: 'red',
+            },
+            true
+        );
+
+        expect(cell.format.backgroundColor).toBe('green');
+        expect(table.rows[2].cells[0].format.backgroundColor).toBe('red');
+        expect(table.rows[1].cells[1].format.backgroundColor).toBe('white');
+    });
+
+    it('Handle a single cell and empty tables with all edge options enabled', () => {
+        [createTable(0, 0), createTable(1, 0), createTable(1, 1)].forEach(table => {
+            addTextToTable(table);
+            applyTableFormat(table, {
+                hasHeaderRow: true,
+                hasFirstColumn: true,
+                hasTotalRow: true,
+                hasLastColumn: true,
+                totalRowColor: 'red',
+            });
+            if (table.rows[0]?.cells[0]) {
+                expect(table.rows[0].cells[0].isHeader).toBe(true);
+                expect(table.rows[0].cells[0].format.backgroundColor).toBe('red');
+            }
+        });
+    });
+
+    it('Do not extend trailing formats to merged cells that start before the edge', () => {
+        const table = createTable(3, 3);
+        addTextToTable(table);
+        table.rows[1].cells[2].spanLeft = true;
+        table.rows[1].cells[2].blocks = [];
+        table.rows[2].cells[0].spanAbove = true;
+        table.rows[2].cells[0].blocks = [];
+
+        applyTableFormat(table, {
+            hasTotalRow: true,
+            hasLastColumn: true,
+            totalRowColor: 'red',
+            lastColumnCustomStyles: { fontWeight: '900' },
+        });
+
+        expect(table.rows[1].cells[1].format.fontWeight).toBeUndefined();
+        expect(table.rows[1].cells[0].format.backgroundColor).toBeUndefined();
+        expect(table.rows[1].cells[0].isHeader).toBe(false);
+        expect(table.rows[1].cells[2].spanLeft).toBe(true);
+        expect(table.rows[2].cells[0].spanAbove).toBe(true);
+
+        applyTableFormat(table, { hasTotalRow: false, hasLastColumn: false });
+        expect(table.rows[1].cells[1].format.fontWeight).toBeUndefined();
+        expect(table.rows[1].cells[0].format.fontWeight).toBeUndefined();
+        expect(table.rows[1].cells[0].isHeader).toBe(false);
+    });
+
+    it('Preserve trailing options through DOM conversion and clear text styles when disabled', () => {
+        const table = createTable(3, 3);
+        addTextToTable(table);
+        applyTableFormat(table, {
+            hasTotalRow: true,
+            hasLastColumn: true,
+            totalRowColor: 'red',
+            totalRowCustomStyles: { fontWeight: '600' },
+            lastColumnCustomStyles: { fontWeight: '900' },
+        });
+        const root = document.createElement('div');
+
+        contentModelToDom(
+            document,
+            root,
+            { blockGroupType: 'Document', blocks: [table] },
+            createModelToDomContext()
+        );
+        expect(root.querySelectorAll('tr')[2].querySelectorAll('th').length).toBe(3);
+
+        const model = domToContentModel(root, createDomToModelContext());
+        const restoredTable = model.blocks[0];
+        if (restoredTable.blockType == 'Table') {
+            expect(getTableMetadata(restoredTable)).toEqual(getTableMetadata(table));
+            applyTableFormat(restoredTable, { hasTotalRow: false, hasLastColumn: false });
+            expect(restoredTable.rows[2].cells[1].isHeader).toBe(false);
+            const totalRowParagraph = restoredTable.rows[2].cells[1].blocks[0];
+            const lastColumnParagraph = restoredTable.rows[1].cells[2].blocks[0];
+            if (
+                totalRowParagraph.blockType == 'Paragraph' &&
+                lastColumnParagraph.blockType == 'Paragraph'
+            ) {
+                expect(totalRowParagraph.segments[0].format.fontWeight).toBeUndefined();
+                expect(lastColumnParagraph.segments[0].format.fontWeight).toBeUndefined();
+            } else {
+                fail('Expected paragraphs after DOM conversion');
+            }
+        } else {
+            fail('Expected table after DOM conversion');
+        }
+    });
+
+    [
+        {
+            name: 'total row',
+            flag: 'hasTotalRow' as const,
+            styles: 'totalRowCustomStyles' as const,
+            rowIndex: 2,
+            colIndex: 1,
+        },
+        {
+            name: 'last column',
+            flag: 'hasLastColumn' as const,
+            styles: 'lastColumnCustomStyles' as const,
+            rowIndex: 1,
+            colIndex: 2,
+        },
+    ].forEach(({ name, flag, styles, rowIndex, colIndex }) => {
+        describe(`${name} text cleanup`, () => {
+            function createStyledTable() {
+                const table = createTable(3, 3);
+                addTextToTable(table);
+                applyTableFormat(table, {
+                    [flag]: true,
+                    [styles]: { fontWeight: '900', italic: true, textAlign: 'end' },
+                });
+                return table;
+            }
+
+            function expectTextStyles(
+                cell: ContentModelTableCell,
+                fontWeight?: string,
+                italic?: boolean,
+                textAlign?: string
+            ) {
+                expect(cell.format.fontWeight).toBe(fontWeight);
+                expect(cell.format.textAlign).toBe(textAlign);
+                cell.blocks.forEach(block => {
+                    if (block.blockType == 'Paragraph') {
+                        expect(block.format.textAlign).toBe(textAlign);
+                        block.segments.forEach(segment => {
+                            expect(segment.format.fontWeight).toBe(fontWeight);
+                            expect(segment.format.italic).toBe(italic);
+                        });
+                    }
+                });
+            }
+
+            it('Clear matching text styles when disabled', () => {
+                const table = createStyledTable();
+                const cell = table.rows[rowIndex].cells[colIndex];
+                const paragraph = cell.blocks[0];
+                if (paragraph.blockType == 'Paragraph') {
+                    paragraph.format.textAlign = 'end';
+                }
+
+                applyTableFormat(table, { [flag]: false });
+
+                expectTextStyles(cell);
+                expectTextStyles(table.rows[0].cells[0]);
+            });
+
+            [null, {}, { fontWeight: '600' }].forEach(replacement => {
+                it(`Clear omitted text styles when replaced with ${JSON.stringify(
+                    replacement
+                )}`, () => {
+                    const table = createStyledTable();
+
+                    applyTableFormat(table, { [styles]: replacement });
+
+                    expectTextStyles(
+                        table.rows[rowIndex].cells[colIndex],
+                        replacement?.fontWeight ?? 'bold'
+                    );
+                    expectTextStyles(table.rows[0].cells[0]);
+                });
+            });
+
+            it('Preserve text styles that differ from the previous custom styles', () => {
+                const table = createStyledTable();
+                const cell = table.rows[rowIndex].cells[colIndex];
+                cell.format.fontWeight = '600';
+                cell.format.textAlign = 'center';
+                cell.blocks.forEach(block => {
+                    if (block.blockType == 'Paragraph') {
+                        block.format.textAlign = 'center';
+                        block.segments.forEach(segment => {
+                            segment.format.fontWeight = '600';
+                            segment.format.italic = false;
+                        });
+                    }
+                });
+
+                applyTableFormat(table, { [flag]: false });
+
+                expectTextStyles(cell, '600', false, 'center');
+            });
+        });
+    });
 
     it('Empty format', () => {
         const B = '1px solid #ABABAB';

@@ -1,0 +1,10 @@
+{
+    "about": "Press Ctrl+M, then Right twice to move the caret past the entity, press Enter, and type After. After lands below the entity. Since #3075, that one Enter also leaves an empty line between the entity and After.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "key": "Control+m" },
+        { "key": ["ArrowRight", "ArrowRight"] },
+        { "key": "Enter" },
+        { "type": "After" }
+    ]
+}

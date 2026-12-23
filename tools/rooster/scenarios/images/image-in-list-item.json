@@ -1,0 +1,14 @@
+{
+    "about": "Paste _image-in-list.html, a bulleted list whose first item starts with the image. Click the image, then Image, Image Size: Width 100px, Height 50px, and Enter. The image shrinks, and the list keeps both items and their text.",
+    "paste": "_image-in-list.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Image Size" } },
+        { "key": ["End", "Shift+Home"] },
+        { "type": "100px" },
+        { "key": "Tab" },
+        { "type": "50px" },
+        { "key": "Enter" }
+    ]
+}

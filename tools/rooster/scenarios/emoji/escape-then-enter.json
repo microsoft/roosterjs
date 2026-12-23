@@ -1,0 +1,9 @@
+{
+    "about": "Type Hi :heart, press Escape, then Enter. Escape closes the emoji picker and keeps the typed text, so Enter starts a new line instead of picking.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi :heart" },
+        { "key": "Escape" },
+        { "key": "Enter" }
+    ]
+}

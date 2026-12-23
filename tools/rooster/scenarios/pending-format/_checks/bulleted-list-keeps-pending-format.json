@@ -1,0 +1,31 @@
+{
+    "about": "Bulleted list asks formatContentModel to keep a pending format: toggleBullet sets newPendingFormat to 'preserve' (toggleBulletTest.ts 'toggleBullet', which calls it the way Ctrl+Period does), and formatContentModel then saves it again at the caret's new place (formatContentModelTest.ts 'Has pending format, callback returns true, preserve pending format'). Whether it then survives the content change Bulleted list fires is up to FormatPlugin finding the caret at that saved place, and FormatPluginTest.ts 'Content changed event' asserts only the drop, with that check stubbed. So the typed words coming out bold is an assumption. That the text before them stays regular, and that the line becomes one bullet, are assumptions that guard the setup; the lists area covers the bullet.",
+    "checks": [
+        {
+            "id": "typed-words-bold",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "gloves",
+            "piece": "and gloves",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "line-before-regular",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "gloves",
+            "piece": "Bring a warm hat",
+            "expect": { "fontWeight": "400" }
+        },
+        {
+            "id": "line-is-a-bullet",
+            "kind": "list",
+            "basis": "assumption",
+            "expect": {
+                "items": [{ "level": 1, "listType": "UL", "text": "Bring a warm hat and gloves" }]
+            }
+        },
+        { "id": "one-undo-takes-back-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

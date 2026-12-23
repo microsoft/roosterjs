@@ -1,0 +1,20 @@
+{
+    "about": "Enter picks the first emoji in the quick picker, and the pick replaces the lone : (PickerPluginTest.ts 'Suggesting: ENTER'; the emoji handler picks through replaceQueryString, PickerHelperImplTest.ts 'Has trigger character'). That Enter picks instead of starting a new line rests on PickerPlugin taking Enter ahead of the Edit plugin, which no test asserts: an assumption. Which emoji comes first needs maintainer confirmation; colon-then-enter-common-emoji.json checks the assumption that it's the first of the common emoji.",
+    "checks": [
+        {
+            "id": "enter-picks-instead-of-a-new-line",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "blockType": "Paragraph" },
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "colon-replaced",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "notContains": [":"] }
+        },
+        { "id": "one-undo-unpicks", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,22 @@
+{
+    "about": "Backspace-then-delete, plus the assumption that the second Ctrl+Z puts the caret back where the Backspaces started, between wo and rld, so the ! lands there. On master it lands at the end of the line: the snapshot the second Ctrl+Z restores was saved by the ArrowLeft, before the caret moved, and the Backspace's own snapshot of the same text doesn't replace its selection. SnapshotsManagerImpl.addSnapshot replaces a same-HTML snapshot only when neither has additionalState (its comment: 'replace the currentSnapshot's metadata so the selection is updated'), and since #3079 every snapshot the editor takes has one, {}. On master this file fails on purpose, on caret-where-deleted. If the caret is meant to go back where that text was first saved, drop that check, and with it this file.",
+    "checks": [
+        {
+            "id": "both-runs-back",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "contains": ["Hello wo", "rld", "!"] }
+        },
+        {
+            "id": "caret-where-deleted",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Hello wo!rld" }
+        },
+        { "id": "one-undo-takes-back-the-bang", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "caret-where-deleted": ".claude/skills/verify-roosterjs/features/undo-redo.md#gotchas"
+    }
+}

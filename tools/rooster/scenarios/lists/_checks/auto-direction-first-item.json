@@ -1,0 +1,40 @@
+{
+    "about": "#3513: with automatic direction on, as the demo has it, the first item decides a list's direction, so Hebrew typed in item 2 leaves the list left to right (AutoFormatPluginTest.ts 'preserves ltr direction in ul lists until the first item changes direction'; setModelDirectionTest.ts 'preserves ltr direction in UL lists with opposite-direction later items').",
+    "checks": [
+        {
+            "id": "list-stays-ltr",
+            "kind": "css",
+            "basis": "map",
+            "selector": "ul",
+            "expect": { "direction": "ltr" }
+        },
+        {
+            "id": "first-item-stays-ltr",
+            "kind": "css",
+            "basis": "map",
+            "selector": "li",
+            "text": "One",
+            "expect": { "direction": "ltr" }
+        },
+        {
+            "id": "three-items",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "UL", "text": "One", "markerText": "•" },
+                    {
+                        "level": 1,
+                        "listType": "UL",
+                        "text": "\u05e9\u05ea\u05d9\u05d9\u05dd",
+                        "markerText": "•"
+                    },
+                    { "level": 1, "listType": "UL", "text": "", "markerText": "•" }
+                ]
+            }
+        },
+        { "id": "one-undo-removes-the-last-item", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["list-stays-ltr", "first-item-stays-ltr"]
+}

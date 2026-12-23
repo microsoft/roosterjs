@@ -1,0 +1,11 @@
+{
+    "about": "Type First, press Enter, type Second, select everything with Ctrl+A (Cmd+A on a Mac), then press Tab. Tab with more than one paragraph selected indents each of them.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "First" },
+        { "key": "Enter" },
+        { "type": "Second" },
+        { "key": "ControlOrMeta+A" },
+        { "key": "Tab" }
+    ]
+}

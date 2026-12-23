@@ -1,0 +1,8 @@
+{
+    "about": "Click in the editor, type Hi :heart, then press Enter. The emoji picker opens on : and searches as you type; Enter picks the highlighted emoji, the first result, Red heart, which replaces :heart. Since #3420 moved the emoji plugin onto PickerPlugin, Enter picks; before it, in the demo, Enter started a new line and the picker closed.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi :heart" },
+        { "key": "Enter" }
+    ]
+}

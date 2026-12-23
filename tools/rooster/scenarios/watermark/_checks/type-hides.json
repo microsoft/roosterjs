@@ -1,0 +1,14 @@
+{
+    "about": "Typing hides the watermark without reading the content (WatermarkPluginTest.ts 'Input event with insertText'), and a paragraph with text isn't empty (isModelEmptyFastTest.ts 'Single Paragraph block - one text segment'), so it stays hidden. No check can read the watermark, the editor's own ::before, so these pin the content that decides it; the run's screenshot shows it gone.",
+    "checks": [
+        {
+            "id": "paragraph-has-text",
+            "kind": "model",
+            "where": { "segmentType": "Text", "text": "Hello" },
+            "basis": "map",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-untypes", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

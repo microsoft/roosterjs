@@ -1,0 +1,7 @@
+{
+    "about": "Click in the editor and type a word between backticks, then more words. The closing backtick drops both and formats the word as code, which the editor writes as a code element; the words after it aren't code.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "`npm` runs the tests" }
+    ]
+}

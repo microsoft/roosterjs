@@ -1,0 +1,18 @@
+{
+    "about": "Export, as HTML, renders a copy of the Content Model without the selection (exportContentTest.ts 'HTML' and 'HTML with options', which assert getContentModelCopy('clean')), so the editor shouldn't change: the numbered list keeps its two items. No test exports from a live editor and reads it back, so the list check is an assumption. Export isn't an edit, so one Ctrl+Z undoes the typing before it.",
+    "checks": [
+        {
+            "id": "list-unchanged",
+            "kind": "list",
+            "basis": "assumption",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "First", "markerText": "1." },
+                    { "level": 1, "listType": "OL", "text": "Second", "markerText": "2." }
+                ]
+            }
+        },
+        { "id": "one-undo-undoes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

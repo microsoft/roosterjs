@@ -1,0 +1,22 @@
+{
+    "about": "Type a line in lowercase, select one word, then pick Change capitalization, UPPERCASE.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "bring a warm hat" },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Change capitalization" } },
+        { "click": { "text": "UPPERCASE" } }
+    ]
+}

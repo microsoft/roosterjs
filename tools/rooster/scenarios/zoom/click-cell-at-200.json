@@ -1,0 +1,13 @@
+{
+    "about": "Zoom to 200%, insert a 3x3 table from the ribbon, click the last cell, C3, and type in it. At 200% the table shows twice as big, and a click puts the caret in the cell under the pointer, as at 100%.",
+    "steps": [
+        { "click": { "label": "Zoom" } },
+        { "click": { "text": "200%" } },
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "click": { "cell": [2, 2] } },
+        { "type": "C3" }
+    ]
+}

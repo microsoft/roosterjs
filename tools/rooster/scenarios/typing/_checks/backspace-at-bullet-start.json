@@ -1,0 +1,22 @@
+{
+    "about": "Backspace at the start of an empty bullet whose item above is at the same level folds it into that item, as a line with no bullet of its own (deleteListTest.ts 'Delete at beginning of list item with previous list item'). In that test both items are empty, and here the item above has One; deleteList reads only the item above's list type and level count.",
+    "checks": [
+        {
+            "id": "one-bullet",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [{ "level": 1, "listType": "UL", "text": "One", "markerText": "•" }]
+            }
+        },
+        {
+            "id": "two-lines-in-the-item",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "li > div",
+            "expect": { "count": 2 }
+        },
+        { "id": "one-undo-restores-the-bullet", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

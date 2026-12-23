@@ -1,0 +1,30 @@
+{
+    "about": "#2955: its description says a paragraph format splits the paragraph at its line breaks first and formats only the selected lines, so Heading 1 makes only the line with the caret a heading, and the first line stays a normal paragraph. The tests cover the parts: splitSelectedParagraphByBrTest.ts 'model with br in middle' splits such a paragraph, and formatParagraphWithContentModelTest.ts checks that formatParagraphWithContentModel, which Heading goes through, splits first.",
+    "checks": [
+        {
+            "id": "one-heading",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "h1",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "only-second-line-is-heading",
+            "kind": "text",
+            "basis": "report",
+            "selector": "h1",
+            "expect": { "equals": "Second line" }
+        },
+        {
+            "id": "first-line-stays-a-paragraph",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "div",
+            "text": "First line",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-takes-the-heading-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["only-second-line-is-heading", "first-line-stays-a-paragraph"]
+}

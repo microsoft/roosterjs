@@ -1,0 +1,20 @@
+{
+    "about": "Clicking an image starts image editing, which adds an editing frame, and when the image doesn't change, neither adding the frame nor removing it takes an undo snapshot, so the Ctrl+Z after the click takes back the typing before it. That's #3127's description: 'When add image editing border, set this property to true, so no need to add undo snapshot for image editing border', and 'When remove image editing border, check if image is edited since current border is added. If not, do not add undo snapshot'. The editing plugin's part has no test of its own; formatContentModelTest.ts 'Skip undo snapshot = SkipAll' covers the option it uses, so the check's basis is the fix's description. The image stays either way. These builds predate the DevTools hook, so the checks read the DOM only.",
+    "checks": [
+        {
+            "id": "typing-undone",
+            "kind": "text",
+            "basis": "report",
+            "expect": { "notContains": ["Typed"] }
+        },
+        {
+            "id": "image-stays",
+            "kind": "image",
+            "basis": "assumption",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-takes-back-the-bang", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["typing-undone"]
+}

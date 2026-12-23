@@ -1,0 +1,12 @@
+{
+    "about": "Insert a 2x2 table from the ribbon, type in A1, then shade that cell black. The cell's own text color turns white, but the Shade button doesn't recolor text that has its own color, and the demo gives typed text an explicit black, so on master the text stays black on the black cell.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "Dark" },
+        { "click": { "label": "Set table shade color" } },
+        { "click": { "title": "Black" } }
+    ]
+}

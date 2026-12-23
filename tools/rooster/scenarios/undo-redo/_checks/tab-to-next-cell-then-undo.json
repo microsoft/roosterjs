@@ -1,0 +1,19 @@
+{
+    "about": "Tab to the next cell takes an undo snapshot when there's typing since the last one, after it moves the caret, so Ctrl+Z takes back only B1, and the ! lands in B1 (packages/roosterjs-content-model-core/test/corePlugin/selection/SelectionPluginTest.ts 'From Range, Press Tab - take undo snapshot when hasNewContent', #3265). Before #3265, Ctrl+Z took back A1 too, as its description says, and the ! landed in A1. These builds predate the DevTools hook, so the checks read the DOM only.",
+    "checks": [
+        {
+            "id": "only-b1-undone",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "cells": [
+                    ["A1", "!"],
+                    ["", ""]
+                ]
+            }
+        },
+        { "id": "one-undo-takes-back-the-bang", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["only-b1-undone"]
+}

@@ -1,0 +1,18 @@
+{
+    "about": "Paste _image.html, zoom to 200%, click the image to show its handles, and drag the bottom-right handle to the middle of the image. Then click the Image tab, which ends the edit, and give the image a dashed border, so one Ctrl+Z undoes the last change exactly. At 200% the drag covers twice as many screen pixels as at 100%, and the plugin divides it by the zoom, so the image shrinks to about half, 100 x 50, as the image-edit map's resize-with-corner-handle does at 100%.",
+    "paste": "../images/_image.html",
+    "steps": [
+        { "click": { "label": "Zoom" } },
+        { "click": { "text": "200%" } },
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        {
+            "drag": {
+                "from": { "selector": ".r_resizeH[data-x='e'][data-y='s']" },
+                "to": { "selector": ".r_imageB" }
+            }
+        },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Image Border Style" } },
+        { "click": { "text": "dashed" } }
+    ]
+}

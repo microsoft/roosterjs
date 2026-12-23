@@ -1,0 +1,28 @@
+{
+    "about": "#2797: one Clear format on a list inside a quote clears both, leaving a plain paragraph with the text (clearFormatTest.ts 'Clear format with list under quote', the bug report #2699's case).",
+    "checks": [
+        {
+            "id": "quote-gone",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "blockquote",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "list-gone",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "li",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "text-kept",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "One" }
+        },
+        { "id": "one-undo-restores-the-quoted-list", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["quote-gone"]
+}

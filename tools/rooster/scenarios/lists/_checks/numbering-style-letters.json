@@ -1,0 +1,18 @@
+{
+    "about": "Set ordered list style, LowerAlphaParenthesis, with the caret in one item, numbers every item in the list a), b) (setListStyleTest.ts 'Multiple list items'; listMetadataApplierTest.ts, listItemMetadataApplier > OrderedListStyleValue > 'LowerAlpha and 1', where LowerAlphaParenthesis gives the first item '\"a) \"').",
+    "checks": [
+        {
+            "id": "letter-numbers",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "One", "markerText": "a)" },
+                    { "level": 1, "listType": "OL", "text": "Two", "markerText": "b)" }
+                ]
+            }
+        },
+        { "id": "one-undo-restores-the-numbers", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

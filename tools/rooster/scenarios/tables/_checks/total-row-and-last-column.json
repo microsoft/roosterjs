@@ -1,0 +1,41 @@
+{
+    "about": "Total Row and Last Column: the last row becomes header cells, and the total row and the last column turn bold without changing the first row or column (applyTableFormatTest.ts 'Apply total row and last column without changing the first row or column').",
+    "checks": [
+        {
+            "id": "total-row-is-header-cells",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "tr:last-child > th",
+            "expect": { "count": 3 }
+        },
+        {
+            "id": "total-row-bold",
+            "kind": "css",
+            "basis": "map",
+            "selector": "th",
+            "text": "A3",
+            "effective": true,
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "last-column-bold",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "C2",
+            "effective": true,
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "first-row-and-column-unchanged",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "A1",
+            "effective": true,
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-removes-last-column", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

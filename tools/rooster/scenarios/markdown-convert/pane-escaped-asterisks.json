@@ -1,0 +1,14 @@
+{
+    "about": "Open the Markdown Editor, type a line whose asterisks are escaped with backslashes and a line in italic with an escaped asterisk inside, then click Convert. #3365 shows escaped asterisks as typed, without their backslashes, and they neither start nor end italic.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Markdown Editor" } },
+        { "click": { "title": "Plain Text Editor" } },
+        { "type": "\\*not italic\\*\n*italic \\* still italic*" },
+        {
+            "click": {
+                "selector": "textarea[title='Plain Text Editor'] + div > button:text-is('Convert')"
+            }
+        }
+    ]
+}

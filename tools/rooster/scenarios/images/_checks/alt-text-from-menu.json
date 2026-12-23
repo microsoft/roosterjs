@@ -1,0 +1,14 @@
+{
+    "about": "Add alternate text sets the selected image's alt text (setImageAltTextTest.ts 'Doc with selection and image').",
+    "checks": [
+        {
+            "id": "new-alt-text",
+            "kind": "image",
+            "basis": "map",
+            "selector": "img",
+            "expect": { "count": 1, "alt": "A grid of blue, orange, green, and gray squares" }
+        },
+        { "id": "one-undo-restores-the-alt-text", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

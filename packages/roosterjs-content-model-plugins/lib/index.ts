@@ -3,7 +3,7 @@ export { OnTableEditorCreatedCallback } from './tableEdit/OnTableEditorCreatedCa
 export { TableEditFeatureName } from './tableEdit/editors/features/TableEditFeatureName';
 export { TableWithRoot } from './tableEdit/TableWithRoot';
 export { PastePlugin } from './paste/PastePlugin';
-export { DefaultSanitizers } from './paste/DefaultSanitizers';
+export { DefaultSanitizers } from './pluginUtils/Sanitizers/DefaultSanitizers';
 export { EditPlugin } from './edit/EditPlugin';
 export { EditOptions, HandleTabOptions } from './edit/EditOptions';
 export { AutoFormatPlugin } from './autoFormat/AutoFormatPlugin';
@@ -41,6 +41,8 @@ export { PickerSelectionChangMode, PickerDirection, PickerHandler } from './pick
 export { CustomReplacePlugin, CustomReplace } from './customReplace/CustomReplacePlugin';
 export { ImageEditPlugin } from './imageEdit/ImageEditPlugin';
 export { ImageEditOptions } from './imageEdit/types/ImageEditOptions';
+export { HorizontalLineEditPlugin } from './horizontalLineEdit/HorizontalLineEditPlugin';
+export { HorizontalLineEditOptions } from './horizontalLineEdit/HorizontalLineEditOptions';
 export { CropAccessibilityLabels } from './imageEdit/types/CropAccessibilityLabels';
 export { HiddenPropertyPlugin } from './hiddenProperty/HiddenPropertyPlugin';
 export { HiddenPropertyOptions } from './hiddenProperty/HiddenPropertyOptions';

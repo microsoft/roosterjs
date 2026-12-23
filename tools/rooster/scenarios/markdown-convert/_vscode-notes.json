@@ -1,0 +1,9 @@
+{
+    "types": ["text/plain", "text/html"],
+    "text": "# Notes\r\nUse **bold** here",
+    "image": null,
+    "files": [],
+    "rawHtml": "<div style=\"font-family: Consolas, monospace; white-space: pre;\"><div><span style=\"color: #569cd6;\"># Notes</span></div><div><span>Use **bold** here</span></div></div>",
+    "customValues": {},
+    "pasteNativeEvent": true
+}

@@ -1,0 +1,11 @@
+{
+    "about": "Type Run and a space, click Code with just the caret there, then type npm and press Enter. On master, npm isn't code: Code with a caret puts code on the caret in the Content Model, but the format kept for the next typed text has no code in it, unlike Bold's. Whether npm should be code needs maintainer confirmation. The last step is Enter, so the undo check takes back a key rather than typing that runs on from an earlier step.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Run " },
+        { "click": { "label": "Code" } },
+        { "type": "npm" },
+        { "key": "Enter" }
+    ]
+}

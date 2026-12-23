@@ -1,0 +1,29 @@
+{
+    "about": "Enter on an empty list item ends the list: the empty item turns into a paragraph after the list, with the caret in it (handleEnterOnListTest.ts 'Enter on empty list item').",
+    "checks": [
+        {
+            "id": "one-item-left",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [{ "level": 1, "listType": "OL", "text": "One", "markerText": "1." }]
+            }
+        },
+        {
+            "id": "paragraph-after-the-list",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[1].blockType",
+            "expect": { "equals": "Paragraph" }
+        },
+        {
+            "id": "caret-in-the-paragraph",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[1].segments[0].segmentType",
+            "expect": { "equals": "SelectionMarker" }
+        },
+        { "id": "one-undo-brings-back-the-empty-item", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,7 @@
+{
+    "about": "The house rules for a pair typed after Enter, with an asterisk still open on the line before. What the pair should do needs maintainer confirmation; that assumption is in pair-after-enter-converts.json, which fails on master on purpose.",
+    "checks": [
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

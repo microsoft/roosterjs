@@ -1,0 +1,31 @@
+{
+    "about": "With just a caret inside a word, Bold bolds that whole word and nothing else. That's an assumption: no test drives Bold with a caret inside a word. formatSegmentWithContentModel grows such a caret to its word for every button (adjustWordSelectionTest.ts 'Adjust Multiple Words'), but tests assert the whole word only for Capitalize Each Word and Clear format (changeCapitalizationTest.ts 'Capitalize with collapsed selection in the middle of a word'; clearModelFormatTest.ts 'Model with collapsed selection inside word').",
+    "checks": [
+        {
+            "id": "caret-word-bold",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "warm",
+            "piece": "warm",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "words-around-regular",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "warm",
+            "piece": "Bring a",
+            "expect": { "fontWeight": "400" }
+        },
+        {
+            "id": "next-word-regular",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "warm",
+            "piece": "hat",
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-unbolds", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

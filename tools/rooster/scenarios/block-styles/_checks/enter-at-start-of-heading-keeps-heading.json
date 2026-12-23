@@ -1,0 +1,39 @@
+{
+    "about": "enter-at-start-of-heading.json's checks, plus the assumption that Title stays a heading. splitParagraph makes the part after the caret without the heading's tag, so on master the empty line above keeps the heading, Title becomes a normal paragraph, and this file fails on purpose, on title-stays-heading. It's a case of the question #3629 asks as item 9, for Enter in the middle of a heading. If that's intended, drop title-stays-heading, and with it this file.",
+    "checks": [
+        {
+            "id": "text-stays-whole",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Title" }
+        },
+        {
+            "id": "two-lines",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "h1, div",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "title-moves-down-a-line",
+            "kind": "layout",
+            "basis": "assumption",
+            "selector": "h1, div",
+            "text": "Title",
+            "expect": { "topGap": { "min": 20 } }
+        },
+        {
+            "id": "title-stays-heading",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "h1",
+            "text": "Title",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-takes-the-enter-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "title-stays-heading": ".claude/skills/verify-roosterjs/features/block-styles.md#driving-it-with-rooster"
+    }
+}

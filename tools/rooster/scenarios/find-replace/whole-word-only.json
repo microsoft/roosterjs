@@ -1,0 +1,19 @@
+{
+    "about": "Type cat, Cat, category, and a cat before a semicolon; open Find and Replace, find cat with only Whole Word on, and replace all with dog. Both whole words before a comma change, in either case, and category doesn't; the cat before the semicolon is a finding (see _checks/whole-word-only-semicolon.json).",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "A cat, a Cat, a category, a cat; done." },
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "API Playground" } },
+        { "click": { "selector": "h3:text-is('Select an API to try') + select" } },
+        { "key": "Escape" },
+        { "key": "F" },
+        { "click": { "selector": "div:text-is('Find:') > input" } },
+        { "type": "cat" },
+        { "click": { "label": "Whole Word" } },
+        { "click": { "label": "Replace" } },
+        { "click": { "selector": "div:text-is('Replace with:') > input" } },
+        { "type": "dog" },
+        { "click": { "selector": "button:text-is('Replace All')" } }
+    ]
+}

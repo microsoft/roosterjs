@@ -1,0 +1,21 @@
+{
+    "about": "Zoom to 200%, type a line, insert a horizontal line from the Insert tab, click the line to show its handles, and drag the right handle to the bottom one, which is the line's middle. Then click the text above, which ends the edit and applies the size, and type at the end of it, so one Ctrl+Z undoes the last change exactly. The drag is half the line's width on screen, and the plugin divides it by the zoom, so the line ends about half as wide.",
+    "steps": [
+        { "click": { "label": "Zoom" } },
+        { "click": { "text": "200%" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Above the line" },
+        { "click": { "label": "Insert" } },
+        { "click": { "label": "Insert horizontal line" } },
+        { "click": { "selector": "#RoosterJsContentDiv hr" } },
+        {
+            "drag": {
+                "from": { "selector": "[data-resize-handle='e']" },
+                "to": { "selector": "[data-resize-handle='s']" }
+            }
+        },
+        { "click": { "text": "Above the line" } },
+        { "key": "End" },
+        { "type": " and below" }
+    ]
+}

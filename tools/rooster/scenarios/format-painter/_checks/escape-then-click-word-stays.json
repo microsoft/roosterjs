@@ -1,0 +1,18 @@
+{
+    "about": "Assumption, needs maintainer confirmation: Escape turns Format painter off, as it does in word processors, so the click afterward only places the caret and \"hat\" stays regular and underlined. On master the demo's sample (controlsV2/plugins/FormatPainterPlugin.ts) handles only mouse-ups, so nothing turns it off but a paint, and \"hat\" comes out bold without its underline. No test covers the sample.",
+    "checks": [
+        {
+            "id": "word-stays-as-it-was",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "Bring a",
+            "piece": "hat",
+            "expect": { "fontWeight": "400", "textDecorationLine": "underline" }
+        },
+        { "id": "one-undo-takes-the-last-change-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "word-stays-as-it-was": ".claude/skills/verify-roosterjs/features/format-painter.md#gotchas"
+    }
+}

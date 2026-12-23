@@ -1,0 +1,32 @@
+{
+    "about": "Dragging the selected first row below the table moves its text there as a table (drag-selected-row-below-table.json). Whether a moved whole row should leave the table, as Shift+Delete on a selected row deletes it (#3270), instead of staying as an empty row, is an assumption, and it fails on 265593d: the first table keeps two rows, the first one empty.",
+    "checks": [
+        {
+            "id": "row-moves-below-as-a-table",
+            "kind": "table",
+            "basis": "report",
+            "nth": 1,
+            "expect": { "cells": [["A1", "B1"]] }
+        },
+        {
+            "id": "row-text-leaves-the-first-table",
+            "kind": "text",
+            "basis": "map",
+            "selector": "table",
+            "nth": 0,
+            "expect": { "notContains": ["A1", "B1"] }
+        },
+        {
+            "id": "moved-row-leaves-the-table",
+            "kind": "table",
+            "basis": "assumption",
+            "nth": 0,
+            "expect": { "cells": [["A2", "B2"]] }
+        },
+        { "id": "one-undo-puts-the-row-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "moved-row-leaves-the-table": ".claude/skills/verify-roosterjs/features/drag-drop.md#driving-it-with-rooster"
+    }
+}

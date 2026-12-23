@@ -1,0 +1,36 @@
+{
+    "about": "Make a numbered list of One and Two from the Paragraph tab, end it, type \"Bring a warm hat\", and make \"warm\" bold and italic from the Text tab. Click Format painter, then drag from the end of One to the end of Two, which selects all of item 2's text, as #2850's steps do. Two turns bold and italic, and so does its number, since the whole item's text is selected. On the commit before #3521, Two and its number came out bold but upright: the item kept the italic in its format, but the editor didn't show it. Before #3484, which made a list item's own bold show, neither showed.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Numbered List" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "Enter" },
+        { "key": "Enter" },
+        { "type": "Bring a warm hat" },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Text" } },
+        { "click": { "label": "Bold" } },
+        { "click": { "label": "Italic" } },
+        { "click": { "label": "Format painter" } },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv li:nth-child(1)" },
+                "to": { "selector": "#RoosterJsContentDiv li:nth-child(2)" }
+            }
+        }
+    ]
+}

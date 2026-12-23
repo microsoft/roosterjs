@@ -1,0 +1,20 @@
+{
+    "about": "A click on an emoji in the picker picks it and replaces :heart (the emoji button's onClick in react/emoji/components/EmojiPane.tsx). roosterjs-react has no tests, so these are assumptions.",
+    "checks": [
+        {
+            "id": "green-heart-picked",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Hi 💚" }
+        },
+        {
+            "id": "no-new-line",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "blockType": "Paragraph" },
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-unpicks", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

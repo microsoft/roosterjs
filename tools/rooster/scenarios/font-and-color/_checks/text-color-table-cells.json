@@ -1,0 +1,25 @@
+{
+    "about": "Text color on selected table cells colors the text in every selected cell. That's an assumption: no test drives a text format on a cell selection. iterateSelectionsTest.ts 'Group with table selection' asserts that a selected cell's paragraphs are part of the selection, which formatSegmentWithContentModel formats.",
+    "checks": [
+        {
+            "id": "a1-blue",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "A1",
+            "effective": true,
+            "expect": { "color": "rgb(12, 100, 192)" }
+        },
+        {
+            "id": "b1-blue",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "B1",
+            "effective": true,
+            "expect": { "color": "rgb(12, 100, 192)" }
+        },
+        { "id": "one-undo-restores-black", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "about": "Paste the images map's _image.html, a 200 x 100 PNG with text after it, click the image to select it, then Insert, Insert link, type https://www.example.com/photo in Web address (URL), and click OK. Display as starts empty, since an image has no text, so it follows the address as it's typed; #3027 links the image itself instead of replacing it with that text.",
+    "paste": "../images/_image.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "click": { "label": "Insert" } },
+        { "click": { "label": "Insert link" } },
+        { "type": "https://www.example.com/photo" },
+        { "click": { "text": "OK" } }
+    ]
+}

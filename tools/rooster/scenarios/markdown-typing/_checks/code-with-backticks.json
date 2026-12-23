@@ -1,0 +1,27 @@
+{
+    "about": "Typing `npm` drops both backticks and formats the word as code (setFormatTest.ts 'should set code', which types `test`; markdownPluginTest.ts 'should trigger setFormat for code'), which the editor writes as a code element (packages/roosterjs-content-model-dom/test/modelToDom/handlers/handleSegmentDecoratorTest.ts 'simple code'). That the words after it aren't code is an assumption: setFormat sets a pending format without code, and no test asserts it.",
+    "checks": [
+        {
+            "id": "backticks-gone",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "npm runs the tests" }
+        },
+        {
+            "id": "code-element",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "code",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "only-the-word-is-code",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "code",
+            "expect": { "equals": "npm" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
