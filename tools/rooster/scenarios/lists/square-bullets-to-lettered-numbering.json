@@ -1,0 +1,15 @@
+{
+    "about": "Type two lines, select them, and pick Set unordered list style, Square, on the Paragraph tab, then Set ordered list style, LowerAlphaParenthesis. The square bullets turn into letters with a parenthesis.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "ControlOrMeta+a" },
+        { "click": { "label": "Set unordered list style" } },
+        { "click": { "text": "Square" } },
+        { "click": { "label": "Set ordered list style" } },
+        { "click": { "text": "LowerAlphaParenthesis" } }
+    ]
+}
