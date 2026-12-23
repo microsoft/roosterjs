@@ -1,0 +1,26 @@
+{
+    "about": "Type One, Two, and Three on three lines, select Two and Three with Shift+Left and Shift+Up, then pick Set unordered list style, Square, on the Paragraph tab, twice. Two and Three become items with square bullets and stay that way, and One stays a plain line.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "Enter" },
+        { "type": "Three" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowUp"
+            ]
+        },
+        { "click": { "label": "Set unordered list style" } },
+        { "click": { "text": "Square" } },
+        { "click": { "label": "Set unordered list style" } },
+        { "click": { "text": "Square" } }
+    ]
+}

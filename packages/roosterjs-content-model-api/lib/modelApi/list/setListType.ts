@@ -27,11 +27,13 @@ import type {
  * @param model the model document
  * @param listType the list type OL | UL
  * @param removeMargins true to remove margins, false to keep margins @default false
+ * @param toggle true to turn the list off when all selected blocks already match, false to leave matching items unchanged @default true
  */
 export function setListType(
     model: ReadonlyContentModelDocument,
     listType: 'OL' | 'UL',
-    removeMargins: boolean = false
+    removeMargins: boolean = false,
+    toggle: boolean = true
 ) {
     splitSelectedParagraphByBr(model);
 
@@ -49,6 +51,10 @@ export function setListType(
 
     paragraphOrListItems.forEach(({ block, parent }, itemIndex) => {
         if (isBlockGroupOfType<ReadonlyContentModelListItem>(block, 'ListItem')) {
+            if (!toggle && block.levels[block.levels.length - 1]?.listType == listType) {
+                return;
+            }
+
             const mutableBlock = mutateBlock(block);
             const level = mutableBlock.levels.pop();
 

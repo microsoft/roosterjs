@@ -1279,4 +1279,77 @@ describe('indent', () => {
         expect(splitSelectedParagraphByBrSpy).toHaveBeenCalledTimes(1);
         expect(splitSelectedParagraphByBrSpy).toHaveBeenCalledWith(group);
     });
+
+    it('keeps a matching list item and turns on list for an empty table cell when toggle is false', () => {
+        const group = createContentModelDocument();
+        const table = createTable(1);
+        const cell1 = createTableCell();
+        const cell2 = createTableCell();
+        const cell3 = createTableCell();
+        const item = createListItem([createListLevel('OL'), createListLevel('UL')]);
+        const para1 = createParagraph();
+        const para2 = createParagraph();
+        const para3 = createParagraph();
+        const text = createText('test');
+        const br = createBr();
+
+        text.isSelected = true;
+        br.isSelected = true;
+        para1.segments.push(text);
+        para2.segments.push(br);
+        item.blocks.push(para1);
+        cell1.blocks.push(item);
+        cell2.blocks.push(para2);
+        cell3.blocks.push(para3);
+        table.rows[0].cells.push(cell1, cell2, cell3);
+        group.blocks.push(table);
+
+        const result = setListType(group, 'UL', false /*removeMargins*/, false /*toggle*/);
+
+        expect(result).toBeTrue();
+        expect(cell1.blocks).toEqual([
+            {
+                blockType: 'BlockGroup',
+                blockGroupType: 'ListItem',
+                blocks: [para1],
+                levels: [
+                    { listType: 'OL', format: {}, dataset: {} },
+                    { listType: 'UL', format: {}, dataset: {} },
+                ],
+                formatHolder: { segmentType: 'SelectionMarker', isSelected: false, format: {} },
+                format: {},
+            },
+        ]);
+        expect(cell2.blocks).toEqual([
+            {
+                blockType: 'BlockGroup',
+                blockGroupType: 'ListItem',
+                blocks: [para2],
+                levels: [
+                    {
+                        listType: 'UL',
+                        format: {
+                            startNumberOverride: undefined,
+                            direction: undefined,
+                            marginBottom: undefined,
+                            marginTop: undefined,
+                            textAlign: undefined,
+                        },
+                        dataset: { editingInfo: '{"applyListStyleFromLevel":true}' },
+                    },
+                ],
+                formatHolder: {
+                    segmentType: 'SelectionMarker',
+                    isSelected: false,
+                    format: {
+                        fontFamily: undefined,
+                        fontSize: undefined,
+                        textColor: undefined,
+                    },
+                },
+                format: {},
+            },
+        ]);
+        expect(cell3.blocks).toEqual([para3]);
+    });
 });
