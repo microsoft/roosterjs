@@ -1,0 +1,20 @@
+{
+    "about": "Insert a 3x2 table from the ribbon, type ID and Status in the first row, then pick More commands, AutoFit, Fixed Column Width. Then type a long sentence in C1 and a long string with no spaces in B2, and click A2. Each column stays 120 px wide: the sentence wraps, so its row grows taller, and the string breaks across lines, since the editor's text has overflow-wrap: break-word, where without Fixed Column Width it widens its column.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 2 table" } },
+        { "type": "ID" },
+        { "key": "Tab" },
+        { "type": "Status" },
+        { "click": { "label": "More commands" } },
+        { "click": { "text": "AutoFit" } },
+        { "click": { "text": "Fixed Column Width" } },
+        { "click": { "cell": [0, 2] } },
+        { "type": "This sentence wraps inside its fixed column, so the row grows taller." },
+        { "click": { "cell": [1, 1] } },
+        { "type": "ThisLongStringHasNoSpacesSoItCannotWrapInItsColumn" },
+        { "click": { "cell": [1, 0] } }
+    ]
+}

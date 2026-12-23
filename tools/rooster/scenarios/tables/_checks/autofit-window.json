@@ -1,0 +1,49 @@
+{
+    "about": "AutoFit Window makes the table 100% wide with a fixed layout, and turns the 60, 120, and 120 px columns into 20%, 40%, and 40% cell widths (autoFitTableTest.ts 'autoFitWindow makes the table 100% wide and keeps column proportions in percentages').",
+    "checks": [
+        {
+            "id": "fixed-layout",
+            "kind": "css",
+            "basis": "map",
+            "selector": "table",
+            "expect": { "tableLayout": "fixed" }
+        },
+        {
+            "id": "table-spans-editor-width",
+            "kind": "layout",
+            "basis": "map",
+            "selector": "table",
+            "expect": { "leftGap": 0, "rightGap": 0 }
+        },
+        {
+            "id": "table-is-100-percent-wide",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].format",
+            "expect": { "matches": { "width": "100%", "tableLayout": "fixed" } }
+        },
+        {
+            "id": "first-column-keeps-its-share",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].rows[0].cells[0].format.width",
+            "expect": { "equals": "20%" }
+        },
+        {
+            "id": "second-column-keeps-its-share",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].rows[0].cells[1].format.width",
+            "expect": { "equals": "40%" }
+        },
+        {
+            "id": "third-column-keeps-its-share",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].rows[0].cells[2].format.width",
+            "expect": { "equals": "40%" }
+        },
+        { "id": "one-undo-restores-column-widths", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}
