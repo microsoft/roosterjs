@@ -1,4 +1,5 @@
 import { alignTableAndDivider } from '../../modelApi/block/alignTableAndDivider';
+import { autoFitTable } from '../../modelApi/table/autoFitTable';
 import { deleteTable } from '../../modelApi/table/deleteTable';
 import { deleteTableColumn } from '../../modelApi/table/deleteTableColumn';
 import { deleteTableRow } from '../../modelApi/table/deleteTableRow';
@@ -44,6 +45,12 @@ export function editTable(editor: IEditor, operation: TableOperation) {
             case 'alignLeft':
             case 'alignRight':
                 alignTableAndDivider(tableModel, operation);
+                break;
+
+            case 'autoFitContents':
+            case 'autoFitWindow':
+            case 'fixedColumnWidth':
+                autoFitTable(tableModel, operation);
                 break;
 
             case 'deleteColumn':

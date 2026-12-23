@@ -1,0 +1,19 @@
+{
+    "about": "Insert a 3x2 table from the ribbon, type a short ID, a short Status, and a long note in the first row, then pick More commands, AutoFit, AutoFit Contents. The ID and Status columns shrink to their text, and the note's column widens until the table reaches the editor's width, where the note wraps.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 2 table" } },
+        { "type": "ID" },
+        { "key": "Tab" },
+        { "type": "Status" },
+        { "key": "Tab" },
+        {
+            "type": "This note is much longer than the other columns, so its column gets most of the room. Once the table is as wide as the editor, the rest of the note wraps onto another line instead of making the table any wider, and the row grows taller while the ID and Status columns stay narrow."
+        },
+        { "click": { "label": "More commands" } },
+        { "click": { "text": "AutoFit" } },
+        { "click": { "text": "AutoFit Contents" } }
+    ]
+}

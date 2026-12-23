@@ -1,0 +1,16 @@
+{
+    "about": "Insert a 3x2 table from the ribbon, type ID in A1, set A1's width to 60 px in the Cell width box, then pick More commands, AutoFit, AutoFit Window. The table stretches to the editor's full width, and its columns keep the 60, 120, and 120 px proportions as 20%, 40%, and 40%.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 2 table" } },
+        { "type": "ID" },
+        { "click": { "label": "Cell width" } },
+        { "type": "60" },
+        { "click": { "cell": [0, 0] } },
+        { "click": { "label": "More commands" } },
+        { "click": { "text": "AutoFit" } },
+        { "click": { "text": "AutoFit Window" } }
+    ]
+}

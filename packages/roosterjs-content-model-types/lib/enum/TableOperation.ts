@@ -182,6 +182,29 @@ export type TableDistributeOperation =
     | 'distributeRows';
 
 /**
+ * Operations used by editTable() API to size a whole table and its columns.
+ * They change table and cell width and layout formats only; no AutoFit mode is stored.
+ */
+export type TableAutoFitOperation =
+    /**
+     * Size each column to fit its content. The table can grow up to the width of its container,
+     * then text wraps. Row heights fit the content again.
+     */
+    | 'autoFitContents'
+
+    /**
+     * Make the table 100% wide with fixed layout, keeping the current column widths as percentages,
+     * so the table follows the width of its container. Row heights fit the content again.
+     */
+    | 'autoFitWindow'
+
+    /**
+     * Lock each column at its current width in pixels with fixed layout,
+     * so longer content wraps and rows grow instead of columns
+     */
+    | 'fixedColumnWidth';
+
+/**
  * Operations used by editTable() API
  */
 export type TableOperation =
@@ -196,4 +219,5 @@ export type TableOperation =
     | TableCellHorizontalAlignOperation
     | TableCellVerticalAlignOperation
     | TableCellShiftOperation
-    | TableDistributeOperation;
+    | TableDistributeOperation
+    | TableAutoFitOperation;

@@ -42,6 +42,7 @@ import { tabNames } from './getTabs';
 import {
     tableAlignCellButton,
     tableAlignTableButton,
+    tableAutoFitButton,
     tableDeleteButton,
     tableInsertButton,
     tableMergeButton,
@@ -115,6 +116,7 @@ const tableButtons: RibbonButton<any>[] = [
     tableDistributeRowsButton,
     tableAlignCellButton,
     tableAlignTableButton,
+    tableAutoFitButton,
 ];
 
 const imageButtons: RibbonButton<any>[] = [
@@ -215,6 +217,7 @@ const allButtons: RibbonButton<any>[] = [
     tableTitleButton,
     tableAlignCellButton,
     tableAlignTableButton,
+    tableAutoFitButton,
     tableBorderApplyButton,
     tableBorderColorButton,
     tableBorderWidthButton,

@@ -1,0 +1,30 @@
+{
+    "about": "Fixed Column Width after AutoFit Contents keeps each column at the width AutoFit Contents gave it, the ID column's below 30 px included, so the table stays as wide as the editor (autoFitTableTest.ts 'fixedColumnWidth keeps columns narrower than the minimum cell width, so the table does not grow'). Raising the ID column to 30 px made the table wider than the editor.",
+    "checks": [
+        {
+            "id": "fixed-layout",
+            "kind": "css",
+            "basis": "map",
+            "selector": "table",
+            "expect": { "tableLayout": "fixed" }
+        },
+        {
+            "id": "id-column-keeps-its-width",
+            "kind": "layout",
+            "basis": "map",
+            "selector": "td",
+            "text": "ID",
+            "expect": { "width": { "max": 29 } }
+        },
+        {
+            "id": "table-stays-as-wide-as-the-editor",
+            "kind": "layout",
+            "basis": "map",
+            "selector": "table",
+            "expect": { "leftGap": 0, "rightGap": 0 }
+        },
+        { "id": "one-undo-restores-autofit-contents", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["id-column-keeps-its-width", "table-stays-as-wide-as-the-editor"]
+}

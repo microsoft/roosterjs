@@ -101,6 +101,7 @@ export {
     TableCellVerticalAlignOperation,
     TableCellShiftOperation,
     TableDistributeOperation,
+    TableAutoFitOperation,
 } from './enum/TableOperation';
 export { PasteType } from './enum/PasteType';
 export { BorderOperations } from './enum/BorderOperations';
