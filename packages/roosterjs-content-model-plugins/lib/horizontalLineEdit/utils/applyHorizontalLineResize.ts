@@ -35,11 +35,8 @@ export function applyHorizontalLineResize(
         (dimensions.width !== originalDimensions.width ||
             dimensions.height !== originalDimensions.height)
     ) {
-        const heightFormat =
-            dimensions.height !== originalDimensions.height
-                ? getHorizontalLineHeightFormat(context)
-                : null;
-        const resizedWidthAdjustment = heightFormat
+        const heightChanged = dimensions.height !== originalDimensions.height;
+        const resizedWidthAdjustment = heightChanged
             ? widthAdjustment - horizontalBorderWidth + 2
             : widthAdjustment;
         editor.formatContentModel(
@@ -58,8 +55,11 @@ export function applyHorizontalLineResize(
                     dimensions.width - (useBorderBox ? 0 : resizedWidthAdjustment) + 'px';
                 divider.format.minWidth = '0';
                 divider.format.maxWidth = 'none';
-                if (heightFormat) {
-                    Object.assign(divider.format, heightFormat);
+                if (heightChanged) {
+                    Object.assign(
+                        divider.format,
+                        getHorizontalLineHeightFormat(context, divider.format)
+                    );
                     divider.format.minHeight = '0';
                     divider.format.maxHeight = 'none';
                 }
