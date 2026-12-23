@@ -1,0 +1,12 @@
+{
+    "about": "Type Title, make it Heading 1 from the Paragraph tab, press Left five times to put the caret at its start, then press Enter. Title moves down a line. On master, the empty line above keeps the heading, and Title becomes a normal paragraph: splitting a paragraph doesn't copy its heading tag to the part after the caret, the question #3629 asks as item 9.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Title" },
+        { "click": { "label": "Heading" } },
+        { "click": { "text": "Heading 1" } },
+        { "key": ["ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft"] },
+        { "key": "Enter" }
+    ]
+}

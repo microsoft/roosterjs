@@ -1,0 +1,21 @@
+{
+    "about": "After 200% and back to 100%, the editor shows the content at its own size again: the 200 x 100 image takes 200 x 100 px on screen. The demo's Zoom button sets the scale it's given (controlsV2/demoButtons/zoomButton.ts); no test drives it, so these are assumptions.",
+    "checks": [
+        {
+            "id": "image-shows-at-its-size",
+            "kind": "layout",
+            "basis": "assumption",
+            "selector": "img",
+            "expect": { "width": 200, "height": 100 }
+        },
+        {
+            "id": "image-keeps-its-size",
+            "kind": "image",
+            "basis": "assumption",
+            "selector": "img",
+            "expect": { "width": "200px", "height": "100px" }
+        },
+        { "id": "one-undo-undoes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

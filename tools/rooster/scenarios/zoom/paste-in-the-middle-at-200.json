@@ -1,0 +1,10 @@
+{
+    "about": "Paste _lines.html, 70 short lines, zoom to 200%, click the first line, which puts the caret at its end, and press Ctrl+V (Cmd+V on a Mac) to paste the 70 lines again there. The pasted lines end far below the view, with the first paste's lines 2 to 70 still below them. After a paste, the editor scrolls the caret into view itself and divides the distance by the zoom, so the caret's line ends at the editor's bottom edge: since #2777, that's the empty line a paste of block content ends with, right after the pasted Line 70. Before #2685, a paste didn't scroll at all; without the division by the zoom, it would scroll twice as far, past the caret.",
+    "paste": "_lines.html",
+    "steps": [
+        { "click": { "label": "Zoom" } },
+        { "click": { "text": "200%" } },
+        { "click": { "selector": "#RoosterJsContentDiv > div:first-child" } },
+        { "key": "ControlOrMeta+v" }
+    ]
+}

@@ -1,0 +1,30 @@
+{
+    "about": "Superscript then Subscript on the same text leaves it subscript, not both: Superscript makes it superscript (toggleSuperscriptTest.ts 'With selection'), and Subscript on text whose last script is superscript replaces the whole sequence with sub (toggleSubscriptTest.ts 'Mixed superscript and subscript 2', where 'sub super' becomes 'sub'). The rest of the line stays on the baseline ('With separate selection' in both).",
+    "checks": [
+        {
+            "id": "two-is-subscript",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "H2O",
+            "piece": "2",
+            "expect": { "verticalAlign": "sub" }
+        },
+        {
+            "id": "no-superscript-left",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "sup",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "rest-on-the-line",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "H2O",
+            "piece": "Water",
+            "expect": { "verticalAlign": "baseline" }
+        },
+        { "id": "one-undo-goes-back-to-superscript", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

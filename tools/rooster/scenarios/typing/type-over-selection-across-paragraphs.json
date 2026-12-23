@@ -1,0 +1,23 @@
+{
+    "about": "Type First, Second, and Third on three lines, select from after Fir to after Thi with the keyboard, then type X. The typed letter replaces the selection, and the rest joins into one paragraph, FirXrd.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "First" },
+        { "key": "Enter" },
+        { "type": "Second" },
+        { "key": "Enter" },
+        { "type": "Third" },
+        {
+            "key": [
+                "Control+Home",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "Shift+Control+End",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "type": "X" }
+    ]
+}

@@ -1,0 +1,42 @@
+{
+    "about": "Convert turns **, *, and ~~ into bold, italic, and strikethrough (parseInlineSegmentsTest.ts 'should parse bold, italic and strikethrough combined') and [text](url) into a link (parseInlineSegmentsTest.ts 'should parse a markdown link').",
+    "checks": [
+        {
+            "id": "bold",
+            "kind": "text",
+            "basis": "map",
+            "selector": "b",
+            "expect": { "equals": "bold" }
+        },
+        {
+            "id": "italic",
+            "kind": "text",
+            "basis": "map",
+            "selector": "i",
+            "expect": { "equals": "italic" }
+        },
+        {
+            "id": "strikethrough",
+            "kind": "text",
+            "basis": "map",
+            "selector": "s",
+            "expect": { "equals": "gone" }
+        },
+        {
+            "id": "link",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "text": "docs",
+            "expect": { "count": 1, "attributes": { "href": "https://example.com/docs" } }
+        },
+        {
+            "id": "markers-gone",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "bold italic gone docs" }
+        },
+        { "id": "one-undo-unconverts", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

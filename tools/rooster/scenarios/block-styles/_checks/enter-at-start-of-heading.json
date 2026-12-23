@@ -1,0 +1,28 @@
+{
+    "about": "Enter at the start of a heading's text. No test covers Enter in a heading. keyboardEnterTest.ts 'Empty paragraph in middle of quote, not empty' asserts the same split in a quote: Enter at the start of a line's text leaves an empty line above it, and the text moves down. So these checks are assumptions: the text stays whole and moves down below an empty line. They hold whichever way #3629's item 9 is answered.",
+    "checks": [
+        {
+            "id": "text-stays-whole",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Title" }
+        },
+        {
+            "id": "two-lines",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "h1, div",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "title-moves-down-a-line",
+            "kind": "layout",
+            "basis": "assumption",
+            "selector": "h1, div",
+            "text": "Title",
+            "expect": { "topGap": { "min": 20 } }
+        },
+        { "id": "one-undo-takes-the-enter-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,14 @@
+{
+    "about": "Dragging selected text out of the editor into a text box deletes it from the editor through the editor's own change (DragAndDropPluginTest.ts 'should delete the selection for deleteByDrag after an internal drag'), and one Ctrl+Z brings it back: #3424 asks 'Verify the selected content is removed and Undo restores it'. rooster can't read the text box, outside the editor.",
+    "checks": [
+        {
+            "id": "move-leaves-the-editor",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Keep" }
+        },
+        { "id": "one-undo-brings-move-back", "kind": "undo", "basis": "report" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["one-undo-brings-move-back"]
+}

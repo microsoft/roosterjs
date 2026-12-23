@@ -1,0 +1,19 @@
+{
+    "about": "Make a numbered list of three items from the Paragraph tab. Press Tab at the start of Two, click Increase indent in Three, then press Shift+Tab at the start of Three. Two ends up a level deeper, as a., and Three comes back out as 2., so the numbering carries on past the deeper item.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Numbered List" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "Enter" },
+        { "type": "Three" },
+        { "key": ["ArrowUp", "Home"] },
+        { "key": "Tab" },
+        { "key": ["ArrowDown", "End"] },
+        { "click": { "label": "Increase indent" } },
+        { "key": "Home" },
+        { "key": "Shift+Tab" }
+    ]
+}

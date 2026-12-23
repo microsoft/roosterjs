@@ -1,0 +1,9 @@
+{
+    "about": "Type *bold*, then press Ctrl+Z (Cmd+Z on a Mac) right away. The conversion is its own undo step, so one Ctrl+Z brings the asterisks back without removing the typing. The scenario ends by typing another word, so the house rule's Ctrl+Z has a change it can check.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Make it *bold*" },
+        { "key": "ControlOrMeta+z" },
+        { "type": " now" }
+    ]
+}

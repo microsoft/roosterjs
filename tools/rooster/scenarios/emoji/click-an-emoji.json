@@ -1,0 +1,8 @@
+{
+    "about": "Type Hi :heart, then click Green heart in the picker. Each emoji is a button named by its description, and a click picks it the way Enter picks the highlighted one.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi :heart" },
+        { "click": { "label": "Green heart" } }
+    ]
+}

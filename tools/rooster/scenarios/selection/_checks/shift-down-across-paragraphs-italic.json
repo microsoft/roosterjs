@@ -1,0 +1,79 @@
+{
+    "about": "A selection from the start of the first line to the end of the second spans two paragraphs. Italic applies to the selected text in both and keeps it selected (formatSegmentWithContentModelTest.ts 'doc with selection, some segments are in expected state': every selected segment gets the format and keeps isSelected, and the unselected one doesn't change). The third line isn't selected, so it stays upright.",
+    "checks": [
+        {
+            "id": "first-line-italic-and-selected",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments",
+            "expect": {
+                "matches": [
+                    {
+                        "segmentType": "Text",
+                        "text": "One",
+                        "isSelected": true,
+                        "format": { "italic": true }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "second-line-italic-and-selected",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[1].segments",
+            "expect": {
+                "matches": [
+                    {
+                        "segmentType": "Text",
+                        "text": "Two",
+                        "isSelected": true,
+                        "format": { "italic": true }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "third-line-untouched",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[2].segments",
+            "expect": {
+                "matches": [
+                    {
+                        "segmentType": "Text",
+                        "text": "Three",
+                        "isSelected": null,
+                        "format": { "italic": null }
+                    }
+                ]
+            }
+        },
+        {
+            "id": "first-line-shows-italic",
+            "kind": "css",
+            "basis": "map",
+            "text": "One",
+            "effective": true,
+            "expect": { "fontStyle": "italic" }
+        },
+        {
+            "id": "second-line-shows-italic",
+            "kind": "css",
+            "basis": "map",
+            "text": "Two",
+            "effective": true,
+            "expect": { "fontStyle": "italic" }
+        },
+        {
+            "id": "third-line-shows-upright",
+            "kind": "css",
+            "basis": "map",
+            "text": "Three",
+            "effective": true,
+            "expect": { "fontStyle": "normal" }
+        },
+        { "id": "one-undo-removes-the-italic", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

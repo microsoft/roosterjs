@@ -1,0 +1,14 @@
+{
+    "about": "Insert a 2x2 table from the Table tab, drag across the empty A1 and B1, and press Ctrl+Slash (Cmd+Slash on a Mac). Each of the two empty cells gets a numbered item (#3262). Then click B2, which clears the cell selection, click A1, and type \"One\", so the last change is typing on any build.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [0, 1] } } },
+        { "key": "ControlOrMeta+Slash" },
+        { "click": { "cell": [1, 1] } },
+        { "click": { "cell": [0, 0] } },
+        { "type": "One" }
+    ]
+}

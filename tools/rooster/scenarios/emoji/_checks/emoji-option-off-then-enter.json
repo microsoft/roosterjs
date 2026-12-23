@@ -1,0 +1,20 @@
+{
+    "about": "With Emoji cleared in Editor Options, the demo has no emoji plugin (pluginList.emoji in controlsV2/mainPane/MainPane.tsx; demo code, no test), so : opens nothing, the text stays, and Enter starts a new line. Assumptions.",
+    "checks": [
+        {
+            "id": "typed-text-stays",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Hi :" }
+        },
+        {
+            "id": "enter-starts-a-new-line",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "blockType": "Paragraph" },
+            "expect": { "count": 2 }
+        },
+        { "id": "one-undo-joins-the-lines", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

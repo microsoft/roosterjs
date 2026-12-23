@@ -1,0 +1,30 @@
+{
+    "about": "#3453: inserting a row below a row that a merged cell spans gives the new row cells of its own, so the merged cell keeps rowspan 2 (insertTableRowTest.ts, 'table with multi selection in multi column' and 'table with complex scenario - insertBelow')",
+    "checks": [
+        {
+            "id": "merged-cell-keeps-two-rows",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "td[rowspan]",
+            "expect": { "count": 1, "attributes": { "rowspan": "2" } }
+        },
+        {
+            "id": "new-row-has-its-own-cells",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 4,
+                "columns": 3,
+                "cells": [
+                    ["A1 A2", "B1", "C1"],
+                    ["B2", "C2"],
+                    ["", "", ""],
+                    ["A3", "B3", "C3"]
+                ]
+            }
+        },
+        { "id": "one-undo-removes-the-row", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["merged-cell-keeps-two-rows", "new-row-has-its-own-cells"]
+}

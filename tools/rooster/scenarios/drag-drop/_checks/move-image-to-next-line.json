@@ -1,0 +1,33 @@
+{
+    "about": "Dragging an image that isn't selected yet moves it to where it's dropped. No test drops an image inside the editor, so these checks are assumptions; the drop handler's tests use selected text (handleDroppedInternalContentTest.ts). The scenario types Done after the drop, so the house rule's Ctrl+Z undoes the typing (see the _dragging finding).",
+    "checks": [
+        {
+            "id": "image-leaves-the-first-line",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(1) img",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "image-at-end-of-below",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": ":scope > div:nth-child(2) img",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "one-image-loaded",
+            "kind": "image",
+            "basis": "assumption",
+            "expect": { "count": 1, "loaded": true }
+        },
+        {
+            "id": "text-around-the-image",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "BelowDone" }
+        },
+        { "id": "one-undo-removes-done", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

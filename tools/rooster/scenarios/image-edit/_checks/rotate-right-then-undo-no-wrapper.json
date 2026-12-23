@@ -1,0 +1,28 @@
+{
+    "about": "Assumption: after one Ctrl+Z undoes Rotate Image, the image is back where it was, not inside the inline-block span the editor wraps it in while editing. On master the span stays: the undo snapshot was taken after the editor wrapped the image. Needs maintainer confirmation; this file fails on master on purpose.",
+    "checks": [
+        {
+            "id": "turned-back",
+            "kind": "image",
+            "basis": "map",
+            "selector": "img",
+            "expect": {
+                "count": 1,
+                "width": "200px",
+                "height": "100px",
+                "attributes": { "data-editing-info": null }
+            }
+        },
+        {
+            "id": "no-editing-wrapper-left",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "span[style*='inline-block']",
+            "expect": { "count": 0 }
+        },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "no-editing-wrapper-left": "https://github.com/microsoft/roosterjs/issues/3624"
+    }
+}

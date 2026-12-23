@@ -1,0 +1,10 @@
+{
+    "about": "Type One two three, press Ctrl+Z twice, which leaves One, then Ctrl+Shift+Z (Cmd+Shift+Z on a Mac), which brings back two, then type !. Redo puts the caret back where its snapshot had it, after two.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One two three" },
+        { "key": ["ControlOrMeta+z", "ControlOrMeta+z"] },
+        { "key": "ControlOrMeta+Shift+z" },
+        { "type": "!" }
+    ]
+}

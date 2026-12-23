@@ -1,0 +1,23 @@
+{
+    "about": "Font, Courier New on a selected word sets that word's font family (setFontNameTest.ts 'With selection') and leaves the rest of the line in the demo's Calibri ('With separate selection').",
+    "checks": [
+        {
+            "id": "word-courier-new",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "warm",
+            "expect": { "fontFamily": "\"Courier New\", monospace" }
+        },
+        {
+            "id": "rest-calibri",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "Bring a",
+            "expect": { "fontFamily": "Calibri" }
+        },
+        { "id": "one-undo-restores-the-font", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

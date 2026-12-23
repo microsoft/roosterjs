@@ -1,0 +1,13 @@
+{
+    "about": "Two Ctrl+Z after two Backspaces and two Deletes in the middle of world bring back all four letters: each run of the same key is one undo step, and switching keys starts a new one. In the middle of a word the browser deletes, and UndoPlugin.ts (onKeyDown) takes a snapshot only when the key differs from the last one, or something is selected, or Ctrl or Cmd is down. The tests assert that rule for the deletes the Content Model handles (packages/roosterjs-content-model-core/test/corePlugin/undo/UndoPluginTest.ts 'BeforeKeyboardEditing event, key is not same' and 'key is the same'), not for these, so this check is an assumption. Where the ! lands is a finding: backspace-then-delete-caret-where-deleted.json expects it where the Backspaces started.",
+    "checks": [
+        {
+            "id": "both-runs-back",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "contains": ["Hello wo", "rld", "!"] }
+        },
+        { "id": "one-undo-takes-back-the-bang", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

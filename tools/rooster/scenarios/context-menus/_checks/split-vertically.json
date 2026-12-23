@@ -1,0 +1,24 @@
+{
+    "about": "Split vertically with the caret in B1 splits B1 into two cells, one above the other, and the cell next to it, A1, spans both new rows (splitTableCellVerticallyTest.ts 'single cell selection'). B1 keeps its text in the top half. The second row of the table stays as it was.",
+    "checks": [
+        {
+            "id": "a1-spans-both-halves",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "td[rowspan]",
+            "text": "A1",
+            "expect": { "count": 1, "attributes": { "rowspan": "2" } }
+        },
+        {
+            "id": "b1-split-in-two",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 3,
+                "cells": [["A1", "B1"], [""], ["", ""]]
+            }
+        },
+        { "id": "one-undo-takes-back-the-split", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

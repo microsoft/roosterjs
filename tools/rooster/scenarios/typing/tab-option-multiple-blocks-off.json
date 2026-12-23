@@ -1,0 +1,19 @@
+{
+    "about": "Open Show side pane, Editor Options, Plugins, and click the Edit plugin's Tab to indent multiple blocks checkbox to turn it off, then type First and Second on two lines, select all, and press Tab. Clicking the box recreates the editor, so it comes first. On master, the box stays checked and Tab still indents both paragraphs: the demo gives all five Tab checkboxes one ref, so the first four read the last box, Tab to indent paragraph. Whether the box should turn the option off needs maintainer confirmation.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Editor Options" } },
+        { "click": { "selector": "details:has(#edit) > summary" } },
+        {
+            "click": {
+                "selector": "div:text-is('Tab to indent multiple blocks') > input[type=checkbox]"
+            }
+        },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "First" },
+        { "key": "Enter" },
+        { "type": "Second" },
+        { "key": "ControlOrMeta+A" },
+        { "key": "Tab" }
+    ]
+}

@@ -1,0 +1,20 @@
+{
+    "about": "More opens the full picker in the same popup (tryShowFullPicker in react/emoji/plugin/createEmojiPlugin.ts), and a click on an emoji there picks it and replaces the :. roosterjs-react has no tests, so these are assumptions.",
+    "checks": [
+        {
+            "id": "sunglasses-picked",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Hi 😎" }
+        },
+        {
+            "id": "no-new-line",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "blockType": "Paragraph" },
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-unpicks", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

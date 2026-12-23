@@ -1,0 +1,8 @@
+{
+    "about": "Press Ctrl+M, then click the entity's Test entity button. The demo's sample counts the click (Count: 1) and takes an undo snapshot with the entity's state, so one Ctrl+Z puts Count: 0 back.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "key": "Control+m" },
+        { "click": { "selector": "#RoosterJsContentDiv ._EType_SampleEntity button" } }
+    ]
+}

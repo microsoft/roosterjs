@@ -1,0 +1,12 @@
+{
+    "about": "Make a bulleted list from the Paragraph tab, type One, press Enter, type the Hebrew word for two in item 2, and press Enter. The demo turns on automatic direction, and the first item decides the list's direction, so the list stays left to right. Before #3513, the Hebrew in item 2 turned the whole list right to left, One included.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Bulleted list" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "\u05e9\u05ea\u05d9\u05d9\u05dd" },
+        { "key": "Enter" }
+    ]
+}

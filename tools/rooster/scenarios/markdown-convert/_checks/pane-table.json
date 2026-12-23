@@ -1,0 +1,44 @@
+{
+    "about": "Convert turns a Markdown table into a table, with each column aligned as its divider says (createTableFromMarkdownTest.ts 'should return table with two rows and two columns with alignment') and black borders (createTableFromMarkdownTest.ts 'applies plain markdown table styles by default').",
+    "checks": [
+        {
+            "id": "cells",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 2,
+                "columns": 2,
+                "cells": [
+                    ["Name", "Qty"],
+                    ["Apples", "3"]
+                ]
+            }
+        },
+        {
+            "id": "first-column-left",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "textContains": "Apples",
+            "expect": { "textAlign": "left" }
+        },
+        {
+            "id": "second-column-right",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "textContains": "Qty",
+            "expect": { "textAlign": "right" }
+        },
+        {
+            "id": "black-borders",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "textContains": "Name",
+            "expect": { "borderTopStyle": "solid", "borderTopColor": "rgb(0, 0, 0)" }
+        },
+        { "id": "one-undo-unconverts", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

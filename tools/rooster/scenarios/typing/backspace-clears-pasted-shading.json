@@ -1,0 +1,5 @@
+{
+    "about": "Paste _shaded-paragraph.html, a line with a pale yellow background like text copied from a chat answer, select everything with Ctrl+A, press Backspace to delete the text, then press Backspace again on the empty line. The second Backspace clears the leftover background (#3094, for #3087).",
+    "paste": "_shaded-paragraph.html",
+    "steps": [{ "key": "ControlOrMeta+A" }, { "key": "Backspace" }, { "key": "Backspace" }]
+}

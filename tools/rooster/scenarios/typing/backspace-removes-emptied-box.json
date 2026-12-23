@@ -1,0 +1,5 @@
+{
+    "about": "Paste _boxed-paragraph.html, a line inside a box with a border and a pale yellow background, select everything with Ctrl+A, press Backspace to delete the text, then press Backspace again on the empty line. The second Backspace removes the empty box (#3124, for #3112).",
+    "paste": "_boxed-paragraph.html",
+    "steps": [{ "key": "ControlOrMeta+A" }, { "key": "Backspace" }, { "key": "Backspace" }]
+}

@@ -1,0 +1,26 @@
+{
+    "about": "#2996: Enter right after an inline entity in a list item goes to the next line and makes list item 2 (the expected result in #2996's description, so these checks are report). Its test, entityDelimiterUtilsTest.ts 'handleEnterInlineEntity' > 'handle after entity under list item', asserts only that the entity delimiter code now leaves that Enter to the common Enter handling. DOM checks only, since #2996's commits predate rooster's DevTools hook.",
+    "checks": [
+        {
+            "id": "enter-starts-item-2",
+            "kind": "list",
+            "basis": "report",
+            "expect": {
+                "items": [
+                    { "listType": "OL", "markerText": "1." },
+                    { "listType": "OL", "markerText": "2.", "text": "Next" }
+                ]
+            }
+        },
+        {
+            "id": "mention-stays-in-item-1",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "li:first-child ._Entity",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-removes-next", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["enter-starts-item-2"]
+}

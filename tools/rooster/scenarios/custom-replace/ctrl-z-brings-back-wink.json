@@ -1,0 +1,9 @@
+{
+    "about": "Click in the empty editor, type \";)\", which turns into 😉, and press Ctrl+Z (Cmd+Z on a Mac) right away: the ;) comes back. Then type \" there\", since after an undo key rooster can't tell what one more Ctrl+Z undoes.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": ";)" },
+        { "key": "ControlOrMeta+z" },
+        { "type": " there" }
+    ]
+}

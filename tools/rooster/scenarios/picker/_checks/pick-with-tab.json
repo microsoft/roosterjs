@@ -1,0 +1,21 @@
+{
+    "about": "Tab picks like Enter and replaces the text from @ to the caret: PickerPlugin.ts handles the two alike, but only Enter is tested (PickerPluginTest.ts 'Suggesting: ENTER'), so these checks are assumptions. Needs maintainer confirmation.",
+    "checks": [
+        {
+            "id": "tab-picks",
+            "kind": "model",
+            "basis": "assumption",
+            "path": "blocks[0].segments[1].segmentType",
+            "expect": { "equals": "Entity" }
+        },
+        {
+            "id": "tab-replaces-the-query",
+            "kind": "model",
+            "basis": "assumption",
+            "path": "blocks[0].segments[0].text",
+            "expect": { "equals": "Hi " }
+        },
+        { "id": "one-undo-unpicks", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

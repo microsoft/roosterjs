@@ -1,0 +1,9 @@
+{
+    "types": ["text/plain", "text/html"],
+    "text": "Test\r\nasdsad\r\n",
+    "image": null,
+    "files": [],
+    "rawHtml": "<html><head><meta http-equiv=Content-Type content=\"text/html; charset=utf-8\"><meta name=ProgId content=Word.Document><meta name=Generator content=\"Microsoft Word 15\"><meta name=Originator content=\"Microsoft Word 15\"></head><body> <table class=MsoTableGrid border=1 cellspacing=0 cellpadding=0 style=\"border-collapse:collapse;border:none;mso-border-alt:solid windowtext .5pt; mso-yfti-tbllook:1184;mso-padding-alt:0in 5.4pt 0in 5.4pt\"> <tr style=\"mso-yfti-irow:0;mso-yfti-firstrow:yes;mso-yfti-lastrow:yes\"> <td width=312 valign=top style=\"width:233.75pt;border:solid windowtext 1.0pt; mso-border-alt:solid windowtext .5pt;padding:0in 5.4pt 0in 5.4pt\"> <p class=MsoNormal style=\"margin-bottom:0in;line-height:normal\">Asdasdsad<o:p></o:p></p> </td> <td width=312 valign=top style=\"width:233.75pt;border:solid windowtext 1.0pt; border-left:none;mso-border-left-alt:solid windowtext .5pt;mso-border-alt: solid windowtext .5pt;padding:0in 5.4pt 0in 5.4pt\"> <p class=MsoNormal style=\"margin-bottom:0in;line-height:normal\">asdadasd<o:p></o:p></p> </td> </tr> </table> <p class=MsoNormal><o:p> </o:p></p> <p class=MsoNormal style=\"color: windowtext; background-color: windowtext;\">asdsadasdasdsadasdsadsad<o:p></o:p></p> <p class=MsoNormal><o:p> </o:p></p>  </body> </html>",
+    "customValues": {},
+    "pasteNativeEvent": false
+}

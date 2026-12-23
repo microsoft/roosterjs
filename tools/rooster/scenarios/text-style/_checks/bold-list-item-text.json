@@ -1,0 +1,15 @@
+{
+    "about": "Bold on all of a list item's text makes the text bold. That's an assumption: toggleBoldTest.ts has no list item. The number's weight isn't checked here: whether it should follow the text is #3596's question.",
+    "checks": [
+        {
+            "id": "item-text-bold",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "li",
+            "effective": true,
+            "expect": { "fontWeight": "700" }
+        },
+        { "id": "one-undo-unbolds", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

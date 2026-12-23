@@ -1,0 +1,46 @@
+{
+    "about": "#3302: copied cells with whole rows merged from above paste into a table without an error, starting at the caret's cell, so M lands in C1 and N in D1 (mergeModelTest.ts 'table to table, merge table where source has spanAbove cells - should use logical offsets', which must not throw, and puts the copy's first cell at the caret's cell and its second in the next column).",
+    "checks": [
+        {
+            "id": "m-pasted",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "td",
+            "text": "M",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "n-pasted",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "td",
+            "text": "N",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "m-lands-in-c1",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "tr:first-child > td:nth-child(3)",
+            "text": "M",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "n-lands-in-d1",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "tr:first-child > td:nth-child(4)",
+            "text": "N",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": [
+        "m-pasted",
+        "n-pasted",
+        "m-lands-in-c1",
+        "n-lands-in-d1",
+        "no-page-errors"
+    ]
+}

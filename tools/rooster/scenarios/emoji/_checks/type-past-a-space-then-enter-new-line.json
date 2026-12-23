@@ -1,0 +1,23 @@
+{
+    "about": "Assumption: a space ends the emoji search and closes the picker, as it did before #3420, so Enter after Hi :sm there starts a new line. Since #3420, PickerPlugin keeps the query from : to the caret across spaces, and the emoji handler doesn't close on one, so 'sm there' finds nothing, the quick picker holds only More, and Enter opens the full picker on that search. Fails on master on purpose. Needs maintainer confirmation.",
+    "checks": [
+        {
+            "id": "enter-starts-a-new-line",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "blockType": "Paragraph" },
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "typed-text-stays",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Hi :sm there" }
+        },
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "enter-starts-a-new-line": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
+}

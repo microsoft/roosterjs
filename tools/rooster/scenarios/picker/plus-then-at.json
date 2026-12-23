@@ -1,0 +1,8 @@
+{
+    "about": "Type Hi +@ab, then press Enter. The picker opens on @ only after nothing, a space, or one of the punctuation marks isPunctuation lists, and + isn't one, so on master no picker opens and Enter starts a new line. The v8 picker was changed to open after + (#2783, on the roosterjsv8 branch, which calls itself a special fix for v8). Whether this one should is the open question in _checks/plus-then-at-opens-picker.json.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi +@ab" },
+        { "key": "Enter" }
+    ]
+}

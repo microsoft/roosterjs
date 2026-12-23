@@ -1,0 +1,30 @@
+{
+    "about": "A corner handle resizes the image and keeps its shape, since the plugin's preserveRatio option is on by default (ImageEditPlugin.ts DefaultOptions). The test is narrower: ResizerTest.ts 'With shift key' keeps the ratio at the corners of a 100 x 200 image, and a 200 x 100 image like this one takes the other branch of Resizer.onDragging, for images wider than they're tall (resizerContext.ts), which no test runs, so that check is an assumption. That a resize alone keeps the original source and records no edit info is applyChange's ResizeOnly branch (applyChange.ts), but no test asserts it ('Write back with resize only' checks only the DOM image, which applyChange doesn't write), so that check is an assumption too. The src check reads _image.html's PNG header: 200 x 100 and RGB, where the plugin's canvas writes RGBA, so a redrawn image wouldn't match. The undo check undoes the dashed border.",
+    "checks": [
+        {
+            "id": "about-half-same-shape",
+            "kind": "image",
+            "basis": "assumption",
+            "selector": "img",
+            "expect": {
+                "count": 1,
+                "width": { "min": "98px", "max": "106px" },
+                "height": { "min": "49px", "max": "53px" }
+            }
+        },
+        {
+            "id": "same-source-no-edit-info",
+            "kind": "image",
+            "basis": "assumption",
+            "selector": "img",
+            "expect": {
+                "src": {
+                    "startsWith": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAIAAABM5Ohc"
+                },
+                "attributes": { "data-editing-info": null }
+            }
+        },
+        { "id": "one-undo-removes-the-border", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

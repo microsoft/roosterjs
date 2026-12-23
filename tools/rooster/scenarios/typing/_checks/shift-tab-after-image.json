@@ -1,0 +1,15 @@
+{
+    "about": "#3474: Shift+Tab with a segment other than text right before the caret leaves the key to the browser, which moves focus out of the editor, so a letter typed next doesn't land in it. Its test, handleTabOnParagraphTest.ts 'Outdent - collapsed range should return false when only entities exist before the marker', has only an entity before the caret. For an image after text, as here, the check's basis is report, from #3474's description of the bug: 'handleTabOnParagraph previously fell through without returning false when the segment immediately before the collapsed selection marker was not a Text segment (e.g. an Entity), causing preventDefault() to be called without actually outdenting.' Its next sentence says the fix checks whether all segments before the marker are entities, but the merged fix, b07b322 ('Simplify entity-before-marker check to generic non-Text fallback'), returns false for any segment right before the caret that isn't text. Before the fix, the editor swallowed Shift+Tab and kept focus, so the x went in after the image.",
+    "checks": [
+        {
+            "id": "focus-left-the-editor",
+            "kind": "text",
+            "basis": "report",
+            "expect": { "equals": "BeforeAfter" }
+        },
+        { "id": "image-stays", "kind": "image", "basis": "assumption", "expect": { "count": 1 } },
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["focus-left-the-editor"]
+}

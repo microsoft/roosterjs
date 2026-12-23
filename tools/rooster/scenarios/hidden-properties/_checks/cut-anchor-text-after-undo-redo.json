@@ -1,0 +1,27 @@
+{
+    "about": "A cut deletes the selection with deleteSelection (CopyPastePluginTest.ts 'Cut |', 'Selection not Collapsed'), so after an undo and a redo put the editor back from HTML, Ctrl+X on a selection from the start of the undeletable anchor to the end of its line keeps the anchor, empty, as Delete does (deleteSelectionTest.ts 'Single paragraph, has undeletable segment and other segments').",
+    "checks": [
+        {
+            "id": "anchor-stays",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a[name='DemoUndeletable']",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "anchor-text-is-gone",
+            "kind": "text",
+            "basis": "map",
+            "selector": "a[name='DemoUndeletable']",
+            "expect": { "equals": "" }
+        },
+        {
+            "id": "selected-text-is-gone",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Normal text 1. Normal text 2. Normal text 4. x" }
+        },
+        { "id": "one-undo-brings-the-cut-text-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

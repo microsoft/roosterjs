@@ -1,0 +1,13 @@
+{
+    "about": "Next with no match marked marks the first match (moveHighlightTest.ts 'move forward from -1'), the next Next marks the second ('move forward'), and Replace replaces the marked match (replaceTest.ts 'replace next'), so only the second cat changes.",
+    "checks": [
+        {
+            "id": "second-cat-replaced",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "cat, dog, cat." }
+        },
+        { "id": "one-undo-unreplaces", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

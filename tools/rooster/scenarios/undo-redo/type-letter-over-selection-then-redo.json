@@ -1,0 +1,21 @@
+{
+    "about": "Type Hello world, select world with five Shift+Left, type the one letter X over it, then press Ctrl+Z and Ctrl+Y, then Right, and type !. Ctrl+Z brings world back. On master, Ctrl+Y brings back the delete without the X: the last undo snapshot was taken while the placeholder the delete leaves was selected, before the X went in, and nothing marked the X as new content. Whether redo should bring the X back needs maintainer confirmation; type-letter-over-selection-then-redo-keeps-letter.json expects it to.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello world" },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "type": "X" },
+        { "key": "ControlOrMeta+z" },
+        { "key": "ControlOrMeta+y" },
+        { "key": "ArrowRight" },
+        { "type": "!" }
+    ]
+}

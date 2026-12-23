@@ -1,0 +1,31 @@
+{
+    "about": "#3275: Align cell, Align center, on a cell that holds a bulleted list centers the cell and gives its list item the same alignment (alignTableCellTest.ts 'align to center' and 'align to center with ListItem block'). A list item's alignment is written as align-self in a list that's a flex column, so the bullet moves with the text (listItemAlignFormatHandlerTest.ts 'End with parent'). Before #3275, only the cell was centered.",
+    "checks": [
+        {
+            "id": "cell-centered",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "Item",
+            "expect": { "textAlign": "center" }
+        },
+        {
+            "id": "list-item-centered",
+            "kind": "css",
+            "basis": "map",
+            "selector": "li",
+            "text": "Item",
+            "expect": { "alignSelf": "center" }
+        },
+        {
+            "id": "list-is-a-flex-column",
+            "kind": "css",
+            "basis": "map",
+            "selector": "ul",
+            "expect": { "display": "flex", "flexDirection": "column" }
+        },
+        { "id": "one-undo-takes-back-the-alignment", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["list-item-centered", "list-is-a-flex-column"]
+}

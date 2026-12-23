@@ -1,0 +1,16 @@
+{
+    "about": "Type Red text, select it with Shift+Home, make it red with Text color, press End, switch to dark mode, and type more. Then click Export, then as HTML (fast version), which turns a copy's colors back to light ones. The editor stays dark: its own colors are still the dark versions, and one Ctrl+Z still undoes the typing before the export.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Red text" },
+        { "key": "Shift+Home" },
+        { "click": { "label": "Text color" } },
+        { "click": { "title": "Red" } },
+        { "key": "End" },
+        { "click": { "label": "Dark Mode" } },
+        { "type": " stays dark" },
+        { "click": { "label": "Export" } },
+        { "click": { "text": "as HTML (fast version)" } }
+    ]
+}

@@ -1,0 +1,16 @@
+{
+    "about": "Needs maintainer confirmation. Opening the menu from the keyboard shouldn't change the selection, as a right-click doesn't, and as #3159 made a touch or a pen not, so X typed after Shift+F10 and Escape replaces the selected world: Hello X. That's an assumption: no test asserts it for the keyboard, and on master this check fails, since the plugin collapses the live selection to its start (ContextMenuPlugin.ts getFocusedNode), and X goes in before world.",
+    "checks": [
+        {
+            "id": "x-replaces-the-selection",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Hello X" }
+        },
+        { "id": "one-undo-removes-the-x", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "x-replaces-the-selection": ".claude/skills/verify-roosterjs/features/context-menus.md#driving-it-with-rooster"
+    }
+}

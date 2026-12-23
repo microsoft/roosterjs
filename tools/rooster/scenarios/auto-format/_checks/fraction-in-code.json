@@ -1,0 +1,15 @@
+{
+    "about": "Code on selected text puts it in code (toggleCodeTest.ts 'With selection'). No test says what auto-format does in code; these checks only set up the scenario. _checks/fraction-in-code-stays-as-typed.json adds the assumption.",
+    "checks": [
+        {
+            "id": "text-in-code",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "code",
+            "textContains": "x =",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-removes-the-new-line", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

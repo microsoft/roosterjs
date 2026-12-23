@@ -1,0 +1,10 @@
+{
+    "types": ["web data/shadow-workbook", "image/png", "text/plain", "text/html"],
+    "text": "\r\n",
+    "image": {},
+    "files": [{}],
+    "rawHtml": "<table width=\"134\" style=\"border-collapse:\n collapse;width:100pt\"><tbody><tr height=\"19\" style=\"height:14.4pt\">\n  <td height=\"19\" width=\"67\" style=\"height:14.4pt;width:50pt\"></td>\n  <td width=\"67\" style=\"width:50pt\"></td>\n</tr></tbody></table>",
+    "customValues": {},
+    "pasteNativeEvent": true,
+    "imageDataUri": null
+}

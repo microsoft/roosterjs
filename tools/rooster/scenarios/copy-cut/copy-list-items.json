@@ -1,0 +1,19 @@
+{
+    "about": "Make a bulleted list from the Paragraph tab with Apple, Banana, and Cherry, select Banana and Cherry with Shift+Down and Shift+End, copy with Ctrl+C, end the list, type a line, then paste with Ctrl+V on the next line. The copy pastes as a bulleted list of its two items.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Bulleted list" } },
+        { "type": "Apple" },
+        { "key": "Enter" },
+        { "type": "Banana" },
+        { "key": "Enter" },
+        { "type": "Cherry" },
+        { "key": ["Home", "ArrowUp", "Shift+ArrowDown", "Shift+End"] },
+        { "key": "ControlOrMeta+c" },
+        { "key": ["Control+End", "Enter", "Enter"] },
+        { "type": "Fruit:" },
+        { "key": "Enter" },
+        { "key": "ControlOrMeta+v" }
+    ]
+}

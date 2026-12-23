@@ -1,0 +1,9 @@
+{
+    "about": "Paste _note-box.html, a box with a pale yellow background and padding holding two lines, like a note copied from a web page. The editor keeps the box as a container of its own (a format container). Click in Second line, then click Paragraph and Quote. Since #3126, only the line with the caret goes into the quote, inside the box; before it, the whole box went into the quote.",
+    "paste": "_note-box.html",
+    "steps": [
+        { "click": { "text": "Second line" } },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Quote" } }
+    ]
+}

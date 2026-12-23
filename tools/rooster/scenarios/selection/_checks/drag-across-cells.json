@@ -1,0 +1,58 @@
+{
+    "about": "Dragging from A1 to B2 selects the four cells between them (SelectionPluginTest.ts 'MouseMove - in same table'; tables.md covers dragging across cells for the Table tab). Selected cells are marked selected in the Content Model (tableProcessorTest.ts 'Process table with selection') and turn #C6C6C6 gray, and the caret hides (setDOMSelectionTest.ts 'Select Table Cells TBODY'). Selecting cells doesn't change the content, so one Ctrl+Z undoes the typing in A1.",
+    "checks": [
+        {
+            "id": "four-cells-selected",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].rows",
+            "expect": {
+                "matches": [
+                    {
+                        "cells": [
+                            { "isSelected": true },
+                            { "isSelected": true },
+                            { "isSelected": null }
+                        ]
+                    },
+                    {
+                        "cells": [
+                            { "isSelected": true },
+                            { "isSelected": true },
+                            { "isSelected": null }
+                        ]
+                    },
+                    {
+                        "cells": [
+                            { "isSelected": null },
+                            { "isSelected": null },
+                            { "isSelected": null }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "selected-cells-gray",
+            "kind": "css",
+            "basis": "map",
+            "selector": "tr:nth-child(2) > td:nth-child(2)",
+            "expect": { "backgroundColor": "rgb(198, 198, 198)" }
+        },
+        {
+            "id": "other-cells-not-gray",
+            "kind": "css",
+            "basis": "map",
+            "selector": "tr:nth-child(2) > td:nth-child(3)",
+            "expect": { "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        {
+            "id": "caret-hidden",
+            "kind": "css",
+            "basis": "map",
+            "expect": { "caretColor": "rgba(0, 0, 0, 0)" }
+        },
+        { "id": "one-undo-removes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

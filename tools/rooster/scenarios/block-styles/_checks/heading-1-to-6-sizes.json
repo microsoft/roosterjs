@@ -1,0 +1,74 @@
+{
+    "about": "heading-1-to-6.json's checks, plus the expectation #349 states: a heading should keep the text's font but show at the heading's size. #392 fixed #349 in 2020, before the Content Model, by taking the font size off the whole block, not just the text. On master, setHeadingLevel takes the size off each piece of text but not off the paragraph, where the demo's default format put 11pt, so One stays at 14.6667px (11pt), in Calibri, and this file fails on purpose, on heading-1-larger-than-body, which also checks that the heading keeps the text's font. If that's intended, drop that check, and with it this file.",
+    "checks": [
+        {
+            "id": "one-is-heading-1",
+            "kind": "text",
+            "basis": "map",
+            "selector": "h1",
+            "expect": { "equals": "One" }
+        },
+        {
+            "id": "heading-1-is-bold",
+            "kind": "css",
+            "basis": "map",
+            "selector": "h1",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "two-is-heading-2",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "h2",
+            "expect": { "equals": "Two" }
+        },
+        {
+            "id": "three-is-heading-3",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "h3",
+            "expect": { "equals": "Three" }
+        },
+        {
+            "id": "four-is-heading-4",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "h4",
+            "expect": { "equals": "Four" }
+        },
+        {
+            "id": "five-is-heading-5",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "h5",
+            "expect": { "equals": "Five" }
+        },
+        {
+            "id": "six-is-heading-6",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "h6",
+            "expect": { "equals": "Six" }
+        },
+        {
+            "id": "body-stays-a-paragraph",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "div",
+            "text": "Body",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "heading-1-larger-than-body",
+            "kind": "css",
+            "basis": "report",
+            "selector": "h1",
+            "expect": { "fontSize": { "min": "20px" }, "fontFamily": "Calibri" }
+        },
+        { "id": "one-undo-takes-heading-6-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "heading-1-larger-than-body": ".claude/skills/verify-roosterjs/features/block-styles.md#driving-it-with-rooster"
+    }
+}

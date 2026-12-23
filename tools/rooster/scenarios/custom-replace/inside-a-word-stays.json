@@ -1,0 +1,7 @@
+{
+    "about": "Click in the empty editor and type \"Try x;) and A<3 here\". The demo's handler looks only at the last word before the caret, and \"x;)\" and \"A<3\" aren't ;) or <3, so both stay as typed.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Try x;) and A<3 here" }
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "about": "Start a bulleted list from the Paragraph tab, type One, press Enter for a second bullet, then press Backspace on that empty bullet. Backspace at the start of a bullet whose item above is at the same level folds it into that item: One keeps its bullet, and the caret stays on a new line under it, with no bullet of its own.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Bulleted list" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "key": "Backspace" }
+    ]
+}

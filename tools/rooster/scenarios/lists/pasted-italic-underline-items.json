@@ -1,0 +1,5 @@
+{
+    "about": "Paste a numbered list whose first item is italic on its own li and whose second is underlined on its own li, as a web page can have them, then press Escape to close the paste options. #3521 keeps each item's own format: Italic item and its number are italic, and Underlined item is underlined. Before the fix, both items pasted plain.",
+    "paste": "_italic-underline-items.html",
+    "steps": [{ "key": "Escape" }]
+}

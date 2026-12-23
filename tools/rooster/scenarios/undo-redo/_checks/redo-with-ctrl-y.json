@@ -1,0 +1,13 @@
+{
+    "about": "After two Ctrl+Z leave One, Ctrl+Y brings back two: on Windows and Linux, Ctrl+Y calls redo (packages/roosterjs-content-model-plugins/test/shortcut/ShortcutPluginTest.ts, 'Windows', 'redo 1'; on a Mac, 'Mac', 'redo 1' leaves Cmd+Y alone), which goes forward one snapshot (packages/roosterjs-content-model-core/test/command/redo/redoTest.ts 'Has snapshot to undo'). Typing the ! drops what's left to redo (packages/roosterjs-content-model-core/test/corePlugin/undo/UndoPluginTest.ts 'KeyPress event, other key' clears redo, and SnapshotsManagerImplTest.ts 'SnapshotsManagerImpl.clearRedo', 'Two snapshots, start from 0'), so the second Ctrl+Y doesn't bring back three. The Enter at the end gives the undo check a change of its own to take back.",
+    "checks": [
+        {
+            "id": "redo-brought-back-two-not-three",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "One two!" }
+        },
+        { "id": "one-undo-removes-the-new-line", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

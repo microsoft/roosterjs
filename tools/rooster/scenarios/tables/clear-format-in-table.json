@@ -1,0 +1,20 @@
+{
+    "about": "Insert a 2x2 table from the ribbon, type in A1, shade A1 red, select the first row, give it dashed outside borders, clear its formatting, then click B2 so the selection's highlight doesn't hide the cells' own colors. #3277 keeps the selected cells' own borders, width, and height (and the table's format), so the dashed borders stay; the shade is cleared like other formatting.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "Plain" },
+        { "click": { "label": "Set table shade color" } },
+        { "click": { "title": "Red" } },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [0, 1] } } },
+        { "click": { "label": "Table Border Style" } },
+        { "click": { "text": "dashed" } },
+        { "click": { "label": "Table Border" } },
+        { "click": { "text": "Outside Borders" } },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Clear format" } },
+        { "click": { "cell": [1, 1] } }
+    ]
+}

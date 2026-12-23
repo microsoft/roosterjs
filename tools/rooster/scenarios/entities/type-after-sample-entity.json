@@ -1,0 +1,9 @@
+{
+    "about": "Press Ctrl+M, then Right twice to move the caret past the entity, and type After it. The first Right puts the caret on the entity's line, before it; the second moves it past the entity. Typing there starts a new line right below the entity. Starting that line is its own undo step, so the scenario types two words, and the house rule's Ctrl+Z undoes the second.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "key": "Control+m" },
+        { "key": ["ArrowRight", "ArrowRight"] },
+        { "type": "After it" }
+    ]
+}

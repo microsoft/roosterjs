@@ -1,0 +1,21 @@
+{
+    "about": "Flip Image, horizontal mirrors the image left to right and keeps its size, and the image's edit info records the flip. No test asserts these: ImageEditPluginTest.ts 'flip' only checks that an edit-info object comes back, which it always does, and imageEditUtilsTest.ts 'should flip horizontally' checks only the mirrored copy shown during the edit. So both checks are assumptions that need maintainer confirmation. The undo check undoes the dashed border.",
+    "checks": [
+        {
+            "id": "flipped-left-to-right",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "img[data-editing-info*='\"flippedHorizontal\":true']",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "same-size",
+            "kind": "image",
+            "basis": "assumption",
+            "selector": "img",
+            "expect": { "count": 1, "width": "200px", "height": "100px" }
+        },
+        { "id": "one-undo-removes-the-border", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,28 @@
+{
+    "about": "Copy marks a block entity and paste turns it back into one (pasteCopyBlockEntityParserTest.ts 'onCreateCopyEntityNode' > 'handle' and 'pasteBlockEntityParser' > 'handle'), and a new entity whose id is taken gets the next free one and contenteditable=false (EntityPluginTest.ts 'Handle conflict id'). No test copies an entity and pastes it back, so that the paste adds a second entity is an assumption. How many buttons the copy shows is in copy-paste-sample-entity-one-button.json.",
+    "checks": [
+        {
+            "id": "second-entity-pasted",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "blockType": "Entity" },
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "copy-is-a-block-entity",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "._E_EBlockEntityContainer",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "copy-gets-its-own-id",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "._EId_SampleEntity_1",
+            "expect": { "count": 1, "attributes": { "contenteditable": "false" } }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

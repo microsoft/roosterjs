@@ -1,0 +1,35 @@
+{
+    "about": "Enter at the end of a heading's text, then typing Body. No test asserts a split with the caret at the end of the text (splitParagraphTest.ts 'should preserve specified formats when splitting paragraph' has the caret there, but asserts only the new paragraph's formats), and none covers headings, so every check here is an assumption: the text splits into Title and Body, and splitParagraph makes the new paragraph without the heading's tag (its decorator), which is also what Word does after Enter at the end of a heading.",
+    "checks": [
+        {
+            "id": "text-splits-into-two-lines",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Title Body" }
+        },
+        {
+            "id": "one-heading",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "h1",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "title-stays-heading",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "h1",
+            "expect": { "equals": "Title" }
+        },
+        {
+            "id": "body-is-a-normal-paragraph",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "div",
+            "text": "Body",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-removes-body", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

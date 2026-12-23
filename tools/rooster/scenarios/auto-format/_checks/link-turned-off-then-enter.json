@@ -1,0 +1,15 @@
+{
+    "about": "With Link off, and Telephone and Email still on as in the demo, a space after a web address makes no link (AutoFormatPluginTest.ts 'should call promoteLink | autoTel' and 'should call promoteLink | autoMailto', under 'onPluginEvent - promoteLink'). What Enter does then is a finding: AutoFormat's own Enter tests expect no link there either ('[Enter] should call promoteLink | autoTel' and '[Enter] should call promoteLink | autoMailto', from #3026), but the Edit plugin's handleAutoLink passes autoLink: true, so Enter still makes one. _checks/link-turned-off-then-enter-makes-no-link.json adds the assumption that it shouldn't.",
+    "checks": [
+        {
+            "id": "no-link-on-space",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "text": "www.bing.com",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-removes-the-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

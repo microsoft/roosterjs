@@ -1,0 +1,30 @@
+{
+    "about": "#3126: Quote with the caret in one line of a box that the editor keeps as a container of its own quotes only that line, inside the box. modelApi/block/toggleModelBlockQuoteTest.ts 'Quote only selected segments in a FormatContainer' asserts it for a div container with two paragraphs and the second selected; its container comes from an id, and this one from a background and padding, which make the same kind of container (dom/domToModel/processors/knownElementProcessor.ts).",
+    "checks": [
+        {
+            "id": "one-quote",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "blockquote",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "only-second-line-quoted",
+            "kind": "text",
+            "basis": "map",
+            "selector": "blockquote",
+            "expect": { "equals": "Second line" }
+        },
+        {
+            "id": "first-line-stays-outside-quote",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "blockquote div",
+            "text": "First line",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-takes-the-quote-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["only-second-line-quoted", "first-line-stays-outside-quote"]
+}

@@ -1,0 +1,22 @@
+{
+    "about": "Type One test here. with the es of test in bold, by turning Bold on and off with Ctrl+B as you type; open Find and Replace, find test, and replace all with exam. The match spans three pieces of text.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One t" },
+        { "key": "ControlOrMeta+b" },
+        { "type": "es" },
+        { "key": "ControlOrMeta+b" },
+        { "type": "t here." },
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "API Playground" } },
+        { "click": { "selector": "h3:text-is('Select an API to try') + select" } },
+        { "key": "Escape" },
+        { "key": "F" },
+        { "click": { "selector": "div:text-is('Find:') > input" } },
+        { "type": "test" },
+        { "click": { "label": "Replace" } },
+        { "click": { "selector": "div:text-is('Replace with:') > input" } },
+        { "type": "exam" },
+        { "click": { "selector": "button:text-is('Replace All')" } }
+    ]
+}

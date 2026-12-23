@@ -1,0 +1,34 @@
+{
+    "about": "The DOM checks of shift-down-then-heading.json plus an assumption, so it also runs on builds from before the DevTools hook: the third line, which the selection only touches at its start, stays a paragraph, the way Align center leaves it alone (setAlignmentTest.ts 'With unmeaningful selections'). Since #3306, formatParagraphWithContentModel keeps every paragraph the selection touches, that one included (collectSelectionsTest.ts 'removeUnmeaningful=false keeps trailing selection marker paragraph'), and Heading uses it, so the third line becomes a heading too and this file fails on purpose; on 49e1a14, the commit before #3306, it passes. Needs maintainer confirmation.",
+    "checks": [
+        {
+            "id": "first-line-heading",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "h1",
+            "text": "One",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "second-line-heading",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "h1",
+            "text": "Two",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "third-line-stays-a-paragraph",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "h1",
+            "text": "Three",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-undoes-it", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "third-line-stays-a-paragraph": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
+}

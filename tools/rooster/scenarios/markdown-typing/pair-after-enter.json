@@ -1,0 +1,9 @@
+{
+    "about": "Type an opening asterisk, press Enter, then type a whole pair on the new line. In the demo the Edit plugin handles Enter first and prevents its default, so the Markdown plugin never sees it, and the opening asterisk stays open: the pair's first asterisk closes it instead, and the pair stays as typed. Whether a pair on a new line should convert needs maintainer confirmation; the assumption is in _checks/pair-after-enter-converts.json.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Not *across" },
+        { "key": "Enter" },
+        { "type": "*two* lines" }
+    ]
+}

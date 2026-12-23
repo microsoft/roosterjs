@@ -1,0 +1,29 @@
+{
+    "about": "#3595, needs maintainer confirmation: Paste text and merge format keeps the pasted text's own bold, italic, and underline (mergeModelTest.ts 'Merge model with List Item with default format, keep the source bold, italic and underline'). #3595 asks for text that's regular weight under a bold number to stay regular weight, like it is after the normal paste, so text-stays-regular-weight has the basis report. No test asserts either way: merge format keeps only emphasis that's turned on, so the text's 'not bold' is dropped.",
+    "checks": [
+        {
+            "id": "one-numbered-item",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "Bring a warm hat", "markerText": "1." }
+                ]
+            }
+        },
+        {
+            "id": "text-stays-regular-weight",
+            "kind": "css",
+            "basis": "report",
+            "selector": "li",
+            "text": "Bring a warm hat",
+            "effective": true,
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-takes-back-the-merge", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "text-stays-regular-weight": "https://github.com/microsoft/roosterjs/issues/3595"
+    }
+}

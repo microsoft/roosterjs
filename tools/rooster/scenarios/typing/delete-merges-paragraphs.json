@@ -1,0 +1,11 @@
+{
+    "about": "Type First, press Enter, type Second, move the caret to the end of First with Up and End, then press Delete. Delete at the end of a paragraph pulls the next one up into it, with the caret between First and Second.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "First" },
+        { "key": "Enter" },
+        { "type": "Second" },
+        { "key": ["ArrowUp", "End"] },
+        { "key": "Delete" }
+    ]
+}

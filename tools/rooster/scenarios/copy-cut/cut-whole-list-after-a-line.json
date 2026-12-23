@@ -1,0 +1,17 @@
+{
+    "about": "Type a line, make a bulleted list from the Paragraph tab with Apple and Banana, end the list and type a line after it, select both items with Shift+Down and Shift+End, then cut with Ctrl+X. The items' text goes, but an empty bullet stays between the two lines. With nothing before the list, the same cut leaves no bullet.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Intro" },
+        { "key": "Enter" },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Bulleted list" } },
+        { "type": "Apple" },
+        { "key": "Enter" },
+        { "type": "Banana" },
+        { "key": ["Enter", "Enter"] },
+        { "type": "After" },
+        { "key": ["ArrowUp", "ArrowUp", "Home", "Shift+ArrowDown", "Shift+End"] },
+        { "key": "ControlOrMeta+x" }
+    ]
+}

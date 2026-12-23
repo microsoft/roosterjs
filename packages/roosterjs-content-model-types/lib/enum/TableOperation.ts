@@ -168,6 +168,20 @@ export type TableCellShiftOperation =
     | 'shiftCellsUp';
 
 /**
+ * Operations used by editTable() API to distribute table sizes
+ */
+export type TableDistributeOperation =
+    /**
+     * Give selected columns equal widths, or all columns when only one is selected
+     */
+    | 'distributeColumns'
+
+    /**
+     * Give selected rows equal minimum heights, or all rows when only one is selected
+     */
+    | 'distributeRows';
+
+/**
  * Operations used by editTable() API
  */
 export type TableOperation =
@@ -181,4 +195,5 @@ export type TableOperation =
     | TableAlignOperation
     | TableCellHorizontalAlignOperation
     | TableCellVerticalAlignOperation
-    | TableCellShiftOperation;
+    | TableCellShiftOperation
+    | TableDistributeOperation;

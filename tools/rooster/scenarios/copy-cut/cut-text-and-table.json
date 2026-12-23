@@ -1,0 +1,14 @@
+{
+    "about": "Type a line, insert a 2x2 table from the ribbon below it, type A1, select everything with Ctrl+A, then cut with Ctrl+X. The text and the table both go, and one Ctrl+Z brings them back. This is #2578's case: the cut used to leave the table behind until #2659. rooster can't build that fix's May 2024 commits, so this scenario isn't calibrated on it.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Intro" },
+        { "key": "Enter" },
+        { "click": { "label": "Table" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "A1" },
+        { "key": "ControlOrMeta+a" },
+        { "key": "ControlOrMeta+x" }
+    ]
+}

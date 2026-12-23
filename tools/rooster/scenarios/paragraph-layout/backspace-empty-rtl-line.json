@@ -1,0 +1,11 @@
+{
+    "about": "On the empty first line, click Paragraph, Right to left, Increase indent twice, then press Backspace. On an empty left-to-right first line, Backspace takes one 40px step off the indent. On master, this right-to-left line loses its whole indent at once: the Backspace outdent reads only the left margin, so the step that clears an empty line's format runs instead. Either way, the demo's auto direction then turns the emptied line left to right.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Right to left" } },
+        { "click": { "label": "Increase indent" } },
+        { "click": { "label": "Increase indent" } },
+        { "key": "Backspace" }
+    ]
+}

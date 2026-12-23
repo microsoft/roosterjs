@@ -1,0 +1,14 @@
+{
+    "about": "Bold \"hat\", keep typing \" and\" after it, which stays bold, then with just the caret click Bold again and type \" gloves\". The words typed after the second click are regular.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "click": { "label": "Bold" } },
+        { "key": "ArrowRight" },
+        { "type": " and" },
+        { "click": { "label": "Bold" } },
+        { "type": " gloves" }
+    ]
+}

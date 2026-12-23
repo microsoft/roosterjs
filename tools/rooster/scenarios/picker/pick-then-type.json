@@ -1,0 +1,9 @@
+{
+    "about": "Type Hi @ab, press Enter to pick the first item, then type ', thanks'. The text typed next goes after the mention as plain text, outside the entity. It starts with a comma because a space typed right after a mention is a regular space on some runs and a non-breaking space on others, which diff would report as a change.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi @ab" },
+        { "key": "Enter" },
+        { "type": ", thanks" }
+    ]
+}

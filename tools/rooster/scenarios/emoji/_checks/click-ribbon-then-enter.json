@@ -1,0 +1,20 @@
+{
+    "about": "A click outside the emoji picker dismisses its popup (the Fluent UI Callout's onDismiss in react/emoji/components/showEmojiCallout.tsx), which closes the picker, so Enter starts a new line and :heart stays. roosterjs-react has no tests, so these are assumptions.",
+    "checks": [
+        {
+            "id": "nothing-picked",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Hi :heart" }
+        },
+        {
+            "id": "enter-starts-a-new-line",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "blockType": "Paragraph" },
+            "expect": { "count": 2 }
+        },
+        { "id": "one-undo-joins-the-lines", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

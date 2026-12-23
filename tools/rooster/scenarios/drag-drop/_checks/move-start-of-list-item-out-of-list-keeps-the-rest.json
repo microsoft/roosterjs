@@ -1,0 +1,37 @@
+{
+    "about": "Dragging Ban, the start of Banana, out of the list moves Ban (move-start-of-list-item-out-of-list.json). That the rest of the item, ana, should stay in the list is an assumption, and it fails on 265593d: the drop's delete step, reorderList, takes the whole paragraph out of the item. On 2fee697, the commit before #3436 added that step, ana stays; expectedBaseFailures lets verify show it with #3436's commit, 1397196, as the base.",
+    "checks": [
+        {
+            "id": "ban-stays-bold",
+            "kind": "css",
+            "basis": "map",
+            "selector": ":scope > div:last-child",
+            "piece": "Ban",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "ban-leaves-the-list",
+            "kind": "text",
+            "basis": "map",
+            "selector": "ul",
+            "expect": { "notContains": ["Ban"] }
+        },
+        {
+            "id": "ana-stays-in-the-list",
+            "kind": "list",
+            "basis": "assumption",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "UL", "text": "Apple" },
+                    { "level": 1, "listType": "UL", "text": "ana" }
+                ]
+            }
+        },
+        { "id": "one-undo-puts-ban-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["ana-stays-in-the-list"],
+    "failsOnPurpose": {
+        "ana-stays-in-the-list": ".claude/skills/verify-roosterjs/features/drag-drop.md#driving-it-with-rooster"
+    }
+}

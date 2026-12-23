@@ -1,0 +1,10 @@
+{
+    "about": "Type Hi @ab, press Enter to pick, press Backspace, then Enter. Backspace right after a pick undoes it and brings back @ab, and the picker stays closed, so the last Enter starts a new line. That Enter is there for the house rule: the Backspace is itself an undo, so one more Ctrl+Z right after it would go further back than the Backspace.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi @ab" },
+        { "key": "Enter" },
+        { "key": "Backspace" },
+        { "key": "Enter" }
+    ]
+}

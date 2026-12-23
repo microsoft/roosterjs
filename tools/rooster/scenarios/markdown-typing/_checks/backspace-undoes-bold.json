@@ -1,0 +1,20 @@
+{
+    "about": "Backspace right after a conversion undoes it, so the asterisks come back. setFormat marks each conversion so (canUndoByBackspace), and UndoPluginTest.ts 'KeyDown event, Backspace, no ALT key, no CTRL key: undo auto complete' asserts what Backspace does then, but no Markdown test asserts the two together, so these are assumptions.",
+    "checks": [
+        {
+            "id": "asterisks-back",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Make it *bold* now" }
+        },
+        {
+            "id": "not-bold",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "b",
+            "expect": { "count": 0 }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,10 @@
+{
+    "about": "With nothing selected, click Insert, then Insert link, and type https://www.example.com/ in Web address (URL). Display as follows the address as it's typed, so OK puts the address in at the caret as a link whose text is the address.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert" } },
+        { "click": { "label": "Insert link" } },
+        { "type": "https://www.example.com/" },
+        { "click": { "text": "OK" } }
+    ]
+}

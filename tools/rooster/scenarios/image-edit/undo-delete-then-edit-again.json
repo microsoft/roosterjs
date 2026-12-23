@@ -1,0 +1,14 @@
+{
+    "about": "Click the image, press Delete, and press Ctrl+Z to bring it back. Click the next paragraph, then click the image again and the Image tab, which ends the edit and keeps the image selected. The image stays in its paragraph, next to its text. Last, Image Border Style, dashed: the scenario's last change is one that one Ctrl+Z undoes exactly (see the image-edit page's Gotchas).",
+    "paste": "../images/_image.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "key": "Delete" },
+        { "key": "ControlOrMeta+z" },
+        { "click": { "text": "The next paragraph." } },
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Image Border Style" } },
+        { "click": { "text": "dashed" } }
+    ]
+}

@@ -1,0 +1,13 @@
+{
+    "about": "Insert a 2x2 table from the ribbon, then center the table from More commands, Align table. Since #3500 added Cell height and Cell width, Align table sits under More commands at rooster's 1280px window.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "2 x 2 table" } },
+        { "type": "Centered" },
+        { "click": { "label": "More commands" } },
+        { "click": { "text": "Align table", "nth": 1 } },
+        { "click": { "text": "Align center" } }
+    ]
+}

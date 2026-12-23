@@ -1,0 +1,19 @@
+{
+    "about": "Type Hello zoom world, zoom to 200%, select the last word with five Shift+ArrowLeft, and press Ctrl+B (Cmd+B on a Mac). Zoom puts the focus back in the editor with the caret where it was, and the keyboard selects and formats as it does at 100%: only world turns bold.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello zoom world" },
+        { "click": { "label": "Zoom" } },
+        { "click": { "text": "200%" } },
+        {
+            "key": [
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "key": "ControlOrMeta+b" }
+    ]
+}

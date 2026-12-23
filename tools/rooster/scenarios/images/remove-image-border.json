@@ -1,0 +1,11 @@
+{
+    "about": "Click the image, give it a dashed border with Image, Image Border Style, then click Remove Image Border. The border goes away.",
+    "paste": "_image.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Image Border Style" } },
+        { "click": { "text": "dashed" } },
+        { "click": { "label": "Remove Image Border" } }
+    ]
+}

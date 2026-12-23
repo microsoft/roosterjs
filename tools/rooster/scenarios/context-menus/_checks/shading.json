@@ -1,0 +1,30 @@
+{
+    "about": "Shading, Yellow, with the caret in B1 shades that cell and no other (setTableCellShadeTest.ts 'Table with table content selection'). The menu passes the color's light-mode value, #ffff00.",
+    "checks": [
+        {
+            "id": "b1-yellow",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "B1",
+            "expect": { "backgroundColor": "rgb(255, 255, 0)" }
+        },
+        {
+            "id": "a1-unshaded",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "A1",
+            "expect": { "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        {
+            "id": "second-row-unshaded",
+            "kind": "css",
+            "basis": "map",
+            "selector": "tr:nth-child(2) > td",
+            "expect": { "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        { "id": "one-undo-removes-the-shade", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

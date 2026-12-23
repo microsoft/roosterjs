@@ -1,0 +1,15 @@
+{
+    "about": "Type Example, select it with Ctrl+A, and link it to https://www.example.com/ with Insert, Insert link. Then press ArrowRight to put the caret at the end, select just ple with Shift+ArrowLeft, and click Remove link: the whole link goes, not just ple, and its text stays.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Example" },
+        { "key": "ControlOrMeta+a" },
+        { "click": { "label": "Insert" } },
+        { "click": { "label": "Insert link" } },
+        { "type": "https://www.example.com/" },
+        { "click": { "text": "OK" } },
+        { "key": "ArrowRight" },
+        { "key": ["Shift+ArrowLeft", "Shift+ArrowLeft", "Shift+ArrowLeft"] },
+        { "click": { "label": "Remove link" } }
+    ]
+}
