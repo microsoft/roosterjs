@@ -153,14 +153,13 @@ describe('autoFitTable', () => {
         });
     });
 
-    it('fixedColumnWidth keeps columns at least the minimum width, except spanned columns', () => {
-        table.widths = [10, 0, 100.333];
-        table.rows.forEach(row => (row.cells[1].spanLeft = true));
+    it('fixedColumnWidth keeps columns narrower than the minimum cell width, so the table does not grow', () => {
+        table.widths = [16, 40, 1152.333];
 
         autoFitTable(table, 'fixedColumnWidth');
 
-        expect(table.widths).toEqual([30, 0, 100.333]);
-        expect(table.format.width).toBe('130.33px');
+        expect(table.widths).toEqual([16, 40, 1152.333]);
+        expect(table.format.width).toBe('1208.33px');
     });
 
     it('fixedColumnWidth replaces percentages of AutoFit Window with pixel widths', () => {

@@ -1,4 +1,4 @@
-import { MIN_ALLOWED_TABLE_CELL_WIDTH, mutateBlock } from 'roosterjs-content-model-dom';
+import { mutateBlock } from 'roosterjs-content-model-dom';
 import { resetTableCellSizes } from './resetTableCellSizes';
 import type {
     ShallowMutableContentModelTable,
@@ -11,8 +11,8 @@ import type {
  * AutoFit Contents removes the table width and layout and all column and cell widths, so columns fit their content.
  * AutoFit Window makes the table 100% wide with fixed layout and gives each cell its current share of the table width
  * as a percentage, so columns keep their proportions when the container is resized.
- * Fixed Column Width keeps the current column widths in pixels, at least the minimum cell width,
- * with fixed layout and a table width that matches them.
+ * Fixed Column Width keeps the current column widths in pixels, even ones narrower than the minimum cell width,
+ * with fixed layout and a table width that matches them, so the table keeps its width.
  * AutoFit Contents and AutoFit Window also clear row and cell heights, which would keep rows tall after columns widen.
  * Minimum and maximum widths of the table and its cells are removed since they would limit these sizes.
  * Other formats, such as word break, are kept, and no AutoFit mode is stored.
@@ -32,10 +32,6 @@ export function autoFitTable(
     delete format.maxWidth;
 
     if (isFixed) {
-        table.widths = table.widths.map(width =>
-            width > 0 ? Math.max(width, MIN_ALLOWED_TABLE_CELL_WIDTH) : 0
-        );
-
         const totalWidth = getTotalWidth(table.widths);
 
         format.tableLayout = 'fixed';
