@@ -1,0 +1,31 @@
+{
+    "about": "#3262: with two empty table cells selected, numbering turns each cell's empty line into a numbered item, without restarting the numbering in the second cell (setListTypeTest.ts 'turn on list for multiple empty paragraphs inside table cells'). Ctrl+Slash calls toggleNumbering (ShortcutPluginTest.ts 'numbering list'). That the second cell then shows 2. is what #3262's own description asks for (\"When apply multiple lists in a table, keep them in the same list chain\"). \"One\", typed in A1 afterward, goes into its item, and that the table stays 2x2 is an assumption that guards the setup.",
+    "checks": [
+        {
+            "id": "each-cell-numbered",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "One" },
+                    { "level": 1, "listType": "OL", "text": "" }
+                ]
+            }
+        },
+        {
+            "id": "second-cell-continues-at-2",
+            "kind": "list",
+            "basis": "report",
+            "expect": { "items": [{ "markerText": "1." }, { "markerText": "2." }] }
+        },
+        {
+            "id": "table-kept",
+            "kind": "table",
+            "basis": "assumption",
+            "expect": { "rows": 2, "columns": 2 }
+        },
+        { "id": "one-undo-takes-back-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["each-cell-numbered", "second-cell-continues-at-2"]
+}

@@ -1,0 +1,5 @@
+{
+    "about": "Paste _plain-cells.html, a table whose cells hold bare text, as tables copied from web pages often do, click A1, press Home, then Enter. The first Enter at the start of a cell's text adds an empty line above it, so A1 moves down a line (#3075).",
+    "paste": "_plain-cells.html",
+    "steps": [{ "click": { "cell": [0, 0] } }, { "key": "Home" }, { "key": "Enter" }]
+}

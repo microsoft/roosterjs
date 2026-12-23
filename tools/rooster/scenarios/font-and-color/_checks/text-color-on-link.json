@@ -1,0 +1,21 @@
+{
+    "about": "Text color on a link sets the link's own color too, so it doesn't stay link blue, and it stays one link (setTextColorTest.ts 'Set color with link').",
+    "checks": [
+        {
+            "id": "link-red",
+            "kind": "css",
+            "basis": "map",
+            "selector": "a",
+            "expect": { "color": "rgb(200, 38, 19)" }
+        },
+        {
+            "id": "still-one-link",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "expect": { "count": 1, "attributes": { "href": "http://www.bing.com" } }
+        },
+        { "id": "one-undo-restores-the-link-color", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

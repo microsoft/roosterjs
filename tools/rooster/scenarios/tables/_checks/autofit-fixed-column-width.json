@@ -1,0 +1,52 @@
+{
+    "about": "Fixed Column Width keeps the inserted 120 px columns in pixels with a fixed layout, and sets the table to their 360 px total (autoFitTableTest.ts 'fixedColumnWidth keeps the current column widths in pixels with fixed layout'), so text typed afterwards can't widen a column.",
+    "checks": [
+        {
+            "id": "fixed-layout",
+            "kind": "css",
+            "basis": "map",
+            "selector": "table",
+            "expect": { "tableLayout": "fixed" }
+        },
+        {
+            "id": "table-keeps-its-width",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].format",
+            "expect": { "matches": { "width": "360px", "tableLayout": "fixed" } }
+        },
+        {
+            "id": "table-does-not-grow",
+            "kind": "layout",
+            "basis": "map",
+            "selector": "table",
+            "expect": { "width": 360 }
+        },
+        {
+            "id": "sentence-column-does-not-widen",
+            "kind": "layout",
+            "basis": "map",
+            "selector": "td",
+            "textContains": "This sentence wraps",
+            "expect": { "width": 120 }
+        },
+        {
+            "id": "sentence-wraps-and-row-grows",
+            "kind": "layout",
+            "basis": "map",
+            "selector": "td",
+            "textContains": "This sentence wraps",
+            "expect": { "height": { "min": 30 } }
+        },
+        {
+            "id": "unbroken-string-column-does-not-widen",
+            "kind": "layout",
+            "basis": "map",
+            "selector": "td",
+            "textContains": "ThisLongStringHasNoSpaces",
+            "expect": { "width": 120 }
+        },
+        { "id": "one-undo-removes-the-string", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

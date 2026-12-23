@@ -1,0 +1,9 @@
+{
+    "about": "Click in the empty editor, type \";)\", which turns into 😉, and press Backspace right away: the ;) comes back. Then type \" there\", so the scenario ends with typing (Backspace right after a replacement is an undo that rooster's undo check doesn't follow).",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": ";)" },
+        { "key": "Backspace" },
+        { "type": " there" }
+    ]
+}

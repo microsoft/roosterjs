@@ -1,0 +1,27 @@
+{
+    "about": "Pasting HTML with an image keeps the image's width, since it's narrower than the editor (imageSizeParserTest.ts 'Width less than editor view width', the paste's own parser; the test has no height). That it keeps the image's height, source, and alt text is an assumption: the parser clears the height only with a width that's too wide (imageSizeParser.ts), imageProcessorTest.ts 'Image with src and alt' asserts the source and alt text for an <img> converted on its own, and no test pastes one from a web page (processPastedContentFromWacTest.ts 'Contain Single WAC Image' pastes one from Word Online). The src check reads the start of the PNG: its header, which says 200 x 100 and RGB.",
+    "checks": [
+        {
+            "id": "image-keeps-its-width",
+            "kind": "image",
+            "basis": "map",
+            "selector": "img",
+            "expect": { "count": 1, "loaded": true, "width": "200px" }
+        },
+        {
+            "id": "image-keeps-height-source-and-alt",
+            "kind": "image",
+            "basis": "assumption",
+            "selector": "img",
+            "expect": {
+                "height": "100px",
+                "alt": "Four colored squares",
+                "src": {
+                    "startsWith": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABkCAIAAABM5Ohc"
+                }
+            }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo", "expect": { "empty": true } },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

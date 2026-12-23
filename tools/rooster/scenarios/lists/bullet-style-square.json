@@ -1,0 +1,13 @@
+{
+    "about": "Click Bulleted list on the Paragraph tab, type two items, then pick Set unordered list style, Square. Both items' bullets turn square.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Bulleted list" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "click": { "label": "Set unordered list style" } },
+        { "click": { "text": "Square" } }
+    ]
+}

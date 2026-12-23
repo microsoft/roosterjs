@@ -1,0 +1,11 @@
+{
+    "about": "Turn off Bold under Markdown in Editor Options, then type *bold*. With the option off, asterisks stay as typed. The demo turns all four options on; the plugin's own default is off.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Editor Options" } },
+        { "click": { "selector": "summary:has-text('Plugins')" } },
+        { "click": { "selector": "tr:has(#markdown) div:text-is('Bold') > input" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Make it *bold* now" }
+    ]
+}

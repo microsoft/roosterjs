@@ -1,0 +1,14 @@
+{
+    "about": "Click the image, then Image, Image Size. In the dialog, replace Width with 100px, press Tab, type 50px for Height, and press Enter. The image becomes 100 x 50.",
+    "paste": "_image.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Image Size" } },
+        { "key": ["End", "Shift+Home"] },
+        { "type": "100px" },
+        { "key": "Tab" },
+        { "type": "50px" },
+        { "key": "Enter" }
+    ]
+}

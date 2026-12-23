@@ -1,0 +1,40 @@
+{
+    "about": "#3597, needs maintainer confirmation: the scenario's checks, plus Ctrl+U taking the underline off \"planning\" and leaving the rest of the heading underlined when the underline is on the heading itself, as it does when the underline is inside the heading (ctrl-u-word-in-underlined-heading). The bug report #3597 expects that. No test covers a heading's own underline, and toggleUnderline reads only each word's own format.",
+    "checks": [
+        {
+            "id": "still-a-heading",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "h2",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "heading-text-intact",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "h2",
+            "expect": { "equals": "Quarterly planning notes" }
+        },
+        {
+            "id": "word-not-underlined",
+            "kind": "css",
+            "basis": "report",
+            "textContains": "planning",
+            "piece": "planning",
+            "expect": { "textDecorationLine": "none" }
+        },
+        {
+            "id": "rest-still-underlined",
+            "kind": "css",
+            "basis": "report",
+            "textContains": "planning",
+            "piece": "Quarterly",
+            "expect": { "textDecorationLine": "underline" }
+        },
+        { "id": "one-undo-goes-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "word-not-underlined": "https://github.com/microsoft/roosterjs/issues/3597"
+    }
+}

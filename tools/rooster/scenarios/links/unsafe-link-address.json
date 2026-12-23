@@ -1,0 +1,12 @@
+{
+    "about": "Type Click me, select it with Ctrl+A, then Insert, Insert link, type javascript:alert(1) in Web address (URL), and click OK. The dialog closes, and nothing changes: no link, and the text stays.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Click me" },
+        { "key": "ControlOrMeta+a" },
+        { "click": { "label": "Insert" } },
+        { "click": { "label": "Insert link" } },
+        { "type": "javascript:alert(1)" },
+        { "click": { "text": "OK" } }
+    ]
+}

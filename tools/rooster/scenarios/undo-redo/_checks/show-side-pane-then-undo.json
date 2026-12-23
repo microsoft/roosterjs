@@ -1,0 +1,13 @@
+{
+    "about": "Type One two, click Show side pane, which recreates the editor, then click in the editor, press Ctrl+Z, and type !. The guard checks that the ! went into the new editor. What Ctrl+Z leaves is the finding: the demo hands every editor it makes the same Snapshots object (controlsV2/mainPane/MainPane.tsx), and a new Undo plugin adds a snapshot when it's ready only if there's nothing to undo or redo (packages/roosterjs-content-model-core/test/corePlugin/undo/UndoPluginTest.ts 'EditorReady event, has undo'), so two, typed after the last snapshot, is in no snapshot. show-side-pane-then-undo-keeps-typing.json adds the assumption that one Ctrl+Z leaves One, as it does without the click, and fails on master.",
+    "checks": [
+        {
+            "id": "bang-typed-in-new-editor",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "contains": ["!"] }
+        },
+        { "id": "one-undo-takes-back-the-bang", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

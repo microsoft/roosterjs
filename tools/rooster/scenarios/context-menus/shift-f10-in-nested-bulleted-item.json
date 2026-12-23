@@ -1,0 +1,16 @@
+{
+    "about": "Make a numbered list from the Paragraph tab: type One, press Enter and Tab to nest the new item, click Bulleted list to make it a bullet, and type Two. With the caret in Two, press Shift+F10, type X, and press Escape. On master the list menu opens for the bulleted item, since its li has the numbered list's ol as an ancestor, so X goes to the menu, and Escape closes it. rooster's headless browser draws no menu of its own, so if no menu opened, X would reach the editor.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Numbered List" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "key": "Tab" },
+        { "click": { "label": "Bulleted list" } },
+        { "type": "Two" },
+        { "key": "Shift+F10" },
+        { "type": "X" },
+        { "key": "Escape" }
+    ]
+}

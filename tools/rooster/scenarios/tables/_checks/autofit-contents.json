@@ -1,0 +1,52 @@
+{
+    "about": "AutoFit Contents clears the 120 px column widths the table was inserted with, so each column fits its text: ID and Status shrink, and the note's column takes the rest of the editor's width, where the note wraps (autoFitTableTest.ts 'autoFitContents removes table, column and cell sizes so columns fit their content').",
+    "checks": [
+        {
+            "id": "automatic-layout",
+            "kind": "css",
+            "basis": "map",
+            "selector": "table",
+            "expect": { "tableLayout": "auto" }
+        },
+        {
+            "id": "id-column-fits-its-text",
+            "kind": "layout",
+            "basis": "map",
+            "selector": "td",
+            "text": "ID",
+            "expect": { "width": { "max": 40 } }
+        },
+        {
+            "id": "status-column-fits-its-text",
+            "kind": "layout",
+            "basis": "map",
+            "selector": "td",
+            "text": "Status",
+            "expect": { "width": { "max": 60 } }
+        },
+        {
+            "id": "table-grows-to-editor-width",
+            "kind": "layout",
+            "basis": "map",
+            "selector": "table",
+            "expect": { "leftGap": 0, "rightGap": 0 }
+        },
+        {
+            "id": "no-table-width-or-layout-kept",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].format",
+            "expect": { "matches": { "width": null, "tableLayout": null } }
+        },
+        {
+            "id": "long-note-wraps",
+            "kind": "layout",
+            "basis": "map",
+            "selector": "td",
+            "textContains": "This note is much longer",
+            "expect": { "height": { "min": 30 } }
+        },
+        { "id": "one-undo-restores-column-widths", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

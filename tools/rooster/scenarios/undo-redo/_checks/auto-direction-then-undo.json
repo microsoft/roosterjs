@@ -1,0 +1,23 @@
+{
+    "about": "Auto direction's turn is an undo step of its own, and it ends the typing before it. Typing a, a left-to-right letter, on a right-to-left line makes the Auto Format plugin set the direction (packages/roosterjs-content-model-plugins/test/autoFormat/AutoFormatPluginTest.ts, 'auto direction', 'updates an RTL paragraph after inserting the first LTR character'), through formatContentModel (packages/roosterjs-content-model-api/lib/publicApi/block/setDirection.ts), which saves the a before the turn and takes a snapshot after it (packages/roosterjs-content-model-core/test/coreApi/formatContentModel/formatContentModelTest.ts 'trigger addUndoSnapshot when hasNewContent'). b and c are new typing after that (packages/roosterjs-content-model-core/test/corePlugin/undo/UndoPluginTest.ts 'KeyPress event, other key'). So the first Ctrl+Z takes back bc, the second takes back the turn, and a stays, right to left. The Enter at the end gives the undo check a change of its own to take back.",
+    "checks": [
+        {
+            "id": "a-stays",
+            "kind": "text",
+            "basis": "map",
+            "selector": "div",
+            "nth": 0,
+            "expect": { "equals": "a" }
+        },
+        {
+            "id": "right-to-left-again",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "text": "a",
+            "expect": { "direction": "rtl" }
+        },
+        { "id": "one-undo-removes-the-new-line", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

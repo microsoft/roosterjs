@@ -1,0 +1,10 @@
+{
+    "about": "Type a line, then pick Set list level, Numbering list - level 3, on the Paragraph tab. The line becomes a numbered item three levels deep, numbered i.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Deep" },
+        { "click": { "label": "Set list level" } },
+        { "click": { "text": "Numbering list - level 3" } }
+    ]
+}

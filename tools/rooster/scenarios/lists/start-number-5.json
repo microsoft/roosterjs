@@ -1,0 +1,20 @@
+{
+    "about": "Make a numbered list of two items from the Paragraph tab, put the caret in One, and pick Set list start number, Start numbering value. In the dialog, type 5 and click OK, then go to the end and press Enter for a new item. The list counts 5., 6., 7.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Numbered List" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "ArrowUp" },
+        { "click": { "label": "Set list start number" } },
+        { "click": { "text": "Start numbering value" } },
+        { "click": { "selector": ".ms-Dialog-main input" } },
+        { "key": "ControlOrMeta+a" },
+        { "type": "5" },
+        { "click": { "text": "OK" } },
+        { "key": "Control+End" },
+        { "key": "Enter" }
+    ]
+}

@@ -1,0 +1,10 @@
+{
+    "about": "Type Hello world, click the ribbon's Align center, press Ctrl+Z, then type !. A formatting command takes an undo snapshot before it changes anything, which keeps world, typed after the last snapshot, so Ctrl+Z takes back only the centering, and the ! lands after world.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hello world" },
+        { "click": { "label": "Align center" } },
+        { "key": "ControlOrMeta+z" },
+        { "type": "!" }
+    ]
+}

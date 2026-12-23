@@ -1,7 +1,9 @@
-import { alignTable } from '../../modelApi/table/alignTable';
+import { alignTableAndDivider } from '../../modelApi/block/alignTableAndDivider';
+import { autoFitTable } from '../../modelApi/table/autoFitTable';
 import { deleteTable } from '../../modelApi/table/deleteTable';
 import { deleteTableColumn } from '../../modelApi/table/deleteTableColumn';
 import { deleteTableRow } from '../../modelApi/table/deleteTableRow';
+import { distributeTableSize } from '../../modelApi/table/distributeTableSize';
 import { formatTableWithContentModel } from '../utils/formatTableWithContentModel';
 import { insertTableColumn } from '../../modelApi/table/insertTableColumn';
 import { insertTableRow } from '../../modelApi/table/insertTableRow';
@@ -42,7 +44,13 @@ export function editTable(editor: IEditor, operation: TableOperation) {
             case 'alignCenter':
             case 'alignLeft':
             case 'alignRight':
-                alignTable(tableModel, operation);
+                alignTableAndDivider(tableModel, operation);
+                break;
+
+            case 'autoFitContents':
+            case 'autoFitWindow':
+            case 'fixedColumnWidth':
+                autoFitTable(tableModel, operation);
                 break;
 
             case 'deleteColumn':
@@ -55,6 +63,11 @@ export function editTable(editor: IEditor, operation: TableOperation) {
 
             case 'deleteTable':
                 deleteTable(tableModel);
+                break;
+
+            case 'distributeColumns':
+            case 'distributeRows':
+                distributeTableSize(tableModel, operation);
                 break;
 
             case 'insertAbove':

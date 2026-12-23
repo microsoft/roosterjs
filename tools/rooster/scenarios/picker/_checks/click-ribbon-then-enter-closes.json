@@ -1,0 +1,25 @@
+{
+    "about": "Assumption: a click outside the editor closes the picker, as it closes the emoji picker, so after the Text tab and Bold, Enter starts a new line and nothing is picked. On master the demo's sample picker stays open, and Enter picks @ab item 1, so this fails on purpose. Needs maintainer confirmation.",
+    "checks": [
+        {
+            "id": "nothing-picked",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "segmentType": "Entity" },
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "enter-starts-a-new-line",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "blockType": "Paragraph" },
+            "expect": { "count": 2 }
+        },
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "nothing-picked": "https://github.com/microsoft/roosterjs/issues/3622",
+        "enter-starts-a-new-line": "https://github.com/microsoft/roosterjs/issues/3622"
+    }
+}

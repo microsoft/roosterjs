@@ -1,0 +1,23 @@
+{
+    "about": "A click that leaves the caret where the pending format was set keeps it, so the next text typed is bold. FormatPlugin keeps a pending format after a mouse up only while the caret is still at the point it was set (canApplyPendingFormat in core/corePlugin/format/FormatPlugin.ts). That's an assumption: FormatPluginTest.ts 'Mouse up event and pending format can still be applied' asserts it with that check stubbed to say yes.",
+    "checks": [
+        {
+            "id": "typed-words-bold",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "gloves",
+            "piece": "and gloves",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "line-before-regular",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "gloves",
+            "piece": "Bring a warm hat",
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-takes-back-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

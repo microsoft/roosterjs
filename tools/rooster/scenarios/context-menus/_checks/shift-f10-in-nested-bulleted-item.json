@@ -1,0 +1,7 @@
+{
+    "about": "Shift+F10 in a bulleted item nested under a numbered one. No test asserts which menu, if any, opens there: the list menu's code has no tests (roosterjs-react has none). These checks keep only the house rules; _checks/shift-f10-in-nested-bulleted-item-no-list-menu.json adds the assumption that no list menu opens.",
+    "checks": [
+        { "id": "one-undo-removes-two", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

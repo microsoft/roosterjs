@@ -1,0 +1,15 @@
+{
+    "about": "Type three lines, go to the start with Ctrl+Home, and press Shift+Down twice: the selection covers the first two lines and ends at the start of the third. Then click Add space before twice, on the Paragraph tab. #3306 makes the second click take the space away again; before it, the second click left it on.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "Enter" },
+        { "type": "Three" },
+        { "key": ["Control+Home", "Shift+ArrowDown", "Shift+ArrowDown"] },
+        { "click": { "label": "Add space before" } },
+        { "click": { "label": "Add space before" } }
+    ]
+}

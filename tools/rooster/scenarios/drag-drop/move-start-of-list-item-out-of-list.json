@@ -1,0 +1,31 @@
+{
+    "about": "Make a bulleted list from the Paragraph tab with Apple and Banana, end it, and type Fruit on the line after it. Click the end of Banana, press Left three times, select Ban with Shift+Left, and make it bold with Ctrl+B, so the drag has an element of its own to start from. Then drag Ban to the end of Fruit. Ban moves there; on 265593d, the rest of the item, ana, goes too (see the map's Needs maintainer confirmation).",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Bulleted list" } },
+        { "type": "Apple" },
+        { "key": "Enter" },
+        { "type": "Banana" },
+        { "key": ["Enter", "Enter"] },
+        { "type": "Fruit" },
+        { "click": { "selector": "#RoosterJsContentDiv li:nth-child(2)" } },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "key": "ControlOrMeta+b" },
+        {
+            "drag": {
+                "from": { "selector": "#RoosterJsContentDiv li b" },
+                "to": { "selector": "#RoosterJsContentDiv > div:last-child" }
+            }
+        }
+    ]
+}

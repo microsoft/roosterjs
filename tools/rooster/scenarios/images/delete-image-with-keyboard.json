@@ -1,0 +1,9 @@
+{
+    "about": "Select the image with the keyboard (Escape to close the paste options, Ctrl+Home, then Shift+ArrowRight) and press Delete. The image goes, and the text after it stays.",
+    "paste": "_image.html",
+    "steps": [
+        { "key": "Escape" },
+        { "key": ["Control+Home", "Shift+ArrowRight"] },
+        { "key": "Delete" }
+    ]
+}

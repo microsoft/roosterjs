@@ -1,0 +1,23 @@
+{
+    "about": "Insert a 3x3 table from the ribbon, merge column A into one cell and column B into another, type M and N in them, select both by dragging, copy with Ctrl+C, click C1, then paste with Ctrl+V. #3302 pastes the copy into columns C and D; before it, the paste threw an error and pasted nothing.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [2, 0] } } },
+        { "click": { "label": "Merge" } },
+        { "click": { "text": "Merge selected cells" } },
+        { "drag": { "from": { "cell": [0, 1] }, "to": { "cell": [2, 0] } } },
+        { "click": { "label": "Merge" } },
+        { "click": { "text": "Merge selected cells" } },
+        { "click": { "cell": [0, 0] } },
+        { "type": "M" },
+        { "click": { "cell": [0, 1] } },
+        { "type": "N" },
+        { "drag": { "from": { "cell": [0, 0] }, "to": { "cell": [0, 1] } } },
+        { "key": "ControlOrMeta+c" },
+        { "click": { "cell": [0, 2] } },
+        { "key": "ControlOrMeta+v" }
+    ]
+}

@@ -1,0 +1,49 @@
+{
+    "about": "#3480: Markdown pasted with Ctrl+V is converted (MarkdownPastePluginTest.ts 'converts markdown on contentChanged Paste when autoConversion is true'). The heading keeps its tag and its size and takes the font and color at the caret (MarkdownPastePluginTest.ts 'preserves the h1 tag and font size while inheriting other target formatting'), and bold stays bold. One Ctrl+Z takes back the paste and the conversion together, since the demo leaves Undo auto-converted markdown off (MarkdownPastePluginTest.ts 'does not take an undo snapshot when undoConversion is false').",
+    "checks": [
+        {
+            "id": "heading",
+            "kind": "text",
+            "basis": "map",
+            "selector": "h1",
+            "expect": { "equals": "Shopping" }
+        },
+        {
+            "id": "heading-keeps-its-size",
+            "kind": "css",
+            "basis": "map",
+            "selector": "h1",
+            "effective": true,
+            "expect": { "fontSize": { "min": "20px" } }
+        },
+        {
+            "id": "heading-takes-the-caret-font",
+            "kind": "css",
+            "basis": "map",
+            "selector": "h1",
+            "effective": true,
+            "expect": { "fontFamily": "Calibri", "color": "rgb(0, 0, 0)" }
+        },
+        {
+            "id": "bold",
+            "kind": "text",
+            "basis": "map",
+            "selector": "b",
+            "expect": { "equals": "fresh" }
+        },
+        {
+            "id": "bullets",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "UL", "text": "Apples" },
+                    { "level": 1, "listType": "UL", "text": "Pears" }
+                ]
+            }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["heading-keeps-its-size"]
+}

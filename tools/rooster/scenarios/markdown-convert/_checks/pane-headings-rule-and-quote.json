@@ -1,0 +1,35 @@
+{
+    "about": "Convert turns # and ## into heading 1 and 2 (createParagraphFromMarkdownTest.ts 'should have heading 1' and 'should have heading 2') and > with a space into a quote (markdownProcessorTest.ts 'paragraph after blockquote ', which converts > text). The rule from --- is an assumption: the converter makes a divider for it, but no test asserts that direction.",
+    "checks": [
+        {
+            "id": "heading-1",
+            "kind": "text",
+            "basis": "map",
+            "selector": "h1",
+            "expect": { "equals": "Title" }
+        },
+        {
+            "id": "heading-2",
+            "kind": "text",
+            "basis": "map",
+            "selector": "h2",
+            "expect": { "equals": "Section" }
+        },
+        {
+            "id": "quote",
+            "kind": "text",
+            "basis": "map",
+            "selector": "blockquote",
+            "expect": { "equals": "A quote" }
+        },
+        {
+            "id": "rule",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "hr",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-unconverts", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

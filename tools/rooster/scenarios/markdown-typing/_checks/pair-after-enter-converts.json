@@ -1,0 +1,24 @@
+{
+    "about": "Assumption, needs maintainer confirmation: Enter cancels an open marker, so a pair typed on the new line converts. The Markdown plugin does cancel on Enter (markdownPluginTest.ts 'Enter - should not trigger setFormat for bold' sends an Enter whose default nothing prevented), but in the demo the Edit plugin handles Enter first and prevents its default, so on master the pair's first asterisk closes the stale one and 'two' stays as typed.",
+    "checks": [
+        {
+            "id": "pair-converts",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "b",
+            "expect": { "equals": "two" }
+        },
+        {
+            "id": "markers-gone",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Not *across two lines" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "pair-converts": "https://github.com/microsoft/roosterjs/issues/3628",
+        "markers-gone": "https://github.com/microsoft/roosterjs/issues/3628"
+    }
+}

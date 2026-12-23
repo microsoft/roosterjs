@@ -1,0 +1,11 @@
+{
+    "about": "Type a paragraph, then click Paragraph, Increase indent twice and Decrease indent once. Each step moves the paragraph 40px, so it ends 40px in from the left.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Indented" },
+        { "click": { "label": "Paragraph" } },
+        { "click": { "label": "Increase indent" } },
+        { "click": { "label": "Increase indent" } },
+        { "click": { "label": "Decrease indent" } }
+    ]
+}

@@ -1,0 +1,9 @@
+{
+    "about": "Type Hi @ab, click in the editor, then press Enter. A click in the editor closes the picker, so Enter starts a new line instead of picking.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi @ab" },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "key": "Enter" }
+    ]
+}

@@ -1,0 +1,23 @@
+{
+    "about": "Font size 20 on all of a list item's text sets the text and the item's own format, which its number is drawn with. Both are assumptions: no test drives setFontSize on a list item. setFontSize asks for the item's own format, and iterateSelectionsTest.ts 'Selection includes format holder from a list item' asserts that it joins the selection when all of the item's text is selected.",
+    "checks": [
+        {
+            "id": "item-text-20pt",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "li",
+            "effective": true,
+            "expect": { "fontSize": "26.6667px" }
+        },
+        {
+            "id": "number-20pt-too",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "li",
+            "pseudo": "::marker",
+            "expect": { "fontSize": "26.6667px" }
+        },
+        { "id": "one-undo-restores-both", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

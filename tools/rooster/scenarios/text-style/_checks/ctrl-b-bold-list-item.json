@@ -1,0 +1,15 @@
+{
+    "about": "Ctrl+B on all of a bold list item's text turns the text regular. The bug report #3596 expects that, and it already happens; toggleBoldTest.ts 'With selection, turn off bold' asserts it in a plain paragraph.",
+    "checks": [
+        {
+            "id": "item-text-regular",
+            "kind": "css",
+            "basis": "report",
+            "selector": "li",
+            "effective": true,
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-bolds-it-again", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

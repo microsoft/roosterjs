@@ -1,0 +1,21 @@
+{
+    "about": "Ctrl+U on a word in a heading whose underline is on the heading itself keeps the heading and its text, and keeps the house rules. Both are assumptions: no test covers a heading's own underline.",
+    "checks": [
+        {
+            "id": "still-a-heading",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "h2",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "heading-text-intact",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "h2",
+            "expect": { "equals": "Quarterly planning notes" }
+        },
+        { "id": "one-undo-goes-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

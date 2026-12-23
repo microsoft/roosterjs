@@ -1,0 +1,59 @@
+{
+    "about": "A table made and shaded in dark mode: the editor writes the shade and the table's black borders as var() colors (backgroundColorFormatHandlerTest.ts 'Simple color in dark mode'; borderColorFormatHandlerTest.ts 'Apply border with dark mode color handler in dark mode'), which show getDarkColor's values (getDarkColorTest.ts: #ffff00 to #383e00, #000000 to #ffffff), and the Content Model keeps the light ones (colorTest.ts 'getColor with darkColorHandler', 'has style color, var value'; borderColorFormatHandlerTest.ts 'Parse border with CSS variable in dark mode'). Only the cell with the caret gets the shade (setTableCellShadeTest.ts 'Table with table content selection'). Set table shade color gives the editor the swatch's light color in dark mode (demo/scripts/controlsV2/demoButtons/setTableCellShadeButton.ts uses lightModeColor), but no test asserts that, so the checks on the picked yellow are assumptions until a maintainer confirms it.",
+    "checks": [
+        {
+            "id": "shade-shows-its-dark-version",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "Shaded",
+            "expect": { "backgroundColor": "rgb(56, 62, 0)" }
+        },
+        {
+            "id": "shaded-cell-text-shows-white",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "Shaded",
+            "effective": true,
+            "expect": { "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "borders-show-white",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "B2",
+            "expect": {
+                "borderTopColor": "rgb(255, 255, 255)",
+                "borderRightColor": "rgb(255, 255, 255)",
+                "borderBottomColor": "rgb(255, 255, 255)",
+                "borderLeftColor": "rgb(255, 255, 255)"
+            }
+        },
+        {
+            "id": "shade-is-light-in-the-model",
+            "kind": "model",
+            "basis": "assumption",
+            "where": { "blockGroupType": "TableCell" },
+            "expect": { "matches": { "format": { "backgroundColor": "#ffff00" } } }
+        },
+        {
+            "id": "borders-are-light-in-the-model",
+            "kind": "model",
+            "basis": "map",
+            "where": { "blockGroupType": "TableCell" },
+            "expect": { "matches": { "format": { "borderTop": "1px solid #000000" } } }
+        },
+        {
+            "id": "other-cells-unshaded",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "B2",
+            "expect": { "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        { "id": "one-undo-removes-the-text-in-b2", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

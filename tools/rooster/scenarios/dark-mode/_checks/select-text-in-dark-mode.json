@@ -1,0 +1,26 @@
+{
+    "about": "#3478: in dark mode, selected text gets the dark version of the host's text selection color, and keeps its own color (SelectionPluginTest.ts 'styles native range selections in dark mode'). The demo passes textSelectionColor rgba(128, 128, 128, 0.3) (demo/scripts/controlsV2/mainPane/MainPane.tsx), and getDarkColor makes it rgba(139, 139, 139, 0.3). Before #3478, the editor set no selection style.",
+    "checks": [
+        {
+            "id": "selection-gets-the-dark-highlight",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "textContains": "Select me",
+            "pseudo": "::selection",
+            "expect": {
+                "backgroundColor": "rgba(139, 139, 139, 0.3)",
+                "color": "rgb(255, 255, 255)"
+            }
+        },
+        {
+            "id": "editor-turns-dark",
+            "kind": "css",
+            "basis": "map",
+            "expect": { "backgroundColor": "rgb(51, 51, 51)", "color": "rgb(255, 255, 255)" }
+        },
+        { "id": "one-undo-removes-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["selection-gets-the-dark-highlight"]
+}

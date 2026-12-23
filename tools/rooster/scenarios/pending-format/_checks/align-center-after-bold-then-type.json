@@ -1,0 +1,15 @@
+{
+    "about": "The setup for the finding in align-center-after-bold-then-type-bold.json: Align center centers the caret's line. That's an assumption that guards the setup: setAlignmentTest.ts 'Collapsed selection' asserts that a caret's paragraph takes Align right ('end'), not center, and the paragraph-layout area covers alignment. These checks leave out what the words typed next should be.",
+    "checks": [
+        {
+            "id": "line-centered",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "div",
+            "textContains": "gloves",
+            "expect": { "textAlign": "center" }
+        },
+        { "id": "one-undo-takes-back-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

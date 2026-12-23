@@ -1,0 +1,21 @@
+{
+    "about": "After Crop Image, Tab focuses the top-left crop corner, each arrow key crops one pixel there (ImageCropKeyboardHelperTest.ts 'reuses the drag handler for one-pixel corner cropping and key repeats'), and Enter applies the crop once (keyboardCropTest.ts 'applies repeated cropping once with Enter and supports undo'). 10 px of 200 and 5 px of 100 are 5% each: 190 x 95. The undo check undoes the dashed border.",
+    "checks": [
+        {
+            "id": "cropped-5-percent-left-and-top",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "img[data-editing-info*='\"leftPercent\":0.05,'][data-editing-info*='\"topPercent\":0.05,']",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "now-190-by-95",
+            "kind": "image",
+            "basis": "map",
+            "selector": "img",
+            "expect": { "count": 1, "width": "190px", "height": "95px" }
+        },
+        { "id": "one-undo-removes-the-border", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

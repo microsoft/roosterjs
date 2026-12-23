@@ -1,164 +1,192 @@
-# RoosterJS - Guide
+# RoosterJS - Shared AI Guide
 
-## What is this repo?
+This file is the authoritative repository policy for AI-assisted work. Agent
+definitions, tool entry points, and skills must follow it rather than duplicate
+or override its rules. Referenced documentation supplies task-specific detail;
+read it when the triggers below apply. Current source and configuration determine
+API signatures and command behavior; report discrepancies in documentation.
 
-RoosterJS is a **framework-independent JavaScript rich-text editor** built by Microsoft. It renders inside a single HTML `<div>` element. All editing operations are handled through a middle-layer data structure called the **Content Model**, which sits between the DOM and the editor APIs.
+## Repository and reference routing
 
-### Core packages
+RoosterJS is Microsoft's MIT-licensed, framework-independent TypeScript rich-text
+editor. Editing flows through the Content Model between the DOM and editor APIs.
+Packages live under `packages/` and share the build in `tools/build.js`. Use Yarn
+and Node.js v20+.
 
-| Package                           | Purpose                                     |
-| --------------------------------- | ------------------------------------------- |
-| `roosterjs`                       | Facade/quick-start wrapper                  |
-| `roosterjs-content-model-core`    | Core editor and plugin infrastructure       |
-| `roosterjs-content-model-api`     | Format and editing APIs                     |
-| `roosterjs-content-model-dom`     | DOM ↔ Content Model conversion              |
-| `roosterjs-content-model-plugins` | Built-in plugins (paste, table, list, etc.) |
-| `roosterjs-content-model-types`   | Shared TypeScript types and interfaces      |
+-   `roosterjs`: facade and default editor assembly.
+-   `roosterjs-content-model-types`: shared model, format, editor, and plugin contracts.
+-   `roosterjs-content-model-dom`: DOM/model conversion and shared model helpers.
+-   `roosterjs-content-model-core`: transactions, selection, undo, and editor infrastructure.
+-   `roosterjs-content-model-api`: editing and formatting APIs.
+-   `roosterjs-content-model-plugins`: built-in behaviors and paste processing.
+-   `roosterjs-content-model-markdown`: Markdown conversion and integration.
+-   `roosterjs-react`: React UI and localization.
+-   `roosterjs-editor-adapter`: legacy/current compatibility.
+-   `roosterjs-color-utils`: shared color transformations.
 
-All packages live under `packages/`.
+Read these references explicitly; links do not imply automatic loading:
 
-## Testing
+-   Before changing model structure or formats, read the relevant sections of
+    [Content Model architecture](docs/ai/content-model.md), then the actual types
+    in `packages/roosterjs-content-model-types/lib/`.
+-   Before implementation or review, read the relevant sections of
+    [repository patterns and reuse](docs/ai/repository-patterns.md). Verify current
+    exports, signatures, callers, and tests before using a helper.
+-   For any review, read and apply the [review policy](docs/ai/review-policy.md).
+    The `pr-review` skill supplies scope resolution and reuse investigation.
 
-**Always use this command to run tests:**
+## Scope and approval
 
-```bash
-yarn test:fast
-```
+-   Make changes only within the scope explicitly requested and confirmed by the
+    user. Investigation, explanation, review, and suggestions are read-only tasks.
+-   Before implementation, summarize the proposed changes, intended behavior, and
+    acceptance criteria, then obtain explicit approval with an available
+    questioning tool (or chat if none is available). Wait for confirmation;
+    acknowledgment of the problem is not approval. Do not ask again when the user
+    has already approved that exact plan.
+-   When no person can answer during the run, such as the Copilot cloud agent
+    working from an assigned issue, do not stop for approval: the issue and any
+    `@copilot` comments are the confirmed request. State the scope, assumptions,
+    and acceptance criteria at the top of the pull request, and raise anything
+    outside them there. If an additional change is necessary to proceed, make
+    the smallest one and explain the dependency there too, where review
+    approves it. If the scope is unclear, finish what you can check, such as a
+    reproduction, and keep the pull request a draft with questions instead of a
+    fix.
+-   Do not implement unsolicited fixes, refactors, cleanups, optimizations, or
+    behavior changes. Suggest separate follow-ups. If an additional change is
+    necessary to proceed, explain the dependency and obtain approval first.
+-   Keep tests and documentation within the approved scope. Do not rewrite tests
+    to legitimize unapproved behavior or fix unrelated validation failures.
+-   Preserve existing user changes. Before finishing, review the diff against the
+    approved scope and remove only your own unapproved changes.
 
-Use `yarn test:safari` only when real Safari coverage is required. It requires macOS, Safari's **Allow Remote Automation** setting, and `safaridriver --enable`. Both commands use `karma.fast.conf.js` and accept `--testPathPattern` and `--testNamePattern` filters.
+## Architecture and implementation safeguards
 
-Do NOT use `yarn test`, `karma start`, or any other test command. `yarn test:fast` uses `karma.fast.conf.js` and is the correct command for local development.
+-   Edit editor content through the Content Model, not direct editor DOM writes
+    from APIs or plugins. DOM access for conversion and owned UI is not forbidden.
+-   Keep styling conversion in format parsers and handlers. Structural renderers
+    such as `handleList` own structure and orchestration, not property-specific
+    CSS fixes; delegate styling through `applyFormat`.
+-   Before a styling change, trace parsing -> model format -> rendering. Preserve
+    supported styling through round trips, respecting inheritance, defaults, and
+    intentional normalization. Equivalent styling need not have identical HTML.
+-   Search for existing helpers before adding logic. Respect package ownership
+    and public exports; do not import private internals across packages.
+-   Validate user input in the UI, not editing APIs.
+-   Respect readonly/mutable contracts and cache invalidation. Narrow
+    discriminated unions before accessing variant-specific properties.
+-   Do not hide typing problems with `any`, double casts, `@ts-ignore`, or weaker
+    assertions. Do not conceal failures with swallowed exceptions or silent,
+    success-shaped fallbacks.
+-   Use `onPluginEvent` for covered events, and `willHandleEventExclusively` for
+    conflicting handlers where applicable. Do not recursively dispatch the same
+    handler or attach listeners directly to `document`. For additional
+    editor-root events, use `attachDomEvent` and release its disposer. Clean up
+    owned UI listeners, timers, subscriptions, and asynchronous resources.
 
-### Test file locations
+## Implementation and test workflow
 
--   Unit tests live alongside source in `packages/<package-name>/test/`
--   End-to-end paste tests: `packages/roosterjs-content-model-plugins/test/paste/`
+1. Read the owning code, relevant types, existing callers, and nearby tests.
+2. Confirm scope and define a focused scenario checklist: starting content and
+   settings, inputs/actions, and observable expected results. Include the
+   requested goal or original reproduction, relevant edge cases, and nearby
+   behavior that must remain unchanged.
+3. For bugs, add a failing regression test when feasible and demonstrate that it
+   fails for the intended reason before the fix.
+4. Implement only the approved scope. For styling fixes, cover parsing,
+   rendering, and round-trip preservation, including relevant defaults or
+   inheritance.
+5. After the final edit, validate the scenarios with focused automated tests and
+   manual checks where necessary. Rerun affected checks after further edits;
+   earlier results do not validate later changes.
+6. Report scenario outcomes as passed, failed, or not run, with evidence or a
+   specific blocker. Build and lint success alone do not prove the goal.
 
-## Content Model structure
+Permanent tests belong in `packages/<package-name>/test/`, mirroring the source
+path. End-to-end paste tests belong in
+`packages/roosterjs-content-model-plugins/test/paste/`.
 
-The Content Model is a tree with three node levels: **BlockGroup → Block → Segment**.
+Before writing fixtures, read the API and every creator signature used. Reuse
+existing creators and fixture patterns rather than guessing defaults or parameter
+order. For example, `createTable(rowCount, format?)` creates rows without cells;
+its second argument is not a column count.
 
-### Node hierarchy
+Assert actual results and relevant model structure, formatting, and selection;
+spy calls alone do not establish correctness. Prefer deterministic model tests
+unless DOM behavior is the subject; isolate and clean up necessary DOM fixtures.
 
-```
-ContentModelDocument  (root BlockGroup)
-  └─ blocks: ContentModelBlock[]
-       ├─ ContentModelParagraph        (Block)
-       │    └─ segments: ContentModelSegment[]
-       │         ├─ ContentModelText
-       │         ├─ ContentModelImage
-       │         ├─ ContentModelBr
-       │         ├─ ContentModelSelectionMarker
-       │         ├─ ContentModelGeneralSegment
-       │         └─ ContentModelEntity  (inline)
-       ├─ ContentModelTable             (Block)
-       │    └─ rows → cells: ContentModelTableCell[]  (BlockGroup)
-       ├─ ContentModelDivider           (Block — <hr> or <div>)
-       ├─ ContentModelEntity            (Block — block-level entity)
-       └─ (BlockGroup as Block)
-            ├─ ContentModelListItem     (BlockGroup + Block — <li>)
-            ├─ ContentModelFormatContainer  (BlockGroup — <div>, <blockquote>, etc.)
-            └─ ContentModelGeneralBlock     (BlockGroup — any unknown block element)
-```
+## Editor behavior and the feature map
 
-### BlockGroup types
+For any bug, fix, or feature that changes what a user sees or does in the
+editor, start from the
+[`verify-roosterjs` skill](.claude/skills/verify-roosterjs/SKILL.md): its
+[feature map](.claude/skills/verify-roosterjs/features/README.md) says what
+correct looks like, and `yarn rooster` drives the demo in a real browser on
+exact commits.
 
-| Type              | HTML                          | Key properties                                                                  |
-| ----------------- | ----------------------------- | ------------------------------------------------------------------------------- |
-| `Document`        | —                             | `blocks[]`, optional `format` for document defaults                             |
-| `ListItem`        | `<li>`                        | `blocks[]`, `levels: ContentModelListLevel[]`, `formatHolder` (SelectionMarker) |
-| `TableCell`       | `<td>/<th>`                   | `blocks[]`, `spanLeft`, `spanAbove`, `isHeader`                                 |
-| `FormatContainer` | `<div>`, `<blockquote>`, etc. | `blocks[]`, `tagName`                                                           |
-| `General`         | any block element             | `blocks[]`, `element: HTMLElement`                                              |
+-   Bugs: reproduce first, then show it. Reproduce the bug the way a user would
+    before you change code, even where the map has no page yet. Work from the
+    report's words and screenshots; a sample file from the reporter helps, but
+    do not require one. Attach screenshots or a short video of the bug and of
+    the fix to the PR, never commit them, and include the rest of
+    [The PR for a bug](.claude/skills/verify-roosterjs/SKILL.md#the-pr-for-a-bug).
+    If you cannot reproduce the bug, or `yarn rooster` reports blocked, say so
+    in the PR, with what you tried.
+-   Behavior changes, new features included: update the area's map page and its
+    `yarn rooster` scenarios or samples in the same PR.
+    [Where a new behavior goes](.claude/skills/verify-roosterjs/features/README.md#where-a-new-behavior-goes)
+    says which page.
 
-### Block types
+## Validation commands
 
-| Type        | Key properties                                                              |
-| ----------- | --------------------------------------------------------------------------- |
-| `Paragraph` | `segments[]`, `isImplicit`, `decorator` (tagName + format), `segmentFormat` |
-| `Table`     | `rows[]`, `widths[]`, `format`                                              |
-| `Divider`   | `tagName` (`'hr'` or `'div'`), `isSelected`                                 |
-| `Entity`    | `wrapper: HTMLElement`, `entityFormat` (can also be a Segment)              |
+-   Runtime tests: `yarn test:fast`. Narrow with
+    `--testPathPattern=<regex>` and/or `--testNamePattern=<regex>`.
+-   Use `yarn test:safari` only when real Safari coverage is required. It requires
+    macOS, Safari's **Allow Remote Automation**, and `safaridriver --enable`.
+    Both runners use `karma.fast.conf.js` and accept the filters above.
+-   On a GitHub Actions runner, which has no display, run `yarn test:fast` under
+    `xvfb-run -a`: Karma opens a real Chrome.
+-   Never use `yarn test`, direct `karma start`, or other runtime test variants
+    locally.
+-   Before finishing a code change, run `yarn eslint`, the relevant
+    `yarn test:fast` tests, and `yarn b`.
+-   If tests changed, also run `yarn buildtest`. Fast runtime tests transpile
+    without type-checking; `yarn b` compiles production `lib/` code only.
+    `yarn buildtest` compiles tests with `packages/tsconfig.test.json`; it is not a
+    runtime test runner.
+-   Before pushing code, run `yarn eslint`, `yarn test:fast`, and `yarn b`.
+-   Documentation-only changes need link, accuracy, and scope checks, not code
+    builds or runtime tests. Read-only reviews follow the review policy.
+-   Report runtime tests, test compilation, lint, build, and scenario outcomes
+    separately. Never claim a check passed unless it ran successfully; identify
+    blockers and unrelated failures without expanding scope.
 
-### Segment types
+Other commands (see `package.json` for the exact task sequence):
 
-| Type              | Key properties                                        |
-| ----------------- | ----------------------------------------------------- |
-| `Text`            | `text: string`                                        |
-| `Image`           | `src`, `alt`, `title`, `isSelectedAsImageSelection`   |
-| `Br`              | _(none beyond base)_                                  |
-| `SelectionMarker` | `isSelected`                                          |
-| `General`         | `element: HTMLElement` (also a BlockGroup)            |
-| `Entity`          | `wrapper: HTMLElement`, `entityFormat` (also a Block) |
+-   `yarn b`: clean, normalize distribution manifests, and compile CommonJS.
+-   `yarn build`: clean, dependency checks, normalization, lint, CommonJS,
+    declarations, production packaging, and demo build.
+-   `yarn build:ci`: full build, including AMD/MJS, test compilation, packaging,
+    demo, and documentation. Run runtime tests separately.
+-   `yarn normalize`: write distribution package manifests; it does not generate
+    source `lib/index.ts` barrels.
+-   `yarn builddemo`: build the demo site.
 
-All segments carry `format: ContentModelSegmentFormat`, optional `link`, and optional `code` decorators.
+## Temporary artifacts and contributions
 
-### Format types
+-   Use the repository-root `.personal` directory for temporary files, ad hoc
+    reproductions, screenshots, images, and testing artifacts. Create it if
+    needed. These files are local-only and must not be committed.
+-   Use concise, imperative commit subjects that name the surface area, such as
+    `[Table] Add ...` or `Fix ...`. Reference issues/PRs when relevant and split
+    larger efforts into coherent commits.
+-   Open PRs against `master` unless the user requests another base.
 
-Formats are flat objects composed from small, single-purpose format parts. Each part maps to specific CSS property/properties.
+## Iteration report
 
-| Format type                       | Used on                                          | Key CSS properties covered                                                                                                                                 |
-| --------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ContentModelBlockFormat`         | Paragraph, FormatContainer, ListItem             | `margin-*`, `padding-*`, `text-align`, `direction`, `line-height`, `white-space`, `border-*`, `background-color`, `text-indent`                            |
-| `ContentModelSegmentFormat`       | Segments                                         | `color`, `background-color`, `font-size`, `font-family`, `font-weight`, `font-style`, `text-decoration`, `vertical-align`, `letter-spacing`, `line-height` |
-| `ContentModelListItemLevelFormat` | `ContentModelListLevel` (inside ListItem.levels) | `list-style-type`, `list-style-position`, `margin-*`, `padding-*`, `direction`, `text-align`, `startNumberOverride`                                        |
-| `ContentModelTableFormat`         | Table                                            | All block format properties + `border-*`, `table-layout`, `border-collapse`, `margin-*`                                                                    |
-| `ContentModelTableCellFormat`     | TableCell                                        | Block format + `vertical-align`, `word-break`, `border-*`                                                                                                  |
-| `ContentModelImageFormat`         | Image                                            | Segment format + `width`, `height`, `margin-*`, `padding-*`, `border-*`, `float`, `vertical-align`                                                         |
-
-### Key type definition files
-
-All types live in `packages/roosterjs-content-model-types/lib/`:
-
-```
-contentModel/
-  block/          – ContentModelBlock, Paragraph, Table, Divider
-  blockGroup/     – ContentModelBlockGroup, Document, ListItem, TableCell, FormatContainer, GeneralBlock
-  segment/        – ContentModelSegment, Text, Image, Br, SelectionMarker, GeneralSegment
-  format/         – All format types
-    formatParts/  – Individual CSS-mapping parts (MarginFormat, PaddingFormat, TextColorFormat, …)
-  decorator/      – ContentModelLink, ContentModelCode, ContentModelListLevel
-  entity/         – ContentModelEntity
-  common/         – Selectable, MutableMark, ContentModelWithFormat
-context/          – DomToModelContext, ModelToDomContext, ElementProcessor, FormatParser
-```
-
-## Commit & Pull Request Guidelines
-
--   Follow the existing history: concise, imperative subjects that mention the surface area (e.g. `[Table Improvements] Add new customization properties for table format`, `Fix outdated JSDoc comments in setTableCellsStyle.ts`); stack larger efforts as multiple commits.
--   Use the imperative mood: "Add", "Fix", "Remove", "Update" — not "Added" or "Fixes".
--   Reference GitHub issues/PRs in the subject where relevant (e.g. `Fix #3280 (#3282)`).
--   Before pushing, ensure all of the following pass:
-    -   **Lint**: `yarn eslint`
-    -   **Tests**: `yarn test:fast`
-    -   **Build**: `yarn b`
--   PRs go against the `master` branch.
-
-## Repo Metadata
-
-| Field               | Value                                  |
-| ------------------- | -------------------------------------- |
-| **GitHub**          | https://github.com/microsoft/roosterjs |
-| **License**         | MIT                                    |
-| **Default branch**  | `master`                               |
-| **Language**        | TypeScript                             |
-| **Package manager** | Yarn                                   |
-| **Test framework**  | Jasmine + Karma                        |
-| **Node**            | v20+                                   |
-
-All packages are under `packages/` and share a single monorepo build via `tools/build.js`.
-
-## Build, Test, and Development Commands
-
-| Command                                    | Purpose                                                                                  |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| `yarn test:fast`                           | **Run tests (always use this)** — uses `karma.fast.conf.js`                              |
-| `yarn test:fast --testPathPattern=<regex>` | Run only test files whose path matches `<regex>` (e.g. `generatePasteOptionFromPlugins`) |
-| `yarn test:fast --testNamePattern=<regex>` | Run only tests whose name matches `<regex>` (Jasmine grep)                               |
-| `yarn build`                               | Build: clean + normalize + compile CommonJS                                              |
-| `yarn eslint`                              | Lint all packages                                                                        |
-| `yarn build:ci`                            | Full CI build (lint + compile + AMD + MJS + tests + pack + docs)                         |
-| `yarn normalize`                           | Generate barrel/index files across packages                                              |
-| `yarn builddemo`                           | Build the demo site                                                                      |
-
-**Never use** `yarn test`, `karma start`, or any other test variant locally.
+Report a concise summary and relevant code example (or state no code changed),
+every changed file with a Markdown link, and validation results. Include scenario
+outcomes separately from tooling checks and state what remains unverified. Do
+not claim completion while the requested goal or relevant regressions remain
+unverified.

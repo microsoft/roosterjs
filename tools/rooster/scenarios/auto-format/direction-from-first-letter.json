@@ -1,0 +1,8 @@
+{
+    "about": "Click in the empty editor, type a Hebrew word, and press Enter. Auto direction makes the paragraph right to left as soon as its first letter is Hebrew. It ends with Enter, its own undo step, and the house rule's one Ctrl+Z takes back that Enter. How a list picks its direction (#3513) is the lists area's to prove.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "שלום" },
+        { "key": "Enter" }
+    ]
+}

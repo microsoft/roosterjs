@@ -1,0 +1,29 @@
+{
+    "about": "#3297: Ctrl+B on part of a link puts the bold inside the link, so it stays one link. That's what the bug report #3292, which #3297 fixed, expects; packages/roosterjs-content-model-dom/test/endToEndTest.ts 'Link with partial bold' asserts only that a link with a bold part renders as one <a> with the <b> inside, and no test presses Ctrl+B on part of a link, so these checks' basis is the report. text-style's bold-part-of-link proves the same fix through an auto link and the ribbon's Bold. Builds from before the DevTools hook (#3455) can't run model checks, so these read the DOM.",
+    "checks": [
+        {
+            "id": "one-link",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "a",
+            "expect": { "count": 1, "attributes": { "href": "https://www.example.com/docs" } }
+        },
+        {
+            "id": "bold-inside-the-link",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "a b",
+            "text": "the",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "text-unchanged",
+            "kind": "text",
+            "basis": "report",
+            "expect": { "equals": "Read the docs" }
+        },
+        { "id": "one-undo-removes-the-bold", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["one-link", "bold-inside-the-link"]
+}

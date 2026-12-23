@@ -1,0 +1,27 @@
+{
+    "about": "Backspace at the start of a paragraph merges it into the one above and leaves the caret where they join (deleteCollapsedSelectionTest.ts, 'deleteSelection - backward', 'Single selection marker at beginning of paragraph').",
+    "checks": [
+        {
+            "id": "one-paragraph",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "div",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "text-joined",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "FirstSecond" }
+        },
+        {
+            "id": "caret-where-they-join",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments[1].segmentType",
+            "expect": { "equals": "SelectionMarker" }
+        },
+        { "id": "one-undo-unmerges", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

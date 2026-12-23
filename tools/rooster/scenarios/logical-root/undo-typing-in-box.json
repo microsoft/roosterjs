@@ -1,0 +1,13 @@
+{
+    "about": "Load the Logical Root preset, click the first box, type two words, and press Ctrl+Z. The second word stays: undo puts each box back as it is, since the box is a readonly entity whose content its owner keeps, and the demo's Logical Root plugin keeps none. Then click the line between the boxes and type.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Logical Root')" } },
+        { "click": { "selector": "._EType_LogicalRoot", "nth": 0 } },
+        { "type": "One two" },
+        { "key": "ControlOrMeta+z" },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "Outside text" }
+    ]
+}

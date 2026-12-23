@@ -1,0 +1,23 @@
+{
+    "about": "Font size 20 on a selected word makes that word 20pt, 26.6667px (setFontSizeTest.ts 'With selection'), and leaves the rest of the line at the demo's 11pt ('With separate selection').",
+    "checks": [
+        {
+            "id": "word-20pt",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "warm",
+            "expect": { "fontSize": "26.6667px" }
+        },
+        {
+            "id": "rest-11pt",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "warm",
+            "piece": "Bring a",
+            "expect": { "fontSize": "14.6667px" }
+        },
+        { "id": "one-undo-restores-the-size", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

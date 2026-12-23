@@ -1,0 +1,23 @@
+{
+    "about": "code-at-caret-then-type.json's checks, plus the assumption that text typed after Code with just a caret is code, the way text typed after Bold with just a caret is bold. formatSegmentWithContentModel keeps only the caret's format for the next typed text, and code isn't part of that format, so on master npm comes out plain and this file fails on purpose, on typed-text-is-code. If that's intended, drop that check, and with it this file.",
+    "checks": [
+        {
+            "id": "text-as-typed",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Run npm" }
+        },
+        {
+            "id": "typed-text-is-code",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "code",
+            "expect": { "equals": "npm" }
+        },
+        { "id": "one-undo-takes-the-enter-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "typed-text-is-code": ".claude/skills/verify-roosterjs/features/block-styles.md#driving-it-with-rooster"
+    }
+}

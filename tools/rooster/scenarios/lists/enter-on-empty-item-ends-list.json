@@ -1,0 +1,11 @@
+{
+    "about": "Make a numbered list from the Paragraph tab, type One, then press Enter twice. The first Enter starts item 2, and Enter on that empty item ends the list, leaving an empty paragraph after it.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Numbered List" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "key": "Enter" }
+    ]
+}

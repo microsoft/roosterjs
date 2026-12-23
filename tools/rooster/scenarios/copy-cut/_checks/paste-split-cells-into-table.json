@@ -1,0 +1,47 @@
+{
+    "about": "#3399: a paste into a table resets every pasted cell's merge with the cell above, so copied cells that span two rows paste one row tall, instead of merging with the cells under them (mergeModelTest.ts 'table to table, merge source table with spanAbove cells - should reset spanAbove on merged cells'). Here X and Y span two rows, beside the split B1. The copy starts at the caret's cell, so X lands in B3 and Y in C3 (mergeModelTest.ts 'table to table, merge table where source has spanAbove cells - should use logical offsets' puts a copy's first cell at the caret's cell and its second in the next column). That the originals keep their two rows is an assumption.",
+    "checks": [
+        {
+            "id": "x-pasted",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "tr:nth-child(4) > td",
+            "textContains": "X",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "y-pasted",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "tr:nth-child(4) > td",
+            "textContains": "Y",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "pasted-x-one-row-tall",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "td[rowspan]",
+            "text": "X",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "pasted-y-one-row-tall",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "td[rowspan]",
+            "text": "Y",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "originals-still-two-rows-tall",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "tr:first-child > td[rowspan=\"2\"]",
+            "expect": { "count": 3 }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["pasted-x-one-row-tall", "pasted-y-one-row-tall"]
+}

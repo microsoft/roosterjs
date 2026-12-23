@@ -1,0 +1,22 @@
+{
+    "about": "#3276: an address with script: after its protocol is safe (packages/roosterjs-content-model-dom/test/domUtils/isUnsafeUrlTest.ts 'Safe urls that look similar to a script protocol', which asserts https://example.com/script:.js; at #3276 itself, checkXssTest.ts 'With script but it is safe'), and Insert link links selected text to an address that isUnsafeUrl allows (insertLinkTest.ts 'Valid url on existing text, no display text'). Builds from before the DevTools hook (#3455) can't run model checks, so these read the DOM.",
+    "checks": [
+        {
+            "id": "script-is-the-link",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a",
+            "text": "script",
+            "expect": { "count": 1, "attributes": { "href": "https://example.com/script:.js" } }
+        },
+        {
+            "id": "text-unchanged",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "See the script" }
+        },
+        { "id": "one-undo-removes-the-link", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["script-is-the-link"]
+}

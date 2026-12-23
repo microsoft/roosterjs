@@ -1,0 +1,34 @@
+{
+    "about": "Needs maintainer confirmation: the scenario's checks, plus \" gloves\", typed right after Ctrl+Space (Clear format) with just the caret at the end of bold text, coming out regular. That's an assumption, and it fails on master on purpose: clearFormat clears the caret's format in the model but sets no pending format, unlike Bold, Font, and the other buttons, so the browser keeps typing into the <b>. clearModelFormatTest.ts 'Model with collapsed selection' asserts that Clear format resets the caret's own format; no test covers the text typed next.",
+    "checks": [
+        {
+            "id": "selected-word-bold",
+            "kind": "css",
+            "basis": "map",
+            "textContains": "gloves",
+            "piece": "hat",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "words-typed-after-it-bold",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "gloves",
+            "piece": "and",
+            "expect": { "fontWeight": "700" }
+        },
+        {
+            "id": "words-after-clear-format-regular",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "gloves",
+            "piece": "gloves",
+            "expect": { "fontWeight": "400" }
+        },
+        { "id": "one-undo-takes-back-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "words-after-clear-format-regular": ".claude/skills/verify-roosterjs/features/pending-format.md#driving-it-with-rooster"
+    }
+}

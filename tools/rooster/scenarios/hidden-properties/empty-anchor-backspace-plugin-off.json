@@ -1,0 +1,42 @@
+{
+    "about": "The same as empty-anchor-backspace-after-undo, with Hidden Property turned off in Editor Options first. After Ctrl+Z puts the empty anchor back from HTML, nothing marks it undeletable on the page, so the browser handles Backspace instead of the Content Model. Edge keeps an anchor with no child anyway.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Editor Options" } },
+        { "click": { "text": "Plugins", "nth": 0 } },
+        { "click": { "selector": "#hiddenProperty" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Undeleteable Text')" } },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "x" },
+        { "key": "ControlOrMeta+z" },
+        { "key": "ControlOrMeta+Shift+z" },
+        { "click": { "selector": "a[name='DemoUndeletable']" } },
+        {
+            "key": [
+                "Home",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight"
+            ]
+        },
+        { "key": "Shift+End" },
+        { "key": ["ControlOrMeta+b", "ControlOrMeta+b"] },
+        { "key": "Delete" },
+        { "type": "y" },
+        { "key": "ControlOrMeta+z" },
+        { "key": ["Backspace", "Backspace"] }
+    ]
+}

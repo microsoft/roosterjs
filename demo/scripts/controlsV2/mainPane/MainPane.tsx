@@ -68,6 +68,7 @@ import {
     EditPlugin,
     HiddenPropertyPlugin,
     HyperlinkPlugin,
+    HorizontalLineEditPlugin,
     ImageEditPlugin,
     MarkdownPlugin,
     PastePlugin,
@@ -332,7 +333,8 @@ export class MainPane extends React.Component<{}, MainPaneState> {
                 buttons={getButtons(
                     this.state.activeTab,
                     this.formatPainterPlugin,
-                    this.imageEditPlugin
+                    this.imageEditPlugin,
+                    this.ribbonPlugin
                 )}
                 plugin={this.ribbonPlugin}
                 dir={this.state.isRtl ? 'rtl' : 'ltr'}
@@ -595,6 +597,7 @@ export class MainPane extends React.Component<{}, MainPaneState> {
             pluginList.markdown && new MarkdownPlugin(markdownOptions),
             pluginList.markdownPaste && new MarkdownPastePlugin(markdownPasteOptions),
             this.imageEditPlugin,
+            pluginList.horizontalLineEditPlugin && new HorizontalLineEditPlugin(),
             pluginList.emoji && createEmojiPlugin(),
             pluginList.pasteOption && createPasteOptionPlugin(),
             pluginList.sampleEntity && new SampleEntityPlugin(),

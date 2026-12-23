@@ -1,0 +1,30 @@
+{
+    "about": "Insert a 3x3 table from the ribbon, label its cells, then turn on Total Row and Last Column under Options. The last row becomes header cells, and the total row and the last column turn bold.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Tab" },
+        { "type": "C1" },
+        { "key": "Tab" },
+        { "type": "A2" },
+        { "key": "Tab" },
+        { "type": "B2" },
+        { "key": "Tab" },
+        { "type": "C2" },
+        { "key": "Tab" },
+        { "type": "A3" },
+        { "key": "Tab" },
+        { "type": "B3" },
+        { "key": "Tab" },
+        { "type": "C3" },
+        { "click": { "label": "Options" } },
+        { "click": { "text": "Total Row" } },
+        { "click": { "label": "Options" } },
+        { "click": { "text": "Last Column" } }
+    ]
+}

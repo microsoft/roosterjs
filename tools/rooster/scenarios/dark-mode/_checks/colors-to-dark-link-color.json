@@ -1,0 +1,30 @@
+{
+    "about": "Dark Mode, then the link in B1. A link without its own color keeps the browser's default link blue on the editor's dark gray: the switch only changes colors an element sets itself (transformColorTest.ts 'transform to dark mode', 'no color'). The demo recolors links, to #ba7cff, only while the OS prefers dark (@media (prefers-color-scheme: dark) in demo/scripts/controlsV2/mainPane/MainPane.scss), not when the Dark Mode button is on. Whether a link should get a dark-mode color is an assumption: no test asserts a link's color in dark mode. The check accepts the demo's own dark link color, or the dark version of the browser's blue (getDarkColor of #0000ee is rgb(207, 142, 255)).",
+    "checks": [
+        {
+            "id": "editor-turns-dark",
+            "kind": "css",
+            "basis": "map",
+            "expect": { "backgroundColor": "rgb(51, 51, 51)", "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "link-keeps-its-address",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "a[href=\"https://example.com\"]",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "link-shows-a-dark-mode-color",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "a",
+            "expect": { "color": ["rgb(186, 124, 255)", "rgb(207, 142, 255)"] }
+        },
+        { "id": "one-undo-removes-the-text-typed-in-dark-mode", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "link-shows-a-dark-mode-color": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
+}

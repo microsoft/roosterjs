@@ -1,0 +1,22 @@
+{
+    "about": "Show-side-pane-then-undo, plus the assumption that one Ctrl+Z after the editor is recreated leaves One, as it does without the click (undo-last-word). On master it empties the editor, and the ! lands alone: two was typed after the last snapshot, the new editor's Undo plugin starts with nothing marked as new content and adds no snapshot of its own when the old ones are there (packages/roosterjs-content-model-core/test/corePlugin/undo/UndoPluginTest.ts 'EditorReady event, has undo'), so Ctrl+Z goes back from the snapshot before two, and redo can bring back only One. A change to an option under Default Format, Plugins, or Experimental features recreates the editor the same way (a text box when it loses focus); Show controls from right to left doesn't. On master this file fails on purpose, on one-left-after-undo. If that's intended for the demo, drop that check, and with it this file.",
+    "checks": [
+        {
+            "id": "bang-typed-in-new-editor",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "contains": ["!"] }
+        },
+        {
+            "id": "one-left-after-undo",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "One!" }
+        },
+        { "id": "one-undo-takes-back-the-bang", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "one-left-after-undo": ".claude/skills/verify-roosterjs/features/undo-redo.md#gotchas"
+    }
+}

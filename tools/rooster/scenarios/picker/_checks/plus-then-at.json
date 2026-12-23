@@ -1,0 +1,7 @@
+{
+    "about": "The house rules for typing Hi +@ab and pressing Enter. Whether @ right after + should open the picker needs maintainer confirmation; plus-then-at-opens-picker.json checks the assumption that it should.",
+    "checks": [
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

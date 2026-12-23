@@ -1,0 +1,14 @@
+{
+    "about": "Load the Logical Root preset, click the first box, type a line, press Enter, and type another. Both lines stay in the box. Then click the line between the boxes and type.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Logical Root')" } },
+        { "click": { "selector": "._EType_LogicalRoot", "nth": 0 } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "Outside text" }
+    ]
+}

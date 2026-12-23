@@ -1,0 +1,38 @@
+{
+    "about": "Heading 2, then No heading. setHeadingLevelTest.ts 'setHeadingLevel to 0', 'With existing heading', asserts that No heading takes the heading off the paragraph, bold included, and leaves the text's own font size. There the size is on the text, and in the demo it's on the paragraph, so the size check is an assumption.",
+    "checks": [
+        {
+            "id": "no-heading-left",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "h1, h2, h3, h4, h5, h6",
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "title-is-a-normal-paragraph",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "div",
+            "text": "Title",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "title-not-bold",
+            "kind": "css",
+            "basis": "map",
+            "text": "Title",
+            "effective": true,
+            "expect": { "fontWeight": "400" }
+        },
+        {
+            "id": "title-back-at-11pt",
+            "kind": "css",
+            "basis": "assumption",
+            "text": "Title",
+            "effective": true,
+            "expect": { "fontSize": "14.6667px" }
+        },
+        { "id": "one-undo-brings-heading-2-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

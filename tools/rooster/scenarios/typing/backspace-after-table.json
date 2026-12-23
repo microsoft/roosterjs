@@ -1,0 +1,11 @@
+{
+    "about": "Insert a 1x1 table from the ribbon, move the caret to the empty line under it with Ctrl+End, then press Backspace. Backspace there deletes the whole table. Like the test's, the table is one empty cell; whether a table with text in it should go too needs maintainer confirmation.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "1 x 1 table" } },
+        { "key": "Control+End" },
+        { "key": "Backspace" }
+    ]
+}

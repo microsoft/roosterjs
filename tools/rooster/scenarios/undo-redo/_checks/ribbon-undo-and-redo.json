@@ -1,0 +1,13 @@
+{
+    "about": "The ribbon's Undo and Redo do what Ctrl+Z and Ctrl+Shift+Z do: two Undo clicks leave One, Redo brings back two, and the ! lands after it. The buttons call the same undo and redo commands (packages/roosterjs-react/lib/ribbon/buttons/undoButton.ts and redoButton.ts), which undoTest.ts and redoTest.ts cover, but no test covers the buttons, so this check is an assumption.",
+    "checks": [
+        {
+            "id": "ribbon-undo-twice-redo-once",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "One two!" }
+        },
+        { "id": "one-undo-takes-back-the-bang", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

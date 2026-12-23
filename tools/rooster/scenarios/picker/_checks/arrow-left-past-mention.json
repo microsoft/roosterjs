@@ -1,0 +1,21 @@
+{
+    "about": "With the caret on the delimiter right after an inline entity, one Left moves it to before the entity (adjustSelectionAroundEntityTest.ts 'Model has inline entity, selection is on delimiter 2, Left, no shift', added by #2581), so X lands before the mention. Not calibrated: rooster can't build #2581's April 2024 commits.",
+    "checks": [
+        {
+            "id": "x-before-the-mention",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments[0].text",
+            "expect": { "equals": "Hi X" }
+        },
+        {
+            "id": "mention-after-x",
+            "kind": "model",
+            "basis": "map",
+            "path": "blocks[0].segments[2].segmentType",
+            "expect": { "equals": "Entity" }
+        },
+        { "id": "one-undo-removes-x", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

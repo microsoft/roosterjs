@@ -1,0 +1,12 @@
+{
+    "about": "Paste _pasted-word.html, the word Pasted, then press Escape to close the paste options, type ' typed', and press Ctrl+V to paste the word again. Then press Escape, Ctrl+Z, and type !. A paste takes an undo snapshot before it, which keeps the typing before it, so Ctrl+Z takes back only the second paste and the ! lands after typed.",
+    "paste": "_pasted-word.html",
+    "steps": [
+        { "key": "Escape" },
+        { "type": " typed" },
+        { "key": "ControlOrMeta+v" },
+        { "key": "Escape" },
+        { "key": "ControlOrMeta+z" },
+        { "type": "!" }
+    ]
+}

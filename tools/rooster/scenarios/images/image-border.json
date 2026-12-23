@@ -1,0 +1,14 @@
+{
+    "about": "Click the image, then Image: Image Border Style, dashed; Image Border Width, 12; and Image Border Color, Red. Each button changes one part of the border and keeps the others, so the border ends up dashed, 12 pt, and red.",
+    "paste": "_image.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Image Border Style" } },
+        { "click": { "text": "dashed" } },
+        { "click": { "label": "Image Border Width" } },
+        { "click": { "text": "12" } },
+        { "click": { "label": "Image Border Color" } },
+        { "click": { "title": "Red" } }
+    ]
+}

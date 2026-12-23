@@ -1,0 +1,11 @@
+{
+    "about": "Type One, press Enter, type Two, then press Ctrl+Z twice and type !. Enter is an undo step of its own, with the typing before it and after it on either side, so the first Ctrl+Z takes back Two, the second takes back the new line, and the ! lands after One.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": ["ControlOrMeta+z", "ControlOrMeta+z"] },
+        { "type": "!" }
+    ]
+}

@@ -1,0 +1,24 @@
+{
+    "about": "Tab with Hel selected at the start of Hello, plus the assumption that Tab replaces the selection with one en space, as it does with a selection in the middle of a paragraph (keyboardTabTest.ts 'expanded range | tab on paragraph', and tab-over-selection-in-middle) and as item 4 of handleTabOnParagraph.ts's own doc comment says. No test covers a selection that starts at the paragraph's first segment. handleTabOnParagraph keeps the first selected segment's index with `if (!firstSelectedSegmentIndex)`, and index 0 is falsy, so a selected first segment doesn't count as the first: with only that segment selected, as Hel is here, it finds no selection, and Tab goes to the browser. On master this file fails on purpose, on selection-replaced-by-one-en-space. If that's intended, drop that check, and with it this file.",
+    "checks": [
+        {
+            "id": "not-indented",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "div",
+            "expect": { "marginLeft": "0px" }
+        },
+        {
+            "id": "selection-replaced-by-one-en-space",
+            "kind": "model",
+            "basis": "assumption",
+            "path": "blocks[0].segments[0].text",
+            "expect": { "equals": "\u2002" }
+        },
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "selection-replaced-by-one-en-space": "https://github.com/microsoft/roosterjs/issues/3618"
+    }
+}

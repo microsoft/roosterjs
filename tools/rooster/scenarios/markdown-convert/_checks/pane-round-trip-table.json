@@ -1,0 +1,20 @@
+{
+    "about": "Create Markdown from editor content writes a table as Markdown (createMakrdownTableTest.ts 'should return table with two rows and two columns'), and Convert turns it back into a table (createTableFromMarkdownTest.ts 'should return table with two rows and two columns'), so the cells come back.",
+    "checks": [
+        {
+            "id": "same-cells",
+            "kind": "table",
+            "basis": "map",
+            "expect": {
+                "rows": 2,
+                "columns": 2,
+                "cells": [
+                    ["A1", "B1"],
+                    ["A2", "B2"]
+                ]
+            }
+        },
+        { "id": "one-undo-unconverts", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

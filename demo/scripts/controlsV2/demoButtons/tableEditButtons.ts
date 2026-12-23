@@ -1,5 +1,5 @@
 import { editTable } from 'roosterjs-content-model-api';
-import { TableOperation } from 'roosterjs-content-model-types';
+import { TableAutoFitOperation, TableOperation } from 'roosterjs-content-model-types';
 import type {
     RibbonButton,
     TableEditAlignMenuItemStringKey,
@@ -184,6 +184,30 @@ export const tableAlignTableButton: RibbonButton<
     onClick: (editor, key) => {
         if (key != 'ribbonButtonTableAlignTable') {
             editTable(editor, TableEditOperationMap[key]);
+        }
+    },
+    commandBarProperties: {
+        iconOnly: false,
+    },
+};
+
+export const tableAutoFitButton: RibbonButton<
+    'ribbonButtonTableAutoFit' | TableAutoFitOperation
+> = {
+    key: 'ribbonButtonTableAutoFit',
+    iconName: '',
+    unlocalizedText: 'AutoFit',
+    isDisabled: formatState => !formatState.isInTable,
+    dropDownMenu: {
+        items: {
+            autoFitContents: 'AutoFit Contents',
+            autoFitWindow: 'AutoFit Window',
+            fixedColumnWidth: 'Fixed Column Width',
+        },
+    },
+    onClick: (editor, key) => {
+        if (key != 'ribbonButtonTableAutoFit') {
+            editTable(editor, key);
         }
     },
     commandBarProperties: {

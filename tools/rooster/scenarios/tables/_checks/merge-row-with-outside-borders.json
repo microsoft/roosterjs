@@ -1,0 +1,27 @@
+{
+    "about": "#3462: merging cells keeps the borders that delimit the merged area, so after outside borders on the first row, the merged row's right border is dashed like the rest of its outline (mergeTableCellsTest.ts, 'preserves the borders that delimit the merged area')",
+    "checks": [
+        {
+            "id": "merged-cell-keeps-its-outline",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td[colspan=\"3\"]",
+            "expect": {
+                "borderTopStyle": "dashed",
+                "borderRightStyle": "dashed",
+                "borderBottomStyle": "dashed",
+                "borderLeftStyle": "dashed",
+                "borderRightColor": "rgb(171, 171, 171)"
+            }
+        },
+        {
+            "id": "one-merged-cell",
+            "kind": "table",
+            "basis": "map",
+            "expect": { "rows": 3, "columns": 3, "cells": [[""], ["", "", ""], ["", "", ""]] }
+        },
+        { "id": "one-undo-unmerges", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["merged-cell-keeps-its-outline"]
+}

@@ -1,0 +1,28 @@
+{
+    "about": "#3434: four dashes aren't Markdown (isContentMarkdownTest.ts 'should not detect more than three dashes as a horizontal rule'), so a note whose only Markdown-looking line is four dashes isn't converted (MarkdownPastePluginTest.ts 'does not convert non-markdown content on contentChanged Paste when autoConversion is true'). Converting it as Markdown would drop its blank lines, so the blank lines show it wasn't. That the note keeps them is #3434's own description: four or more dashes shouldn't make text count as Markdown.",
+    "checks": [
+        {
+            "id": "six-lines",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "div",
+            "expect": { "count": 6 }
+        },
+        {
+            "id": "blank-lines-kept",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "br",
+            "expect": { "count": 2 }
+        },
+        {
+            "id": "dashes-as-typed",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Hi team, Here's the plan for Friday. ---- Kevin" }
+        },
+        { "id": "one-undo-removes-the-paste", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["six-lines", "blank-lines-kept"]
+}

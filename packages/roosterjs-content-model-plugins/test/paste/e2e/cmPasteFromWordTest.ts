@@ -103,6 +103,88 @@ describe(ID, () => {
         expect(getComputedStyle(root.querySelectorAll('ol li')[1]).fontWeight).toBe('700');
     });
 
+    itChromeOnly('E2E keep italic and underline on Word list items and numbered headings', () => {
+        paste(editor, {
+            types: ['text/html'],
+            text: '',
+            image: null,
+            customValues: {},
+            rawHtml: `<html><head>
+                <meta name="ProgId" content="Word.Document">
+                <style>
+                    p { font-family: Aptos, sans-serif; font-size: 10pt; }
+                    h4 { font-family: Aptos, sans-serif; font-size: 11pt; font-weight: normal; font-style: italic; color: #0f4761; }
+                    @list l0:level4 { mso-level-text: "%1\\.%2\\.%3\\.%4"; }
+                </style>
+                </head><body><!--StartFragment-->
+                <p>Formatting test:</p>
+                <ol start="1" type="1">
+                    <li style="mso-list:l1 level1 lfo2;font-style:italic">Italic item</li>
+                    <li style="mso-list:l1 level1 lfo2;text-decoration:underline">Underlined item</li>
+                    <li style="mso-list:l1 level1 lfo2;text-decoration:line-through">Struck item</li>
+                    <li style="mso-list:l1 level1 lfo2">Plain item</li>
+                </ol>
+                <h4 style="mso-list:l0 level4 lfo1"><span style="mso-list:Ignore">1.1.1.1</span>Numbered heading four</h4>
+                <p>Body after the numbered heading</p>
+                <h4 style="mso-list:l0 level4 lfo1"><![if !supportLists]><i><span style="mso-list:Ignore">1.1.1.2<span style="font:7.0pt 'Times New Roman'">&nbsp;&nbsp;</span></span></i><![endif]>Heading four with supportLists</h4>
+                <p>Body after the supportLists heading</p>
+                <!--EndFragment--></body></html>`,
+        });
+
+        const root = document.getElementById(ID)!;
+        const getTextFormat = (text: string) => {
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                if (node.textContent?.trim() == text) {
+                    const lines: string[] = [];
+
+                    // Text decorations come from every ancestor, not only the closest one
+                    for (let e = node.parentElement; e && e != root; e = e.parentElement) {
+                        const line = getComputedStyle(e).textDecorationLine;
+
+                        if (line != 'none') {
+                            lines.push(line);
+                        }
+                    }
+
+                    return {
+                        fontStyle: getComputedStyle(node.parentElement!).fontStyle,
+                        lines: lines.join(' '),
+                    };
+                }
+            }
+
+            throw new Error('Missing pasted text: ' + text);
+        };
+
+        expect(wordFile.processPastedContentFromWordDesktop).toHaveBeenCalled();
+        expect(getTextFormat('Italic item')).toEqual({ fontStyle: 'italic', lines: '' });
+        expect(getTextFormat('Underlined item')).toEqual({
+            fontStyle: 'normal',
+            lines: 'underline',
+        });
+        expect(getTextFormat('Struck item')).toEqual({
+            fontStyle: 'normal',
+            lines: 'line-through',
+        });
+        ['Numbered heading four', 'Heading four with supportLists'].forEach(text => {
+            expect(getTextFormat(text))
+                .withContext(text)
+                .toEqual({ fontStyle: 'italic', lines: '' });
+        });
+        [
+            'Formatting test:',
+            'Plain item',
+            'Body after the numbered heading',
+            'Body after the supportLists heading',
+        ].forEach(text => {
+            expect(getTextFormat(text))
+                .withContext(text)
+                .toEqual({ fontStyle: 'normal', lines: '' });
+        });
+    });
+
     itChromeOnly('E2E preserve Word numbered heading labels and spacing', () => {
         paste(editor, {
             types: ['text/html'],
@@ -156,6 +238,206 @@ describe(ID, () => {
         });
 
         expect(getComputedStyle(root.querySelector('ul')!).paddingLeft).toBe('40px');
+    });
+
+    itChromeOnly('E2E preserve Word heading labels when the numbers are in font tags', () => {
+        const spacer =
+            '<font size=1 face="Times New Roman"><span style="font:7.0pt &quot;Times New Roman&quot;">&nbsp;&nbsp;&nbsp;</span></font>';
+        const heading = (tag: string, level: number, wrap: string, number: string, text: string) =>
+            `<${tag} style="mso-list:l0 level${level} lfo1"><![if !supportLists]>${wrap.replace(
+                /%/g,
+                `<span style="mso-list:Ignore">${number}${spacer}</span>`
+            )}<![endif]>${text}</${tag}>`;
+        const item = (wrap: string, number: string, text: string) =>
+            `<p style="mso-list:l1 level1 lfo2"><![if !supportLists]>${wrap.replace(
+                /%/g,
+                `<font size=3 face=Aptos><span style="font-size:12.0pt"><span style="mso-list:Ignore">${number}${spacer}</span></span></font>`
+            )}<![endif]>${wrap.replace(/%/g, text)}</p>`;
+
+        paste(editor, {
+            types: ['text/html'],
+            text: '',
+            image: null,
+            customValues: {},
+            rawHtml: `<html><head>
+                <meta name="ProgId" content="Word.Document">
+                <style>
+                    h1 { margin-top: 12pt; font-family: "Aptos Display", sans-serif; font-size: 16pt; font-weight: normal; color: #0f4761; }
+                    h2 { margin-top: 2pt; font-family: "Aptos Display", sans-serif; font-size: 13pt; font-weight: normal; color: #0f4761; }
+                    h3 { margin-top: 2pt; font-family: "Aptos Display", sans-serif; font-size: 12pt; font-weight: normal; color: #0a2f40; }
+                    h4 { margin-top: 2pt; font-family: "Aptos Display", sans-serif; font-size: 12pt; font-weight: normal; color: #0f4761; }
+                    @list l0:level1 { mso-level-text: %1; }
+                    @list l0:level2 { mso-level-text: "%1\\.%2"; }
+                    @list l0:level3 { mso-level-text: "%1\\.%2\\.%3"; }
+                    @list l0:level4 { mso-level-text: "%1\\.%2\\.%3\\.%4"; }
+                    @list l1:level1 { mso-level-start-at: 1; }
+                </style>
+                </head><body><!--StartFragment-->
+                ${heading(
+                    'h1',
+                    1,
+                    '<font size=5 color="#0f4761" face="Aptos Display"><span style="font-size:16.0pt">%</span></font>',
+                    '1',
+                    'One'
+                )}
+                ${heading(
+                    'h2',
+                    2,
+                    '<font size=4 color="#0f4761" face="Aptos Display"><span style="font-size:13.0pt">%</span></font>',
+                    '1.1',
+                    'Two'
+                )}
+                ${heading(
+                    'h3',
+                    3,
+                    '<font size=3 color="#0a2f40" face="Aptos Display"><span style="font-size:12.0pt">%</span></font>',
+                    '1.1.1',
+                    'Three'
+                )}
+                ${heading(
+                    'h4',
+                    4,
+                    '<i><font size=3 color="#0f4761" face="Aptos Display"><span style="font-size:12.0pt">%</span></font></i>',
+                    '1.1.1.1',
+                    'Four'
+                )}
+                <p>Body text</p>
+                ${item('%', '1.', 'First item')}
+                ${item('<b>%</b>', '2.', 'Bold item')}
+                ${item('<i>%</i>', '3.', 'Italic item')}
+                <!--EndFragment--></body></html>`,
+        });
+
+        const root = document.getElementById(ID)!;
+        const rootLeft = root.getBoundingClientRect().left;
+        const items = Array.from(root.querySelectorAll('li'));
+        const getItem = (text: string) => {
+            const result = items.find(li => li.textContent?.trim() == text);
+
+            if (!result) {
+                throw new Error('Missing list item: ' + text);
+            }
+
+            return result;
+        };
+        const getTextElement = (text: string) => {
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                if (node.textContent?.trim() == text) {
+                    return node.parentElement!;
+                }
+            }
+
+            throw new Error('Missing pasted text: ' + text);
+        };
+        const getTextStyle = (text: string) => getComputedStyle(getTextElement(text));
+
+        expect(items.length).toBe(7);
+        [
+            { text: 'One', label: '1', color: 'rgb(15, 71, 97)', size: 21.3333, top: 16 },
+            { text: 'Two', label: '1.1', color: 'rgb(15, 71, 97)', size: 17.3333, top: 2.6667 },
+            { text: 'Three', label: '1.1.1', color: 'rgb(10, 47, 64)', size: 16, top: 2.6667 },
+            { text: 'Four', label: '1.1.1.1', color: 'rgb(15, 71, 97)', size: 16, top: 2.6667 },
+        ].forEach(({ text, label, color, size, top }) => {
+            const li = getItem(text);
+            const style = getComputedStyle(li);
+            const marker = getComputedStyle(li, '::marker');
+            const textStyle = getTextStyle(text);
+
+            expect(style.listStyleType).withContext(text).toBe(`"${label} "`);
+            expect(parseFloat(style.marginTop)).withContext(text).toBeCloseTo(top, 2);
+            expect(li.getBoundingClientRect().left - rootLeft)
+                .withContext(text)
+                .toBeCloseTo(0, 1);
+            expect(textStyle.color).withContext(text).toBe(color);
+            expect(parseFloat(textStyle.fontSize)).withContext(text).toBeCloseTo(size, 2);
+            expect(textStyle.fontFamily).withContext(text).toBe('"Aptos Display", sans-serif');
+            expect(textStyle.fontWeight).withContext(text).toBe('400');
+            (['fontSize', 'fontFamily', 'color', 'fontWeight'] as const).forEach(name => {
+                expect(marker[name])
+                    .withContext(text + ' ' + name)
+                    .toBe(textStyle[name]);
+            });
+        });
+
+        // The body text after the headings keeps its own look
+        expect(getTextElement('Body text').closest('li')).toBeNull();
+        expect(getTextStyle('Body text').color).toBe('rgb(0, 0, 0)');
+        expect(getTextStyle('Body text').fontWeight).toBe('400');
+        expect(getTextStyle('Body text').fontStyle).toBe('normal');
+
+        // An ordinary numbered list counts 1., 2., 3., and each item keeps its own look
+        const list = getItem('First item').parentElement;
+
+        expect(list instanceof HTMLOListElement && list.start).toBe(1);
+        ['First item', 'Bold item', 'Italic item'].forEach(text => {
+            expect(getItem(text).parentElement).withContext(text).toBe(list);
+            expect(getComputedStyle(getItem(text)).listStyleType)
+                .withContext(text)
+                .toBe('decimal');
+        });
+        expect(getTextStyle('First item').fontWeight).toBe('400');
+        expect(getTextStyle('First item').fontStyle).toBe('normal');
+        expect(getTextStyle('Bold item').fontWeight).toBe('700');
+        expect(getTextStyle('Italic item').fontStyle).toBe('italic');
+    });
+
+    itChromeOnly('E2E keep Word heading labels in a document with a table of contents', () => {
+        // Copied from Word opened as usual (Rely on CSS on), in a document with a table of contents: Word's body as
+        // copied, minus font hints, with the head cut to the list templates the labels need. Word wraps each heading
+        // the table lists in a _Toc bookmark, around its number and its text, so the number sits three levels down.
+        // The table lists Headings 1 to 3, so Four has no bookmark.
+        paste(editor, {
+            types: ['text/html'],
+            text: '',
+            image: null,
+            customValues: {},
+            rawHtml: `<html><head>
+                <meta name=ProgId content=Word.Document>
+                <style>
+                    @list l0:level1 { mso-level-style-link:"Heading 1"; mso-level-text:%1; }
+                    @list l0:level2 { mso-level-style-link:"Heading 2"; mso-level-text:"%1\\.%2"; }
+                    @list l0:level3 { mso-level-style-link:"Heading 3"; mso-level-text:"%1\\.%2\\.%3"; }
+                    @list l0:level4 { mso-level-style-link:"Heading 4"; mso-level-text:"%1\\.%2\\.%3\\.%4"; }
+                </style>
+                </head><body><!--StartFragment-->
+
+<h1 style='mso-list:l0 level1 lfo1'><a name="_Toc248226712"><![if !supportLists]><span><span
+style='mso-list:Ignore'>1<span style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+</span></span></span><![endif]>One</a><o:p></o:p></h1>
+
+<h2 style='mso-list:l0 level2 lfo1'><a name="_Toc248226713"><![if !supportLists]><span><span
+style='mso-list:Ignore'>1.1<span style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp;&nbsp;&nbsp;
+</span></span></span><![endif]>Two</a><o:p></o:p></h2>
+
+<h3 style='mso-list:l0 level3 lfo1'><a name="_Toc248226714"><![if !supportLists]><span><span
+style='mso-list:Ignore'>1.1.1<span style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp;&nbsp;
+</span></span></span><![endif]>Three</a><o:p></o:p></h3>
+
+<h4 style='mso-list:l0 level4 lfo1'><![if !supportLists]><span><span
+style='mso-list:Ignore'>1.1.1.1<span style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp;&nbsp;&nbsp;
+</span></span></span><![endif]>Four<o:p></o:p></h4>
+
+<p class=MsoNormal>Body text<o:p></o:p></p>
+
+<h4 style='margin-left:0in;text-indent:0in;mso-list:none'>Plain heading four<o:p></o:p></h4>
+
+<p class=MsoNormal>More body text<o:p></o:p></p>
+
+<!--EndFragment--></body></html>`,
+        });
+
+        const items = Array.from(document.getElementById(ID)!.querySelectorAll('li'));
+
+        // Each heading keeps only its text, and Word's number is its label
+        expect(items.map(li => li.textContent?.trim())).toEqual(['One', 'Two', 'Three', 'Four']);
+        expect(items.map(li => getComputedStyle(li).listStyleType)).toEqual([
+            '"1 "',
+            '"1.1 "',
+            '"1.1.1 "',
+            '"1.1.1.1 "',
+        ]);
     });
 
     itChromeOnly('E2E', () => {

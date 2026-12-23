@@ -1,0 +1,21 @@
+{
+    "about": "A click that moves the caret drops the pending format, and clicking back doesn't bring it back, so the next text typed is regular. FormatPlugin drops it after a mouse up that leaves the caret anywhere but the point it was set (canApplyPendingFormat in core/corePlugin/format/FormatPlugin.ts). That's an assumption: FormatPluginTest.ts 'Mouse up event' asserts it with that check stubbed to say no.",
+    "checks": [
+        {
+            "id": "typed-words-regular",
+            "kind": "css",
+            "basis": "assumption",
+            "textContains": "gloves",
+            "piece": "and gloves",
+            "expect": { "fontWeight": "400" }
+        },
+        {
+            "id": "two-lines",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "Bring a warm hat Pack a scarf and gloves" }
+        },
+        { "id": "one-undo-takes-back-the-last-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

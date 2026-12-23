@@ -1,0 +1,48 @@
+{
+    "about": "#3277: Clear format on the selected first row keeps each cell's own borders (dashed outside borders here), width, and height, and clears the shade (clearModelFormatTest.ts 'Model with selection under table should preserve borders', 'should preserve height and width', 'should clear non-preserved properties and keep preserved ones').",
+    "checks": [
+        {
+            "id": "a1-keeps-its-dashed-borders",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "Plain",
+            "expect": {
+                "borderTopStyle": "dashed",
+                "borderLeftStyle": "dashed",
+                "borderBottomStyle": "dashed"
+            }
+        },
+        {
+            "id": "b1-keeps-its-dashed-borders",
+            "kind": "css",
+            "basis": "map",
+            "selector": "tr:first-child > td",
+            "nth": 1,
+            "expect": {
+                "borderTopStyle": "dashed",
+                "borderRightStyle": "dashed",
+                "borderBottomStyle": "dashed"
+            }
+        },
+        {
+            "id": "a1-keeps-its-size",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "Plain",
+            "expect": { "width": "120px", "height": "22px" }
+        },
+        {
+            "id": "a1-shade-cleared",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "Plain",
+            "expect": { "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        { "id": "one-undo-restores-the-format", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["a1-keeps-its-dashed-borders", "b1-keeps-its-dashed-borders"]
+}

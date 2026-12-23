@@ -1,0 +1,13 @@
+{
+    "about": "Find matches two three inside one piece of text (getRangesByTextTest.ts 'Find text without matchCase and wholeWord'), and Replace All replaces it (replaceTest.ts 'replace all'). The two three after the bold word is the finding in _checks/space-after-bold-word-nbsp.json, so this checks only the plain one. Replace All runs right after the find, when no match is marked; replaceTest.ts 'replace all' starts with the first one marked, and Replace All's first pass marks it, as 'initial replace' shows for Replace.",
+    "checks": [
+        {
+            "id": "plain-match-replaced",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "contains": ["; 2 3."] }
+        },
+        { "id": "one-undo-unreplaces", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

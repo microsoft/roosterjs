@@ -1,0 +1,19 @@
+{
+    "about": "Cutting both items of a list that comes after a line deletes their text, and the lines around the list stay (CopyPastePluginTest.ts 'Cut | withCustomCopyCutEnabled | Selection not Collapsed' deletes the selection; deleteSelectionTest.ts 'Multiple text selection in multiple paragraphs' deletes selected text across paragraphs and keeps what isn't selected). One Ctrl+Z brings the items back. Whether the empty bullet should go too is the finding in cut-whole-list-after-a-line-leaves-no-bullet.json.",
+    "checks": [
+        {
+            "id": "items-text-cut",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "notContains": ["Apple", "Banana"] }
+        },
+        {
+            "id": "lines-around-stay",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "contains": ["Intro", "After"] }
+        },
+        { "id": "one-undo-restores-the-items", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

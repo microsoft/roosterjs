@@ -1,0 +1,27 @@
+{
+    "about": "Needs maintainer confirmation. With A1 and B1 selected as cells, Shift+F10 would open the table menu, as a right-click on a selected cell does, and the keys for Merge selected cells would merge them into one cell, A1 B1. That's an assumption: no test asserts it, and on master this check fails, because the keyboard path asks the menus about the selection's root node, the table itself, which isn't inside a cell (ContextMenuPlugin.ts getFocusedNode; getEditingTable in createTableEditMenuProvider.ts), so no menu opens and the keys go to the editor.",
+    "checks": [
+        {
+            "id": "a1-and-b1-merged",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "td[colspan]",
+            "expect": { "count": 1, "attributes": { "colspan": "2" } }
+        },
+        {
+            "id": "merged-cell-has-both-texts",
+            "kind": "table",
+            "basis": "assumption",
+            "expect": {
+                "rows": 2,
+                "cells": [["A1 B1"], ["A2", "B2"]]
+            }
+        },
+        { "id": "one-undo-takes-back-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "a1-and-b1-merged": ".claude/skills/verify-roosterjs/features/context-menus.md#driving-it-with-rooster",
+        "merged-cell-has-both-texts": ".claude/skills/verify-roosterjs/features/context-menus.md#driving-it-with-rooster"
+    }
+}

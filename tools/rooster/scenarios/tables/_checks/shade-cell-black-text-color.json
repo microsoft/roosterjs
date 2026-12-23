@@ -1,0 +1,42 @@
+{
+    "about": "Shade A1 black: the cell turns black and the cell's own text color turns white (setTableCellShadeTest.ts 'Table with table content selection'; setTableCellBackgroundColorTest.ts 'Set to a dark color'). Whether text with its own color should turn readable too is an assumption: no test asserts it, and the Shade button doesn't pass applyToSegments.",
+    "checks": [
+        {
+            "id": "cell-black",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "Dark",
+            "expect": { "backgroundColor": "rgb(0, 0, 0)" }
+        },
+        {
+            "id": "cell-own-color-white",
+            "kind": "css",
+            "basis": "map",
+            "selector": "td",
+            "text": "Dark",
+            "expect": { "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "text-shows-white",
+            "kind": "css",
+            "basis": "assumption",
+            "selector": "td",
+            "text": "Dark",
+            "effective": true,
+            "expect": { "color": "rgb(255, 255, 255)" }
+        },
+        {
+            "id": "other-cells-unshaded",
+            "kind": "css",
+            "basis": "map",
+            "selector": "tr:nth-child(2) > td",
+            "expect": { "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        { "id": "one-undo-removes-the-shade", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "text-shows-white": "https://github.com/microsoft/roosterjs/issues/3629"
+    }
+}

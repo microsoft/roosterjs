@@ -1,0 +1,38 @@
+{
+    "about": "Set \"warm\" to 28 and click Increase font size; then set \"hat\" to 28 and press Ctrl+Shift+Comma (decrease font size). Each step moves to the next size in the list: 28 grows to 36, and 28 shrinks to 26.",
+    "steps": [
+        { "click": { "label": "Text" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Bring a warm hat" },
+        {
+            "key": [
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Font size" } },
+        { "click": { "text": "28" } },
+        { "click": { "label": "Increase font size" } },
+        {
+            "key": [
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "ArrowRight",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft",
+                "Shift+ArrowLeft"
+            ]
+        },
+        { "click": { "label": "Font size" } },
+        { "click": { "text": "28" } },
+        { "key": "ControlOrMeta+Shift+Comma" }
+    ]
+}

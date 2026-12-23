@@ -1,0 +1,7 @@
+{
+    "about": "Click in the empty editor and click Increase indent. The empty paragraph moves 40px in, and the watermark goes away.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Increase indent" } }
+    ]
+}

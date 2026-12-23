@@ -1,0 +1,14 @@
+{
+    "about": "Load the Logical Root preset, click the first box and type, then click the second box and type, then click the line between the boxes and type. Each click moves the logical root, so each word goes where it was typed.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Presets" } },
+        { "click": { "selector": "button:text-is('Logical Root')" } },
+        { "click": { "selector": "._EType_LogicalRoot", "nth": 0 } },
+        { "type": "One" },
+        { "click": { "selector": "._EType_LogicalRoot", "nth": 1 } },
+        { "type": "Two" },
+        { "click": { "selector": "#RoosterJsContentDiv > div:nth-child(3)" } },
+        { "type": "Outside text" }
+    ]
+}

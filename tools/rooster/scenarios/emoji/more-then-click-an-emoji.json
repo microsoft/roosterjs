@@ -1,0 +1,9 @@
+{
+    "about": "Type Hi :, click More (the … at the end of the quick picker), then click Smiling face with sunglasses in the full picker. More opens the full picker, with a search box and family tabs, in the same popup, and a click in it picks like a click in the quick picker.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi :" },
+        { "click": { "label": "More" } },
+        { "click": { "label": "Smiling face with sunglasses" } }
+    ]
+}

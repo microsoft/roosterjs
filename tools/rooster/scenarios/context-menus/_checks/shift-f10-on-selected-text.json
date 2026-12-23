@@ -1,0 +1,7 @@
+{
+    "about": "Shift+F10 on selected text in a paragraph. No test asserts what the selection should be afterward: ContextMenuPluginTest.ts 'Trigger contextmenu event using keyboard' asserts that the plugin collapses the range to its start to find the node the menu is for, with a mocked range. These checks keep only the house rules; _checks/shift-f10-on-selected-text-keeps-selection.json adds the assumption that the selection survives.",
+    "checks": [
+        { "id": "one-undo-removes-the-x", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

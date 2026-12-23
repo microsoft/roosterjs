@@ -1,0 +1,18 @@
+{
+    "about": "Click the image, then Image, Crop Image, and drag the top-left crop handle to the middle of the image. Click the Image tab to end the edit. The image is cropped from the left and the top. Last, Image Border Style, dashed, so one Ctrl+Z undoes the last change exactly.",
+    "paste": "../images/_image.html",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv img" } },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Crop Image" } },
+        {
+            "drag": {
+                "from": { "selector": ".r_cropH[data-x='w'][data-y='n']" },
+                "to": { "selector": ".r_imageB" }
+            }
+        },
+        { "click": { "label": "Image" } },
+        { "click": { "label": "Image Border Style" } },
+        { "click": { "text": "dashed" } }
+    ]
+}

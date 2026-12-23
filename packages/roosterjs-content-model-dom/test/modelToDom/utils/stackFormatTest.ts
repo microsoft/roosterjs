@@ -67,4 +67,68 @@ describe('stackFormat', () => {
         expect(callback).toHaveBeenCalled();
         expect(context.listFormat.nodeStack).toEqual(['testNode'] as any);
     });
+
+    it('block format leaves out underline when it is turned on, without changing the format', () => {
+        const context = createModelToDomContext();
+        const format = {
+            underline: true,
+            strikethrough: true,
+            italic: true,
+            fontWeight: 'bold',
+            textColor: 'red',
+        };
+        const callback = jasmine.createSpy().and.callFake(() => {
+            expect(context.implicitFormat).toEqual({
+                fontSize: '10px',
+                strikethrough: true,
+                italic: true,
+                fontWeight: 'bold',
+                textColor: 'red',
+            });
+        });
+
+        context.implicitFormat = { fontSize: '10px' };
+
+        stackFormat(context, format, callback, true /*isBlock*/);
+
+        expect(callback).toHaveBeenCalled();
+        expect(context.implicitFormat).toEqual({ fontSize: '10px' });
+        expect(format).toEqual({
+            underline: true,
+            strikethrough: true,
+            italic: true,
+            fontWeight: 'bold',
+            textColor: 'red',
+        });
+    });
+
+    it('block format keeps underline when it is turned off', () => {
+        const context = createModelToDomContext();
+        const callback = jasmine.createSpy().and.callFake(() => {
+            expect(context.implicitFormat).toEqual({
+                underline: false,
+            });
+        });
+
+        context.implicitFormat = { underline: true };
+
+        stackFormat(context, { underline: false }, callback, true /*isBlock*/);
+
+        expect(callback).toHaveBeenCalled();
+        expect(context.implicitFormat).toEqual({ underline: true });
+    });
+
+    it('format that is not for a block keeps its underline', () => {
+        const context = createModelToDomContext();
+        const callback = jasmine.createSpy().and.callFake(() => {
+            expect(context.implicitFormat).toEqual({
+                underline: true,
+            });
+        });
+
+        stackFormat(context, { underline: true }, callback);
+
+        expect(callback).toHaveBeenCalled();
+        expect(context.implicitFormat).toEqual({});
+    });
 });

@@ -1,0 +1,22 @@
+{
+    "about": "#3124: Backspace on an empty line that is the only thing in a box, with nothing left to delete, unwraps the box, so its border and background go (deleteParagraphStyleTest.ts 'should unwrap parent container when there is no visible content'). Before the fix, the empty box stayed (#3112).",
+    "checks": [
+        {
+            "id": "box-removed",
+            "kind": "css",
+            "basis": "map",
+            "selector": "div",
+            "expect": { "borderTopStyle": "none", "backgroundColor": "rgba(0, 0, 0, 0)" }
+        },
+        {
+            "id": "one-line-left",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "div",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["box-removed", "one-line-left"]
+}

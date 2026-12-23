@@ -1,0 +1,22 @@
+{
+    "about": "Enter with the caret right after a block entity starts a line below it, so After lands below the entity: #3046's description says Enter next to an entity should be handled correctly, so these checks are report. No test drives Enter next to a block entity. Whether that one Enter should also leave an empty line, as it does since #3075, is in enter-after-sample-entity-one-line.json.",
+    "checks": [
+        {
+            "id": "after-below-the-entity",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "._E_EBlockEntityContainer ~ div",
+            "text": "After",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "entity-still-there",
+            "kind": "dom",
+            "basis": "report",
+            "selector": "._EType_SampleEntity",
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-removes-the-typing", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

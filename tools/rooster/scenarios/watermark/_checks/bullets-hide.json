@@ -1,0 +1,13 @@
+{
+    "about": "Bulleted list passes UL to setListType (toggleBulletTest.ts 'toggleBullet'), which turns the only, empty paragraph into a list item (setListTypeTest.ts 'still turn on list for empty paragraphs if it is the only selected paragraph', which tests it with OL). A first block that isn't a paragraph isn't empty (isModelEmptyFastTest.ts 'Single FormatContainer block' and 'Single Divider block'), but no test builds a list, so the watermark hiding here needs maintainer confirmation. No check can read the watermark, the editor's own ::before, so these pin the content that decides it; the run's screenshot shows it gone.",
+    "checks": [
+        {
+            "id": "one-empty-bullet",
+            "kind": "list",
+            "basis": "map",
+            "expect": { "items": [{ "level": 1, "listType": "UL", "text": "" }] }
+        },
+        { "id": "one-undo-unbullets", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

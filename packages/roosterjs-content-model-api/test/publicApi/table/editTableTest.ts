@@ -1,5 +1,6 @@
-import * as alignTable from '../../../lib/modelApi/table/alignTable';
+import * as alignTableAndDivider from '../../../lib/modelApi/block/alignTableAndDivider';
 import * as alignTableCell from '../../../lib/modelApi/table/alignTableCell';
+import * as autoFitTable from '../../../lib/modelApi/table/autoFitTable';
 import * as deleteTable from '../../../lib/modelApi/table/deleteTable';
 import * as deleteTableColumn from '../../../lib/modelApi/table/deleteTableColumn';
 import * as deleteTableRow from '../../../lib/modelApi/table/deleteTableRow';
@@ -97,11 +98,11 @@ describe('editTable', () => {
         });
     });
 
-    describe('alignTable', () => {
+    describe('alignTableAndDivider', () => {
         let spy: jasmine.Spy;
 
         beforeEach(() => {
-            spy = spyOn(alignTable, 'alignTable');
+            spy = spyOn(alignTableAndDivider, 'alignTableAndDivider');
         });
 
         it('alignCenter', () => {
@@ -114,6 +115,26 @@ describe('editTable', () => {
 
         it('alignRight', () => {
             runTest('alignRight', spy, 'alignRight');
+        });
+    });
+
+    describe('autoFitTable', () => {
+        let spy: jasmine.Spy;
+
+        beforeEach(() => {
+            spy = spyOn(autoFitTable, 'autoFitTable');
+        });
+
+        it('autoFitContents', () => {
+            runTest('autoFitContents', spy, 'autoFitContents');
+        });
+
+        it('autoFitWindow', () => {
+            runTest('autoFitWindow', spy, 'autoFitWindow');
+        });
+
+        it('fixedColumnWidth', () => {
+            runTest('fixedColumnWidth', spy, 'fixedColumnWidth');
         });
     });
 

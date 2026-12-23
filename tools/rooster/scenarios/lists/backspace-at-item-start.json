@@ -1,0 +1,13 @@
+{
+    "about": "Make a bulleted list of two items from the Paragraph tab, then press Home and Backspace at the start of Two. Two loses its own bullet and joins One's item as a second line, still indented with the list.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Bulleted list" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "key": "Home" },
+        { "key": "Backspace" }
+    ]
+}

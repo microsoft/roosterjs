@@ -1,0 +1,15 @@
+{
+    "about": "Finding, needs maintainer confirmation: a semicolon ends a word, so Whole Word should match the cat before it, and Replace All should change it too. On master it doesn't: getRangesByText's whole-word test takes only spaces and the characters .,?!:\"()[]\\/ as word boundaries (dom/domUtils/stringUtil.ts PUNCTUATIONS). This fails on master on purpose.",
+    "checks": [
+        {
+            "id": "cat-before-semicolon-replaced",
+            "kind": "text",
+            "basis": "assumption",
+            "expect": { "equals": "A dog, a dog, a category, a dog; done." }
+        },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "failsOnPurpose": {
+        "cat-before-semicolon-replaced": ".claude/skills/verify-roosterjs/features/find-replace.md#gotchas"
+    }
+}

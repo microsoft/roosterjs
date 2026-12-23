@@ -1,0 +1,13 @@
+{
+    "about": "-- between two words, or between spaces, becomes an em dash (AutoFormatPluginTest.ts 'should call transformHyphen' for test--test, and transformHyphenTest.ts 'formatTextSegmentBeforeSelectionMarker - transformHyphen' > 'with hyphen between spaces' for test -- test).",
+    "checks": [
+        {
+            "id": "both-dashes-are-em-dashes",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Hello—world wait — what now" }
+        },
+        { "id": "one-undo-removes-the-word", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

@@ -1,0 +1,26 @@
+{
+    "about": "Set numbering value, 10, with the caret in Two gives Two's level a start number of 10 (setListStartNumberTest.ts 'single selected list item'), so Two starts a new list (handleListTest.ts 'Context has UL and OL, 2 level OL list item, reuse level 1 and restart number') written as start=\"10\" (listLevelThreadFormatHandlerTest.ts 'OL with start number override'). Three has no start number of its own, so it joins Two's list and the count carries on (handleListTest.ts 'Context has OL, single OL list item, reuse existing OL element').",
+    "checks": [
+        {
+            "id": "two-starts-at-10-and-three-follows",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "OL", "text": "One", "markerText": "1." },
+                    { "level": 1, "listType": "OL", "text": "Two", "markerText": "10." },
+                    { "level": 1, "listType": "OL", "text": "Three", "markerText": "11." }
+                ]
+            }
+        },
+        {
+            "id": "second-list-starts-at-10",
+            "kind": "dom",
+            "basis": "map",
+            "selector": "ol + ol",
+            "expect": { "count": 1, "attributes": { "start": "10" } }
+        },
+        { "id": "one-undo-takes-back-the-number", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

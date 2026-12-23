@@ -1,0 +1,22 @@
+{
+    "about": "#3474: Shift+Tab with only an entity before the caret leaves the key to the browser (handleTabOnParagraphTest.ts 'Outdent - collapsed range should return false when only entities exist before the marker'), which moves focus out of the editor, so a letter typed next doesn't land in it. Before the fix, the editor swallowed Shift+Tab and kept focus, so the x went in after the mention.",
+    "checks": [
+        {
+            "id": "x-not-in-the-editor",
+            "kind": "model",
+            "basis": "map",
+            "where": { "segmentType": "Text" },
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "mention-stays",
+            "kind": "model",
+            "basis": "map",
+            "where": { "segmentType": "Entity" },
+            "expect": { "count": 1 }
+        },
+        { "id": "one-undo-undoes-the-last-change", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["x-not-in-the-editor"]
+}

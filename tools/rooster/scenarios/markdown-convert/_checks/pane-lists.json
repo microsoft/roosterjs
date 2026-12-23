@@ -1,0 +1,21 @@
+{
+    "about": "Convert turns - into bullets, leading spaces into a second level, and 1. into numbers (createListFromMarkdownTest.ts 'should return list item for UL | -', 'should return a second level list item for UL | -', which indents with three spaces, as this does, and the first 'should return list item for OL', which converts 1. text).",
+    "checks": [
+        {
+            "id": "bullets-and-numbers",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "UL", "text": "Apples" },
+                    { "level": 2, "listType": "UL", "text": "Green apples" },
+                    { "level": 1, "listType": "UL", "text": "Pears" },
+                    { "level": 1, "listType": "OL", "text": "One", "markerText": "1." },
+                    { "level": 1, "listType": "OL", "text": "Two", "markerText": "2." }
+                ]
+            }
+        },
+        { "id": "one-undo-unconverts", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

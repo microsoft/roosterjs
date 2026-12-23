@@ -1,0 +1,10 @@
+{
+    "about": "Type Hi @ab, click the Text tab, click Bold, then press Enter. A click outside the editor doesn't close the demo's sample picker: PickerPlugin closes on a mouse-up in the editor, and the sample's popup has no dismiss handler. So on master the popup stays up, Bold puts the focus back in the editor, and Enter picks @ab item 1. Whether a click away should close it is the open question in _checks/click-ribbon-then-enter-closes.json.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi @ab" },
+        { "click": { "label": "Text" } },
+        { "click": { "label": "Bold" } },
+        { "key": "Enter" }
+    ]
+}

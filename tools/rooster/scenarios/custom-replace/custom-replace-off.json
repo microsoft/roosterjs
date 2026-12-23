@@ -1,0 +1,11 @@
+{
+    "about": "Click Show side pane, Editor Options, and Plugins, and clear Custom Replace, then type \"Hi ;) there\". The demo makes the plugin only while that option is on, and changing an option recreates the editor, so the option steps come first. With it off, ;) stays as typed.",
+    "steps": [
+        { "click": { "text": "Show side pane" } },
+        { "click": { "text": "Editor Options" } },
+        { "click": { "selector": "summary:has-text('Plugins')" } },
+        { "click": { "label": "Custom Replace" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi ;) there" }
+    ]
+}

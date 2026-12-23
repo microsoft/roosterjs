@@ -1,0 +1,29 @@
+{
+    "about": "Insert link with the caret in a link selects the whole link and starts the dialog from its text and address (adjustLinkSelectionTest.ts 'Doc with link, expand both sides from a selection marker'). What OK does next is an assumption: insertLinkTest.ts 'Valid url on existing text, no display text' starts from text with no link, and no test starts from a link, so no test asserts that the link keeps its text, stays one link, or gets the new address.",
+    "checks": [
+        {
+            "id": "one-link-with-its-text",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "a",
+            "text": "Example",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "only-that-link",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "a",
+            "expect": { "count": 1 }
+        },
+        {
+            "id": "link-gets-the-new-address",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "a",
+            "expect": { "attributes": { "href": "https://www.example.org/" } }
+        },
+        { "id": "one-undo-brings-back-the-old-address", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

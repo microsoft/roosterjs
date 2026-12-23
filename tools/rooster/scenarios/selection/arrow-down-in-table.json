@@ -1,0 +1,23 @@
+{
+    "about": "Insert a 3x3 table from the ribbon and type in the first two rows with Tab between cells, with longer text in B2. Then click B1, to the right of its text, press ArrowDown, and type an exclamation mark. #3284 keeps the caret's place across the line, so the mark lands right after \"B2\"; before it, ArrowDown put the caret at the start of B2.",
+    "steps": [
+        { "click": { "label": "Table" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Insert table" } },
+        { "click": { "label": "3 x 3 table" } },
+        { "type": "A1" },
+        { "key": "Tab" },
+        { "type": "B1" },
+        { "key": "Tab" },
+        { "type": "C1" },
+        { "key": "Tab" },
+        { "type": "A2" },
+        { "key": "Tab" },
+        { "type": "B2 long text" },
+        { "key": "Tab" },
+        { "type": "C2" },
+        { "click": { "cell": [0, 1] } },
+        { "key": "ArrowDown" },
+        { "type": "!" }
+    ]
+}
