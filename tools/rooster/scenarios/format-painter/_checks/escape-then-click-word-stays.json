@@ -11,5 +11,8 @@
         },
         { "id": "one-undo-takes-the-last-change-back", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "word-stays-as-it-was": ".claude/skills/verify-roosterjs/features/format-painter.md#gotchas"
+    }
 }

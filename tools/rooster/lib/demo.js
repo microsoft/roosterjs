@@ -10,10 +10,20 @@ const { serveCopies, countCopies, describeMissing } = require('./cdn');
 const { inferPasteSource, describePasteSource, WAC_IDENTIFY_SELECTOR } = require('./pasteSource');
 const { sampleDigests } = require('./samples');
 const { startServer } = require('./server');
-const { describeStep, describeTarget } = require('./steps');
-const { Blocked, firstLine, sha256, short, sleep, writeJson } = require('./common');
+const { describeStep, describeTarget, macKeyProblem, characterOf } = require('./steps');
+const {
+    Blocked,
+    firstLine,
+    sha256,
+    short,
+    sleep,
+    writeJson,
+    describeRecordingProblem,
+} = require('./common');
 
 const EDITOR_SELECTOR = '#RoosterJsContentDiv';
+// How many of an ambiguous target's matches a message names.
+const MAX_NAMED_MATCHES = 10;
 const REQUIRED_FILES = ['index.html', BUNDLE_FILE];
 const VIEWPORT = { width: 1280, height: 800 };
 const BROWSER_NAMES = { msedge: 'Microsoft Edge', chrome: 'Google Chrome' };
@@ -122,8 +132,21 @@ class Demo {
             });
             await demo.context.addInitScript(scripts.installObservers, {
                 wacSelector: WAC_IDENTIFY_SELECTOR,
+                editorSelector: EDITOR_SELECTOR,
             });
-            demo.page = await demo.context.newPage();
+            try {
+                demo.page = await demo.context.newPage();
+            } catch (error) {
+                // Playwright opens a page that records a clip only with its ffmpeg.
+                throw demo.videoDir
+                    ? new Blocked(
+                          'clip-unavailable',
+                          `Couldn't open a page that records a clip: ${describeRecordingProblem(
+                              firstLine(error)
+                          )}`
+                      )
+                    : error;
+            }
             demo.page.on('pageerror', error =>
                 demo.pageErrors.push({ message: firstLine(error), at: new Date().toISOString() })
             );
@@ -536,11 +559,68 @@ class Demo {
 
     /**
      * Type text like a user, one key at a time, into whatever has focus; with nothing focused, the
-     * editor.
+     * editor. A character Playwright's US keyboard layout has is a key press. A character another
+     * keyboard layout has a key for, such as a Hebrew letter or é (see typedByLayout), goes as a
+     * key press with that character as its text, the way that layout sends it. Anything else, such
+     * as an emoji, a keycap such as 1️⃣, or Chinese, Japanese, or Korean text, goes in one
+     * character at a time as text input with no key press, which the editor's undo doesn't count
+     * (UndoPlugin counts key presses and IME compositions). An IME commits its text as a
+     * composition, which rooster doesn't make yet, so an undo check right after such text can
+     * fail on a correct build.
      */
     async typeText(text) {
         await this.focusEditorIfNothingIs();
-        await this.page.keyboard.type(text);
+
+        const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+        const runs = Array.from(segmenter.segment(text), ({ segment }) => segment).reduce(
+            (list, segment) => {
+                const kind = typedByLayout(segment)
+                    ? 'layout'
+                    : /^[\x00-\x7f]+$/.test(segment)
+                    ? 'us'
+                    : 'input';
+                const last = list[list.length - 1];
+
+                if (last && last.kind == kind && kind != 'input') {
+                    last.text += segment;
+                } else {
+                    list.push({ kind, text: segment });
+                }
+                return list;
+            },
+            []
+        );
+        const cdp = runs.some(run => run.kind == 'layout')
+            ? await this.context.newCDPSession(this.page)
+            : null;
+
+        try {
+            for (const run of runs) {
+                if (run.kind == 'us') {
+                    await this.page.keyboard.type(run.text);
+                    continue;
+                } else if (run.kind == 'input') {
+                    // Playwright's type would press the 1 of 1️⃣ as a key.
+                    await this.page.keyboard.insertText(run.text);
+                    continue;
+                }
+
+                for (const char of run.text) {
+                    await cdp.send('Input.dispatchKeyEvent', {
+                        type: 'keyDown',
+                        key: char,
+                        text: char,
+                        unmodifiedText: char,
+                    });
+                    await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: char });
+                }
+            }
+        } finally {
+            if (cdp) {
+                await cdp.detach().catch(() => {});
+            }
+        }
+
         await this.waitForSettle();
     }
 
@@ -581,7 +661,16 @@ class Demo {
         const found = await this.findTarget(target);
         const optionsBefore = await this.page.evaluate(scripts.pasteOptionsState);
 
-        await found.element.click({ timeout: 5000 });
+        try {
+            await found.element.click({ timeout: 5000 });
+        } catch (error) {
+            const problem = clickProblem(error);
+
+            if (!problem) {
+                throw error;
+            }
+            throw new Blocked('target-unclickable', `Couldn't click ${found.label}: ${problem}.`);
+        }
         await this.waitForSettle();
 
         return {
@@ -628,8 +717,10 @@ class Demo {
      * The one element a target names: { element, label, matched }. A cell is [<row>, <cell>] in
      * the editor's table number target.table (the first one, 0, by default): the row's index in
      * the table and the cell's index in that row, as the DOM has them. Text, title, label, and
-     * selector search the whole page, and more than one match is blocked unless nth picks one (0
-     * is the first). A disabled element is blocked too: a user can't click it.
+     * selector search the whole page. Of several matches, nth picks one (0 is the first, and
+     * hidden ones count); without it, the target is the only visible match, or for text, the only
+     * visible one whose whole text it is (see pickMatch). A disabled element is blocked too: a user
+     * can't click it.
      */
     async findTarget(target) {
         const page = this.page;
@@ -676,11 +767,6 @@ class Demo {
 
             if (!matched) {
                 throw new Blocked('target-missing', `Nothing on the page matches ${label}.`);
-            } else if (matched > 1 && target.nth === undefined) {
-                throw new Blocked(
-                    'target-ambiguous',
-                    `${matched} elements match ${label}. Pick one with nth (--nth <n>), 0 for the first.`
-                );
             } else if (target.nth !== undefined && target.nth >= matched) {
                 throw new Blocked(
                     'target-missing',
@@ -688,7 +774,10 @@ class Demo {
                 );
             }
 
-            element = locator.nth(target.nth || 0);
+            element =
+                target.nth !== undefined || matched == 1
+                    ? locator.nth(target.nth || 0)
+                    : await pickMatch(locator, matched, target, label);
         }
 
         if (await element.isDisabled()) {
@@ -751,13 +840,28 @@ class Demo {
      */
     async pressEach(label, keys) {
         const result = { keys, focusedEditor: false, changed: false, pastes: [] };
-        const parts = (await this.focusIsInEditor()) ? splitKeys(keys) : keys.map(key => [key]);
+        const macKey = process.platform == 'darwin' ? keys.find(macKeyProblem) : null;
+
+        // This key acts differently on a Mac, so the step can't do what it does on Windows and
+        // Linux (see macKeyProblem).
+        if (macKey) {
+            throw new Blocked(
+                'mac-key',
+                `On a Mac, ${macKey} ${macKeyProblem(
+                    macKey
+                )}, so ${label} can't do there what it does on Windows and Linux.`
+            );
+        }
+
+        const inEditor = await this.focusIsInEditor();
+        const parts = inEditor ? splitKeys(keys) : keys.map(key => [key]);
 
         for (const [index, part] of parts.entries()) {
             const partLabel =
                 parts.length > 1 ? `${part.join(', ')}, part ${index + 1} of ${label}` : label;
             const one = await this.act(partLabel, () => this.pressKeys(part), {
                 undoesOrRedoes: part.some(isUndoOrRedoKey),
+                typesText: inEditor && part.every(key => typedCharacter(key) !== null),
             });
 
             result.focusedEditor = result.focusedEditor || one.focusedEditor;
@@ -777,13 +881,16 @@ class Demo {
      * so the last part is the change one Ctrl+Z undoes (see splitTyping).
      */
     async typeEach(label, text) {
-        const parts = splitTyping(text, await this.focusIsInEditor());
+        const inEditor = await this.focusIsInEditor();
+        const parts = splitTyping(text, inEditor);
         let changed = false;
 
         for (const [index, part] of parts.entries()) {
             const partLabel =
                 parts.length > 1 ? `${JSON.stringify(part)}, part ${index + 1} of ${label}` : label;
-            changed = (await this.act(partLabel, () => this.typeText(part))).changed || changed;
+            changed =
+                (await this.act(partLabel, () => this.typeText(part), { typesText: inEditor }))
+                    .changed || changed;
         }
 
         return { changed };
@@ -792,12 +899,15 @@ class Demo {
     /**
      * Run one user action and say whether it changed the editor's HTML. An action that changes it
      * becomes the last change, the one a Ctrl+Z should undo, unless all it changed is a table's
-     * or an image's id, which selecting it adds without an undo snapshot (see sameHtml). An
-     * action that pastes again, such as a "(Ctrl)" paste option, counts too: the editor makes
-     * each paste its own undo step. After an undo or redo key, rooster can't tell what one more
-     * Ctrl+Z undoes, so the last change is unknown.
+     * or an image's id, which selecting it adds without an undo snapshot (see sameHtml), or an
+     * image edit starting or ending (see installObservers in pageScripts.js). An action that
+     * pastes again, such as a "(Ctrl)" paste option, counts too: the editor makes each paste its
+     * own undo step. So does a change the editor makes on its own while text is typed in it (see
+     * ownUndoStep). After an undo or redo key, rooster can't tell what one more Ctrl+Z undoes, so
+     * the last change is unknown.
      */
-    async act(label, action, { undoesOrRedoes = false } = {}) {
+    async act(label, action, { undoesOrRedoes = false, typesText = false } = {}) {
+        const changes = await this.contentChangedCount();
         const before = await this.readState({ styles: false });
         const result = (await action()) || {};
         const after = await this.readState({ styles: false });
@@ -810,12 +920,70 @@ class Demo {
             };
         } else if (
             changed &&
-            !(await this.sameHtml(before.html, after.html, { ignoreSelectionIds: true }))
+            !(await this.sameHtml(contentOf(before), contentOf(after), {
+                ignoreSelectionIds: true,
+            }))
         ) {
-            this.lastChange = { before, label, isStep: true };
+            this.lastChange = (typesText &&
+                (await this.ownUndoStep(label, changes, before, after))) || {
+                before,
+                label,
+                isStep: true,
+            };
         }
 
         return { ...result, changed };
+    }
+
+    /**
+     * While text is typed, the editor can change the content on its own, with an auto-format, a
+     * Markdown conversion, a new text direction, or a paste from a "(Ctrl)" paste option's letter,
+     * and formatContentModel makes each such change an undo step of its own, with an undo snapshot
+     * before it and after it (see installObservers in pageScripts.js). Then one Ctrl+Z undoes from
+     * the last such change on: back to just before it, or when more was typed after it, back to
+     * just after it. Returns that last change, as lastChange takes it, or null when the editor made
+     * no such change since change number from, or when that change is all the action did, from
+     * where it started: then the action is the change, as for any other step. An undo snapshot is
+     * HTML, so the change has the HTML only, and htmlOnly says so.
+     */
+    async ownUndoStep(label, from, before, after) {
+        const changes = await this.page.evaluate(
+            start =>
+                window.__rooster
+                    ? window.__rooster.contentChanged
+                          .slice(start)
+                          .filter(change => change.before !== undefined)
+                    : [],
+            from
+        );
+        const last = changes[changes.length - 1];
+
+        if (!last) {
+            return null;
+        }
+
+        const typedAfter = !(await this.sameHtml(last.after, contentOf(after), {
+            ignoreSelectionIds: true,
+        }));
+
+        if (
+            !typedAfter &&
+            (await this.sameHtml(last.before, contentOf(before), { ignoreSelectionIds: true }))
+        ) {
+            return null;
+        }
+
+        const change =
+            last.source == 'Paste'
+                ? 'the paste'
+                : `the editor's own ${last.source ? `${last.source} ` : ''}change`;
+
+        return {
+            before: { html: typedAfter ? last.after : last.before, model: null },
+            label: typedAfter ? `the typing in ${label} after ${change}` : `${change} in ${label}`,
+            isStep: true,
+            htmlOnly: true,
+        };
     }
 
     contentChangedCount() {
@@ -929,18 +1097,23 @@ class Demo {
         // After a step, Ctrl+Z puts the selection back as the editor's last undo snapshot had it,
         // and selecting alone doesn't take a snapshot, so a step compares content only:
         // the HTML without the ids selecting adds (see sameHtml), and the model without its
-        // selection.
-        const htmlRestored = await this.sameHtml(before.html, after.html, {
+        // selection. Clicking an image starts an edit, which wraps the image in a span and marks
+        // it with the hidden imageState, both without an undo snapshot, so the state before leaves
+        // them out (see contentOf and withoutImageState). After the Ctrl+Z, a wrapper that's still
+        // there counts.
+        const htmlRestored = await this.sameHtml(contentOf(before), after.html, {
             ignoreSelectionIds: !!change.isStep,
         });
         const hasModels = !!(before.model && after.model);
+        const beforeModel = hasModels ? withoutImageState(before.model) : null;
+        const afterModel = hasModels ? withoutImageState(after.model) : null;
         const sameModel = hasModels
-            ? JSON.stringify(before.model) == JSON.stringify(after.model)
+            ? JSON.stringify(beforeModel) == JSON.stringify(afterModel)
             : null;
         const modelRestored =
             hasModels && change.isStep
-                ? JSON.stringify(withoutSelection(before.model)) ==
-                  JSON.stringify(withoutSelection(after.model))
+                ? JSON.stringify(withoutSelection(beforeModel)) ==
+                  JSON.stringify(withoutSelection(afterModel))
                 : sameModel;
         const restored = htmlRestored && modelRestored !== false;
 
@@ -956,6 +1129,10 @@ class Demo {
                 ? `One Ctrl+Z put the editor back to how it was before ${change.label}.${
                       sameModel === false
                           ? " The selection came back as the editor's last undo snapshot had it."
+                          : ''
+                  }${
+                      change.htmlOnly && after.model
+                          ? ' rooster compared the HTML only, which is all an undo snapshot holds.'
                           : ''
                   }`
                 : `After one Ctrl+Z the editor still differs from before ${change.label} (${
@@ -982,10 +1159,11 @@ class Demo {
 
     /**
      * After an undo check in a session: press redo like a user (Ctrl+Shift+Z, then Ctrl+Y for
-     * builds that only have that) and say whether the editor shows expectedHtml again. If it
-     * doesn't, later commands say why the editor looks as it did before the last change.
+     * builds that only have that) and say whether the editor shows the content of expected, a
+     * state readState read before the undo, again (see contentOf). If it doesn't, later commands
+     * say why the editor looks as it did before the last change.
      */
-    async redo(expectedHtml) {
+    async redo(expected) {
         const change =
             this.lastChange && this.lastChange.before ? this.lastChange.label : 'the last change';
         let after = null;
@@ -996,8 +1174,13 @@ class Demo {
             await this.waitForSettle();
             after = await this.readState({ styles: false });
 
-            // The snapshot redo restores can predate a selection's table or image id (see act).
-            if (await this.sameHtml(after.html, expectedHtml, { ignoreSelectionIds: true })) {
+            // The snapshot redo restores can predate a selection's table or image id (see act),
+            // or an image edit.
+            if (
+                await this.sameHtml(contentOf(after), contentOf(expected), {
+                    ignoreSelectionIds: true,
+                })
+            ) {
                 this.stateNote = null;
                 return { restored: true, keys, reason: `${keys} redid ${change}.` };
             }
@@ -1008,12 +1191,16 @@ class Demo {
     }
 
     /**
-     * Save a screenshot: the page, the editor, or one element in it (selector), cropped to the
-     * element plus padding px around it (a list's markers sit outside its items, so take the list,
-     * or add padding). scale renders the picture at that many times the pixel density, so a 1px
+     * Save a screenshot: the page, the editor, or one element (selector: the first match in the
+     * editor, or with onPage, on the whole page, such as a dialog), cropped to the element plus
+     * padding px around it (a list's markers sit outside its items, so take the list, or add
+     * padding). scale renders the picture at that many times the pixel density, so a 1px
      * difference is easy to see; the page's layout doesn't change.
      */
-    async screenshot(file, { editorOnly = false, selector = null, scale = 1, padding = 0 } = {}) {
+    async screenshot(
+        file,
+        { editorOnly = false, selector = null, onPage = false, scale = 1, padding = 0 } = {}
+    ) {
         fs.mkdirSync(path.dirname(file), { recursive: true });
         const zoom = !!scale && scale != 1;
 
@@ -1026,17 +1213,34 @@ class Demo {
 
         if (selector || editorOnly) {
             const target = this.page
-                .locator(selector ? `${EDITOR_SELECTOR} ${selector}` : EDITOR_SELECTOR)
+                .locator(
+                    !selector
+                        ? EDITOR_SELECTOR
+                        : onPage
+                        ? selector
+                        : `${EDITOR_SELECTOR} ${selector}`
+                )
                 .first();
+            const where = onPage ? 'on the page' : 'in the editor';
+
+            if (!(await target.count())) {
+                throw new Blocked(
+                    'target-missing',
+                    `Nothing ${where} matches ${selector || EDITOR_SELECTOR}.${
+                        this.stateNote ? ' ' + this.stateNote : ''
+                    }`
+                );
+            }
+
             await target.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});
             const box = await target.boundingBox({ timeout: 2000 }).catch(() => null);
 
             if (!box) {
                 throw new Blocked(
-                    'target-missing',
-                    `Nothing in the editor matches ${selector || EDITOR_SELECTOR}.${
-                        this.stateNote ? ' ' + this.stateNote : ''
-                    }`
+                    'target-hidden',
+                    `${
+                        selector || EDITOR_SELECTOR
+                    } ${where} isn't visible, so there's nothing to capture.`
                 );
             }
 
@@ -1239,6 +1443,98 @@ async function waitUntil(page, predicate, timeout, arg = null) {
     }
 }
 
+/**
+ * The element a target without nth means, of the matched elements of locator (more than one):
+ * the only visible one, or for text, the only visible one whose whole text is the target's.
+ * Otherwise the target is ambiguous: blocked, naming each visible match with the nth that picks
+ * it (nth counts every match, hidden ones too).
+ */
+async function pickMatch(locator, matched, target, label) {
+    const visible = [];
+
+    for (let nth = 0; nth < matched; nth++) {
+        const element = locator.nth(nth);
+
+        if (await element.isVisible()) {
+            visible.push({
+                nth,
+                element,
+                ...(await element.evaluate(node => {
+                    // Icon fonts draw with private-use characters, which a reader doesn't see.
+                    const text = (node.textContent || '')
+                        .replace(/[\uE000-\uF8FF]/g, '')
+                        .replace(/\s+/g, ' ')
+                        .trim();
+                    const name = node.getAttribute('aria-label') || node.getAttribute('title');
+                    const shown = Array.from(text).slice(0, 40).join('');
+
+                    return {
+                        text,
+                        description: `<${node.tagName.toLowerCase()}>${
+                            text
+                                ? ` "${shown}${shown.length < text.length ? '…' : ''}"`
+                                : name
+                                ? ` labeled "${name}"`
+                                : ''
+                        }`,
+                    };
+                })),
+            });
+        }
+    }
+
+    const wanted = target.text === undefined ? null : target.text.replace(/\s+/g, ' ').trim();
+    const exact = visible.filter(match => match.text === wanted);
+    const picked = visible.length == 1 ? visible[0] : exact.length == 1 ? exact[0] : null;
+
+    if (picked) {
+        return picked.element;
+    }
+
+    // Name a few, and where each is on the page when two read the same.
+    const named = visible.slice(0, MAX_NAMED_MATCHES);
+
+    for (const match of named) {
+        if (named.some(other => other != match && other.description == match.description)) {
+            const box = await match.element.boundingBox();
+            match.description += box ? ` at (${Math.round(box.x)}, ${Math.round(box.y)})` : '';
+        }
+    }
+
+    throw new Blocked(
+        'target-ambiguous',
+        visible.length
+            ? `${visible.length} visible elements match ${label}: ${named
+                  .map(match => `nth ${match.nth} is ${match.description}`)
+                  .join(', ')}${
+                  visible.length > named.length ? `, and ${visible.length - named.length} more` : ''
+              }. Pick one with nth (--nth <n>).`
+            : `${matched} elements match ${label}, and none of them is visible. Pick one with nth (--nth <n>), 0 for the first.`
+    );
+}
+
+/**
+ * Why Playwright couldn't click an element, from the log in its error: what covers it, or that it
+ * isn't visible. Null when the log doesn't say.
+ */
+function clickProblem(error) {
+    const log = String((error && error.message) || '')
+        // Playwright dims its call log with terminal color codes.
+        .replace(/\u001b\[\d+m/g, '')
+        .split('\n')
+        .map(line => line.replace(/^\s*-\s*/, '').trim());
+    const cover = log.filter(line => line.endsWith(' intercepts pointer events')).pop();
+
+    return cover
+        ? `${cover.replace(
+              / intercepts pointer events$/,
+              ''
+          )} covers it, so a user's click would land on that instead`
+        : log.includes('element is not visible')
+        ? "it isn't visible"
+        : null;
+}
+
 function normalizeNewlines(text) {
     return (text || '').replace(/\r\n/g, '\n');
 }
@@ -1307,20 +1603,12 @@ function splitTyping(text, inEditor) {
  * such as Enter, Tab, an arrow, or a shortcut, is its own part.
  */
 function splitKeys(keys) {
-    const charOf = key =>
-        key == 'Space'
-            ? ' '
-            : key.length == 1
-            ? key
-            : /^Shift\+.$/.test(key)
-            ? key.slice(-1)
-            : null;
     const parts = [];
 
     keys.forEach((key, index) => {
         const previous = keys[index - 1];
-        const char = charOf(key);
-        const previousChar = index > 0 ? charOf(previous) : null;
+        const char = typedCharacter(key);
+        const previousChar = index > 0 ? typedCharacter(previous) : null;
         const continues =
             index > 0 &&
             ((key == previous && (key == 'Backspace' || key == 'Delete')) ||
@@ -1334,6 +1622,37 @@ function splitKeys(keys) {
     });
 
     return parts;
+}
+
+// A letter, mark, digit, punctuation mark, or currency sign, or a Latin-1 symbol such as ° or ±,
+// which keyboard layouts have keys for.
+const LAYOUT_CHARACTER = /^[\p{L}\p{M}\p{N}\p{P}\p{Sc}\u00A1-\u00AC\u00AE-\u00FF]$/u;
+// What an IME gives instead: Chinese, Japanese, and Korean, with their punctuation (the CJK
+// blocks from U+2E80 to U+33FF, such as 。 and ー), compatibility forms, and fullwidth forms, such
+// as ！. And what makes an emoji of a character a layout has, as in the keycap 1️⃣.
+const IME_OR_EMOJI = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Bopomofo}\u2E80-\u33FF\uFE30-\uFE4F\uFF00-\uFFEF\uFE0F\u20E3]/u;
+
+/**
+ * Whether a character (a grapheme, such as a letter with its accents) outside ASCII is one a
+ * keyboard layout types with key presses, such as a Hebrew letter, Cyrillic, or é: each of its
+ * code points is a LAYOUT_CHARACTER, and none comes from an IME or makes an emoji. Emoji and
+ * symbols outside Latin-1, such as ™ or →, come from an emoji panel or a character map, and
+ * Chinese, Japanese, and Korean from an IME, not from a key press.
+ */
+function typedByLayout(grapheme) {
+    return (
+        /[^\x00-\x7f]/.test(grapheme) &&
+        Array.from(grapheme).every(char => LAYOUT_CHARACTER.test(char)) &&
+        !IME_OR_EMOJI.test(grapheme)
+    );
+}
+
+/**
+ * The character a key types, with or without Shift, such as "a" for a or KeyA, or " " for Space
+ * (see characterOf); null for any other key.
+ */
+function typedCharacter(key) {
+    return characterOf(key.replace(/^Shift\+(?=.)/, ''));
 }
 
 /**
@@ -1389,6 +1708,35 @@ function withoutSelection(value) {
         if (dropsId && copy.format) {
             delete copy.format.id;
         }
+        return copy;
+    }
+
+    return value;
+}
+
+/**
+ * The HTML that's content in a state readState read: without the wrapper of an image being
+ * edited, which starting an edit adds without an undo snapshot (see installObservers in
+ * pageScripts.js).
+ */
+function contentOf(state) {
+    return state.contentHtml || state.html;
+}
+
+/**
+ * A copy of a Content Model without an image's imageState, the hidden property
+ * (domUtils/hiddenProperties in roosterjs-content-model-dom) an image edit sets, such as
+ * isEditing, without an undo snapshot.
+ */
+function withoutImageState(value) {
+    if (Array.isArray(value)) {
+        return value.map(withoutImageState);
+    } else if (value && typeof value == 'object') {
+        const copy = {};
+
+        Object.keys(value)
+            .filter(key => key != 'imageState')
+            .forEach(key => (copy[key] = withoutImageState(value[key])));
         return copy;
     }
 

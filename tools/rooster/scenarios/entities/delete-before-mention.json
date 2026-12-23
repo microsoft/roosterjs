@@ -1,0 +1,10 @@
+{
+    "about": "Type Hi @ab and press Enter to pick a mention from the demo's @ picker, a read-only inline entity. Press Left once, which moves the caret to just before the mention, and press Delete. One Delete deletes the whole mention.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "type": "Hi @ab" },
+        { "key": "Enter" },
+        { "key": "ArrowLeft" },
+        { "key": "Delete" }
+    ]
+}

@@ -1,0 +1,12 @@
+{
+    "about": "Press Ctrl+M, type a on the line above the entity, and press Ctrl+Z to undo it. Then press Right twice to move past the entity, press Enter, and type After. #3046 makes that Enter work after an undo, so After lands below the entity; before it, the undo left the entity's delimiters with an outdated cached index, and After landed above the entity.",
+    "steps": [
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "key": "Control+m" },
+        { "type": "a" },
+        { "key": "ControlOrMeta+z" },
+        { "key": ["ArrowRight", "ArrowRight"] },
+        { "key": "Enter" },
+        { "type": "After" }
+    ]
+}

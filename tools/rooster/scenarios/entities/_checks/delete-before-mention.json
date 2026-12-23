@@ -1,0 +1,20 @@
+{
+    "about": "Deleting an entity segment forward removes all of it and tells its plugin removeFromStart (deleteSegmentTest.ts 'delete entity segment' > 'paragraph has segments, deleting entity, has context, forward, no selection'). The Delete step hands it the segment after the caret; with an entity there, it's tested for block entities only (deleteCollapsedSelectionTest.ts 'Single selection marker before entity, no callback').",
+    "checks": [
+        {
+            "id": "mention-gone",
+            "kind": "model",
+            "basis": "map",
+            "where": { "segmentType": "Entity" },
+            "expect": { "count": 0 }
+        },
+        {
+            "id": "text-before-it-stays",
+            "kind": "text",
+            "basis": "map",
+            "expect": { "equals": "Hi" }
+        },
+        { "id": "one-undo-brings-it-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

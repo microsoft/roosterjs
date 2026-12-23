@@ -8,5 +8,8 @@
             "expect": { "equals": "one 2 3; 2 3." }
         },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "match-after-bold-word-replaced": ".claude/skills/verify-roosterjs/features/find-replace.md#gotchas"
+    }
 }

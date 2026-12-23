@@ -5,12 +5,15 @@
 
 /**
  * Installed before the demo's own scripts run. It only observes: paste events, plus the editor's
- * beforePaste and contentChanged plugin events through the DevTools hook
- * (RoosterJsDevToolsHook), which reports each plugin event after every plugin has handled it.
+ * beforePaste, beforeAddUndoSnapshot, and contentChanged plugin events through the DevTools hook
+ * (RoosterJsDevToolsHook), which reports each plugin event after every plugin has handled it. To
+ * tell the undo steps the editor makes on its own (see Demo.ownUndoStep), it reads the editor
+ * core's undo state through Editor's protected getCore: without it, no change counts as one.
  * wacSelector is RoosterJS's WAC_IDENTIFY_SELECTOR, for recording what detection saw.
  */
 function installObservers(options) {
     const wacSelector = (options && options.wacSelector) || null;
+    const editorSelector = (options && options.editorSelector) || null;
     const record = { pasteEvents: [], beforePaste: [], contentChanged: [] };
     const has = (root, selector) => {
         try {
@@ -29,8 +32,42 @@ function installObservers(options) {
         });
         return names;
     };
+    // The editor's HTML as content: an image the image-edit plugin is editing sits in a wrapper
+    // span the plugin adds without an undo snapshot (it starts an edit with skipUndoSnapshot
+    // 'SkipAll'), and marks it with the hidden imageState 'isEditing', so the wrapper isn't
+    // content, and here the image stands in for it. Null when no image is being edited.
+    const contentHtml = root => {
+        const images = Array.from(root.querySelectorAll('img'));
+        const editing = images.filter(image => {
+            const hidden = image.__roosterjsHiddenProperty;
+            const wrapper = image.parentElement;
+            return (
+                hidden &&
+                hidden.imageState == 'isEditing' &&
+                wrapper &&
+                wrapper.tagName == 'SPAN' &&
+                !!wrapper.shadowRoot
+            );
+        });
+
+        if (!editing.length) {
+            return null;
+        }
+
+        const copy = root.cloneNode(true);
+        const copies = Array.from(copy.querySelectorAll('img'));
+
+        editing.forEach(image => {
+            const twin = copies[images.indexOf(image)];
+            twin.parentElement.replaceWith(twin);
+        });
+        return copy.innerHTML;
+    };
+    // The editor's content when it last took an undo snapshot (see contentHtml).
+    let snapshotHtml = null;
 
     window.__rooster = record;
+    window.__roosterContentHtml = contentHtml;
     document.addEventListener(
         'paste',
         event => {
@@ -73,8 +110,24 @@ function installObservers(options) {
                     additionalFormatParsers: namesOf(option.additionalFormatParsers),
                     additionalAllowedTags: (option.additionalAllowedTags || []).slice(),
                 });
+            } else if (event.eventType == 'beforeAddUndoSnapshot') {
+                const root = editorSelector && document.querySelector(editorSelector);
+                snapshotHtml = root ? contentHtml(root) || root.innerHTML : null;
             } else if (event.eventType == 'contentChanged') {
-                record.contentChanged.push({ source: event.source || null });
+                const root = editorSelector && document.querySelector(editorSelector);
+                const core = typeof editor.getCore == 'function' ? editor.getCore() : null;
+                // formatContentModel takes an undo snapshot before a change and one after it,
+                // and is nested while it does, unless the change skips undo; then the change is
+                // an undo step of its own, between the content before it and after it.
+                const ownUndoStep =
+                    !event.skipUndo && !!core && !!core.undo && core.undo.isNested === true;
+
+                record.contentChanged.push({
+                    source: event.source || null,
+                    ...(ownUndoStep && root && snapshotHtml !== null
+                        ? { before: snapshotHtml, after: contentHtml(root) || root.innerHTML }
+                        : {}),
+                });
             }
         },
     };
@@ -412,6 +465,9 @@ function readEditorState({ selector, styleProps, liveModel }) {
     const state = {
         hasHook: !!editors,
         html: root ? root.innerHTML : null,
+        // The HTML without an image edit's wrapper, when an image is being edited (see
+        // installObservers).
+        contentHtml: root && window.__roosterContentHtml ? window.__roosterContentHtml(root) : null,
         text: root ? root.innerText : null,
         model: editor
             ? JSON.parse(JSON.stringify(editor.getContentModelCopy('disconnected')))
@@ -658,7 +714,10 @@ function probeChecks({ selector, checks }) {
             if (at < 0) {
                 return { style: {}, pieceMissing: true, shownText: text.slice(0, 120) };
             }
-            chars.slice(at, at + wanted.length).forEach(char => {
+            // chars holds a character to an entry, and an emoji is one character but two UTF-16
+            // units of text, so count characters to find the piece in chars.
+            const start = Array.from(text.slice(0, at)).length;
+            chars.slice(start, start + Array.from(wanted).length).forEach(char => {
                 if (char.node && char.ch != ' ' && !runs.includes(char.node)) {
                     runs.push(char.node);
                 }

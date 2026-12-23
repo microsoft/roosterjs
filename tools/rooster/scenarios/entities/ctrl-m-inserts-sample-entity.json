@@ -1,0 +1,4 @@
+{
+    "about": "Click in the empty editor and press Ctrl+M, the demo's SampleEntity shortcut. It inserts a read-only block entity (Count: 0 and a Test entity button) after the caret's line, adds an empty line after it, and leaves the caret on the line above.",
+    "steps": [{ "click": { "selector": "#RoosterJsContentDiv" } }, { "key": "Control+m" }]
+}
