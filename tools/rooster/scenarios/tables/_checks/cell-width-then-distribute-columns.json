@@ -1,5 +1,5 @@
 {
-    "about": "After A1 is set to 200 px wide, Distribute columns with the caret in a cell makes both columns 160 px, keeping the table's 320 px (distributeTableSizeTest.ts 'distributes all columns for a caret in a cell').",
+    "about": "After A1 is set to 200 px wide, editTable's Distribute columns with the caret in a cell makes both columns 160 px, keeping the table's 320 px (editTableDistributionTest.ts 'distributes all columns for a caret in a cell').",
     "checks": [
         {
             "id": "first-column-160",

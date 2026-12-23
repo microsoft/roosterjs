@@ -49,5 +49,8 @@
         },
         { "id": "one-undo-takes-the-quote-back", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "quoted-text-is-gray": ".claude/skills/verify-roosterjs/features/block-styles.md#driving-it-with-rooster"
+    }
 }

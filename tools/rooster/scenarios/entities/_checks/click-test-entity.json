@@ -1,0 +1,21 @@
+{
+    "about": "The button's count is the demo sample's own behavior, so those checks are assumptions. Undoing to a snapshot with an entity state fires contentChanged with that state (restoreUndoSnapshotTest.ts 'restore snapshot, with entity states'), and the editor passes it to the entity's plugin as updateEntityState (EntityPluginTest.ts 'With content state'); the sample then shows the count from it, Count: 0 again.",
+    "checks": [
+        {
+            "id": "count-goes-up",
+            "kind": "text",
+            "basis": "assumption",
+            "selector": "._EType_SampleEntity span",
+            "expect": { "equals": "Count: 1" }
+        },
+        {
+            "id": "count-kept-on-the-entity",
+            "kind": "dom",
+            "basis": "assumption",
+            "selector": "._EType_SampleEntity",
+            "expect": { "attributes": { "data-editing-info": "{\"count\":1}" } }
+        },
+        { "id": "one-undo-puts-count-0-back", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

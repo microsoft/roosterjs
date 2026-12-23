@@ -67,5 +67,8 @@
         },
         { "id": "one-undo-takes-heading-6-back", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "heading-1-larger-than-body": ".claude/skills/verify-roosterjs/features/block-styles.md#driving-it-with-rooster"
+    }
 }

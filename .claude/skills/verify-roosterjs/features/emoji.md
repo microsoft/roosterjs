@@ -63,17 +63,10 @@ Scenarios ([`tools/rooster/scenarios/emoji/`](../../../../tools/rooster/scenario
 -   `colon-after-an-emoji-then-enter`: types `Hi ❤:heart`, with the heart typed as text, then presses Enter.
 -   `emoji-option-off-then-enter`: clears Emoji in Editor Options first, then types `Hi :` and presses Enter.
 
-Like the tables scenarios, they aren't in the default `diff`, which plays `tools/rooster/samples/`. For any change to the emoji picker, compare them. For now, `diff` stops on the five that leave an emoji outside the Basic Multilingual Plane in the editor (see Gotchas), so copy the other seven to a folder under `.personal/`, such as `.personal/emoji-diff/`, and compare that folder:
+Like the tables scenarios, they aren't in the default `diff`, which plays `tools/rooster/samples/`. For any change to the emoji picker, compare them:
 
 ```
-yarn rooster diff --base <merge-base> --candidate <head> --samples .personal/emoji-diff
-```
-
-Then `run` each of the five on both builds, each into a new or empty `--out` folder, and compare the two runs' `editor.html` and `content-model.json`:
-
-```
-yarn rooster run --sample tools/rooster/scenarios/emoji/<scenario>.json --checks tools/rooster/scenarios/emoji/_checks/<scenario>.json --sha <merge-base> --out .personal/emoji-base/<scenario>
-yarn rooster run --sample tools/rooster/scenarios/emoji/<scenario>.json --checks tools/rooster/scenarios/emoji/_checks/<scenario>.json --sha <head> --out .personal/emoji-head/<scenario>
+yarn rooster diff --base <merge-base> --candidate <head> --samples tools/rooster/scenarios/emoji
 ```
 
 The popup is outside the editor, and checks only read inside it (see Gotchas), so the checks read what a pick or a key leaves in the editor: `text` for the editor's text, `model` with a `where` such as `{ "blockType": "Paragraph" }` and a `count` for whether Enter started a new line, `undo`, and `noPageErrors`. There's no kept case for emoji.
@@ -88,7 +81,7 @@ yarn rooster verify --sample tools/rooster/scenarios/emoji/pick-with-enter.json 
 
 Both builds also kept the house rules: no page errors, and one Ctrl+Z undid the last change.
 
-On `3dafc3a`, with the same browser and harness tree, all 12 scenarios passed their checks in `_checks/` (`run --sample <scenario> --checks _checks/<scenario>.json --sha 3dafc3a`), and every one kept the house rules. Three of them hold a question for maintainers in a second checks file, whose basis is an assumption and which fails on master on purpose: `colon-then-enter-common-emoji.json`, `type-past-a-space-then-enter-new-line.json`, and `colon-after-an-emoji-then-enter-picks.json` (see Gotchas). The second one passes on `bce78de`, before #3420. `diff` of `3dafc3a` against itself found no differences in the seven scenarios it can compare. It stops on the other five (see Gotchas), but it saves each side's HTML, text, Content Model, and styles first, and for those five, both sides' files were identical.
+On `3dafc3a`, with the same browser and harness tree, all 12 scenarios passed their checks in `_checks/` (`run --sample <scenario> --checks _checks/<scenario>.json --sha 3dafc3a`), and every one kept the house rules. Three of them hold a question for maintainers in a second checks file, whose basis is an assumption and which fails on master on purpose: `colon-then-enter-common-emoji.json`, `type-past-a-space-then-enter-new-line.json`, and `colon-after-an-emoji-then-enter-picks.json` (see Gotchas). The second one passes on `bce78de`, before #3420. `diff` of `265593d` against itself finds no differences in all 12.
 
 For what the scenarios don't cover yet, such as typing in the full picker's search box or its family tabs, use the demo by hand, and take a full-page screenshot to show the popup.
 
@@ -130,6 +123,5 @@ Needs maintainer confirmation:
 -   Editor Options steps come first in a scenario, since each option click recreates the editor. The plugin checkboxes have ids, such as `#emoji` and `#customReplace`, under a Plugins section that starts closed; open it with `{ "click": { "text": "Plugins", "nth": 0 } }`. `play` reloads the demo, which brings back the default options.
 -   Backspace right after a pick is itself an undo. One more Ctrl+Z right after it goes further back than the Backspace, so rooster's undo check would fail on a correct build. `backspace-after-pick` ends with an Enter for that reason.
 -   Enter on More opens the full picker without changing the editor (after `Hi :sm there`, More is all the quick picker holds), and when its search box has text, the focus moves into it. So a scenario that ends there has nothing for the undo check to undo but the typing before it, and the check works only because rooster's `undo` focuses the editor before it presses Ctrl+Z; a person would have to click in the editor, which closes the picker.
--   `yarn rooster diff` stops on a scenario that leaves an emoji outside the Basic Multilingual Plane in the editor, which is most emoji, such as 💛 or 😊; ❤ (U+2764) is inside it. Its text comparison (`diffTextRuns` in `tools/rooster/lib/diff.js`) counts a word's UTF-16 units but stores its characters by code point, so it reads past the word and throws `TypeError: Cannot read properties of undefined (reading 'run')`. Then it doesn't exit: it waits with both browsers open, so stop it with Ctrl+C, or from a script, by its process id. Five scenarios here do that: `arrow-right-then-enter`, `click-an-emoji`, `more-then-click-an-emoji`, `colon-paren-shortcut`, and `colon-then-enter`. Until rooster handles it, compare the other seven with `diff` and those five with `run`, as [Driving it with rooster](#driving-it-with-rooster) shows; `diff` also saves each side's evidence before it stops, so their files can be compared directly. `run` and `verify` aren't affected.
 -   The steps ran on Windows, and macOS isn't checked. On a Mac, Playwright 1.65.1 sends some keys to Edge and Chrome with a Mac editing command: its `macEditingCommands`, minus any `insert…` command (`chromium/crInput.ts`). For the keys these scenarios press, that's Right as `moveRight`, Backspace as `deleteBackward`, and Escape as `cancelOperation`; Enter gets none. What the picker does with those there isn't checked.
 -   A headless browser has its own clipboard, so `yarn rooster` doesn't touch yours. With `--headed`, the browser uses the system clipboard.

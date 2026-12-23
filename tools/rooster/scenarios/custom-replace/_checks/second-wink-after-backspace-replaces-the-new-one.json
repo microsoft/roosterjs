@@ -9,5 +9,8 @@
         },
         { "id": "one-undo-removes-the-last-word", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "failsOnPurpose": {
+        "new-wink-becomes-emoji": ".claude/skills/verify-roosterjs/features/custom-replace.md#gotchas"
+    }
 }
