@@ -70,7 +70,7 @@ Code roots: `plugins/` = `packages/roosterjs-content-model-plugins/lib/`, `core/
 
 -   🟢 [paragraph-layout](paragraph-layout.md), 13 scenarios and two past fixes caught: Alignment, LTR or RTL direction, indent and outdent, line spacing, and space before and after. `api/block/`.
 -   🟢 [block-styles](block-styles.md), 14 scenarios and two past fixes caught: Headings, block quote, and code, and what Enter and Backspace do at a heading's or a quote's edges. `api/block/`, `api/segment/toggleCode.ts`, `plugins/edit/deleteSteps/deleteEmptyQuote.ts`.
--   🟢 [lists](lists.md), 15 scenarios and four past fixes caught: Bulleted and numbered lists, list styles, list level, and start number. `api/list/`.
+-   🟢 [lists](lists.md), 17 scenarios and four past fixes caught: Bulleted and numbered lists, list styles, list level, and start number. `api/list/`.
 
 ### Links, images, tables, and other inserted content
 
