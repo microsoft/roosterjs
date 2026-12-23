@@ -27,12 +27,13 @@ import type {
  * @param model the model document
  * @param listType the list type OL | UL
  * @param removeMargins true to remove margins, false to keep margins @default false
- * @returns False when no blocks are selected
+ * @param toggle true to turn the list off when all selected blocks already match, false to leave matching items unchanged @default true
  */
 export function setListType(
     model: ReadonlyContentModelDocument,
     listType: 'OL' | 'UL',
-    removeMargins: boolean = false
+    removeMargins: boolean = false,
+    toggle: boolean = true
 ) {
     splitSelectedParagraphByBr(model);
 
@@ -41,17 +42,23 @@ export function setListType(
         ['ListItem'],
         [] // Set stop types to be empty so we can find list items even cross the boundary of table, then we can always operation on the list item if any
     );
-    const shouldRemoveListLevel = paragraphOrListItems.every(({ block }) =>
-        isInExpectedType(block, listType)
+    const alreadyInExpectedType = paragraphOrListItems.every(({ block }) =>
+        isBlockGroupOfType<ReadonlyContentModelListItem>(block, 'ListItem')
+            ? block.levels[block.levels.length - 1]?.listType == listType
+            : shouldIgnoreBlock(block)
     );
     let existingListItems: ReadonlyContentModelListItem[] = [];
 
     paragraphOrListItems.forEach(({ block, parent }, itemIndex) => {
         if (isBlockGroupOfType<ReadonlyContentModelListItem>(block, 'ListItem')) {
+            if (!toggle && block.levels[block.levels.length - 1]?.listType == listType) {
+                return;
+            }
+
             const mutableBlock = mutateBlock(block);
             const level = mutableBlock.levels.pop();
 
-            if (!shouldRemoveListLevel && level) {
+            if (!alreadyInExpectedType && level) {
                 level.listType = listType;
 
                 updateListMetadata(level, metadata =>
@@ -65,7 +72,7 @@ export function setListType(
                 setParagraphNotImplicit(block.blocks[0]);
             }
 
-            if (shouldRemoveListLevel) {
+            if (alreadyInExpectedType) {
                 // if the list item has margins or textAlign, we need to apply them to the block to preserve the indention and alignment
                 block.blocks.forEach(x => {
                     copyFormat<ContentModelBlockFormat>(x.format, block.format, ListFormats);
@@ -162,16 +169,6 @@ export function setListType(
     normalizeContentModel(model);
 
     return paragraphOrListItems.length > 0;
-}
-
-/**
- * @internal
- * Check whether a block matches the requested list type or should be ignored.
- */
-export function isInExpectedType(block: ReadonlyContentModelBlock, listType: 'OL' | 'UL') {
-    return isBlockGroupOfType<ReadonlyContentModelListItem>(block, 'ListItem')
-        ? block.levels[block.levels.length - 1]?.listType == listType
-        : shouldIgnoreBlock(block);
 }
 
 /**
