@@ -1,0 +1,63 @@
+name: API compatibility
+
+on:
+    pull_request:
+        branches:
+            - master
+            - release
+    merge_group:
+
+permissions:
+    contents: read
+
+jobs:
+    api-compatibility:
+        name: API compatibility
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        steps:
+            - name: Checkout proposed merge
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            - name: Set Node version
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: '24'
+
+            - name: Install dependencies
+              run: yarn --frozen-lockfile
+
+            - name: Test compatibility rules
+              run: xvfb-run --auto-servernum yarn test:fast --testPathPattern=weeklyReleaseTest
+
+            - name: Snapshot target branch API
+              env:
+                  BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  git worktree add --detach "$RUNNER_TEMP/api-baseline" "$BASE_SHA"
+                  ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/api-baseline/node_modules"
+                  node tools/weeklyRelease.js snapshot "$RUNNER_TEMP/api-baseline" "$RUNNER_TEMP/api-baseline.json"
+
+            - name: Check public API and version policy
+              run: node tools/weeklyRelease.js check "$RUNNER_TEMP/api-baseline.json" "$RUNNER_TEMP/api-compatibility.md"
+
+            - name: Report compatibility results
+              if: always()
+              shell: bash
+              run: |
+                  if [ -f "$RUNNER_TEMP/api-compatibility.md" ]; then
+                    cat "$RUNNER_TEMP/api-compatibility.md" >> "$GITHUB_STEP_SUMMARY"
+                  fi
+
+            - name: Remove baseline worktree
+              if: always()
+              shell: bash
+              run: |
+                  if [ -d "$RUNNER_TEMP/api-baseline" ]; then
+                    git worktree remove --force "$RUNNER_TEMP/api-baseline"
+                  fi

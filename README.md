@@ -18,6 +18,76 @@ To view the demo site, please click the link below:
 
 Please see [here](https://github.com/microsoft/roosterjs/wiki/RoosterJs-9).
 
+## Weekly release preparation
+
+The [weekly release workflow](.github/workflows/weekly-release.yml) runs on Fridays at
+09:00 Seattle time (`America/Los_Angeles`, automatically adjusting for daylight saving time),
+or manually from `master`. Scheduled runs may be delayed.
+It creates a preparation branch from `release`, merges `master`, recommends versions in
+[versions.json](versions.json), runs build/lint/tests, and opens a draft PR targeting `release`.
+An existing preparation PR prevents another one from being created. Merge conflicts,
+unsupported release versions, and per-package version overrides require manual preparation.
+
+Recommendations use TypeScript assignability to compare public package entry-point exports
+and their referenced types. Compatible public API changes suggest minor; implementation-only
+changes suggest patch. Non-public exports and functions marked `@internal` are excluded,
+as are members marked `@internal`. Adding optional parameters and widening accepted input
+types are normally compatible. Exported types are checked in both directions because callers
+can both consume and implement them. The main group's bump propagates to dependent groups.
+Static checks cannot prove behavioral compatibility and may conservatively flag complex
+generics, overloads, or nominal types. Reviewers must check the evidence and adjust versions
+on the preparation branch before merging. Versions start from `release`, not development placeholders.
+Groups at `0.0.0` remain unpublished. Merging triggers the existing publish workflow;
+preparation never publishes or merges automatically.
+
+### Compatibility merge gate
+
+The [API compatibility workflow](.github/workflows/api-compatibility.yml) checks PRs targeting
+`master` or `release`, and merge-queue groups, against the target-branch baseline. Weekly
+preparation repeats the check against `release`. Unapproved public API breaks and numeric
+major-version increases fail the check. This policy also checks unpublished groups.
+The workflow never automatically selects a major version.
+
+To accept a specific break as minor, inspect the failed run's API compatibility summary,
+then add its SHA-256 exception id and the review rationale to
+[api-compatibility-exceptions.json](.github/api-compatibility-exceptions.json):
+
+```json
+[
+    {
+        "id": "<64-character id from the failed check>",
+        "reason": "Explain why this exact compatibility break is acceptable as a minor release."
+    }
+]
+```
+
+Exceptions match the API name and its before/after declaration evidence, including referenced
+types. Further changes invalidate the exception. Keep accepted records until the affected
+changes have shipped: the weekly check compares against `release`, not just the previous PR.
+If cumulative changes produce different evidence, review and accept that comparison separately.
+Marking a formerly public API `@internal` does not silently approve its removal.
+
+Repository administrators must make **API compatibility** a required status check for
+`master` and `release`, require maintainer approvals, dismiss stale approvals on new commits,
+and prevent unreviewed direct pushes/bypasses. Protect the exception file, compatibility tools,
+and workflow through CODEOWNERS with required code-owner approval. Exception records alone
+are not proof of approval; repository review rules enforce the human-review requirement.
+Actions block merging, not local commits. These repository settings are not configured by
+this code change. Actual major releases require a separate, deliberately reviewed change to
+this policy and workflow; there is no major-release bypass flag.
+
+For local investigation (from the repository root, with dependencies available in both trees):
+
+```text
+node tools/weeklyRelease.js snapshot <baseline-worktree> <baseline.json>
+node tools/weeklyRelease.js check <baseline.json> <report.md>
+```
+
+Enable Actions to create pull requests in repository settings (organization policy must
+also permit this). PR workflows triggered by `GITHUB_TOKEN` may require approval to run.
+This workflow can also exist on `release`: its schedule runs only from the default branch,
+and its job guard prevents manual execution from branches other than `master`.
+
 ## Features
 
 ### Packages
