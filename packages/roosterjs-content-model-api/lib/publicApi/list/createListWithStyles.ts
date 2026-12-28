@@ -1,4 +1,4 @@
-import { setListType } from '../../modelApi/list/setListType';
+import { ensureListType } from '../../modelApi/list/setListType';
 import { setModelListStyle } from '../../modelApi/list/setModelListStyle';
 import type { IEditor, ListMetadataFormat } from 'roosterjs-content-model-types';
 
@@ -22,7 +22,7 @@ export function createListWithStyles(
         (model, context) => {
             context.newPendingFormat = 'preserve';
 
-            const result = setListType(model, listType, removeMargins, false /*toggle*/);
+            const result = ensureListType(model, listType, removeMargins);
 
             setModelListStyle(model, { applyListStyleFromLevel: false, ...style });
 

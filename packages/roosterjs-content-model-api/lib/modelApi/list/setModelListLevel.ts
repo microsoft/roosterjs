@@ -1,14 +1,17 @@
 import { findListItemsInSameThread } from './findListItemsInSameThread';
 import { getListAnnounceData } from './getListAnnounceData';
-import { setListType, shouldIgnoreBlock } from './setListType';
-import { splitSelectedParagraphByBr } from '../block/splitSelectedParagraphByBr';
+import {
+    isInExpectedType,
+    setApplyListStyleFromLevel,
+    setListType,
+    splitAndGetSelectedBlocks,
+} from './setListType';
 import {
     createListLevel,
     getOperationalBlocks,
     isBlockGroupOfType,
     mutateBlock,
     normalizeContentModel,
-    updateListMetadata,
 } from 'roosterjs-content-model-dom';
 import type {
     ContentModelListLevel,
@@ -33,13 +36,7 @@ export function setModelListLevel(
     level: number,
     context?: FormatContentModelContext
 ): boolean {
-    splitSelectedParagraphByBr(model);
-
-    const paragraphOrListItems = getOperationalBlocks<ReadonlyContentModelListItem>(
-        model,
-        ['ListItem'],
-        []
-    );
+    const paragraphOrListItems = splitAndGetSelectedBlocks(model);
 
     if (paragraphOrListItems.length == 0) {
         return false;
@@ -49,9 +46,7 @@ export function setModelListLevel(
         isBlockGroupOfType<ReadonlyContentModelListItem>(block, 'ListItem')
     );
     const alreadyInExpectedType = paragraphOrListItems.every(({ block }) =>
-        isBlockGroupOfType<ReadonlyContentModelListItem>(block, 'ListItem')
-            ? block.levels[block.levels.length - 1]?.listType == listType
-            : shouldIgnoreBlock(block)
+        isInExpectedType(block, listType)
     );
 
     // setListType toggles lists off when all selected items are already in the expected type,
@@ -126,12 +121,4 @@ export function setModelListLevel(
     normalizeContentModel(model);
 
     return true;
-}
-
-function setApplyListStyleFromLevel(level: ContentModelListLevel) {
-    updateListMetadata(level, metadata =>
-        Object.assign({}, metadata, {
-            applyListStyleFromLevel: true,
-        })
-    );
 }
