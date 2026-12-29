@@ -100,7 +100,7 @@ yarn rooster verify --sample tools/rooster/scenarios/lists/auto-direction-first-
 
 Each scenario's checks failed on the commit before the fix, for the reason the fix names, and passed on the fix:
 
--   Tab and Shift+Tab draw a moved item again (`2ee2af3` → `410cb50`), proven on 2026-12-29 with the same browser and harness tree `c2e36d7`: in `tab-after-dash-style`, Tab moves Two a level deeper on both builds, but the base still draws its bullet as One's dash, and the fix draws that level's circle.
+-   #3654 (`2ee2af3` → `410cb50`), proven on 2026-12-29 with the same browser and harness tree `c2e36d7`: in `tab-after-dash-style`, Tab moves Two a level deeper on both builds, but the base still draws its bullet as One's dash, and the fix draws that level's circle.
 -   #3521 (`7258b30` → `b560b8e`): in `pasted-italic-underline-items`, the base pastes both items plain, numbers included, and the fix shows Italic item and its number in italic and Underlined item's text underlined.
 -   #3513 (`8ed7149` → `bcec193`): in `auto-direction-first-item`, the Hebrew in item 2 turns the base's whole list right to left, One included, and the fix keeps the list left to right, as its first item is.
 -   #3282 (`85e2357` → `a190117`): in `bullets-then-enter`, the base splits the list in three after the new item, and the second Enter repeats Three: One and Two, then Three, then Three again with the empty item. The fix keeps one list of four items. #3280 reported it.
