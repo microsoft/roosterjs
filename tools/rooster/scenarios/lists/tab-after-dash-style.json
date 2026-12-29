@@ -1,0 +1,15 @@
+{
+    "about": "Click Bulleted list on the Paragraph tab, type two items, then pick Set unordered list style, Dash. Press Home, then Tab at the start of Two. Two nests a level deeper and shows that level's circle, while One keeps its dash.",
+    "steps": [
+        { "click": { "label": "Paragraph" } },
+        { "click": { "selector": "#RoosterJsContentDiv" } },
+        { "click": { "label": "Bulleted list" } },
+        { "type": "One" },
+        { "key": "Enter" },
+        { "type": "Two" },
+        { "click": { "label": "Set unordered list style" } },
+        { "click": { "text": "Dash" } },
+        { "key": "Home" },
+        { "key": "Tab" }
+    ]
+}
