@@ -2,9 +2,17 @@ import * as addParserF from '../../../lib/paste/utils/addParser';
 import * as getDocumentSourceF from '../../../lib/paste/pasteSourceValidations/getDocumentSource';
 import * as ppt from '../../../lib/paste/PowerPoint/processPastedContentFromPowerPoint';
 import * as setProcessorF from '../../../lib/paste/utils/setProcessor';
-import { expectEqual, initEditor } from './testUtils';
 import { IEditor } from 'roosterjs-content-model-types';
 import { paste } from 'roosterjs-content-model-core';
+import {
+    createBeforePastePlugin,
+    expectEqual,
+    getNodeNamesOwnedBy,
+    getTextAndImageSegments,
+    GIF_DATA_URI,
+    initEditor,
+    PNG_DATA_URI,
+} from './testUtils';
 import {
     pptClipboardContent1,
     pptClipboardContent2,
@@ -3076,5 +3084,47 @@ describe('PowerPoint', () => {
                 format: {},
             });
         }
+    });
+});
+
+describe('PowerPoint fragment document', () => {
+    const ID = 'PowerPointFragmentDocument';
+    let editor: IEditor = undefined!;
+    let nodesInEditorDocument: string[][];
+
+    beforeEach(() => {
+        nodesInEditorDocument = [];
+        editor = initEditor(ID, [
+            createBeforePastePlugin(event => {
+                nodesInEditorDocument.push(
+                    getNodeNamesOwnedBy(event.fragment, editor.getDocument())
+                );
+            }),
+        ]);
+        spyOn(ppt, 'processPastedContentFromPowerPoint').and.callThrough();
+    });
+
+    afterEach(() => {
+        editor.dispose();
+        document.getElementById(ID)?.remove();
+    });
+
+    it('Move the HTML of a paste with image and no text into the parsed document', () => {
+        paste(editor, {
+            types: ['image/png', 'text/html'],
+            text: '',
+            image: new File([], 'image.png', { type: 'image/png' }),
+            files: [],
+            rawHtml: `<html><head><meta name=ProgId content=PowerPoint.Slide></head><body><!--StartFragment--><div><img src="${GIF_DATA_URI}"><span>Slide text</span></div><!--EndFragment--></body></html>`,
+            customValues: {},
+            imageDataUri: PNG_DATA_URI,
+        });
+
+        expect(ppt.processPastedContentFromPowerPoint).toHaveBeenCalledTimes(1);
+        expect(nodesInEditorDocument).toEqual([[]]);
+        expect(getTextAndImageSegments(editor.getContentModelCopy('connected'))).toEqual([
+            'Image:' + GIF_DATA_URI,
+            'Text:Slide text',
+        ]);
     });
 });

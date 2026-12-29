@@ -4,7 +4,8 @@ import { textToFragment } from '../textToFragment';
 
 /**
  * Create a document fragment from clipboard content using the specified paste type
- * @param document The document used to create the fragment
+ * @param document The document used to create the fragment for image or plain text content.
+ * The fragment for HTML content is created from the owner document of root instead
  * @param clipboardData The clipboard data to convert
  * @param pasteType The paste type that determines which clipboard content to use
  * @param root The optional root element containing the parsed HTML content
@@ -33,7 +34,11 @@ export function createPasteFragment(
         img.src = imageDataUri;
         fragment.appendChild(img);
     } else if (pasteType != 'asPlainText' && root) {
-        moveChildNodes(fragment, root);
+        const htmlFragment = root.ownerDocument.createDocumentFragment();
+
+        moveChildNodes(htmlFragment, root);
+
+        return htmlFragment;
     } else if (text) {
         return textToFragment(text, document);
     }
