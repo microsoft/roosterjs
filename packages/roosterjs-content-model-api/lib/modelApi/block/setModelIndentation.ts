@@ -68,6 +68,10 @@ export function setModelIndentation(
                 }
                 //if block has only one level, there is not need to check if it is multilevel selection
             } else if (block.levels.length == 1 || !isMultilevelSelection(model, block, parent)) {
+                // The list item moves to another level, so clear its cached elements: a reused <li> would keep
+                // the list style type of the level it left, such as a Dash bullet or a custom marker
+                mutateBlock(block);
+
                 if (isIndent) {
                     const threadIdx = thread.indexOf(block);
                     const previousItem = thread[threadIdx - 1];

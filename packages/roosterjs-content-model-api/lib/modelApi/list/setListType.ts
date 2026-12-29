@@ -17,6 +17,7 @@ import {
 import type {
     ContentModelBlockFormat,
     ContentModelListLevel,
+    ListMetadataFormat,
     ReadonlyContentModelBlock,
     ReadonlyContentModelBlockGroup,
     ReadonlyContentModelDocument,
@@ -99,15 +100,20 @@ export function isInExpectedType(block: ReadonlyContentModelBlock, listType: 'OL
 
 /**
  * @internal
- * Let the given list level use the default list style of its depth
+ * Let the given list level use the default list style of its depth, and remove its custom marker if any,
+ * since a custom marker is chosen for a list type and should not survive a change of the list type
  * @param level The list level to update
  */
 export function setApplyListStyleFromLevel(level: ContentModelListLevel) {
-    updateListMetadata(level, metadata =>
-        Object.assign({}, metadata, {
+    updateListMetadata(level, metadata => {
+        const result: ListMetadataFormat = Object.assign({}, metadata, {
             applyListStyleFromLevel: true,
-        })
-    );
+        });
+
+        delete result.customMarkerStyle;
+
+        return result;
+    });
 }
 
 function updateBlocks(

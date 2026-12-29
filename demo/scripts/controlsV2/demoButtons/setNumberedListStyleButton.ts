@@ -1,5 +1,7 @@
+import { applyCustomMarker, CustomMarkerKey } from './customListMarker';
 import { NumberingListType } from 'roosterjs-content-model-dom';
 import { setListWithStyles } from 'roosterjs-content-model-api';
+import type { CustomMarkerStringKey } from './customListMarker';
 import type { RibbonButton } from 'roosterjs-react';
 
 const dropDownMenuItems = {
@@ -23,19 +25,26 @@ const dropDownMenuItems = {
     [NumberingListType.UpperRomanParenthesis]: 'UpperRomanParenthesis',
     [NumberingListType.UpperRomanDoubleParenthesis]: 'UpperRomanDoubleParenthesis',
     [NumberingListType.UpperRomanDash]: 'UpperRomanDash',
+    [CustomMarkerKey]: 'Set custom marker',
 };
 
-export const setNumberedListStyleButton: RibbonButton<'ribbonButtonNumberedListStyle'> = {
+export const setNumberedListStyleButton: RibbonButton<
+    'ribbonButtonNumberedListStyle' | CustomMarkerStringKey
+> = {
     key: 'ribbonButtonNumberedListStyle',
     dropDownMenu: { items: dropDownMenuItems },
     unlocalizedText: 'Set ordered list style',
     iconName: 'NumberedList',
-    onClick: (editor, key) => {
-        setListWithStyles(
-            editor,
-            'OL',
-            { orderedStyleType: parseInt(key) },
-            true /*removeMargins*/
-        );
+    onClick: (editor, key, strings, uiUtilities) => {
+        if (key == CustomMarkerKey) {
+            applyCustomMarker(editor, 'OL', strings, uiUtilities);
+        } else {
+            setListWithStyles(
+                editor,
+                'OL',
+                { orderedStyleType: parseInt(key) },
+                true /*removeMargins*/
+            );
+        }
     },
 };

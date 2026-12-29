@@ -1260,6 +1260,45 @@ describe('indent', () => {
         expect(splitSelectedParagraphByBrSpy).toHaveBeenCalledWith(model);
         expect(normalizeContentModelSpy).toHaveBeenCalled();
     });
+
+    it('Indent list item, clear its cached elements so it is rendered with the style of its new level', () => {
+        const mockedCachedElement = 'CACHE' as any;
+        const dash = { editingInfo: JSON.stringify({ unorderedStyleType: 2 }) };
+        const group = createContentModelDocument();
+        const para1 = createParagraph();
+        const para2 = createParagraph();
+        const text1 = createText('test1');
+        const text2 = createText('test2');
+        const listItem1 = createListItem([createListLevel('UL', {}, dash)]);
+        const listItem2 = createListItem([createListLevel('UL', {}, dash)]);
+
+        para1.segments.push(text1);
+        para2.segments.push(text2);
+        listItem1.blocks.push(para1);
+        listItem2.blocks.push(para2);
+        group.blocks.push(listItem1, listItem2);
+
+        listItem1.cachedElement = mockedCachedElement;
+        listItem1.levels[0].cachedElement = mockedCachedElement;
+        listItem2.cachedElement = mockedCachedElement;
+        listItem2.levels[0].cachedElement = mockedCachedElement;
+        text2.isSelected = true;
+
+        const result = setModelIndentation(group, 'indent');
+
+        expect(result).toBeTrue();
+        expect(listItem1.cachedElement).toBe(mockedCachedElement);
+        expect(listItem1.levels[0].cachedElement).toBe(mockedCachedElement);
+        expect(listItem2.cachedElement).toBeUndefined();
+        expect(listItem2.levels).toEqual([
+            { listType: 'UL', format: {}, dataset: dash },
+            {
+                listType: 'UL',
+                format: {},
+                dataset: { editingInfo: JSON.stringify({ applyListStyleFromLevel: true }) },
+            },
+        ]);
+    });
 });
 
 describe('outdent', () => {
@@ -1677,6 +1716,43 @@ describe('outdent', () => {
         expect(splitSelectedParagraphByBrSpy).toHaveBeenCalledTimes(1);
         expect(splitSelectedParagraphByBrSpy).toHaveBeenCalledWith(group);
         expect(normalizeContentModelSpy).toHaveBeenCalled();
+    });
+
+    it('Outdent list item, clear its cached elements so it is rendered with the style of its new level', () => {
+        const mockedCachedElement = 'CACHE' as any;
+        const fromLevel = { editingInfo: JSON.stringify({ applyListStyleFromLevel: true }) };
+        const dash = { editingInfo: JSON.stringify({ unorderedStyleType: 2 }) };
+        const group = createContentModelDocument();
+        const para1 = createParagraph();
+        const para2 = createParagraph();
+        const text1 = createText('test1');
+        const text2 = createText('test2');
+        const listItem1 = createListItem([createListLevel('UL', {}, fromLevel)]);
+        const listItem2 = createListItem([
+            createListLevel('UL', {}, fromLevel),
+            createListLevel('UL', {}, dash),
+        ]);
+
+        para1.segments.push(text1);
+        para2.segments.push(text2);
+        listItem1.blocks.push(para1);
+        listItem2.blocks.push(para2);
+        group.blocks.push(listItem1, listItem2);
+
+        listItem1.cachedElement = mockedCachedElement;
+        listItem1.levels[0].cachedElement = mockedCachedElement;
+        listItem2.cachedElement = mockedCachedElement;
+        listItem2.levels[0].cachedElement = mockedCachedElement;
+        listItem2.levels[1].cachedElement = mockedCachedElement;
+        text2.isSelected = true;
+
+        const result = setModelIndentation(group, 'outdent');
+
+        expect(result).toBeTrue();
+        expect(listItem1.cachedElement).toBe(mockedCachedElement);
+        expect(listItem1.levels[0].cachedElement).toBe(mockedCachedElement);
+        expect(listItem2.cachedElement).toBeUndefined();
+        expect(listItem2.levels).toEqual([{ listType: 'UL', format: {}, dataset: fromLevel }]);
     });
 
     it('Group with mixed list item, quote and paragraph', () => {

@@ -1,0 +1,25 @@
+{
+    "about": "Set unordered list style, Set custom marker, ★, with the caret in one item, draws ★ in place of every bullet in the list (setListWithStylesTest.ts, custom marker > 'creates a bulleted list with a custom marker from plain text' and 'sets a custom marker on an existing numbered list'; listMetadataApplierTest.ts, listItemMetadataApplier > 'UL has custom marker' and listLevelMetadataApplier > 'UL custom marker removes the list style type of the level').",
+    "checks": [
+        {
+            "id": "star-markers",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "UL", "text": "One", "markerText": "★" },
+                    { "level": 1, "listType": "UL", "text": "Two", "markerText": "★" }
+                ]
+            }
+        },
+        {
+            "id": "item-style-is-the-star",
+            "kind": "css",
+            "basis": "map",
+            "selector": "li",
+            "expect": { "listStyleType": "\"★ \"" }
+        },
+        { "id": "one-undo-restores-the-discs", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ]
+}

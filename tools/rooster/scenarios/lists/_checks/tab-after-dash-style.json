@@ -1,0 +1,27 @@
+{
+    "about": "Tab at the start of an item that isn't its list's first nests it a level deeper with the style for its new depth, even when the level it leaves draws its style on each item, as Dash does: Two shows a circle, and One keeps its dash. Before the fix, Two kept the dash it was last drawn with (setModelIndentationTest.ts 'Indent list item, clear its cached elements so it is rendered with the style of its new level'; getAutoListStyleTypeTest.ts 'ul, no styleType, has auto apply', where the second level is a circle; keyboardTabTest.ts 'tab on the start second item on the list').",
+    "checks": [
+        {
+            "id": "two-deeper-with-a-circle",
+            "kind": "list",
+            "basis": "map",
+            "expect": {
+                "items": [
+                    { "level": 1, "listType": "UL", "text": "One", "markerText": "-" },
+                    { "level": 2, "listType": "UL", "text": "Two", "markerText": "◦" }
+                ]
+            }
+        },
+        {
+            "id": "two-style-is-circle",
+            "kind": "css",
+            "basis": "map",
+            "selector": "li",
+            "text": "Two",
+            "expect": { "listStyleType": "circle" }
+        },
+        { "id": "one-undo-brings-two-back-out", "kind": "undo" },
+        { "id": "no-page-errors", "kind": "noPageErrors" }
+    ],
+    "expectedBaseFailures": ["two-deeper-with-a-circle", "two-style-is-circle"]
+}
