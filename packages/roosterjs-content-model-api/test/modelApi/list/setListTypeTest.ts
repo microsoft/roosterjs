@@ -1,7 +1,7 @@
 import * as normalizeContentModel from 'roosterjs-content-model-dom/lib/modelApi/common/normalizeContentModel';
 import * as splitSelectedParagraphByBrModule from '../../../lib/modelApi/block/splitSelectedParagraphByBr';
 import { ContentModelDocument } from 'roosterjs-content-model-types';
-import { setListType } from '../../../lib/modelApi/list/setListType';
+import { ensureListType, setListType } from '../../../lib/modelApi/list/setListType';
 import { setModelIndentation } from '../../../lib/modelApi/block/setModelIndentation';
 
 import {
@@ -1280,7 +1280,7 @@ describe('indent', () => {
         expect(splitSelectedParagraphByBrSpy).toHaveBeenCalledWith(group);
     });
 
-    it('keeps a matching list item and turns on list for an empty table cell when toggle is false', () => {
+    it('ensureListType keeps a matching list item and turns on list for an empty table cell', () => {
         const group = createContentModelDocument();
         const table = createTable(1);
         const cell1 = createTableCell();
@@ -1304,7 +1304,7 @@ describe('indent', () => {
         table.rows[0].cells.push(cell1, cell2, cell3);
         group.blocks.push(table);
 
-        const result = setListType(group, 'UL', false /*removeMargins*/, false /*toggle*/);
+        const result = ensureListType(group, 'UL');
 
         expect(result).toBeTrue();
         expect(cell1.blocks).toEqual([

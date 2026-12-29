@@ -1,4 +1,4 @@
-import { createListWithStyles } from '../../../lib/publicApi/list/createListWithStyles';
+import { setListWithStyles } from '../../../lib/publicApi/list/setListWithStyles';
 import {
     BulletListType,
     createContentModelDocument,
@@ -17,7 +17,7 @@ import type {
     ListMetadataFormat,
 } from 'roosterjs-content-model-types';
 
-describe('createListWithStyles', () => {
+describe('setListWithStyles', () => {
     // Neighboring items only render as one list when these strings are identical, key order included
     const squareBullets = {
         editingInfo: JSON.stringify({
@@ -60,13 +60,13 @@ describe('createListWithStyles', () => {
         };
         const editor = jasmine.createSpyObj<IEditor>('editor', ['focus', 'formatContentModel']);
         editor.formatContentModel.and.callFake((callback, options) => {
-            expect(options.apiName).toBe('createListWithStyles');
+            expect(options.apiName).toBe('setListWithStyles');
             const result = callback(model, context);
             expect(result).toBe(expectedResult);
             return result;
         });
 
-        createListWithStyles(editor, listType, style, removeMargins);
+        setListWithStyles(editor, listType, style, removeMargins);
 
         expect(editor.focus).toHaveBeenCalledTimes(1);
         expect(editor.formatContentModel).toHaveBeenCalledTimes(1);
