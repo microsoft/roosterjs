@@ -225,6 +225,50 @@ describe('indent', () => {
         expect(splitSelectedParagraphByBrSpy).toHaveBeenCalledWith(group);
     });
 
+    it('Group with single list item selection in a different type clears the custom marker', () => {
+        const group = createContentModelDocument();
+        const para = createParagraph();
+        const text = createText('test');
+        const listItem = createListItem([
+            createListLevel(
+                'UL',
+                {},
+                {
+                    editingInfo:
+                        '{"unorderedStyleType":3,"applyListStyleFromLevel":false,"customMarkerStyle":"★"}',
+                }
+            ),
+        ]);
+
+        para.segments.push(text);
+        listItem.blocks.push(para);
+        group.blocks.push(listItem);
+
+        text.isSelected = true;
+
+        const result = setListType(group, 'OL');
+
+        expect(result).toBeTrue();
+        expect(group.blocks).toEqual([
+            {
+                blockGroupType: 'ListItem',
+                blockType: 'BlockGroup',
+                levels: [
+                    {
+                        listType: 'OL',
+                        format: {},
+                        dataset: {
+                            editingInfo: '{"unorderedStyleType":3,"applyListStyleFromLevel":true}',
+                        },
+                    },
+                ],
+                blocks: [para],
+                formatHolder: { segmentType: 'SelectionMarker', format: {}, isSelected: false },
+                format: {},
+            },
+        ]);
+    });
+
     it('Group with single list item selection in same type', () => {
         const group = createContentModelDocument();
         const para = createParagraph();

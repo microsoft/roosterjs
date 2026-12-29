@@ -374,6 +374,116 @@ describe('listItemMetadataApplier', () => {
         });
     });
 
+    it('UL has custom marker', () => {
+        context.listFormat.nodeStack = [
+            {
+                node: {} as Node,
+                refNode: null,
+            },
+            {
+                node: {} as Node,
+                listType: 'UL',
+                refNode: null,
+            },
+        ];
+
+        listItemMetadataApplier.applierFunction(
+            {
+                customMarkerStyle: '★',
+            },
+            format,
+            context
+        );
+
+        expect(format).toEqual({
+            listStyleType: '"★ "',
+        });
+    });
+
+    it('UL custom marker takes precedence over preset styles', () => {
+        context.listFormat.nodeStack = [
+            {
+                node: {} as Node,
+                refNode: null,
+            },
+            {
+                node: {} as Node,
+                listType: 'UL',
+                refNode: null,
+            },
+        ];
+        format.listStyleType = '"➢ "';
+
+        listItemMetadataApplier.applierFunction(
+            {
+                unorderedStyleType: BulletListType.ShortArrow,
+                applyListStyleFromLevel: true,
+                customMarkerStyle: '★',
+            },
+            format,
+            context
+        );
+
+        expect(format).toEqual({
+            listStyleType: '"★ "',
+        });
+    });
+
+    it('OL custom marker replaces the numbers', () => {
+        context.listFormat.nodeStack = [
+            {
+                node: {} as Node,
+                refNode: null,
+            },
+            {
+                node: {} as Node,
+                listType: 'OL',
+                refNode: null,
+            },
+        ];
+        context.listFormat.threadItemCounts = [3];
+
+        listItemMetadataApplier.applierFunction(
+            {
+                orderedStyleType: NumberingListType.DecimalDoubleParenthesis,
+                applyListStyleFromLevel: false,
+                customMarkerStyle: '✓',
+            },
+            format,
+            context
+        );
+
+        expect(format).toEqual({
+            listStyleType: '"✓ "',
+        });
+    });
+
+    it('Custom marker is escaped as a CSS string', () => {
+        context.listFormat.nodeStack = [
+            {
+                node: {} as Node,
+                refNode: null,
+            },
+            {
+                node: {} as Node,
+                listType: 'UL',
+                refNode: null,
+            },
+        ];
+
+        listItemMetadataApplier.applierFunction(
+            {
+                customMarkerStyle: 'a"b\\c\nd',
+            },
+            format,
+            context
+        );
+
+        expect(format).toEqual({
+            listStyleType: '"a\\"b\\\\c\\a d "',
+        });
+    });
+
     describe('OrderedListStyleValue', () => {
         function runTest(formatNum: number, itemNum: number, result: string) {
             context.listFormat.nodeStack = [
@@ -904,6 +1014,59 @@ describe('listLevelMetadataApplier', () => {
             ],
             currentLevel: 0,
         });
+        expect(format).toEqual({});
+    });
+
+    it('UL custom marker removes the list style type of the level', () => {
+        context.listFormat.nodeStack = [
+            {
+                node: {} as Node,
+                refNode: null,
+            },
+            {
+                node: {} as Node,
+                listType: 'UL',
+                refNode: null,
+            },
+        ];
+        format.listStyleType = 'circle';
+
+        listLevelMetadataApplier.applierFunction(
+            {
+                unorderedStyleType: BulletListType.Circle,
+                customMarkerStyle: '★',
+            },
+            format,
+            context
+        );
+
+        expect(format).toEqual({});
+    });
+
+    it('OL custom marker removes the list style type of the level', () => {
+        context.listFormat.nodeStack = [
+            {
+                node: {} as Node,
+                refNode: null,
+            },
+            {
+                node: {} as Node,
+                listType: 'OL',
+                refNode: null,
+            },
+        ];
+        format.listStyleType = 'lower-roman';
+
+        listLevelMetadataApplier.applierFunction(
+            {
+                orderedStyleType: NumberingListType.LowerRoman,
+                applyListStyleFromLevel: true,
+                customMarkerStyle: '★',
+            },
+            format,
+            context
+        );
+
         expect(format).toEqual({});
     });
 

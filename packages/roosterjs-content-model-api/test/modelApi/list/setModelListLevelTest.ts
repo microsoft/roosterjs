@@ -152,6 +152,26 @@ describe('setModelListLevel', () => {
         expect(levels[1].dataset.editingInfo).toContain('"applyListStyleFromLevel":true');
     });
 
+    it('changing the list type of the last level clears its custom marker', () => {
+        const model = createContentModelDocument();
+        const listItem = createListItemWithLevels(['UL'], 'test', true);
+
+        listItem.levels[0].dataset.editingInfo =
+            '{"unorderedStyleType":3,"applyListStyleFromLevel":false,"customMarkerStyle":"★"}';
+        model.blocks.push(listItem);
+
+        const result = setModelListLevel(model, 'OL', 1);
+
+        expect(result).toBeTrue();
+        expect(getListTypes(model, 0)).toEqual(['OL']);
+
+        const levels = (model.blocks[0] as ContentModelListItem).levels;
+
+        expect(levels[0].dataset.editingInfo).toBe(
+            '{"unorderedStyleType":3,"applyListStyleFromLevel":true}'
+        );
+    });
+
     it('level smaller than 1 removes the list', () => {
         const model = createContentModelDocument();
 

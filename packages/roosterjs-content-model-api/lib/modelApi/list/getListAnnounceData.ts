@@ -27,8 +27,16 @@ export function getListAnnounceData(path: ReadonlyContentModelBlockGroup[]): Ann
         if (!level || level.format.displayForDummyItem) {
             return null;
         } else if (level.listType == 'OL') {
-            const listNumber = getListNumber(path, listItem);
             const metadata = getListMetadata(level);
+
+            if (metadata?.customMarkerStyle) {
+                // A custom marker replaces the numbers, so the item is announced as a bullet
+                return {
+                    defaultStrings: 'announceListItemBullet',
+                };
+            }
+
+            const listNumber = getListNumber(path, listItem);
             const listStyle = getAutoListStyleType(
                 'OL',
                 metadata ?? {},

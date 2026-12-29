@@ -173,4 +173,93 @@ describe('setListWithStyles', () => {
 
         expect(model.blocks).toEqual([listItem('item', 'UL', false), paragraph('plain', false)]);
     });
+
+    describe('custom marker', () => {
+        const starBullets = {
+            editingInfo: JSON.stringify({
+                applyListStyleFromLevel: false,
+                customMarkerStyle: '★',
+            }),
+        };
+
+        it('creates a bulleted list with a custom marker from plain text', () => {
+            const model = createContentModelDocument();
+            model.blocks = [paragraph('selected')];
+
+            apply(model, 'UL', { customMarkerStyle: '★' });
+
+            const item = model.blocks[0] as ContentModelListItem;
+
+            expect(item.levels.length).toBe(1);
+            expect(item.levels[0].listType).toBe('UL');
+            expect(item.levels[0].dataset).toEqual(starBullets);
+            expect(item.blocks).toEqual([paragraph('selected')]);
+        });
+
+        it('sets a custom marker on an existing numbered list', () => {
+            const model = createContentModelDocument();
+            const first = createListItem([createListLevel('OL', {}, upperRomanNumbers)]);
+            const current = createListItem([createListLevel('OL', {}, upperRomanNumbers)]);
+            const content = paragraph('current', false);
+            content.segments.push(createSelectionMarker());
+            first.blocks = [paragraph('first', false)];
+            current.blocks = [content];
+            model.blocks = [first, current];
+
+            apply(model, 'OL', { customMarkerStyle: '★' });
+
+            const expectedDataset = {
+                editingInfo: JSON.stringify({
+                    applyListStyleFromLevel: false,
+                    orderedStyleType: NumberingListType.UpperRoman,
+                    customMarkerStyle: '★',
+                }),
+            };
+
+            expect(model.blocks).toEqual([first, current]);
+            [first, current].forEach(item => {
+                expect(item.levels).toEqual([createListLevel('OL', {}, expectedDataset)]);
+            });
+        });
+
+        it('converts a numbered list to bullets with a custom marker', () => {
+            const model = createContentModelDocument();
+            const first = createListItem([createListLevel('OL', {}, upperRomanNumbers)]);
+            const second = createListItem([createListLevel('OL', {}, upperRomanNumbers)]);
+            first.blocks = [paragraph('first')];
+            second.blocks = [paragraph('second')];
+            model.blocks = [first, second];
+
+            apply(model, 'UL', { customMarkerStyle: '✓' });
+
+            const expectedDataset = {
+                editingInfo: JSON.stringify({
+                    applyListStyleFromLevel: false,
+                    orderedStyleType: NumberingListType.UpperRoman,
+                    customMarkerStyle: '✓',
+                }),
+            };
+
+            expect(model.blocks).toEqual([first, second]);
+            [first, second].forEach(item => {
+                expect(item.levels).toEqual([createListLevel('UL', {}, expectedDataset)]);
+            });
+        });
+
+        it('converts a bulleted list with a custom marker to numbers and clears the marker', () => {
+            const model = createContentModelDocument();
+            const first = createListItem([createListLevel('UL', {}, starBullets)]);
+            const second = createListItem([createListLevel('UL', {}, starBullets)]);
+            first.blocks = [paragraph('first')];
+            second.blocks = [paragraph('second')];
+            model.blocks = [first, second];
+
+            apply(model, 'OL', { orderedStyleType: NumberingListType.UpperRoman });
+
+            expect(model.blocks).toEqual([first, second]);
+            [first, second].forEach(item => {
+                expect(item.levels).toEqual([createListLevel('OL', {}, upperRomanNumbers)]);
+            });
+        });
+    });
 });

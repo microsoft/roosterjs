@@ -97,6 +97,26 @@ describe('getListAnnounceData', () => {
         expect(getAutoListStyleTypeSpy).not.toHaveBeenCalled();
     });
 
+    it('path with numbered list that has a custom marker', () => {
+        const doc = createContentModelDocument();
+        const listItem = createListItem([
+            createListLevel(
+                'OL',
+                { listStyleType: 'decimal' },
+                { editingInfo: '{"orderedStyleType":1,"customMarkerStyle":"★"}' }
+            ),
+        ]);
+
+        doc.blocks.push(listItem);
+
+        const result = getListAnnounceData([listItem, doc]);
+
+        expect(result).toEqual({
+            defaultStrings: 'announceListItemBullet',
+        });
+        expect(getAutoListStyleTypeSpy).not.toHaveBeenCalled();
+    });
+
     it('path has deeper list', () => {
         const doc = createContentModelDocument();
         const listItem = createListItem([
