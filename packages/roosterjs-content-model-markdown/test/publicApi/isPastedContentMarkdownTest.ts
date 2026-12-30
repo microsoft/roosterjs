@@ -216,12 +216,67 @@ describe('isPastedContentMarkdown', () => {
             getDOMCreator: () => handler,
         } as unknown) as IEditor;
 
-        // Empty fragment textContent ('') will not match the non-empty plain text
+        // A document with no body has no content to match the non-empty plain text
         const result = isPastedContentMarkdown(editorWithEmpty, {
             text: '# Hello',
             rawHtml: '<p># Hello</p>',
         } as ClipboardData);
 
         expect(result).toBe(false);
+    });
+
+    describe('parsed document', () => {
+        let parsedDoc: Document | undefined;
+        let parsedNodes: Node[];
+        let editorWithLiveDocument: IEditor;
+
+        beforeEach(() => {
+            parsedDoc = undefined;
+            parsedNodes = [];
+            editorWithLiveDocument = ({
+                getDocument: () => document,
+                getDOMCreator: () => ({
+                    htmlToDOM: (html: string) => {
+                        const result = new DOMParser().parseFromString(html, 'text/html');
+                        const walker = result.createTreeWalker(result.body);
+
+                        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                            parsedNodes.push(node);
+                        }
+
+                        parsedDoc = result;
+                        return result;
+                    },
+                }),
+            } as unknown) as IEditor;
+        });
+
+        function runParsedDocumentTest(text: string, rawHtml: string, expected: boolean) {
+            const result = isPastedContentMarkdown(editorWithLiveDocument, {
+                text,
+                rawHtml,
+            } as ClipboardData);
+
+            expect(result).toBe(expected);
+            expect(parsedNodes.length).toBeGreaterThan(0);
+            expect(
+                parsedNodes
+                    .filter(node => node.ownerDocument !== parsedDoc)
+                    .map(node => node.nodeName)
+            ).toEqual([]);
+            expect(parsedDoc?.body.innerHTML).toBe(rawHtml);
+        }
+
+        it('should keep parsed nodes in the parsed document when HTML wraps the plain text', () => {
+            runParsedDocumentTest('# Hello world', '<div><p># Hello<br>world</p></div>', true);
+        });
+
+        it('should keep parsed nodes in the parsed document when HTML has other elements', () => {
+            runParsedDocumentTest(
+                '**bold** text',
+                '<p><strong>**bold**</strong> text</p><img src="image.png">',
+                false
+            );
+        });
     });
 });

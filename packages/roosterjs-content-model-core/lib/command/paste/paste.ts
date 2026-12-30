@@ -61,9 +61,10 @@ export function paste(
             ? doc
             : createDOMFromHtml(clipboardData.html, domCreator);
 
-    // Keep pasted nodes in the parsed document instead of moving them into the editor document
+    // Create the fragment in the parsed document, or in a new document when there is no HTML,
+    // so pasted nodes are not owned by the editor document
     const sourceFragment = createPasteFragment(
-        htmlDoc ?? doc ?? editor.getDocument(),
+        htmlDoc ?? doc ?? editor.getDocument().implementation.createHTMLDocument(),
         clipboardData,
         pasteType,
         htmlDoc?.body
