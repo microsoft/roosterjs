@@ -290,4 +290,44 @@ describe('createPasteFragment', () => {
             false
         );
     });
+
+    it('Has html, root is in another document, keep pasted nodes in the document of root', () => {
+        const rootDocument = new DOMParser().parseFromString(
+            '<div>text<img src="test"></div><span>span</span>',
+            'text/html'
+        );
+        const root = rootDocument.body;
+        const fragment = createPasteFragment(
+            document,
+            {
+                types: [],
+                text: 'text',
+                rawHtml: '',
+                image: null,
+                customValues: {},
+            },
+            'normal',
+            root
+        );
+        const nodes: Node[] = [];
+        const collectNodes = (node: Node) => {
+            nodes.push(node);
+            node.childNodes.forEach(collectNodes);
+        };
+
+        collectNodes(fragment);
+
+        expect(fragment.ownerDocument).toBe(rootDocument);
+        expect(nodes.map(node => node.nodeName)).toEqual([
+            '#document-fragment',
+            'DIV',
+            '#text',
+            'IMG',
+            'SPAN',
+            '#text',
+        ]);
+        expect(nodes.filter(node => node.ownerDocument !== rootDocument).length).toBe(0);
+        expect(root.childNodes.length).toBe(0);
+        expect(moveChildNodesSpy).toHaveBeenCalledWith(fragment, root);
+    });
 });

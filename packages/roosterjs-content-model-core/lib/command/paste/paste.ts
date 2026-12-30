@@ -56,14 +56,18 @@ export function paste(
             : pasteTypeOrGetter;
 
     // 3. Create target fragment
+    const htmlDoc =
+        clipboardData.rawHtml == clipboardData.html
+            ? doc
+            : createDOMFromHtml(clipboardData.html, domCreator);
+
+    // Create the fragment in the parsed document, or in a new document when there is no HTML,
+    // so pasted nodes are not owned by the editor document
     const sourceFragment = createPasteFragment(
-        editor.getDocument(),
+        htmlDoc ?? doc ?? editor.getDocument().implementation.createHTMLDocument(),
         clipboardData,
         pasteType,
-        (clipboardData.rawHtml == clipboardData.html
-            ? doc
-            : createDOMFromHtml(clipboardData.html, domCreator)
-        )?.body
+        htmlDoc?.body
     );
 
     // 4. Trigger BeforePaste event to allow plugins modify the fragment

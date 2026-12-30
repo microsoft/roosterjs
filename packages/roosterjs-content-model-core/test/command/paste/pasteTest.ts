@@ -12,7 +12,6 @@ import * as setProcessorF from 'roosterjs-content-model-plugins/lib/paste/utils/
 import * as WacComponents from 'roosterjs-content-model-plugins/lib/paste/WacComponents/processPastedContentWacComponents';
 import * as WordDesktopFile from 'roosterjs-content-model-plugins/lib/paste/WordDesktop/processPastedContentFromWordDesktop';
 import { Editor } from '../../../lib/editor/Editor';
-import { expectEqual, initEditor } from 'roosterjs-content-model-plugins/test/paste/e2e/testUtils';
 import { paste } from '../../../lib/command/paste/paste';
 import { PastePlugin } from 'roosterjs-content-model-plugins/lib/paste/PastePlugin';
 import {
@@ -23,6 +22,15 @@ import {
     PluginEvent,
     PasteTypeOrGetter,
 } from 'roosterjs-content-model-types';
+import {
+    createBeforePastePlugin,
+    expectEqual,
+    getNodeNamesOwnedBy,
+    getTextAndImageSegments,
+    GIF_DATA_URI,
+    initEditor,
+    PNG_DATA_URI,
+} from 'roosterjs-content-model-plugins/test/paste/e2e/testUtils';
 
 let clipboardData: ClipboardData;
 
@@ -568,5 +576,200 @@ describe('Paste with clipboardData', () => {
             format: {},
         });
         expect(mergePasteContentSpy.calls.argsFor(0)[2]).toBeTrue();
+    });
+});
+
+describe('Paste fragment document', () => {
+    const ID = 'EDITOR_ID';
+    let editor: IEditor = undefined!;
+    let nodesInEditorDocument: string[][];
+    let onBeforePaste: jasmine.Spy<(event: BeforePasteEvent) => void>;
+
+    beforeEach(() => {
+        nodesInEditorDocument = [];
+        onBeforePaste = jasmine
+            .createSpy<(event: BeforePasteEvent) => void>('onBeforePaste')
+            .and.callFake(event => {
+                nodesInEditorDocument.push(
+                    getNodeNamesOwnedBy(event.fragment, editor.getDocument())
+                );
+            });
+        editor = initEditor(ID, [createBeforePastePlugin(onBeforePaste)]);
+    });
+
+    afterEach(() => {
+        editor.dispose();
+        document.getElementById(ID)?.remove();
+    });
+
+    it('Create the fragment of pasted HTML in the parsed document', () => {
+        paste(editor, {
+            types: ['text/plain', 'text/html'],
+            text: 'Test',
+            image: null,
+            files: [],
+            rawHtml: `<html><body><div>Test<img src="${PNG_DATA_URI}"></div></body></html>`,
+            customValues: {},
+        });
+
+        expect(nodesInEditorDocument).toEqual([[]]);
+        expect(getTextAndImageSegments(editor.getContentModelCopy('connected'))).toEqual([
+            'Text:Test',
+            'Image:' + PNG_DATA_URI,
+        ]);
+    });
+
+    it('Create the fragment of pasted HTML between fragment markers in the parsed document', () => {
+        paste(editor, {
+            types: ['text/plain', 'text/html'],
+            text: 'Test',
+            image: null,
+            files: [],
+            rawHtml: `<html><body><!--StartFragment--><div>Test<img src="${PNG_DATA_URI}"></div><!--EndFragment--></body></html>`,
+            customValues: {},
+        });
+
+        expect(nodesInEditorDocument).toEqual([[]]);
+        expect(getTextAndImageSegments(editor.getContentModelCopy('connected'))).toEqual([
+            'Text:Test',
+            'Image:' + PNG_DATA_URI,
+        ]);
+    });
+
+    it('Create the image fragment in the parsed document when there is HTML but no text', () => {
+        paste(editor, {
+            types: ['image/png', 'text/html'],
+            text: '',
+            image: null,
+            files: [],
+            rawHtml: `<html><body><img src="${GIF_DATA_URI}"></body></html>`,
+            customValues: {},
+            imageDataUri: PNG_DATA_URI,
+        });
+
+        expect(nodesInEditorDocument).toEqual([[]]);
+        expect(getTextAndImageSegments(editor.getContentModelCopy('connected'))).toEqual([
+            'Image:' + PNG_DATA_URI,
+        ]);
+    });
+
+    it('Create the fragment of pasted text in a new document when there is no HTML', () => {
+        paste(editor, {
+            types: ['text/plain'],
+            text: 'Line 1\nLine 2\nLine 3',
+            image: null,
+            files: [],
+            rawHtml: null,
+            customValues: {},
+        });
+
+        expect(nodesInEditorDocument).toEqual([[]]);
+        expect(getTextAndImageSegments(editor.getContentModelCopy('connected'))).toEqual([
+            'Text:Line 1',
+            'Text:Line 2',
+            'Text:Line 3',
+        ]);
+    });
+
+    it('Create the image fragment in a new document when there is no HTML', () => {
+        paste(editor, {
+            types: ['image/png'],
+            text: '',
+            image: null,
+            files: [],
+            rawHtml: null,
+            customValues: {},
+            imageDataUri: PNG_DATA_URI,
+        });
+
+        expect(nodesInEditorDocument).toEqual([[]]);
+        expect(getTextAndImageSegments(editor.getContentModelCopy('connected'))).toEqual([
+            'Image:' + PNG_DATA_URI,
+        ]);
+    });
+
+    it('Create the plain text fragment in a new document when there is no HTML', () => {
+        paste(
+            editor,
+            {
+                types: ['text/plain'],
+                text: 'Test',
+                image: null,
+                files: [],
+                rawHtml: null,
+                customValues: {},
+            },
+            'asPlainText'
+        );
+
+        expect(nodesInEditorDocument).toEqual([[]]);
+        expect(getTextAndImageSegments(editor.getContentModelCopy('connected'))).toEqual([
+            'Text:Test',
+        ]);
+    });
+
+    it('Create the plain text fragment in the parsed document when there is HTML', () => {
+        paste(
+            editor,
+            {
+                types: ['text/plain', 'text/html'],
+                text: 'Test',
+                image: null,
+                files: [],
+                rawHtml: '<html><body><div><b>Test</b></div></body></html>',
+                customValues: {},
+            },
+            'asPlainText'
+        );
+
+        expect(nodesInEditorDocument).toEqual([[]]);
+        expect(getTextAndImageSegments(editor.getContentModelCopy('connected'))).toEqual([
+            'Text:Test',
+        ]);
+    });
+
+    it('Create the image fragment of asImage paste in a new document when there is no HTML', () => {
+        paste(
+            editor,
+            {
+                types: ['text/plain', 'image/png'],
+                text: 'Test',
+                image: null,
+                files: [],
+                rawHtml: null,
+                customValues: {},
+                imageDataUri: PNG_DATA_URI,
+            },
+            'asImage'
+        );
+
+        expect(nodesInEditorDocument).toEqual([[]]);
+        expect(getTextAndImageSegments(editor.getContentModelCopy('connected'))).toEqual([
+            'Image:' + PNG_DATA_URI,
+        ]);
+    });
+
+    it('Keep nodes that a BeforePaste handler adds from the editor document', () => {
+        onBeforePaste.and.callFake(event => {
+            const div = editor.getDocument().createElement('div');
+
+            div.textContent = 'Added';
+            event.fragment.appendChild(div);
+        });
+
+        paste(editor, {
+            types: ['text/plain', 'text/html'],
+            text: 'Test',
+            image: null,
+            files: [],
+            rawHtml: '<html><body><div>Test</div></body></html>',
+            customValues: {},
+        });
+
+        expect(onBeforePaste).toHaveBeenCalledTimes(1);
+        expect(getTextAndImageSegments(editor.getContentModelCopy('connected'))).toEqual([
+            'Text:Test',
+            'Text:Added',
+        ]);
     });
 });

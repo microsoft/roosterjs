@@ -1,5 +1,5 @@
 import { isContentMarkdown } from './isContentMarkdown';
-import type { ClipboardData, DOMCreator, IEditor } from 'roosterjs-content-model-types';
+import type { ClipboardData, IEditor } from 'roosterjs-content-model-types';
 
 // Tags that are considered "thin wrappers", which only add structure (such as line breaks)
 // around the plain text without applying any real formatting to its content.
@@ -25,17 +25,16 @@ export function isPastedContentMarkdown(editor: IEditor, clipboardData: Clipboar
             return true;
         }
 
-        const doc = editor.getDocument();
-        const trustedHTMLHandler = editor.getDOMCreator();
-        const fragment = parseHtmlToFragment(rawHtml, doc, trustedHTMLHandler);
+        // Read the parsed HTML in its own document instead of moving it into the editor document
+        const body = editor.getDOMCreator().htmlToDOM(rawHtml)?.body;
 
-        return isThinWrapperOfPlainText(fragment, text);
+        return !!body && isThinWrapperOfPlainText(body, text);
     }
     return false;
 }
 
-function isThinWrapperOfPlainText(fragment: DocumentFragment, text: string): boolean {
-    const elements = fragment.querySelectorAll('*');
+function isThinWrapperOfPlainText(root: HTMLElement, text: string): boolean {
+    const elements = root.querySelectorAll('*');
 
     for (let i = 0; i < elements.length; i++) {
         const element = elements[i];
@@ -53,27 +52,9 @@ function isThinWrapperOfPlainText(fragment: DocumentFragment, text: string): boo
         }
     }
 
-    return removeWhitespace(fragment.textContent || '') === removeWhitespace(text);
+    return removeWhitespace(root.textContent || '') === removeWhitespace(text);
 }
 
 function removeWhitespace(text: string): string {
     return text.replace(/\s/g, '');
-}
-
-function parseHtmlToFragment(
-    html: string,
-    doc: Document,
-    trustedHTMLHandler: DOMCreator
-): DocumentFragment {
-    const parsedDoc = trustedHTMLHandler.htmlToDOM(html);
-    const fragment = doc.createDocumentFragment();
-    const body = parsedDoc?.body;
-
-    if (body) {
-        while (body.firstChild) {
-            fragment.appendChild(body.firstChild);
-        }
-    }
-
-    return fragment;
 }

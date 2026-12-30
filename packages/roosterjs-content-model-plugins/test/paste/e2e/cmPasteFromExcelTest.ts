@@ -1,5 +1,5 @@
 import * as processPastedContentFromExcel from '../../../lib/paste/Excel/processPastedContentFromExcel';
-import { expectEqual, initEditor } from './testUtils';
+import { createBeforePastePlugin, expectEqual, getNodeNamesOwnedBy, initEditor } from './testUtils';
 import { itChromeOnly } from 'roosterjs-content-model-dom/test/testUtils';
 import { paste } from 'roosterjs-content-model-core';
 import type {
@@ -1314,5 +1314,49 @@ describe(ID, () => {
         });
 
         expectEqual(model, expectedModel);
+    });
+});
+
+describe('Excel fragment document', () => {
+    const EDITOR_ID = 'ExcelFragmentDocument';
+    let editor: IEditor = undefined!;
+    let fragments: { nodesInEditorDocument: string[]; hasTable: boolean }[];
+
+    beforeEach(() => {
+        fragments = [];
+        editor = initEditor(EDITOR_ID, [
+            createBeforePastePlugin(event => {
+                const { fragment } = event;
+
+                fragments.push({
+                    nodesInEditorDocument: getNodeNamesOwnedBy(fragment, editor.getDocument()),
+                    hasTable: !!fragment.querySelector('table'),
+                });
+            }),
+        ]);
+        spyOn(processPastedContentFromExcel, 'processPastedContentFromExcel').and.callThrough();
+    });
+
+    afterEach(() => {
+        editor.dispose();
+        document.getElementById(EDITOR_ID)?.remove();
+    });
+
+    it('Move the table of copied cells into the parsed document', () => {
+        paste(editor, {
+            types: ['text/plain', 'text/html'],
+            text: 'Test\tTest\r\n',
+            image: null,
+            files: [],
+            rawHtml:
+                '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta name=ProgId content=Excel.Sheet></head><body><table><tr><!--StartFragment--><td>Test</td><td>Test</td><!--EndFragment--></tr></table></body></html>',
+            customValues: {},
+        });
+
+        expect(processPastedContentFromExcel.processPastedContentFromExcel).toHaveBeenCalled();
+        expect(fragments).toEqual([{ nodesInEditorDocument: [], hasTable: true }]);
+        expect(
+            editor.getContentModelCopy('connected').blocks.map(block => block.blockType)
+        ).toEqual(['Table', 'Paragraph']);
     });
 });
