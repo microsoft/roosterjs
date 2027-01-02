@@ -1,6 +1,16 @@
 import { segmentTestCommon } from './segmentTestCommon';
 import { toggleUnderline } from '../../../lib/publicApi/segment/toggleUnderline';
 import {
+    contentModelToDom,
+    createDomToModelContext,
+    createModelToDomContext,
+    createParagraph,
+    createParagraphDecorator,
+    createSelectionMarker,
+    createText,
+    domToContentModel,
+} from 'roosterjs-content-model-dom';
+import {
     ContentModelDocument,
     IEditor,
     ContentModelFormatter,
@@ -201,6 +211,80 @@ describe('toggleUnderline', () => {
             },
             1
         );
+    });
+
+    it('removes a heading underline only from the selected word', () => {
+        const root = document.createElement('div');
+        const h2 = document.createElement('h2');
+        const text = document.createTextNode('Quarterly planning notes');
+        const range = document.createRange();
+        const context = createDomToModelContext();
+
+        h2.style.textDecoration = 'underline';
+        h2.appendChild(text);
+        root.appendChild(h2);
+        range.setStart(text, 10);
+        range.setEnd(text, 18);
+        context.selection = { type: 'range', range, isReverted: false };
+
+        const model = domToContentModel(root, context);
+        const expected = createParagraph();
+
+        expected.decorator = createParagraphDecorator('h2', {
+            fontSize: '1.5em',
+            fontWeight: 'bold',
+        });
+        expected.segments = [
+            createText('Quarterly ', { underline: true }),
+            { ...createText('planning', { underline: false }), isSelected: true },
+            createText(' notes', { underline: true }),
+        ];
+        runTest(model, { blockGroupType: 'Document', blocks: [expected] }, 1);
+
+        const selection = contentModelToDom(document, root, model, createModelToDomContext());
+
+        expect(selection?.type == 'range' && selection.range.toString()).toBe('planning');
+        expect(root.innerHTML).toBe('<h2><u>Quarterly </u>planning<u> notes</u></h2>');
+    });
+
+    it('removes the heading underline from a whole selection including a link', () => {
+        const heading = createParagraph();
+        const link = { format: { href: '#target', underline: false }, dataset: {} };
+
+        heading.decorator = createParagraphDecorator('h2', { italic: true, underline: true });
+        heading.segments = [
+            { ...createText('Read '), isSelected: true },
+            { ...createText('more', { underline: false }, link), isSelected: true },
+        ];
+
+        const expected = createParagraph();
+
+        expected.decorator = createParagraphDecorator('h2', { italic: true });
+        expected.segments = [
+            { ...createText('Read ', { underline: false }), isSelected: true },
+            { ...createText('more', { underline: false }, link), isSelected: true },
+        ];
+        runTest(
+            { blockGroupType: 'Document', blocks: [heading] },
+            { blockGroupType: 'Document', blocks: [expected] },
+            1
+        );
+    });
+
+    it('changes only pending underline at the end of a heading', () => {
+        function heading(underline?: boolean): ContentModelDocument {
+            const paragraph = createParagraph();
+
+            paragraph.decorator = createParagraphDecorator('h2', { underline: true });
+            paragraph.segments = [createText('test'), createSelectionMarker({ underline })];
+
+            return { blockGroupType: 'Document', blocks: [paragraph] };
+        }
+
+        const model = heading();
+
+        runTest(model, heading(false), 0);
+        runTest(model, heading(true), 0);
     });
 
     it('With mixed selection', () => {

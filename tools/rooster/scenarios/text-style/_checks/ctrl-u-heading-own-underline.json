@@ -1,5 +1,5 @@
 {
-    "about": "Ctrl+U on a word in a heading whose underline is on the heading itself keeps the heading and its text, and keeps the house rules. Both are assumptions: no test covers a heading's own underline.",
+    "about": "Ctrl+U on a word in a heading whose underline is on the heading itself takes the underline off that word and leaves the rest underlined, as it does when the underline is inside the heading (ctrl-u-word-in-underlined-heading). The bug report #3597 expects that. That the heading stays a heading and keeps its text is an assumption.",
     "checks": [
         {
             "id": "still-a-heading",
@@ -15,7 +15,24 @@
             "selector": "h2",
             "expect": { "equals": "Quarterly planning notes" }
         },
+        {
+            "id": "word-not-underlined",
+            "kind": "css",
+            "basis": "report",
+            "textContains": "planning",
+            "piece": "planning",
+            "expect": { "textDecorationLine": "none" }
+        },
+        {
+            "id": "rest-still-underlined",
+            "kind": "css",
+            "basis": "report",
+            "textContains": "planning",
+            "piece": "Quarterly",
+            "expect": { "textDecorationLine": "underline" }
+        },
         { "id": "one-undo-goes-back", "kind": "undo" },
         { "id": "no-page-errors", "kind": "noPageErrors" }
-    ]
+    ],
+    "expectedBaseFailures": ["word-not-underlined"]
 }
