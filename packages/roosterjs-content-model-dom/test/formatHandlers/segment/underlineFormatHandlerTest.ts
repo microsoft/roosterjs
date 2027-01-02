@@ -76,6 +76,19 @@ describe('underlineFormatHandler.parse', () => {
         });
     });
 
+    it('keeps a link underline override separate from an underlined heading', () => {
+        const link = document.createElement('a');
+
+        link.style.textDecoration = 'none';
+        context.blockDecorator.tagName = 'h2';
+        context.blockDecorator.format.underline = true;
+        underlineFormatHandler.parse(context.link.format, link, context, {});
+        underlineFormatHandler.parse(context.segmentFormat, link, context, {});
+
+        expect(context.link.format.underline).toBeFalse();
+        expect(context.segmentFormat.underline).toBeUndefined();
+    });
+
     it('Hyperlink without underline', () => {
         div.style.textDecoration = 'none';
         underlineFormatHandler.parse(format, div, context, {});
@@ -115,6 +128,18 @@ describe('underlineFormatHandler.apply', () => {
         underlineFormatHandler.apply(format, div, context);
 
         expect(div.outerHTML).toEqual('<div><u></u></div>');
+    });
+
+    it('keeps an underlined heading on the same element when parsed again', () => {
+        const heading = document.createElement('h2');
+        const parsed: UnderlineFormat = {};
+
+        heading.textContent = 'test';
+        underlineFormatHandler.apply({ underline: true }, heading, context);
+        underlineFormatHandler.parse(parsed, heading, createDomToModelContext(), {});
+
+        expect(parsed.underline).toBeTrue();
+        expect(heading.innerHTML).toBe('test');
     });
 
     it('Has underline with text', () => {

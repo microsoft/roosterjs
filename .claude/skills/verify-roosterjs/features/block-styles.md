@@ -23,7 +23,7 @@ Elsewhere:
 
 -   Decrease indent on a line in a quote that has no indent of its own outdents the quote (#2410; [paragraph layout](paragraph-layout.md#sub-features)).
 -   Clear format with a whole heading selected turns it into a normal paragraph, and with whole lines of a quote selected, takes them out of the quote; one Clear format on a list in a quote clears both (#2797; [clear format](clear-format.md)).
--   Bold counts a heading's own bold, so Bold on a heading's text turns bold off (`toggleBold` reads the heading's `fontWeight`). Ctrl+U doesn't count an underline that's on the heading itself, so it can't take that underline off (#3597; [text style](text-style.md)).
+-   Bold counts a heading's own bold, so Bold on a heading's text turns bold off (`toggleBold` reads the heading's `fontWeight`). Ctrl+U counts an underline that's on the heading itself too, and takes it off the selected text only (#3597; [text style](text-style.md)).
 -   `#` to `######` make headings and `>` a quote in the Markdown pane and on paste ([Markdown convert](markdown-convert.md)), and backticks make code as you type ([Markdown typing](markdown-typing.md)). Auto-format still changes text inside code (#3629 item 8; [auto-format](auto-format.md)).
 -   The demo's **Mixed Paragraphs** preset (Show side pane, Presets) has Heading 1 to 4, a quote, and code, made without the demo's default format, so its headings show at their own sizes (`controlsV2/sidePane/presets/allPresets/paragraphPresets.ts`).
 
